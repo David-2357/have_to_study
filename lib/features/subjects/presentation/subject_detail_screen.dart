@@ -503,35 +503,79 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
 
                 const SizedBox(height: 14),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      final relatedEvent = pendingEvents.isNotEmpty
-                          ? pendingEvents.first.id
-                          : null;
-                      ref
-                          .read(pomodoroProvider.notifier)
-                          .selectSubjectAndEvent(subject.id, relatedEvent);
-                      ref.read(pomodoroProvider.notifier).startFocus();
-                      context.push('/session');
-                    },
-                    icon: const Icon(Icons.play_arrow_rounded, size: 22),
-                    label: Text(
-                      'Estudiar ${subject.name} (${settings.focusMinutes} min)',
+                if (!subject.isActive)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 15,
-                        horizontal: 18,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          subject.isPassed
+                              ? Icons.verified_rounded
+                              : (subject.isUpcoming
+                                  ? Icons.schedule_rounded
+                                  : Icons.history_edu_rounded),
+                          color: colors.textSecondary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            subject.isPassed
+                                ? 'Asignatura aprobada. No está disponible para sesiones de estudio.'
+                                : (subject.isUpcoming
+                                    ? 'Asignatura pendiente de inicio. Se activará en su fecha lectiva.'
+                                    : 'Periodo de la asignatura finalizado.'),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        final relatedEvent = pendingEvents.isNotEmpty
+                            ? pendingEvents.first.id
+                            : null;
+                        ref
+                            .read(pomodoroProvider.notifier)
+                            .selectSubjectAndEvent(subject.id, relatedEvent);
+                        ref.read(pomodoroProvider.notifier).startFocus();
+                        context.push('/session');
+                      },
+                      icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                      label: Text(
+                        'Estudiar ${subject.name} (${settings.focusMinutes} min)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 15,
+                          horizontal: 18,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 const SizedBox(height: 20),
 

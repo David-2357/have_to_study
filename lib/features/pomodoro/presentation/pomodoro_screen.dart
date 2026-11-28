@@ -38,8 +38,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
 
     SubjectModel? currentSubject;
     if (pomodoro.activeSubjectId != null) {
-      currentSubject =
-          subjects.where((s) => s.id == pomodoro.activeSubjectId).firstOrNull;
+      currentSubject = subjects
+          .where((s) => s.id == pomodoro.activeSubjectId && s.isActive)
+          .firstOrNull;
     }
 
     AcademicEventModel? currentEvent;
@@ -64,7 +65,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         ? ((todaySeconds / dailyTargetSeconds) * 100).clamp(0, 100).round()
         : 100;
 
-    final pendingEvents = events.where((e) => !e.isCompleted).toList()
+    final pendingEvents = events.where((e) {
+      if (e.isCompleted) return false;
+      final sub = subjects.where((s) => s.id == e.subjectId).firstOrNull;
+      return sub != null && sub.isActive;
+    }).toList()
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
     return Scaffold(

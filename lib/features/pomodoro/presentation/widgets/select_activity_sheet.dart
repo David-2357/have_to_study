@@ -13,12 +13,9 @@ void showSelectActivitySheet(BuildContext context, WidgetRef ref) {
   final colors = context.colors;
   final subjects = ref
       .read(subjectsProvider)
-      .where((s) => !s.isArchived)
+      .where((s) => s.isActive)
       .toList()
-    ..sort((a, b) {
-      if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-      return a.name.compareTo(b.name);
-    });
+    ..sort((a, b) => a.name.compareTo(b.name));
   final events = ref.read(academicEventsProvider);
   final pomodoro = ref.read(pomodoroProvider);
   final activeSubjectId = pomodoro.activeSubjectId;

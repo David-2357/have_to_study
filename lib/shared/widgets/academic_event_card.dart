@@ -576,23 +576,31 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: ElevatedButton.icon(
-                                    onPressed: () {
-                                      ref
-                                          .read(pomodoroProvider.notifier)
-                                          .selectSubjectAndEvent(
-                                            subject.id,
-                                            event.id,
-                                          );
-                                      ref
-                                          .read(pomodoroProvider.notifier)
-                                          .startFocus();
-                                      context.push('/session');
-                                    },
+                                    onPressed: subject.isActive
+                                        ? () {
+                                            ref
+                                                .read(pomodoroProvider.notifier)
+                                                .selectSubjectAndEvent(
+                                                  subject.id,
+                                                  event.id,
+                                                );
+                                            ref
+                                                .read(pomodoroProvider.notifier)
+                                                .startFocus();
+                                            context.push('/session');
+                                          }
+                                        : null,
                                     icon: const Icon(
                                       Icons.play_arrow_rounded,
                                       size: 20,
                                     ),
-                                    label: const Text('Estudiar'),
+                                    label: Text(
+                                      subject.isPassed
+                                          ? 'Aprobada'
+                                          : (!subject.isActive
+                                              ? 'No disponible'
+                                              : 'Estudiar'),
+                                    ),
                                     style: ElevatedButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 10,
