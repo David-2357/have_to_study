@@ -27,10 +27,11 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   int get _selectedTab => ref.watch(studiesActiveTabProvider);
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  int _subjectFilter = 0; // 0: Activas, 1: Con entregas, 2: Archivadas, 3: Próximas
+  int _subjectFilter = 0; // 0: Activas, 1: Con entregas, 2: Archivadas, 3: Próximas, 4: Finalizadas sin resolver
   int _eventFilter = 0; // 0: Todos, 1: Exámenes, 2: Entregas, 3: Deberes
   bool _isInactiveExpanded = false;
   bool _isCompletedExpanded = false;
+  bool _isPendingResolutionExpanded = true;
 
   final Set<String> _expandedEvents = {};
 
@@ -200,6 +201,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     final upcoming = subjects
         .where((s) => s.isUpcoming && !s.isArchived && !s.isPassed)
         .toList();
+    final expiredPending = subjects
+        .where((s) => s.isExpired && !s.isArchived && !s.isPassed)
+        .toList();
     final withEvents = active
         .where(
           (s) => events.any((e) => e.subjectId == s.id && !e.isCompleted),
@@ -212,6 +216,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       {'label': 'Con entregas ($withEvents)', 'index': 1},
       if (upcoming.isNotEmpty)
         {'label': 'Pendientes de empezar (${upcoming.length})', 'index': 3},
+      if (expiredPending.isNotEmpty)
+        {'label': 'Finalizadas sin resolver (${expiredPending.length})', 'index': 4},
       {'label': 'Archivadas ($archived)', 'index': 2},
     ];
 
@@ -325,9 +331,13 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     final upcomingList = subjects
         .where((s) => s.isUpcoming && !s.isArchived && !s.isPassed)
         .toList();
+    final expiredPendingList = subjects
+        .where((s) => s.isExpired && !s.isArchived && !s.isPassed)
+        .toList();
 
     List<SubjectModel> filteredActive = activeList;
     List<SubjectModel> filteredUpcoming = upcomingList;
+    List<SubjectModel> filteredExpiredPending = expiredPendingList;
     List<SubjectModel> singleFiltered = [];
 
     if (_subjectFilter == 1) {
@@ -340,6 +350,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       singleFiltered = subjects.where((s) => s.isArchived).toList();
     } else if (_subjectFilter == 3) {
       singleFiltered = upcomingList;
+    } else if (_subjectFilter == 4) {
+      singleFiltered = expiredPendingList;
     }
 
     if (_searchQuery.isNotEmpty) {
@@ -358,6 +370,13 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 s.code.toLowerCase().contains(query),
           )
           .toList();
+      filteredExpiredPending = filteredExpiredPending
+          .where(
+            (s) =>
+                s.name.toLowerCase().contains(query) ||
+                s.code.toLowerCase().contains(query),
+          )
+          .toList();
       singleFiltered = singleFiltered
           .where(
             (s) =>
@@ -368,7 +387,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     }
 
     final hasContent = _subjectFilter == 0
-        ? (filteredActive.isNotEmpty || filteredUpcoming.isNotEmpty)
+        ? (filteredActive.isNotEmpty ||
+            filteredUpcoming.isNotEmpty ||
+            filteredExpiredPending.isNotEmpty)
         : singleFiltered.isNotEmpty;
 
     final startOfWeek =
@@ -453,6 +474,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         ] else ...[
           if (_subjectFilter == 3)
             _buildUpcomingSectionHeader(singleFiltered.length),
+          if (_subjectFilter == 4)
+            _buildExpiredSectionHeader(singleFiltered.length),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -472,6 +495,121 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
+              if (filteredExpiredPending.isNotEmpty) ...[
+                _buildCollapsibleSection(
+                  title: 'Finalizadas sin resolver',
+                  count: filteredExpiredPending.length,
+                  icon: Icons.history_edu_rounded,
+                  iconColor: colors.isDark
+                      ? const Color(0xFFFBBF24)
+                      : const Color(0xFFD97706),
+                  isExpanded: _isPendingResolutionExpanded,
+                  onToggle: () => setState(() =>
+                      _isPendingResolutionExpanded =
+                          !_isPendingResolutionExpanded),
+                  children: [
+                    ...filteredExpiredPending.map((subject) {
+                      final subColor = subject.displayColor(colors.isDark);
+                      final formattedEnd = subject.endDate != null
+                          ? TimeUtils.formatDateDdMmYyyy(subject.endDate!)
+                          : '';
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(color: colors.border),
+                          ),
+                          child: InkWell(
+                            onTap: () => context
+                                .push('/subject-detail?id=${subject.id}'),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: subColor.withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                      borderRadius:
+                                          BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      subject.iconData,
+                                      color: subColor,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          subject.name,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          formattedEnd.isNotEmpty
+                                              ? 'Finalizó el $formattedEnd'
+                                              : 'Periodo concluido',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.isDark
+                                                ? const Color(0xFFFBBF24)
+                                                : const Color(0xFFD97706),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ElevatedButton.icon(
+                                    onPressed: () => context.push(
+                                      '/course-closure?onlyExpired=true',
+                                    ),
+                                    icon: const Icon(
+                                      Icons.tune_rounded,
+                                      size: 14,
+                                    ),
+                                    label: const Text('Resolver'),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      minimumSize: const Size(0, 36),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
               _buildCollapsibleSection(
                 title: 'En pausa / Inactivas',
                 count: subjects.where((s) => s.isArchived).length,
@@ -722,6 +860,39 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     );
   }
 
+  Widget _buildExpiredSectionHeader(int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      child: Row(
+        children: [
+          Icon(
+            Icons.history_edu_rounded,
+            size: 18,
+            color: colors.isDark
+                ? const Color(0xFFFBBF24)
+                : const Color(0xFFD97706),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Finalizadas sin resolver',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: colors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 8),
+          AppChip(
+            label: '$count',
+            variant: AppChipVariant.warning,
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSubjectCard(
     BuildContext context,
     SubjectModel subject,
@@ -808,13 +979,19 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                   AppChip(
                     label: subject.isUpcoming
                         ? 'Próximo curso'
-                        : TimeUtils.formatDurationHoursMinutes(
-                            subject.totalStudySeconds,
-                          ),
+                        : (subject.isExpired
+                            ? 'Finalizada'
+                            : TimeUtils.formatDurationHoursMinutes(
+                                subject.totalStudySeconds,
+                              )),
                     icon: subject.isUpcoming
                         ? Icons.schedule_rounded
-                        : Icons.access_time_rounded,
-                    variant: AppChipVariant.info,
+                        : (subject.isExpired
+                            ? Icons.history_edu_rounded
+                            : Icons.access_time_rounded),
+                    variant: subject.isExpired
+                        ? AppChipVariant.warning
+                        : AppChipVariant.info,
                     iconSize: 12,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
@@ -829,7 +1006,33 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                   ),
                 ],
               ),
-              if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
+              if (subject.isExpired && !subject.isPassed && !subject.isArchived) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      subject.endDate != null
+                          ? 'Finalizó: ${TimeUtils.formatDateDdMmYyyy(subject.endDate!)}'
+                          : 'Periodo concluido',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.isDark
+                            ? const Color(0xFFFBBF24)
+                            : const Color(0xFFD97706),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => context.push(
+                        '/course-closure?onlyExpired=true',
+                      ),
+                      icon: const Icon(Icons.tune_rounded, size: 14),
+                      label: const Text('Resolver curso'),
+                    ),
+                  ],
+                ),
+              ] else if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
