@@ -7,6 +7,9 @@ import '../../../core/theme/app_color_theme.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
 import '../../subjects/domain/subject_model.dart';
@@ -45,12 +48,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     );
     final daysElapsedInWeek =
         (TimeUtils.calendarDaysBetween(thisWeekStart, today) + 1).clamp(1, 7);
+    final todayIndexInWeek =
+        TimeUtils.calendarDaysBetween(thisWeekStart, today).clamp(0, 6);
 
     final currentMonthStart = DateTime(now.year, now.month, 1);
     final nextMonthStart = DateTime(now.year, now.month + 1, 1);
     final previousMonthStart = DateTime(now.year, now.month - 1, 1);
 
-    // Filtrar sesiones según periodo
     final filteredSessions = sessions.where((s) {
       final completed = s.completedAt.toLocal();
       if (_selectedPeriod == 0) {
@@ -60,13 +64,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         return !completed.isBefore(currentMonthStart) &&
             completed.isBefore(nextMonthStart);
       }
-      return true; // Global
+      return true;
     }).toList();
 
-    final totalSeconds = filteredSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    final totalSeconds =
+        filteredSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
     final totalCycles = filteredSessions.length;
 
-    // Comparación con el periodo anterior
     int previousPeriodSeconds = 0;
     if (_selectedPeriod == 0) {
       previousPeriodSeconds = sessions.where((s) {
@@ -86,6 +90,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     String timeSubText;
     IconData? timeSubIcon;
     Color timeSubColor;
+    final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
 
     if (_selectedPeriod == 0) {
       if (totalSeconds == 0 && previousPeriodSeconds == 0) {
@@ -93,19 +98,22 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         timeSubIcon = null;
         timeSubColor = colors.textSecondary;
       } else if (previousPeriodSeconds == 0) {
-        timeSubText = '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs sem. ant.';
+        timeSubText =
+            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs sem. ant.';
         timeSubIcon = Icons.trending_up_rounded;
-        timeSubColor = AppColors.teal;
+        timeSubColor = tealAdaptive;
       } else if (diffSeconds > 0) {
-        timeSubText = '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs sem. ant.';
+        timeSubText =
+            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs sem. ant.';
         timeSubIcon = Icons.trending_up_rounded;
-        timeSubColor = AppColors.teal;
+        timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
-        timeSubText = '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs sem. ant.';
+        timeSubText =
+            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs sem. ant.';
         timeSubIcon = Icons.trending_down_rounded;
-        timeSubColor = colors.isDark ? const Color(0xFFF87171) : AppColors.primary;
+        timeSubColor = AppColors.primaryAdaptive(colors.isDark);
       } else {
-        timeSubText = '= Igual que sem. anterior';
+        timeSubText = 'Igual que sem. anterior';
         timeSubIcon = Icons.trending_flat_rounded;
         timeSubColor = colors.textSecondary;
       }
@@ -115,19 +123,22 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         timeSubIcon = null;
         timeSubColor = colors.textSecondary;
       } else if (previousPeriodSeconds == 0) {
-        timeSubText = '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs mes ant.';
+        timeSubText =
+            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs mes ant.';
         timeSubIcon = Icons.trending_up_rounded;
-        timeSubColor = AppColors.teal;
+        timeSubColor = tealAdaptive;
       } else if (diffSeconds > 0) {
-        timeSubText = '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs mes ant.';
+        timeSubText =
+            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs mes ant.';
         timeSubIcon = Icons.trending_up_rounded;
-        timeSubColor = AppColors.teal;
+        timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
-        timeSubText = '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs mes ant.';
+        timeSubText =
+            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs mes ant.';
         timeSubIcon = Icons.trending_down_rounded;
-        timeSubColor = colors.isDark ? const Color(0xFFF87171) : AppColors.primary;
+        timeSubColor = AppColors.primaryAdaptive(colors.isDark);
       } else {
-        timeSubText = '= Igual que mes anterior';
+        timeSubText = 'Igual que mes anterior';
         timeSubIcon = Icons.trending_flat_rounded;
         timeSubColor = colors.textSecondary;
       }
@@ -137,7 +148,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       timeSubColor = colors.textSecondary;
     }
 
-    // Días transcurridos en el periodo para promedio diario exacto
     final int daysElapsedInPeriod = _selectedPeriod == 0
         ? daysElapsedInWeek
         : (_selectedPeriod == 1
@@ -152,9 +162,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         1)
                     .clamp(1, 99999)
                 : 1));
-    final dailyAvgSeconds = daysElapsedInPeriod > 0 ? (totalSeconds ~/ daysElapsedInPeriod) : 0;
+    final dailyAvgSeconds =
+        daysElapsedInPeriod > 0 ? (totalSeconds ~/ daysElapsedInPeriod) : 0;
 
-    // Subtítulo de ciclos según periodo
     final focusMins = settings.focusMinutes > 0 ? settings.focusMinutes : 25;
     String cyclesSubText;
     if (_selectedPeriod == 0) {
@@ -162,7 +172,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       cyclesSubText = 'Meta semanal: $weeklyGoalCycles ciclos';
     } else if (_selectedPeriod == 1) {
       final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
-      final monthlyGoalCycles = (settings.dailyGoalHours * daysInMonth * 60) ~/ focusMins;
+      final monthlyGoalCycles =
+          (settings.dailyGoalHours * daysInMonth * 60) ~/ focusMins;
       cyclesSubText = 'Meta mensual: $monthlyGoalCycles ciclos';
     } else {
       cyclesSubText = totalCycles > 0
@@ -170,8 +181,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           : 'Sin ciclos completados';
     }
 
-    // Cálculo dinámico de 7 días de la semana en curso para el gráfico de barras
     final dailyHours = List<double>.filled(7, 0.0);
+    final dailySecsList = List<int>.filled(7, 0);
     int weeklyCompletedDaysCount = 0;
     final dailyGoal = settings.dailyGoalHours.toDouble();
     final dailyGoalSeconds = settings.dailyGoalHours * 3600;
@@ -191,18 +202,23 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         final local = s.completedAt.toLocal();
         return !local.isBefore(targetDay) && local.isBefore(nextDay);
       });
-      final daySecs = daySessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+      final daySecs =
+          daySessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+      dailySecsList[i] = daySecs;
       final hours = daySecs / 3600.0;
-      dailyHours[i] = double.parse(hours.toStringAsFixed(1));
+      dailyHours[i] = double.parse(hours.toStringAsFixed(2));
       if (daySecs >= dailyGoalSeconds && dailyGoalSeconds > 0) {
         weeklyCompletedDaysCount++;
       }
     }
 
-    final maxDailyHour = dailyHours.fold<double>(0.0, (max, h) => h > max ? h : max);
-    final chartMaxY = (maxDailyHour > dailyGoal ? maxDailyHour + 1.0 : (dailyGoal > 0 ? dailyGoal + 1.5 : 4.0)).clamp(4.0, 24.0);
+    final maxDailyHour =
+        dailyHours.fold<double>(0.0, (max, h) => h > max ? h : max);
+    final chartMaxY = (maxDailyHour > dailyGoal
+            ? maxDailyHour + 1.0
+            : (dailyGoal > 0 ? dailyGoal + 1.5 : 4.0))
+        .clamp(4.0, 24.0);
 
-    // Cálculo exacto de días cumplidos y eficiencia dentro del periodo seleccionado
     final Map<(int, int, int), int> secondsByDayInPeriod = {};
     for (final s in filteredSessions) {
       final local = s.completedAt.toLocal();
@@ -221,7 +237,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             .round()
         : 0;
 
-    // Cálculo dinámico de Zona de Oro (Productividad por franja horaria)
     int morningSecs = 0;
     int afternoonSecs = 0;
     int eveningSecs = 0;
@@ -237,7 +252,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     }
 
     String goldenZoneLabel = 'Mañana';
-    String goldenZoneHours = '09:00 – 12:00';
+    String goldenZoneHours = '08:00 – 12:00';
     int goldenZonePercent = 0;
     if (totalSeconds > 0) {
       if (afternoonSecs >= morningSecs && afternoonSecs >= eveningSecs) {
@@ -255,26 +270,30 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       }
     }
 
-    // Calcular distribución por asignaturas
     final Map<String, int> subjectSecondsMap = {};
     for (final s in filteredSessions) {
       final key = s.subjectId ?? 'unassigned';
-      subjectSecondsMap[key] = (subjectSecondsMap[key] ?? 0) + s.durationSeconds;
+      subjectSecondsMap[key] =
+          (subjectSecondsMap[key] ?? 0) + s.durationSeconds;
     }
 
     final List<Map<String, dynamic>> subjectDistribution = [];
     subjectSecondsMap.forEach((subId, sec) {
       if (subId == 'unassigned') {
         subjectDistribution.add({
-          'name': 'Sin asignatura asignada',
-          'color': const Color(0xFF8D6E63),
+          'name': 'Sesiones libres (sin asignatura)',
+          'color': colors.textSecondary,
           'seconds': sec,
           'percent': totalSeconds > 0 ? ((sec / totalSeconds) * 100).round() : 0,
         });
       } else {
         final sub = subjects.firstWhere(
           (s) => s.id == subId,
-          orElse: () => SubjectModel(id: '', name: 'Desconocida', colorValue: 0xFF9E9E9E),
+          orElse: () => SubjectModel(
+            id: '',
+            name: 'Asignatura eliminada',
+            colorValue: 0xFF9E9E9E,
+          ),
         );
         subjectDistribution.add({
           'name': sub.name,
@@ -285,501 +304,514 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       }
     });
 
-    subjectDistribution.sort((a, b) => (b['seconds'] as int).compareTo(a['seconds'] as int));
+    subjectDistribution
+        .sort((a, b) => (b['seconds'] as int).compareTo(a['seconds'] as int));
+
+    final dayShortNames = settings.weekStartDay.toLowerCase() == 'domingo'
+        ? const ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+        : const ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    final dayLetters = settings.weekStartDay.toLowerCase() == 'domingo'
+        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
+        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppHeader(subtitle: 'Estadísticas'),
-
-              // Segmented Control: [ Esta Semana ] [ Este Mes ] [ Global ]
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildPeriodButton('Esta Semana', 0),
-                      _buildPeriodButton('Este Mes', 1),
-                      _buildPeriodButton('Global', 2),
+          child: ResponsiveContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppHeader(subtitle: 'Rendimiento y constancia'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  child: AppSegmentedControl<int>(
+                    selected: _selectedPeriod,
+                    onChanged: (val) => setState(() => _selectedPeriod = val),
+                    segments: const [
+                      AppSegment(value: 0, label: 'Esta semana'),
+                      AppSegment(value: 1, label: 'Este mes'),
+                      AppSegment(value: 2, label: 'Global'),
                     ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 16),
-
-              // 2x2 Grid de Métricas
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        StatCard(
-                          isExpanded: true,
-                          title: 'TIEMPO TOTAL',
-                          value: TimeUtils.formatDurationHoursMinutes(totalSeconds),
-                          subtitle: timeSubText,
-                          icon: Icons.access_time_rounded,
-                          iconColor: AppColors.primary,
-                          subtitleIcon: timeSubIcon,
-                          subtitleColor: timeSubColor,
-                        ),
-                        const SizedBox(width: 12),
-                        StatCard(
-                          isExpanded: true,
-                          title: 'CICLOS COMPLETOS',
-                          value: '$totalCycles',
-                          subtitle: cyclesSubText,
-                          icon: Icons.check_circle_outline_rounded,
-                          iconColor: AppColors.teal,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        StatCard(
-                          isExpanded: true,
-                          title: 'PROMEDIO DIARIO',
-                          value: TimeUtils.formatDurationHoursMinutes(dailyAvgSeconds),
-                          subtitle: 'Meta: ${settings.dailyGoalHours}h 00m diaria',
-                          icon: Icons.nightlight_round,
-                          iconColor: const Color(0xFF4F46E5),
-                        ),
-                        const SizedBox(width: 12),
-                        StatCard(
-                          isExpanded: true,
-                          title: 'EFICIENCIA',
-                          value: '$efficiencyPercent%',
-                          subtitle: totalCycles > 0
-                              ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
-                              : 'Sin sesiones aún',
-                          icon: Icons.bolt_rounded,
-                          iconColor: const Color(0xFF9333EA),
-                          subtitleColor: efficiencyPercent > 0 ? AppColors.teal : colors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Ritmo de los Últimos 7 Días
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: colors.border),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Ritmo de los Últimos 7 Días',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Meta diaria fijada en ${settings.dailyGoalHours} horas',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                          AppChip(
-                            label: 'Cumplido $weeklyCompletedDaysCount/7',
-                            variant: AppChipVariant.teal,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            borderRadius: BorderRadius.circular(10),
-                            textStyle: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                          StatCard(
+                            isExpanded: true,
+                            title: 'TIEMPO TOTAL',
+                            value: TimeUtils.formatDurationHoursMinutes(
+                              totalSeconds,
                             ),
+                            subtitle: timeSubText,
+                            icon: Icons.access_time_rounded,
+                            iconColor: AppColors.primary,
+                            subtitleIcon: timeSubIcon,
+                            subtitleColor: timeSubColor,
+                          ),
+                          const SizedBox(width: 12),
+                          StatCard(
+                            isExpanded: true,
+                            title: 'CICLOS COMPLETOS',
+                            value: '$totalCycles',
+                            subtitle: cyclesSubText,
+                            icon: Icons.check_circle_outline_rounded,
+                            iconColor: AppColors.teal,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
-
-                      // Gráfico de Barras de 7 Días Dinámico
-                      SizedBox(
-                        height: 180,
-                        child: BarChart(
-                          BarChartData(
-                            alignment: BarChartAlignment.spaceAround,
-                            maxY: chartMaxY,
-                            barTouchData: BarTouchData(enabled: true),
-                            titlesData: FlTitlesData(
-                              show: true,
-                              bottomTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                                  showTitles: true,
-                                  getTitlesWidget: (value, meta) {
-                                    final days = settings.weekStartDay.toLowerCase() == 'domingo'
-                                        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
-                                        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-                                    final index = value.toInt();
-                                    if (index >= 0 && index < days.length) {
-                                      return Padding(
-                                        padding: const EdgeInsets.only(top: 8),
-                                        child: Text(
-                                          days[index],
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: colors.textPrimary,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                    return const SizedBox.shrink();
-                                  },
-                                ),
-                              ),
-                              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                            ),
-                            gridData: FlGridData(
-                              show: true,
-                              drawVerticalLine: false,
-                              horizontalInterval: dailyGoal > 0 ? dailyGoal : 3,
-                              getDrawingHorizontalLine: (value) {
-                                if (dailyGoal > 0 && (value - dailyGoal).abs() < 0.05) {
-                                  return FlLine(
-                                    color: colors.border,
-                                    strokeWidth: 1.5,
-                                    dashArray: [5, 5],
-                                  );
-                                }
-                                return const FlLine(color: Colors.transparent);
-                              },
-                            ),
-                            borderData: FlBorderData(show: false),
-                            barGroups: List.generate(7, (i) {
-                              final hours = dailyHours[i];
-                              final isMet = dailyGoal > 0 && hours >= dailyGoal;
-                              return _makeBarGroup(i, hours, isMet);
-                            }),
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          'META ${settings.dailyGoalHours}H',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: colors.textSecondary,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Distribución por Asignatura
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                      const SizedBox(height: 12),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Distribución por\nAsignatura',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: colors.textPrimary,
-                                  height: 1.2,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Inversión total de tiempo académico',
-                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                              ),
-                            ],
-                          ),
-                          if (totalSeconds > 0)
-                            TextButton.icon(
-                              onPressed: () {
-                                context.go('/studies');
-                              },
-                              icon: const Text('Ver todas', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                              label: const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.primary),
+                          StatCard(
+                            isExpanded: true,
+                            title: 'PROMEDIO DIARIO',
+                            value: TimeUtils.formatDurationHoursMinutes(
+                              dailyAvgSeconds,
                             ),
+                            subtitle: 'Meta diaria: ${settings.dailyGoalHours}h',
+                            icon: Icons.speed_rounded,
+                            iconColor: AppColors.indigo,
+                          ),
+                          const SizedBox(width: 12),
+                          StatCard(
+                            isExpanded: true,
+                            title: 'EFICIENCIA',
+                            value: '$efficiencyPercent%',
+                            subtitle: totalCycles > 0
+                                ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
+                                : 'Sin sesiones aún',
+                            icon: Icons.bolt_rounded,
+                            iconColor: AppColors.purple,
+                            subtitleColor: efficiencyPercent > 0
+                                ? tealAdaptive
+                                : colors.textSecondary,
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-
-                      if (totalSeconds == 0 || subjectDistribution.isEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                          alignment: Alignment.center,
-                          child: Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: colors.surfaceVariant,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(Icons.pie_chart_outline_rounded, size: 28, color: colors.textSecondary),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'Sin tiempo de estudio registrado',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Completa sesiones de pomodoro para ver cómo distribuyes tu tiempo entre asignaturas.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        ...subjectDistribution.take(5).map((item) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: item['color'] as Color,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      item['name'] as String,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    TimeUtils.formatDurationHoursMinutes(item['seconds'] as int),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: colors.surfaceVariant,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      '${item['percent']}%',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: (item['percent'] as int) / 100,
-                                  backgroundColor: colors.surfaceVariant,
-                                  valueColor: AlwaysStoppedAnimation<Color>(item['color'] as Color),
-                                  minHeight: 6,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
                     ],
                   ),
                 ),
-              ),
 
-              if (totalSeconds > 0) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                // Tarjeta Zona de Oro
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: colors.isDark ? const Color(0xFF132F23) : const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: colors.isDark ? const Color(0xFF166534) : const Color(0xFFDCFCE7),
-                      ),
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: colors.border),
                     ),
-                    child: Row(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF22C55E),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.wb_sunny_rounded, color: Colors.white, size: 22),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Zona de Oro',
+                                    'Ritmo de esta semana',
                                     style: TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w800,
                                       color: colors.textPrimary,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  AppChip(
-                                    label: goldenZoneLabel,
-                                    variant: AppChipVariant.success,
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    borderRadius: BorderRadius.circular(8),
-                                    textStyle: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Meta diaria fijada en ${settings.dailyGoalHours}h',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.textSecondary,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 4),
-                              RichText(
-                                text: TextSpan(
-                                  text: 'Mayor productividad: ',
-                                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                                  children: [
-                                    TextSpan(
-                                      text: '$goldenZoneHours\n',
-                                      style: TextStyle(fontWeight: FontWeight.bold, color: colors.textPrimary),
-                                    ),
-                                    TextSpan(
-                                      text:
-                                          'Durante esta franja registraste el $goldenZonePercent% de tu tiempo de concentración en este periodo.',
-                                      style: TextStyle(fontSize: 12, color: colors.textSecondary, height: 1.3),
-                                    ),
-                                  ],
+                            ),
+                            AppChip(
+                              label: 'Meta $weeklyCompletedDaysCount/7',
+                              variant: AppChipVariant.teal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          height: 176,
+                          child: BarChart(
+                            BarChartData(
+                              alignment: BarChartAlignment.spaceAround,
+                              maxY: chartMaxY,
+                              barTouchData: BarTouchData(
+                                enabled: true,
+                                touchTooltipData: BarTouchTooltipData(
+                                  getTooltipColor: (_) => colors.isDark
+                                      ? const Color(0xFF334155)
+                                      : const Color(0xFF1E2638),
+                                  tooltipRoundedRadius: 10,
+                                  tooltipPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  getTooltipItem:
+                                      (group, groupIndex, rod, rodIndex) {
+                                    final idx = group.x.clamp(0, 6);
+                                    final dur =
+                                        TimeUtils.formatDurationHoursMinutes(
+                                      dailySecsList[idx],
+                                    );
+                                    return BarTooltipItem(
+                                      '${dayShortNames[idx]} · $dur',
+                                      const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
-                            ],
+                              titlesData: FlTitlesData(
+                                show: true,
+                                bottomTitles: AxisTitles(
+                                  sideTitles: SideTitles(
+                                    showTitles: true,
+                                    reservedSize: 28,
+                                    getTitlesWidget: (value, meta) {
+                                      final index = value.toInt();
+                                      if (index >= 0 &&
+                                          index < dayLetters.length) {
+                                        final isToday =
+                                            index == todayIndexInWeek;
+                                        return Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 8),
+                                          child: Text(
+                                            dayLetters[index],
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: isToday
+                                                  ? FontWeight.w900
+                                                  : FontWeight.w600,
+                                              color: isToday
+                                                  ? AppColors.primaryAdaptive(
+                                                      colors.isDark)
+                                                  : colors.textSecondary,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      return const SizedBox.shrink();
+                                    },
+                                  ),
+                                ),
+                                leftTitles: const AxisTitles(
+                                  sideTitles: SideTitles(showTitles: false),
+                                ),
+                                topTitles: const AxisTitles(
+                                  sideTitles: SideTitles(showTitles: false),
+                                ),
+                                rightTitles: const AxisTitles(
+                                  sideTitles: SideTitles(showTitles: false),
+                                ),
+                              ),
+                              gridData: FlGridData(
+                                show: true,
+                                drawVerticalLine: false,
+                                horizontalInterval:
+                                    dailyGoal > 0 ? dailyGoal : 3,
+                                getDrawingHorizontalLine: (value) {
+                                  if (dailyGoal > 0 &&
+                                      (value - dailyGoal).abs() < 0.05) {
+                                    return FlLine(
+                                      color: colors.border,
+                                      strokeWidth: 1.5,
+                                      dashArray: [5, 5],
+                                    );
+                                  }
+                                  return const FlLine(
+                                    color: Colors.transparent,
+                                  );
+                                },
+                              ),
+                              borderData: FlBorderData(show: false),
+                              barGroups: List.generate(7, (i) {
+                                final hours = dailyHours[i];
+                                final isMet =
+                                    dailyGoal > 0 && hours >= dailyGoal;
+                                return _makeBarGroup(
+                                  i,
+                                  hours,
+                                  isMet,
+                                  chartMaxY,
+                                );
+                              }),
+                            ),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            'LÍNEA DE META: ${settings.dailyGoalHours}H',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textSecondary,
+                              letterSpacing: 0.4,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
-  Widget _buildPeriodButton(String label, int index) {
-    final isSelected = _selectedPeriod == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedPeriod = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? colors.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                const SizedBox(height: 20),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: colors.border),
                     ),
-                  ]
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-              color: isSelected ? colors.textPrimary : colors.textSecondary,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Distribución por asignatura',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Tiempo acumulado por materia en el periodo',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (totalSeconds > 0)
+                              TextButton.icon(
+                                onPressed: () => context.go('/studies'),
+                                icon: const Text('Estudios'),
+                                label: const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 14,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        if (totalSeconds == 0 || subjectDistribution.isEmpty)
+                          AppEmptyState(
+                            compact: true,
+                            icon: Icons.pie_chart_outline_rounded,
+                            iconColor: AppColors.indigo,
+                            title: 'Sin tiempo registrado',
+                            description:
+                                'Completa sesiones de estudio para visualizar tu distribución por asignatura.',
+                            actionLabel: 'Iniciar sesión',
+                            actionIcon: Icons.play_arrow_rounded,
+                            onAction: () => context.push('/session'),
+                          )
+                        else
+                          ...subjectDistribution.take(6).map((item) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          color: item['color'] as Color,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          item['name'] as String,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        TimeUtils.formatDurationHoursMinutes(
+                                          item['seconds'] as int,
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          color: colors.textPrimary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.surfaceVariant,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          '${item['percent']}%',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: colors.textSecondary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: (item['percent'] as int) / 100,
+                                      backgroundColor: colors.surfaceVariant,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        item['color'] as Color,
+                                      ),
+                                      minHeight: 6,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                      ],
+                    ),
+                  ),
+                ),
+
+                if (totalSeconds > 0) ...[
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: colors.isDark
+                            ? AppColors.teal.withValues(alpha: 0.14)
+                            : AppColors.tealLight,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: colors.isDark
+                              ? AppColors.teal.withValues(alpha: 0.35)
+                              : AppColors.teal.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: const BoxDecoration(
+                              color: AppColors.teal,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.wb_sunny_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Franja más productiva',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    AppChip(
+                                      label: goldenZoneLabel,
+                                      variant: AppChipVariant.teal,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '$goldenZoneHours · Concentraste el $goldenZonePercent% de tu tiempo de estudio en este horario.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textSecondary,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -787,9 +819,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     );
   }
 
-
-
-  BarChartGroupData _makeBarGroup(int x, double y, bool isHighlighted) {
+  BarChartGroupData _makeBarGroup(
+    int x,
+    double y,
+    bool isHighlighted,
+    double maxY,
+  ) {
     return BarChartGroupData(
       x: x,
       barRods: [
@@ -798,10 +833,15 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           color: isHighlighted
               ? AppColors.primary
               : (colors.isDark
-                  ? AppColors.primary.withValues(alpha: 0.35)
-                  : const Color(0xFFFBCFE8)),
-          width: 22,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                  ? AppColors.indigoOnDark.withValues(alpha: 0.85)
+                  : AppColors.indigo.withValues(alpha: 0.7)),
+          width: 20,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+          backDrawRodData: BackgroundBarChartRodData(
+            show: true,
+            toY: maxY,
+            color: colors.surfaceVariant.withValues(alpha: 0.55),
+          ),
         ),
       ],
     );

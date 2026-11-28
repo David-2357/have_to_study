@@ -6,6 +6,9 @@ import '../../../core/theme/app_color_theme.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/responsive_content.dart';
 import '../../../core/providers.dart';
 import '../domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
@@ -22,21 +25,42 @@ class StudiesScreen extends ConsumerStatefulWidget {
 class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   AppColorTheme get colors => context.colors;
   int get _selectedTab => ref.watch(studiesActiveTabProvider);
+  final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  int _subjectFilter = 0; // 0: Todas, 1: Con entregas, 2: Archivadas
+  int _subjectFilter = 0; // 0: Activas, 1: Con entregas, 2: Archivadas, 3: Próximas
   int _eventFilter = 0; // 0: Todos, 1: Exámenes, 2: Entregas, 3: Deberes
   bool _isInactiveExpanded = false;
   bool _isCompletedExpanded = false;
 
-  // Map para saber qué tarjetas de pendientes están expandidas
   final Set<String> _expandedEvents = {};
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _searchQuery = '';
+      if (_selectedTab == 0) {
+        _subjectFilter = 0;
+      } else {
+        _eventFilter = 0;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
+    final sessions = ref.watch(focusSessionsProvider);
+    final settings = ref.watch(settingsProvider);
 
+    final activeCount = subjects.where((s) => s.isActive).length;
     final pendingEvents = events.where((e) => !e.isCompleted).toList();
 
     return Scaffold(
@@ -44,248 +68,150 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppHeader(
-                subtitle: _selectedTab == 0 ? 'Asignaturas' : 'Actividades',
-              ),
-
-              // Cabecera con Título y Botón "+ Nueva"
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _selectedTab == 0 ? 'Asignaturas' : 'Actividades',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            color: colors.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _selectedTab == 0
-                              ? '${subjects.where((s) => s.isActive).length} materias activas'
-                              : '${pendingEvents.length} actividades pendientes',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        if (_selectedTab == 0) {
-                          context.push('/create-subject');
-                        } else {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            useSafeArea: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) => const CreateEventSheet(),
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(_selectedTab == 0 ? 'Nueva' : 'Nueva'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+          child: ResponsiveContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppHeader(
+                  subtitle: _selectedTab == 0
+                      ? '$activeCount ${activeCount == 1 ? 'materia activa' : 'materias activas'}'
+                      : '${pendingEvents.length} ${pendingEvents.length == 1 ? 'actividad pendiente' : 'actividades pendientes'}',
                 ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Toggle Segmentado Superior [ Asignaturas ] [ Pendientes (3) ]
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
                   child: Row(
                     children: [
                       Expanded(
-                        child: GestureDetector(
-                          onTap: () => ref.read(studiesActiveTabProvider.notifier).state = 0,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _selectedTab == 0 ? colors.surface : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: _selectedTab == 0
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.05),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
+                        child: AppSegmentedControl<int>(
+                          selected: _selectedTab,
+                          onChanged: (tab) => ref
+                              .read(studiesActiveTabProvider.notifier)
+                              .state = tab,
+                          segments: [
+                            AppSegment(
+                              value: 0,
+                              label: 'Asignaturas',
+                              icon: Icons.menu_book_rounded,
+                              badge: '$activeCount',
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.menu_book_rounded,
-                                  size: 16,
-                                  color: _selectedTab == 0 ? colors.textPrimary : colors.textSecondary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Asignaturas',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _selectedTab == 0 ? FontWeight.bold : FontWeight.w600,
-                                    color: _selectedTab == 0 ? colors.textPrimary : colors.textSecondary,
-                                  ),
-                                ),
-                              ],
+                            AppSegment(
+                              value: 1,
+                              label: 'Actividades',
+                              icon: Icons.assignment_outlined,
+                              badge: '${pendingEvents.length}',
                             ),
-                          ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => ref.read(studiesActiveTabProvider.notifier).state = 1,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _selectedTab == 1 ? colors.surface : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: _selectedTab == 1
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.05),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.assignment_outlined,
-                                  size: 16,
-                                  color: _selectedTab == 1 ? colors.textPrimary : colors.textSecondary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Actividades',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _selectedTab == 1 ? FontWeight.bold : FontWeight.w600,
-                                    color: _selectedTab == 1 ? colors.textPrimary : colors.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                AppChip(
-                                  label: '${pendingEvents.length}',
-                                  variant: _selectedTab == 1 ? AppChipVariant.primary : AppChipVariant.neutral,
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  borderRadius: BorderRadius.circular(10),
-                                  textStyle: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                      const SizedBox(width: 10),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          if (_selectedTab == 0) {
+                            context.push('/create-subject');
+                          } else {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (context) => const CreateEventSheet(),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Nueva'),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(88, 48),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 16),
-
-              // Buscador
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: TextField(
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: InputDecoration(
-                    hintText: _selectedTab == 0
-                        ? 'Buscar por nombre o código...'
-                        : 'Buscar examen, proyecto o deberes...',
-                    prefixIcon: Icon(Icons.search_rounded, color: colors.textMuted, size: 20),
-                    fillColor: colors.surface,
-                    filled: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: colors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: colors.border),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                    decoration: InputDecoration(
+                      hintText: _selectedTab == 0
+                          ? 'Buscar por nombre o código...'
+                          : 'Buscar examen, proyecto o deberes...',
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: colors.textMuted,
+                        size: 20,
+                      ),
+                      suffixIcon: _searchQuery.isNotEmpty
+                          ? IconButton(
+                              tooltip: 'Limpiar búsqueda',
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: colors.textSecondary,
+                                size: 18,
+                              ),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            )
+                          : null,
+                      fillColor: colors.surface,
                     ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
-              // Chips de Filtro Horizontal
-              if (_selectedTab == 0)
-                _buildSubjectFilterChips(subjects, events)
-              else
-                _buildEventFilterChips(events),
+                if (_selectedTab == 0)
+                  _buildSubjectFilterChips(subjects, events)
+                else
+                  _buildEventFilterChips(events),
 
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              // Contenido según Tab seleccionado
-              if (_selectedTab == 0)
-                _buildSubjectsList(context, subjects, events)
-              else
-                _buildEventsList(context, events, subjects),
-            ],
+                if (_selectedTab == 0)
+                  _buildSubjectsList(
+                    context,
+                    subjects,
+                    events,
+                    sessions,
+                    settings.weekStartDay,
+                  )
+                else
+                  _buildEventsList(context, events, subjects),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSubjectFilterChips(List<SubjectModel> subjects, List<AcademicEventModel> events) {
+  Widget _buildSubjectFilterChips(
+    List<SubjectModel> subjects,
+    List<AcademicEventModel> events,
+  ) {
     final active = subjects.where((s) => s.isActive).toList();
-    final upcoming = subjects.where((s) => s.isUpcoming && !s.isArchived && !s.isPassed).toList();
-    final withEvents = active.where((s) => events.any((e) => e.subjectId == s.id && !e.isCompleted)).length;
+    final upcoming = subjects
+        .where((s) => s.isUpcoming && !s.isArchived && !s.isPassed)
+        .toList();
+    final withEvents = active
+        .where(
+          (s) => events.any((e) => e.subjectId == s.id && !e.isCompleted),
+        )
+        .length;
     final archived = subjects.where((s) => s.isArchived).length;
 
     final chips = [
       {'label': 'Activas (${active.length})', 'index': 0},
       {'label': 'Con entregas ($withEvents)', 'index': 1},
-      if (upcoming.isNotEmpty) {'label': 'Pendientes de empezar (${upcoming.length})', 'index': 3},
+      if (upcoming.isNotEmpty)
+        {'label': 'Pendientes de empezar (${upcoming.length})', 'index': 3},
       {'label': 'Archivadas ($archived)', 'index': 2},
     ];
 
@@ -305,14 +231,17 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               backgroundColor: colors.surface,
               labelStyle: TextStyle(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? Colors.white : colors.textPrimary,
               ),
               side: BorderSide(
                 color: isSelected ? AppColors.primary : colors.border,
               ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              onSelected: (_) => setState(() => _subjectFilter = chip['index'] as int),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              onSelected: (_) =>
+                  setState(() => _subjectFilter = chip['index'] as int),
             ),
           );
         }).toList(),
@@ -323,8 +252,10 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   Widget _buildEventFilterChips(List<AcademicEventModel> events) {
     final pending = events.where((e) => !e.isCompleted).toList();
     final exams = pending.where((e) => e.type == EventType.exam).length;
-    final assignments = pending.where((e) => e.type == EventType.assignment).length;
-    final activities = pending.where((e) => e.type == EventType.academicActivity).length;
+    final assignments =
+        pending.where((e) => e.type == EventType.assignment).length;
+    final activities =
+        pending.where((e) => e.type == EventType.academicActivity).length;
 
     final chips = [
       {'label': 'Todos (${pending.length})', 'index': 0},
@@ -349,14 +280,17 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               backgroundColor: colors.surface,
               labelStyle: TextStyle(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? Colors.white : colors.textPrimary,
               ),
               side: BorderSide(
                 color: isSelected ? AppColors.primary : colors.border,
               ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              onSelected: (_) => setState(() => _eventFilter = chip['index'] as int),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              onSelected: (_) =>
+                  setState(() => _eventFilter = chip['index'] as int),
             ),
           );
         }).toList(),
@@ -368,16 +302,40 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     BuildContext context,
     List<SubjectModel> subjects,
     List<AcademicEventModel> events,
+    List<dynamic> sessions,
+    String weekStartDay,
   ) {
+    if (subjects.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: AppEmptyState(
+          icon: Icons.school_rounded,
+          iconColor: AppColors.primary,
+          title: 'Aún no tienes asignaturas',
+          description:
+              'Añade tus materias del periodo para organizar tus entregas y medir tu constancia semanal.',
+          actionLabel: 'Crear primera asignatura',
+          primaryAction: true,
+          onAction: () => context.push('/create-subject'),
+        ),
+      );
+    }
+
     final activeList = subjects.where((s) => s.isActive).toList();
-    final upcomingList = subjects.where((s) => s.isUpcoming && !s.isArchived && !s.isPassed).toList();
+    final upcomingList = subjects
+        .where((s) => s.isUpcoming && !s.isArchived && !s.isPassed)
+        .toList();
 
     List<SubjectModel> filteredActive = activeList;
     List<SubjectModel> filteredUpcoming = upcomingList;
     List<SubjectModel> singleFiltered = [];
 
     if (_subjectFilter == 1) {
-      singleFiltered = activeList.where((s) => events.any((e) => e.subjectId == s.id && !e.isCompleted)).toList();
+      singleFiltered = activeList
+          .where(
+            (s) => events.any((e) => e.subjectId == s.id && !e.isCompleted),
+          )
+          .toList();
     } else if (_subjectFilter == 2) {
       singleFiltered = subjects.where((s) => s.isArchived).toList();
     } else if (_subjectFilter == 3) {
@@ -386,118 +344,96 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
 
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
-      filteredActive = filteredActive.where((s) =>
-          s.name.toLowerCase().contains(query) || s.code.toLowerCase().contains(query)).toList();
-      filteredUpcoming = filteredUpcoming.where((s) =>
-          s.name.toLowerCase().contains(query) || s.code.toLowerCase().contains(query)).toList();
-      singleFiltered = singleFiltered.where((s) =>
-          s.name.toLowerCase().contains(query) || s.code.toLowerCase().contains(query)).toList();
+      filteredActive = filteredActive
+          .where(
+            (s) =>
+                s.name.toLowerCase().contains(query) ||
+                s.code.toLowerCase().contains(query),
+          )
+          .toList();
+      filteredUpcoming = filteredUpcoming
+          .where(
+            (s) =>
+                s.name.toLowerCase().contains(query) ||
+                s.code.toLowerCase().contains(query),
+          )
+          .toList();
+      singleFiltered = singleFiltered
+          .where(
+            (s) =>
+                s.name.toLowerCase().contains(query) ||
+                s.code.toLowerCase().contains(query),
+          )
+          .toList();
     }
 
     final hasContent = _subjectFilter == 0
         ? (filteredActive.isNotEmpty || filteredUpcoming.isNotEmpty)
         : singleFiltered.isNotEmpty;
 
-    if (subjects.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-        child: Container(
-          padding: const EdgeInsets.all(28),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: colors.border),
-          ),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.isDark
-                      ? AppColors.primary.withValues(alpha: 0.22)
-                      : AppColors.primaryLight,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.school_rounded, color: AppColors.primary, size: 36),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Aún no tienes asignaturas',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Crea tus asignaturas del ciclo para organizar tus actividades y sesiones de estudio.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: colors.textSecondary,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () => context.push('/create-subject'),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Crear mi primera asignatura'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (_subjectFilter != 0 && singleFiltered.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-        child: Center(
-          child: Text(
-            'No hay asignaturas en este filtro',
-            style: TextStyle(color: colors.textSecondary),
-          ),
-        ),
-      );
-    }
+    final startOfWeek =
+        TimeUtils.startOfWeek(DateTime.now(), weekStartDay: weekStartDay);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_subjectFilter == 0) ...[
+        if (_subjectFilter != 0 && singleFiltered.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: AppEmptyState(
+              compact: true,
+              icon: Icons.filter_list_off_rounded,
+              iconColor: AppColors.indigo,
+              title: 'Sin resultados para este filtro',
+              description: _searchQuery.isNotEmpty
+                  ? 'No encontramos asignaturas que coincidan con "$_searchQuery".'
+                  : 'No hay asignaturas en esta categoría ahora mismo.',
+              actionLabel: 'Mostrar todas las activas',
+              actionIcon: Icons.refresh_rounded,
+              onAction: _clearFilters,
+            ),
+          )
+        else if (_subjectFilter == 0) ...[
           if (!hasContent)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: Center(
-                child: Text(
-                  _searchQuery.isNotEmpty
-                      ? 'No se encontraron asignaturas activas'
-                      : 'No tienes asignaturas en curso activo ahora mismo',
-                  style: TextStyle(color: colors.textSecondary),
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: AppEmptyState(
+                compact: true,
+                icon: _searchQuery.isNotEmpty
+                    ? Icons.search_off_rounded
+                    : Icons.school_outlined,
+                iconColor: AppColors.primary,
+                title: _searchQuery.isNotEmpty
+                    ? 'Sin coincidencias'
+                    : 'Sin asignaturas en curso activo',
+                description: _searchQuery.isNotEmpty
+                    ? 'Prueba con otro término o limpia el buscador.'
+                    : 'Crea una nueva asignatura o reactiva alguna desde las secciones inferiores.',
+                actionLabel: _searchQuery.isNotEmpty
+                    ? 'Limpiar búsqueda'
+                    : 'Nueva asignatura',
+                actionIcon: _searchQuery.isNotEmpty
+                    ? Icons.close_rounded
+                    : Icons.add_rounded,
+                onAction: _searchQuery.isNotEmpty
+                    ? _clearFilters
+                    : () => context.push('/create-subject'),
               ),
             ),
-          // Lista de asignaturas en curso activo
           if (filteredActive.isNotEmpty)
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               itemCount: filteredActive.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, index) => _buildSubjectCard(context, filteredActive[index], events),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) => _buildSubjectCard(
+                context,
+                filteredActive[index],
+                events,
+                startOfWeek,
+              ),
             ),
-
-          // SECCIÓN DEDICADA: ASIGNATURAS PENDIENTES DE EMPEZAR
           if (filteredUpcoming.isNotEmpty) ...[
             _buildUpcomingSectionHeader(filteredUpcoming.length),
             ListView.separated(
@@ -505,26 +441,33 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               itemCount: filteredUpcoming.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
-              itemBuilder: (context, index) => _buildSubjectCard(context, filteredUpcoming[index], events),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) => _buildSubjectCard(
+                context,
+                filteredUpcoming[index],
+                events,
+                startOfWeek,
+              ),
             ),
           ],
         ] else ...[
-          // Filtros específicos (Con entregas, Pendientes de empezar, Archivadas)
-          if (_subjectFilter == 3) _buildUpcomingSectionHeader(singleFiltered.length),
+          if (_subjectFilter == 3)
+            _buildUpcomingSectionHeader(singleFiltered.length),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: singleFiltered.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 14),
-            itemBuilder: (context, index) => _buildSubjectCard(context, singleFiltered[index], events),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) => _buildSubjectCard(
+              context,
+              singleFiltered[index],
+              events,
+              startOfWeek,
+            ),
           ),
         ],
-
         const SizedBox(height: 20),
-
-        // Secciones Plegables Inferiores
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
@@ -533,23 +476,31 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 title: 'En pausa / Inactivas',
                 count: subjects.where((s) => s.isArchived).length,
                 icon: Icons.pause_circle_outline_rounded,
-                iconColor: const Color(0xFF4F46E5),
+                iconColor: AppColors.indigo,
                 isExpanded: _isInactiveExpanded,
-                onToggle: () => setState(() => _isInactiveExpanded = !_isInactiveExpanded),
+                onToggle: () =>
+                    setState(() => _isInactiveExpanded = !_isInactiveExpanded),
                 children: [
                   if (subjects.where((s) => s.isArchived).isEmpty)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'No hay asignaturas inactivas',
-                        style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                        'No hay asignaturas en pausa.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     )
                   else
                     ...subjects.where((s) => s.isArchived).map((subject) {
+                      final subColor = subject.displayColor(colors.isDark);
                       return Container(
                         margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: colors.surface,
                           borderRadius: BorderRadius.circular(12),
@@ -558,13 +509,19 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         child: Row(
                           children: [
                             Container(
-                              width: 32,
-                              height: 32,
+                              width: 34,
+                              height: 34,
                               decoration: BoxDecoration(
-                                color: subject.displayColor(colors.isDark).withValues(alpha: colors.isDark ? 0.25 : 0.15),
-                                borderRadius: BorderRadius.circular(8),
+                                color: subColor.withValues(
+                                  alpha: colors.isDark ? 0.22 : 0.14,
+                                ),
+                                borderRadius: BorderRadius.circular(9),
                               ),
-                              child: Icon(subject.iconData, color: subject.displayColor(colors.isDark), size: 16),
+                              child: Icon(
+                                subject.iconData,
+                                color: subColor,
+                                size: 17,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -580,15 +537,22 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                     ),
                                   ),
                                   Text(
-                                    subject.code.isNotEmpty ? subject.code : 'Archivada',
-                                    style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                    subject.code.isNotEmpty
+                                        ? subject.code
+                                        : 'Archivada',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: colors.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             TextButton.icon(
                               onPressed: () {
-                                ref.read(subjectsProvider.notifier).toggleArchive(subject.id);
+                                ref
+                                    .read(subjectsProvider.notifier)
+                                    .toggleArchive(subject.id);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('${subject.name} reactivada'),
@@ -596,8 +560,11 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                   ),
                                 );
                               },
-                              icon: const Icon(Icons.unarchive_rounded, size: 14),
-                              label: const Text('Reactivar', style: TextStyle(fontSize: 12)),
+                              icon: const Icon(
+                                Icons.unarchive_rounded,
+                                size: 15,
+                              ),
+                              label: const Text('Reactivar'),
                             ),
                           ],
                         ),
@@ -612,73 +579,105 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 icon: Icons.verified_outlined,
                 iconColor: AppColors.teal,
                 isExpanded: _isCompletedExpanded,
-                onToggle: () => setState(() => _isCompletedExpanded = !_isCompletedExpanded),
+                onToggle: () => setState(
+                    () => _isCompletedExpanded = !_isCompletedExpanded),
                 children: [
                   if (subjects.where((s) => s.isPassed).isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'No hay asignaturas marcadas como aprobadas al terminar el curso',
-                        style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                        'Aún no has marcado asignaturas como aprobadas.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     )
                   else
                     ...subjects.where((s) => s.isPassed).map((subject) {
-                      return InkWell(
-                        onTap: () => context.push('/subject-detail?id=${subject.id}'),
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: colors.surface,
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: colors.border),
+                            side: BorderSide(color: colors.border),
                           ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: AppColors.teal.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.check_circle_rounded, color: AppColors.teal, size: 16),
+                          child: InkWell(
+                            onTap: () =>
+                                context.push('/subject-detail?id=${subject.id}'),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      subject.name,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
-                                      ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.teal
+                                          .withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(9),
                                     ),
-                                    Text(
-                                      '${subject.completedPomodoros} pomodoros dedicados',
-                                      style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                    child: Icon(
+                                      Icons.check_circle_rounded,
+                                      color: colors.isDark
+                                          ? AppColors.tealOnDark
+                                          : AppColors.teal,
+                                      size: 17,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          subject.name,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                        Text(
+                                          '${subject.completedPomodoros} pomodoros acumulados',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      ref
+                                          .read(subjectsProvider.notifier)
+                                          .togglePassed(subject.id);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '${subject.name} reactivada en curso activo',
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.replay_rounded,
+                                      size: 15,
+                                    ),
+                                    label: const Text('Reactivar'),
+                                  ),
+                                ],
                               ),
-                              TextButton.icon(
-                                onPressed: () {
-                                  ref.read(subjectsProvider.notifier).togglePassed(subject.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('${subject.name} reactivada en curso activo.'),
-                                      duration: const Duration(seconds: 2),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.replay_rounded, size: 14),
-                                label: const Text('Reactivar', style: TextStyle(fontSize: 12)),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       );
@@ -695,76 +694,30 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   Widget _buildUpcomingSectionHeader(int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: colors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: colors.isDark
-                    ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
-                    : const Color(0xFFEEF2FF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.schedule_rounded,
-                size: 18,
-                color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-              ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.schedule_rounded,
+            size: 18,
+            color: colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Pendientes de empezar',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: colors.textPrimary,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'PENDIENTES DE EMPEZAR',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: colors.textPrimary,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '$count',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Asignaturas que se activarán al llegar su fecha de inicio',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          AppChip(
+            label: '$count',
+            variant: AppChipVariant.info,
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ],
       ),
     );
   }
@@ -773,210 +726,220 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     BuildContext context,
     SubjectModel subject,
     List<AcademicEventModel> events,
+    DateTime startOfWeek,
   ) {
     final subColor = subject.displayColor(colors.isDark);
-    final relatedEvents = events.where((e) => e.subjectId == subject.id && !e.isCompleted).toList();
-    final nextExam = relatedEvents.where((e) => e.type == EventType.exam).firstOrNull;
-    final pendingDeliveries = relatedEvents.where((e) => e.type != EventType.exam).length;
+    final relatedEvents = events
+        .where((e) => e.subjectId == subject.id && !e.isCompleted)
+        .toList();
+    final nextExam =
+        relatedEvents.where((e) => e.type == EventType.exam).firstOrNull;
+    final pendingDeliveries =
+        relatedEvents.where((e) => e.type != EventType.exam).length;
 
-    return InkWell(
-      onTap: () => context.push('/subject-detail?id=${subject.id}'),
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: colors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: subColor, width: 6),
+    final allSessions = ref.watch(focusSessionsProvider);
+    final weekSecs = allSessions
+        .where(
+          (s) =>
+              s.subjectId == subject.id &&
+              !s.completedAt.toLocal().isBefore(startOfWeek),
+        )
+        .fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    final weeklyTargetSecs = subject.weeklyGoalMinutes * 60;
+    final weekProgress = weeklyTargetSecs > 0
+        ? (weekSecs / weeklyTargetSecs).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/subject-detail?id=${subject.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: subColor.withValues(
+                        alpha: colors.isDark ? 0.22 : 0.14,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(subject.iconData, color: subColor, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          subject.name,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          subject.code.isNotEmpty
+                              ? '${subject.code} · ${subject.isAnnual ? 'Anual' : 'Semestral'}'
+                              : (subject.isAnnual ? 'Anual' : 'Semestral'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AppChip(
+                    label: subject.isUpcoming
+                        ? 'Próximo curso'
+                        : TimeUtils.formatDurationHoursMinutes(
+                            subject.totalStudySeconds,
+                          ),
+                    icon: subject.isUpcoming
+                        ? Icons.schedule_rounded
+                        : Icons.access_time_rounded,
+                    variant: AppChipVariant.info,
+                    iconSize: 12,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
+                const SizedBox(height: 12),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: subColor.withValues(alpha: colors.isDark ? 0.22 : 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(subject.iconData, color: subColor, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            subject.name,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          if (subject.code.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              subject.code,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
+                    Text(
+                      'Meta semanal: ${TimeUtils.formatDurationHoursMinutes(weekSecs)} / ${TimeUtils.formatDurationHoursMinutes(weeklyTargetSecs)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
-                            : const Color(0xFFEEF2FF),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            subject.isUpcoming ? Icons.schedule_rounded : Icons.access_time_rounded,
-                            size: 12,
-                            color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            subject.isUpcoming
-                                ? 'Próximo curso'
-                                : TimeUtils.formatDurationHoursMinutes(subject.totalStudySeconds),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-                            ),
-                          ),
-                        ],
+                    Text(
+                      '${(weekProgress * 100).round()}%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: weekProgress >= 1.0
+                            ? (colors.isDark
+                                ? AppColors.successOnDark
+                                : AppColors.success)
+                            : subColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(
-                      subject.isUpcoming ? Icons.calendar_today_rounded : Icons.history_rounded,
-                      size: 14,
-                      color: colors.textMuted,
+                const SizedBox(height: 5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: weekProgress,
+                    minHeight: 5,
+                    backgroundColor: colors.surfaceVariant,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      weekProgress >= 1.0 ? AppColors.success : subColor,
                     ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        subject.isUpcoming
-                            ? 'Periodo: ${TimeUtils.formatEventDate(subject.startDate!)}${subject.endDate != null ? ' – ${TimeUtils.formatEventDate(subject.endDate!)}' : ''}'
-                            : (subject.lastStudiedAt != null
-                                ? 'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}'
-                                : 'Sin sesiones aún'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    if (subject.isUpcoming) ...[
-                      AppChip(
-                        label: 'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
-                        icon: Icons.play_circle_outline_rounded,
-                        variant: AppChipVariant.info,
-                        iconSize: 13,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        borderRadius: BorderRadius.circular(8),
-                        textStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      AppChip(
-                        label: subject.isAnnual ? 'Anual' : 'Semestral',
-                        variant: AppChipVariant.neutral,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        borderRadius: BorderRadius.circular(8),
-                        textStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ] else ...[
-                      if (pendingDeliveries > 0)
-                        AppChip(
-                          label: '$pendingDeliveries actividades pendientes',
-                          icon: Icons.assignment_outlined,
-                          variant: AppChipVariant.warning,
-                          iconSize: 13,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.circular(8),
-                          textStyle: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      if (nextExam != null)
-                        AppChip(
-                          label: 'Examen: ${TimeUtils.formatEventDate(nextExam.dueAt)}',
-                          icon: Icons.calendar_today_rounded,
-                          variant: AppChipVariant.info,
-                          iconSize: 13,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.circular(8),
-                          textStyle: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      if (pendingDeliveries == 0 && nextExam == null)
-                        AppChip(
-                          label: 'Todo al día',
-                          icon: Icons.check_circle_outline_rounded,
-                          variant: AppChipVariant.success,
-                          iconSize: 13,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.circular(8),
-                          textStyle: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                    ],
-                  ],
+                  ),
                 ),
               ],
-            ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (subject.isUpcoming)
+                    AppChip(
+                      label:
+                          'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
+                      icon: Icons.play_circle_outline_rounded,
+                      variant: AppChipVariant.info,
+                      iconSize: 13,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    )
+                  else ...[
+                    if (pendingDeliveries > 0)
+                      AppChip(
+                        label: '$pendingDeliveries pendientes',
+                        icon: Icons.assignment_outlined,
+                        variant: AppChipVariant.warning,
+                        iconSize: 13,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    if (nextExam != null)
+                      AppChip(
+                        label:
+                            'Examen: ${TimeUtils.formatEventDate(nextExam.dueAt)}',
+                        icon: Icons.calendar_today_rounded,
+                        variant: AppChipVariant.error,
+                        iconSize: 12,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    if (pendingDeliveries == 0 && nextExam == null)
+                      const AppChip(
+                        label: 'Todo al día',
+                        icon: Icons.check_circle_outline_rounded,
+                        variant: AppChipVariant.success,
+                        iconSize: 13,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
+                    if (subject.lastStudiedAt != null)
+                      Text(
+                        'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -992,64 +955,80 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     required VoidCallback onToggle,
     required List<Widget> children,
   }) {
+    final effectiveColor = colors.isDark && iconColor == AppColors.indigo
+        ? AppColors.indigoOnDark
+        : (colors.isDark && iconColor == AppColors.teal
+            ? AppColors.tealOnDark
+            : iconColor);
+
     return Container(
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.surfaceVariant,
+        color: colors.surfaceVariant.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [
           InkWell(
             onTap: onToggle,
-            borderRadius: BorderRadius.circular(12),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: colors.isDark ? 0.25 : 0.15),
-                    shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: effectiveColor.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(icon, color: effectiveColor, size: 16),
                   ),
-                  child: Icon(icon, color: iconColor, size: 16),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '$count',
+                  const SizedBox(width: 10),
+                  Text(
+                    title,
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       color: colors.textPrimary,
                     ),
                   ),
-                ),
-                const Spacer(),
-                Icon(
-                  isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                  color: colors.textSecondary,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: colors.textSecondary,
+                  ),
+                ],
+              ),
             ),
           ),
-          if (isExpanded) ...[
-            const SizedBox(height: 8),
-            ...children,
-          ],
+          if (isExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(children: children),
+            ),
         ],
       ),
     );
@@ -1079,13 +1058,35 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     }
 
     if (filtered.isEmpty) {
+      final hasAnyFilter = _eventFilter != 0 || _searchQuery.isNotEmpty;
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-        child: Center(
-          child: Text(
-            'No hay actividades en esta categoría',
-            style: TextStyle(color: colors.textSecondary),
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        child: AppEmptyState(
+          compact: true,
+          icon: hasAnyFilter
+              ? Icons.filter_list_off_rounded
+              : Icons.task_alt_rounded,
+          iconColor: hasAnyFilter ? AppColors.indigo : AppColors.teal,
+          title: hasAnyFilter
+              ? 'Sin actividades en este filtro'
+              : 'Sin actividades pendientes',
+          description: hasAnyFilter
+              ? 'Limpia los filtros activos para ver todas tus entregas y exámenes.'
+              : 'Añade un examen, proyecto o entrega para planificar tu preparación.',
+          actionLabel: hasAnyFilter ? 'Limpiar filtros' : 'Nueva actividad',
+          actionIcon:
+              hasAnyFilter ? Icons.refresh_rounded : Icons.add_rounded,
+          onAction: hasAnyFilter
+              ? _clearFilters
+              : () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const CreateEventSheet(),
+                  );
+                },
         ),
       );
     }
@@ -1095,12 +1096,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20),
       itemCount: filtered.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final event = filtered[index];
         final subject = subjects.firstWhere(
           (s) => s.id == event.subjectId,
-          orElse: () => SubjectModel(id: '', name: 'General', colorValue: AppColors.primary.toARGB32()),
+          orElse: () => SubjectModel(
+            id: '',
+            name: 'General',
+            colorValue: AppColors.primary.toARGB32(),
+          ),
         );
 
         final isExpanded = _expandedEvents.contains(event.id);
