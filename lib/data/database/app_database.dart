@@ -20,17 +20,53 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
+      onUpgrade: (m, from, to) async {
+        if (from < 2) {
+          await m.addColumn(subjects, subjects.weeklyGoalMinutes);
+          await m.addColumn(academicEvents, academicEvents.targetMinutes);
+          await customStatement(
+            'UPDATE academic_events SET target_minutes = '
+            'CASE WHEN target_pomodoros <= 20 THEN target_pomodoros * 25 ELSE target_pomodoros END',
+          );
+          await customStatement(
+            'UPDATE academic_events SET target_pomodoros = '
+            'CASE WHEN target_minutes > 0 THEN ((target_minutes + 24) / 25) ELSE 1 END',
+          );
+          await m.addColumn(
+            pomodoroSettingsEntries,
+            pomodoroSettingsEntries.priorityEventNoticeDays,
+          );
+          await m.addColumn(
+            pomodoroStateEntries,
+            pomodoroStateEntries.currentSegmentStartRemainingSeconds,
+          );
+        }
+      },
       beforeOpen: (details) async {
-        // Habilitar Foreign Keys según technical_specification.md §3
         await customStatement('PRAGMA foreign_keys = ON');
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_academic_events_subject_due '
+          'ON academic_events (subject_id, due_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_focus_sessions_completed '
+          'ON focus_sessions (completed_at DESC)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_focus_sessions_subject '
+          'ON focus_sessions (subject_id, completed_at DESC)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_focus_sessions_event '
+          'ON focus_sessions (academic_event_id, completed_at DESC)',
+        );
 
         if (details.wasCreated) {
-          // Inicializar filas singleton
           await into(pomodoroSettingsEntries).insert(
             const PomodoroSettingsEntriesCompanion(
               id: Value(1),
@@ -46,6 +82,9 @@ class AppDatabase extends _$AppDatabase {
               themePreference: Value('system'),
               use24HourFormat: Value(true),
               weekStartDay: Value('Lunes'),
+              notifyUnattendedSubjects: Value(true),
+              unattendedDaysThreshold: Value(3),
+              priorityEventNoticeDays: Value(2),
             ),
           );
 
@@ -70,55 +109,59 @@ class AppDatabase extends _$AppDatabase {
               semester: Value(''),
             ),
           );
-
-          // No sembrar datos iniciales por defecto (empieza limpio según requerimiento)
         }
       },
     );
   }
 
   Future<void> clearAllData() async {
-    await delete(focusSessions).go();
-    await delete(academicEvents).go();
-    await delete(subjects).go();
-    await (update(studentProfileEntries)..where((t) => t.id.equals(1))).write(
-      const StudentProfileEntriesCompanion(
-        displayName: Value('Estudiante'),
-        degreeName: Value(''),
-        academicPeriod: Value(''),
-        semester: Value(''),
-        avatarPath: Value(null),
-      ),
-    );
-    await (update(pomodoroSettingsEntries)..where((t) => t.id.equals(1))).write(
-      const PomodoroSettingsEntriesCompanion(
-        focusMinutes: Value(25),
-        shortBreakMinutes: Value(5),
-        longBreakMinutes: Value(15),
-        cyclesBeforeLongBreak: Value(4),
-        autoStartBreaks: Value(false),
-        autoStartFocus: Value(false),
-        preventScreenLock: Value(true),
-        dailyGoalHours: Value(3),
-        completionSound: Value('Campana zen'),
-        themePreference: Value('system'),
-        use24HourFormat: Value(true),
-        weekStartDay: Value('Lunes'),
-      ),
-    );
-    await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
-      const PomodoroStateEntriesCompanion(
-        phase: Value('focus'),
-        status: Value('idle'),
-        remainingSeconds: Value(25 * 60),
-        totalSeconds: Value(25 * 60),
-        currentCycle: Value(1),
-        cyclesBeforeLongBreak: Value(4),
-        activeSubjectId: Value(null),
-        activeEventId: Value(null),
-        lastResumedAt: Value(null),
-      ),
-    );
+    await transaction(() async {
+      await delete(focusSessions).go();
+      await delete(academicEvents).go();
+      await delete(subjects).go();
+      await (update(studentProfileEntries)..where((t) => t.id.equals(1))).write(
+        const StudentProfileEntriesCompanion(
+          displayName: Value('Estudiante'),
+          degreeName: Value(''),
+          academicPeriod: Value(''),
+          semester: Value(''),
+          avatarPath: Value(null),
+        ),
+      );
+      await (update(pomodoroSettingsEntries)..where((t) => t.id.equals(1))).write(
+        const PomodoroSettingsEntriesCompanion(
+          focusMinutes: Value(25),
+          shortBreakMinutes: Value(5),
+          longBreakMinutes: Value(15),
+          cyclesBeforeLongBreak: Value(4),
+          autoStartBreaks: Value(false),
+          autoStartFocus: Value(false),
+          preventScreenLock: Value(true),
+          dailyGoalHours: Value(3),
+          completionSound: Value('Campana zen'),
+          themePreference: Value('system'),
+          use24HourFormat: Value(true),
+          weekStartDay: Value('Lunes'),
+          notifyUnattendedSubjects: Value(true),
+          unattendedDaysThreshold: Value(3),
+          priorityEventNoticeDays: Value(2),
+        ),
+      );
+      await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
+        const PomodoroStateEntriesCompanion(
+          phase: Value('focus'),
+          status: Value('idle'),
+          remainingSeconds: Value(25 * 60),
+          totalSeconds: Value(25 * 60),
+          currentCycle: Value(1),
+          cyclesBeforeLongBreak: Value(4),
+          activeSubjectId: Value(null),
+          activeEventId: Value(null),
+          currentSegmentStartRemainingSeconds: Value(null),
+          lastResumedAt: Value(null),
+        ),
+      );
+    });
   }
 
   Future<void> clearAndReseed() async {

@@ -77,6 +77,7 @@ class PomodoroStateModel {
   final String? activeSubjectId;
   final String? activeEventId;
   final int? currentSegmentStartRemainingSeconds;
+  final DateTime? expiredInBackgroundAt;
 
   PomodoroStateModel({
     this.phase = PomodoroPhase.focus,
@@ -88,6 +89,7 @@ class PomodoroStateModel {
     this.activeSubjectId,
     this.activeEventId,
     this.currentSegmentStartRemainingSeconds,
+    this.expiredInBackgroundAt,
   });
 
   bool get isRunning => status == PomodoroStatus.running;
@@ -109,9 +111,11 @@ class PomodoroStateModel {
     String? activeSubjectId,
     String? activeEventId,
     int? currentSegmentStartRemainingSeconds,
+    DateTime? expiredInBackgroundAt,
     bool clearActiveSubject = false,
     bool clearActiveEvent = false,
     bool clearCurrentSegment = false,
+    bool clearExpiredInBackground = true,
   }) {
     return PomodoroStateModel(
       phase: phase ?? this.phase,
@@ -129,6 +133,9 @@ class PomodoroStateModel {
           ? null
           : (currentSegmentStartRemainingSeconds ??
               this.currentSegmentStartRemainingSeconds),
+      expiredInBackgroundAt: clearExpiredInBackground
+          ? expiredInBackgroundAt
+          : (expiredInBackgroundAt ?? this.expiredInBackgroundAt),
     );
   }
 }

@@ -112,18 +112,16 @@ class AcademicEventModel {
     this.academicWeight = 0,
     this.isPriority = false,
   }) : targetMinutes = targetMinutes ??
-            (targetPomodoros != null
-                ? (targetPomodoros <= 20 ? targetPomodoros * 25 : targetPomodoros)
-                : 100);
+            (targetPomodoros != null ? targetPomodoros * 25 : 100);
 
   int get targetPomodoros => targetMinutes > 0 ? (targetMinutes / 25).ceil() : 1;
 
   double get progress {
-    if (targetMinutes <= 0) return 0.0;
+    if (targetMinutes <= 0) return isCompleted ? 1.0 : 0.0;
     final targetSecs = targetMinutes * 60;
     final completedSecs = completedPomodoros * 25 * 60;
     final val = completedSecs / targetSecs;
-    return val > 1.0 ? 1.0 : val;
+    return val.clamp(0.0, 1.0);
   }
 
   int get progressPercent => (progress * 100).round();
@@ -152,9 +150,7 @@ class AcademicEventModel {
       dueAt: dueAt ?? this.dueAt,
       hasDueTime: hasDueTime ?? this.hasDueTime,
       targetMinutes: targetMinutes ??
-          (targetPomodoros != null
-              ? (targetPomodoros <= 20 ? targetPomodoros * 25 : targetPomodoros)
-              : this.targetMinutes),
+          (targetPomodoros != null ? targetPomodoros * 25 : this.targetMinutes),
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
       isCompleted: isCompleted ?? this.isCompleted,
       academicWeight: academicWeight ?? this.academicWeight,

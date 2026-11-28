@@ -33,22 +33,28 @@ class PomodoroSettingsModel {
   final int priorityEventNoticeDays;
 
   PomodoroSettingsModel({
-    this.focusMinutes = 25,
-    this.shortBreakMinutes = 5,
-    this.longBreakMinutes = 15,
-    this.cyclesBeforeLongBreak = 4,
+    int focusMinutes = 25,
+    int shortBreakMinutes = 5,
+    int longBreakMinutes = 15,
+    int cyclesBeforeLongBreak = 4,
     this.autoStartBreaks = false,
     this.autoStartFocus = false,
     this.preventScreenLock = true,
-    this.dailyGoalHours = 3,
+    int dailyGoalHours = 3,
     this.completionSound = 'Campana zen',
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
     this.weekStartDay = 'Lunes',
     this.notifyUnattendedSubjects = true,
-    this.unattendedDaysThreshold = 3,
-    this.priorityEventNoticeDays = 2,
-  });
+    int unattendedDaysThreshold = 3,
+    int priorityEventNoticeDays = 2,
+  })  : focusMinutes = focusMinutes.clamp(5, 180),
+        shortBreakMinutes = shortBreakMinutes.clamp(1, 60),
+        longBreakMinutes = longBreakMinutes.clamp(5, 120),
+        cyclesBeforeLongBreak = cyclesBeforeLongBreak.clamp(1, 16),
+        dailyGoalHours = dailyGoalHours.clamp(1, 24),
+        unattendedDaysThreshold = unattendedDaysThreshold.clamp(1, 30),
+        priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14);
 
   PomodoroSettingsModel copyWith({
     int? focusMinutes,
@@ -120,7 +126,7 @@ class PomodoroSettingsModel {
         completionSound: json['completionSound'] as String? ?? 'Campana zen',
         themePreference: AppThemePreference.values.firstWhere(
           (t) => t.name == json['themePreference'],
-          orElse: () => AppThemePreference.light,
+          orElse: () => AppThemePreference.system,
         ),
         use24HourFormat: json['use24HourFormat'] as bool? ?? true,
         weekStartDay: json['weekStartDay'] as String? ?? 'Lunes',

@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../app_database.dart';
 import '../../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../../features/settings/domain/settings_models.dart';
@@ -14,11 +13,9 @@ class PomodoroDao {
   // ==========================================
   Future<PomodoroSettingsModel> getSettings() async {
     final row = await (_db.select(_db.pomodoroSettingsEntries)..where((t) => t.id.equals(1))).getSingleOrNull();
-    final prefs = await SharedPreferences.getInstance();
-    final priorityNoticeDays = prefs.getInt('priority_event_notice_days') ?? 2;
 
     if (row == null) {
-      return PomodoroSettingsModel(priorityEventNoticeDays: priorityNoticeDays);
+      return PomodoroSettingsModel();
     }
     return PomodoroSettingsModel(
       focusMinutes: row.focusMinutes,
@@ -38,14 +35,11 @@ class PomodoroDao {
       weekStartDay: row.weekStartDay,
       notifyUnattendedSubjects: row.notifyUnattendedSubjects,
       unattendedDaysThreshold: row.unattendedDaysThreshold,
-      priorityEventNoticeDays: priorityNoticeDays,
+      priorityEventNoticeDays: row.priorityEventNoticeDays,
     );
   }
 
   Future<void> saveSettings(PomodoroSettingsModel settings) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('priority_event_notice_days', settings.priorityEventNoticeDays);
-
     await _db.into(_db.pomodoroSettingsEntries).insertOnConflictUpdate(
       PomodoroSettingsEntriesCompanion(
         id: const Value(1),
@@ -63,6 +57,7 @@ class PomodoroDao {
         weekStartDay: Value(settings.weekStartDay),
         notifyUnattendedSubjects: Value(settings.notifyUnattendedSubjects),
         unattendedDaysThreshold: Value(settings.unattendedDaysThreshold),
+        priorityEventNoticeDays: Value(settings.priorityEventNoticeDays),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -88,6 +83,7 @@ class PomodoroDao {
 
     int remainingSeconds = row.remainingSeconds;
     PomodoroStatus calculatedStatus = status;
+    DateTime? expiredInBackgroundAt;
 
     // Cálculo determinista tras segundo plano o reinicio de la app
     if (status == PomodoroStatus.running && row.lastResumedAt != null) {
@@ -95,7 +91,9 @@ class PomodoroDao {
       if (elapsedSeconds > 0) {
         remainingSeconds = row.remainingSeconds - elapsedSeconds;
         if (remainingSeconds <= 0) {
-          // La fase venció en segundo plano
+          expiredInBackgroundAt = row.lastResumedAt!.add(
+            Duration(seconds: row.remainingSeconds > 0 ? row.remainingSeconds : 0),
+          );
           remainingSeconds = 0;
           calculatedStatus = PomodoroStatus.idle;
         }
@@ -111,6 +109,8 @@ class PomodoroDao {
       cyclesBeforeLongBreak: row.cyclesBeforeLongBreak,
       activeSubjectId: row.activeSubjectId,
       activeEventId: row.activeEventId,
+      currentSegmentStartRemainingSeconds: row.currentSegmentStartRemainingSeconds,
+      expiredInBackgroundAt: expiredInBackgroundAt,
     );
   }
 
@@ -129,6 +129,7 @@ class PomodoroDao {
         totalSeconds: Value(state.totalSeconds),
         currentCycle: Value(state.currentCycle),
         cyclesBeforeLongBreak: Value(state.cyclesBeforeLongBreak),
+        currentSegmentStartRemainingSeconds: Value(state.currentSegmentStartRemainingSeconds),
         lastResumedAt: Value(lastResumedAt),
         updatedAt: Value(DateTime.now()),
       ),

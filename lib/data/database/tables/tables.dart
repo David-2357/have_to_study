@@ -12,6 +12,7 @@ class Subjects extends Table {
   IntColumn get totalStudySeconds => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastStudiedAt => dateTime().nullable()();
   IntColumn get completedPomodoros => integer().withDefault(const Constant(0))();
+  IntColumn get weeklyGoalMinutes => integer().withDefault(const Constant(120))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -29,6 +30,7 @@ class AcademicEvents extends Table {
   DateTimeColumn get dueAt => dateTime()();
   BoolColumn get hasDueTime => boolean().withDefault(const Constant(true))();
   IntColumn get targetPomodoros => integer().withDefault(const Constant(4))();
+  IntColumn get targetMinutes => integer().withDefault(const Constant(100))();
   IntColumn get completedPomodoros => integer().withDefault(const Constant(0))();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   IntColumn get academicWeight => integer().withDefault(const Constant(0))();
@@ -72,6 +74,7 @@ class PomodoroSettingsEntries extends Table {
   TextColumn get weekStartDay => text().withDefault(const Constant('Lunes'))();
   BoolColumn get notifyUnattendedSubjects => boolean().withDefault(const Constant(true))();
   IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(3))();
+  IntColumn get priorityEventNoticeDays => integer().withDefault(const Constant(2))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -89,6 +92,7 @@ class PomodoroStateEntries extends Table {
   IntColumn get totalSeconds => integer().withDefault(const Constant(1500))();
   IntColumn get currentCycle => integer().withDefault(const Constant(1))();
   IntColumn get cyclesBeforeLongBreak => integer().withDefault(const Constant(4))();
+  IntColumn get currentSegmentStartRemainingSeconds => integer().nullable()();
   DateTimeColumn get lastResumedAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

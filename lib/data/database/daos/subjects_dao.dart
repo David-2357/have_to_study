@@ -24,6 +24,7 @@ class SubjectsDao {
       totalStudySeconds: row.totalStudySeconds,
       lastStudiedAt: row.lastStudiedAt,
       completedPomodoros: row.completedPomodoros,
+      weeklyGoalMinutes: row.weeklyGoalMinutes,
     );
   }
 
@@ -60,6 +61,7 @@ class SubjectsDao {
         totalStudySeconds: Value(subject.totalStudySeconds),
         lastStudiedAt: Value(subject.lastStudiedAt),
         completedPomodoros: Value(subject.completedPomodoros),
+        weeklyGoalMinutes: Value(subject.weeklyGoalMinutes),
       ),
     );
   }
@@ -82,6 +84,7 @@ class SubjectsDao {
         totalStudySeconds: Value(subject.totalStudySeconds),
         lastStudiedAt: Value(subject.lastStudiedAt),
         completedPomodoros: Value(subject.completedPomodoros),
+        weeklyGoalMinutes: Value(subject.weeklyGoalMinutes),
         updatedAt: Value(DateTime.now()),
       ),
     );

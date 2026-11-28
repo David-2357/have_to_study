@@ -119,6 +119,18 @@ class $SubjectsTable extends Subjects with TableInfo<$SubjectsTable, Subject> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _weeklyGoalMinutesMeta = const VerificationMeta(
+    'weeklyGoalMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> weeklyGoalMinutes = GeneratedColumn<int>(
+    'weekly_goal_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(120),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -155,6 +167,7 @@ class $SubjectsTable extends Subjects with TableInfo<$SubjectsTable, Subject> {
     totalStudySeconds,
     lastStudiedAt,
     completedPomodoros,
+    weeklyGoalMinutes,
     createdAt,
     updatedAt,
   ];
@@ -242,6 +255,15 @@ class $SubjectsTable extends Subjects with TableInfo<$SubjectsTable, Subject> {
         ),
       );
     }
+    if (data.containsKey('weekly_goal_minutes')) {
+      context.handle(
+        _weeklyGoalMinutesMeta,
+        weeklyGoalMinutes.isAcceptableOrUnknown(
+          data['weekly_goal_minutes']!,
+          _weeklyGoalMinutesMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -303,6 +325,10 @@ class $SubjectsTable extends Subjects with TableInfo<$SubjectsTable, Subject> {
         DriftSqlType.int,
         data['${effectivePrefix}completed_pomodoros'],
       )!,
+      weeklyGoalMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekly_goal_minutes'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -331,6 +357,7 @@ class Subject extends DataClass implements Insertable<Subject> {
   final int totalStudySeconds;
   final DateTime? lastStudiedAt;
   final int completedPomodoros;
+  final int weeklyGoalMinutes;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Subject({
@@ -344,6 +371,7 @@ class Subject extends DataClass implements Insertable<Subject> {
     required this.totalStudySeconds,
     this.lastStudiedAt,
     required this.completedPomodoros,
+    required this.weeklyGoalMinutes,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -362,6 +390,7 @@ class Subject extends DataClass implements Insertable<Subject> {
       map['last_studied_at'] = Variable<DateTime>(lastStudiedAt);
     }
     map['completed_pomodoros'] = Variable<int>(completedPomodoros);
+    map['weekly_goal_minutes'] = Variable<int>(weeklyGoalMinutes);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -381,6 +410,7 @@ class Subject extends DataClass implements Insertable<Subject> {
           ? const Value.absent()
           : Value(lastStudiedAt),
       completedPomodoros: Value(completedPomodoros),
+      weeklyGoalMinutes: Value(weeklyGoalMinutes),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -402,6 +432,7 @@ class Subject extends DataClass implements Insertable<Subject> {
       totalStudySeconds: serializer.fromJson<int>(json['totalStudySeconds']),
       lastStudiedAt: serializer.fromJson<DateTime?>(json['lastStudiedAt']),
       completedPomodoros: serializer.fromJson<int>(json['completedPomodoros']),
+      weeklyGoalMinutes: serializer.fromJson<int>(json['weeklyGoalMinutes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -420,6 +451,7 @@ class Subject extends DataClass implements Insertable<Subject> {
       'totalStudySeconds': serializer.toJson<int>(totalStudySeconds),
       'lastStudiedAt': serializer.toJson<DateTime?>(lastStudiedAt),
       'completedPomodoros': serializer.toJson<int>(completedPomodoros),
+      'weeklyGoalMinutes': serializer.toJson<int>(weeklyGoalMinutes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -436,6 +468,7 @@ class Subject extends DataClass implements Insertable<Subject> {
     int? totalStudySeconds,
     Value<DateTime?> lastStudiedAt = const Value.absent(),
     int? completedPomodoros,
+    int? weeklyGoalMinutes,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Subject(
@@ -451,6 +484,7 @@ class Subject extends DataClass implements Insertable<Subject> {
         ? lastStudiedAt.value
         : this.lastStudiedAt,
     completedPomodoros: completedPomodoros ?? this.completedPomodoros,
+    weeklyGoalMinutes: weeklyGoalMinutes ?? this.weeklyGoalMinutes,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -476,6 +510,9 @@ class Subject extends DataClass implements Insertable<Subject> {
       completedPomodoros: data.completedPomodoros.present
           ? data.completedPomodoros.value
           : this.completedPomodoros,
+      weeklyGoalMinutes: data.weeklyGoalMinutes.present
+          ? data.weeklyGoalMinutes.value
+          : this.weeklyGoalMinutes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -494,6 +531,7 @@ class Subject extends DataClass implements Insertable<Subject> {
           ..write('totalStudySeconds: $totalStudySeconds, ')
           ..write('lastStudiedAt: $lastStudiedAt, ')
           ..write('completedPomodoros: $completedPomodoros, ')
+          ..write('weeklyGoalMinutes: $weeklyGoalMinutes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -512,6 +550,7 @@ class Subject extends DataClass implements Insertable<Subject> {
     totalStudySeconds,
     lastStudiedAt,
     completedPomodoros,
+    weeklyGoalMinutes,
     createdAt,
     updatedAt,
   );
@@ -529,6 +568,7 @@ class Subject extends DataClass implements Insertable<Subject> {
           other.totalStudySeconds == this.totalStudySeconds &&
           other.lastStudiedAt == this.lastStudiedAt &&
           other.completedPomodoros == this.completedPomodoros &&
+          other.weeklyGoalMinutes == this.weeklyGoalMinutes &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -544,6 +584,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
   final Value<int> totalStudySeconds;
   final Value<DateTime?> lastStudiedAt;
   final Value<int> completedPomodoros;
+  final Value<int> weeklyGoalMinutes;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -558,6 +599,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
     this.totalStudySeconds = const Value.absent(),
     this.lastStudiedAt = const Value.absent(),
     this.completedPomodoros = const Value.absent(),
+    this.weeklyGoalMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -573,6 +615,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
     this.totalStudySeconds = const Value.absent(),
     this.lastStudiedAt = const Value.absent(),
     this.completedPomodoros = const Value.absent(),
+    this.weeklyGoalMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -590,6 +633,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
     Expression<int>? totalStudySeconds,
     Expression<DateTime>? lastStudiedAt,
     Expression<int>? completedPomodoros,
+    Expression<int>? weeklyGoalMinutes,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -605,6 +649,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
       if (totalStudySeconds != null) 'total_study_seconds': totalStudySeconds,
       if (lastStudiedAt != null) 'last_studied_at': lastStudiedAt,
       if (completedPomodoros != null) 'completed_pomodoros': completedPomodoros,
+      if (weeklyGoalMinutes != null) 'weekly_goal_minutes': weeklyGoalMinutes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -622,6 +667,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
     Value<int>? totalStudySeconds,
     Value<DateTime?>? lastStudiedAt,
     Value<int>? completedPomodoros,
+    Value<int>? weeklyGoalMinutes,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -637,6 +683,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
       totalStudySeconds: totalStudySeconds ?? this.totalStudySeconds,
       lastStudiedAt: lastStudiedAt ?? this.lastStudiedAt,
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
+      weeklyGoalMinutes: weeklyGoalMinutes ?? this.weeklyGoalMinutes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -676,6 +723,9 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
     if (completedPomodoros.present) {
       map['completed_pomodoros'] = Variable<int>(completedPomodoros.value);
     }
+    if (weeklyGoalMinutes.present) {
+      map['weekly_goal_minutes'] = Variable<int>(weeklyGoalMinutes.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -701,6 +751,7 @@ class SubjectsCompanion extends UpdateCompanion<Subject> {
           ..write('totalStudySeconds: $totalStudySeconds, ')
           ..write('lastStudiedAt: $lastStudiedAt, ')
           ..write('completedPomodoros: $completedPomodoros, ')
+          ..write('weeklyGoalMinutes: $weeklyGoalMinutes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -804,6 +855,18 @@ class $AcademicEventsTable extends AcademicEvents
     requiredDuringInsert: false,
     defaultValue: const Constant(4),
   );
+  static const VerificationMeta _targetMinutesMeta = const VerificationMeta(
+    'targetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> targetMinutes = GeneratedColumn<int>(
+    'target_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(100),
+  );
   static const VerificationMeta _completedPomodorosMeta =
       const VerificationMeta('completedPomodoros');
   @override
@@ -891,6 +954,7 @@ class $AcademicEventsTable extends AcademicEvents
     dueAt,
     hasDueTime,
     targetPomodoros,
+    targetMinutes,
     completedPomodoros,
     isCompleted,
     academicWeight,
@@ -971,6 +1035,15 @@ class $AcademicEventsTable extends AcademicEvents
         targetPomodoros.isAcceptableOrUnknown(
           data['target_pomodoros']!,
           _targetPomodorosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_minutes')) {
+      context.handle(
+        _targetMinutesMeta,
+        targetMinutes.isAcceptableOrUnknown(
+          data['target_minutes']!,
+          _targetMinutesMeta,
         ),
       );
     }
@@ -1060,6 +1133,10 @@ class $AcademicEventsTable extends AcademicEvents
         DriftSqlType.int,
         data['${effectivePrefix}target_pomodoros'],
       )!,
+      targetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_minutes'],
+      )!,
       completedPomodoros: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}completed_pomodoros'],
@@ -1102,6 +1179,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
   final DateTime dueAt;
   final bool hasDueTime;
   final int targetPomodoros;
+  final int targetMinutes;
   final int completedPomodoros;
   final bool isCompleted;
   final int academicWeight;
@@ -1117,6 +1195,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
     required this.dueAt,
     required this.hasDueTime,
     required this.targetPomodoros,
+    required this.targetMinutes,
     required this.completedPomodoros,
     required this.isCompleted,
     required this.academicWeight,
@@ -1135,6 +1214,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
     map['due_at'] = Variable<DateTime>(dueAt);
     map['has_due_time'] = Variable<bool>(hasDueTime);
     map['target_pomodoros'] = Variable<int>(targetPomodoros);
+    map['target_minutes'] = Variable<int>(targetMinutes);
     map['completed_pomodoros'] = Variable<int>(completedPomodoros);
     map['is_completed'] = Variable<bool>(isCompleted);
     map['academic_weight'] = Variable<int>(academicWeight);
@@ -1154,6 +1234,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
       dueAt: Value(dueAt),
       hasDueTime: Value(hasDueTime),
       targetPomodoros: Value(targetPomodoros),
+      targetMinutes: Value(targetMinutes),
       completedPomodoros: Value(completedPomodoros),
       isCompleted: Value(isCompleted),
       academicWeight: Value(academicWeight),
@@ -1177,6 +1258,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
       dueAt: serializer.fromJson<DateTime>(json['dueAt']),
       hasDueTime: serializer.fromJson<bool>(json['hasDueTime']),
       targetPomodoros: serializer.fromJson<int>(json['targetPomodoros']),
+      targetMinutes: serializer.fromJson<int>(json['targetMinutes']),
       completedPomodoros: serializer.fromJson<int>(json['completedPomodoros']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       academicWeight: serializer.fromJson<int>(json['academicWeight']),
@@ -1197,6 +1279,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
       'dueAt': serializer.toJson<DateTime>(dueAt),
       'hasDueTime': serializer.toJson<bool>(hasDueTime),
       'targetPomodoros': serializer.toJson<int>(targetPomodoros),
+      'targetMinutes': serializer.toJson<int>(targetMinutes),
       'completedPomodoros': serializer.toJson<int>(completedPomodoros),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'academicWeight': serializer.toJson<int>(academicWeight),
@@ -1215,6 +1298,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
     DateTime? dueAt,
     bool? hasDueTime,
     int? targetPomodoros,
+    int? targetMinutes,
     int? completedPomodoros,
     bool? isCompleted,
     int? academicWeight,
@@ -1230,6 +1314,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
     dueAt: dueAt ?? this.dueAt,
     hasDueTime: hasDueTime ?? this.hasDueTime,
     targetPomodoros: targetPomodoros ?? this.targetPomodoros,
+    targetMinutes: targetMinutes ?? this.targetMinutes,
     completedPomodoros: completedPomodoros ?? this.completedPomodoros,
     isCompleted: isCompleted ?? this.isCompleted,
     academicWeight: academicWeight ?? this.academicWeight,
@@ -1253,6 +1338,9 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
       targetPomodoros: data.targetPomodoros.present
           ? data.targetPomodoros.value
           : this.targetPomodoros,
+      targetMinutes: data.targetMinutes.present
+          ? data.targetMinutes.value
+          : this.targetMinutes,
       completedPomodoros: data.completedPomodoros.present
           ? data.completedPomodoros.value
           : this.completedPomodoros,
@@ -1281,6 +1369,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
           ..write('dueAt: $dueAt, ')
           ..write('hasDueTime: $hasDueTime, ')
           ..write('targetPomodoros: $targetPomodoros, ')
+          ..write('targetMinutes: $targetMinutes, ')
           ..write('completedPomodoros: $completedPomodoros, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('academicWeight: $academicWeight, ')
@@ -1301,6 +1390,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
     dueAt,
     hasDueTime,
     targetPomodoros,
+    targetMinutes,
     completedPomodoros,
     isCompleted,
     academicWeight,
@@ -1320,6 +1410,7 @@ class AcademicEvent extends DataClass implements Insertable<AcademicEvent> {
           other.dueAt == this.dueAt &&
           other.hasDueTime == this.hasDueTime &&
           other.targetPomodoros == this.targetPomodoros &&
+          other.targetMinutes == this.targetMinutes &&
           other.completedPomodoros == this.completedPomodoros &&
           other.isCompleted == this.isCompleted &&
           other.academicWeight == this.academicWeight &&
@@ -1337,6 +1428,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
   final Value<DateTime> dueAt;
   final Value<bool> hasDueTime;
   final Value<int> targetPomodoros;
+  final Value<int> targetMinutes;
   final Value<int> completedPomodoros;
   final Value<bool> isCompleted;
   final Value<int> academicWeight;
@@ -1353,6 +1445,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
     this.dueAt = const Value.absent(),
     this.hasDueTime = const Value.absent(),
     this.targetPomodoros = const Value.absent(),
+    this.targetMinutes = const Value.absent(),
     this.completedPomodoros = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.academicWeight = const Value.absent(),
@@ -1370,6 +1463,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
     required DateTime dueAt,
     this.hasDueTime = const Value.absent(),
     this.targetPomodoros = const Value.absent(),
+    this.targetMinutes = const Value.absent(),
     this.completedPomodoros = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.academicWeight = const Value.absent(),
@@ -1391,6 +1485,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
     Expression<DateTime>? dueAt,
     Expression<bool>? hasDueTime,
     Expression<int>? targetPomodoros,
+    Expression<int>? targetMinutes,
     Expression<int>? completedPomodoros,
     Expression<bool>? isCompleted,
     Expression<int>? academicWeight,
@@ -1408,6 +1503,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
       if (dueAt != null) 'due_at': dueAt,
       if (hasDueTime != null) 'has_due_time': hasDueTime,
       if (targetPomodoros != null) 'target_pomodoros': targetPomodoros,
+      if (targetMinutes != null) 'target_minutes': targetMinutes,
       if (completedPomodoros != null) 'completed_pomodoros': completedPomodoros,
       if (isCompleted != null) 'is_completed': isCompleted,
       if (academicWeight != null) 'academic_weight': academicWeight,
@@ -1427,6 +1523,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
     Value<DateTime>? dueAt,
     Value<bool>? hasDueTime,
     Value<int>? targetPomodoros,
+    Value<int>? targetMinutes,
     Value<int>? completedPomodoros,
     Value<bool>? isCompleted,
     Value<int>? academicWeight,
@@ -1444,6 +1541,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
       dueAt: dueAt ?? this.dueAt,
       hasDueTime: hasDueTime ?? this.hasDueTime,
       targetPomodoros: targetPomodoros ?? this.targetPomodoros,
+      targetMinutes: targetMinutes ?? this.targetMinutes,
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
       isCompleted: isCompleted ?? this.isCompleted,
       academicWeight: academicWeight ?? this.academicWeight,
@@ -1481,6 +1579,9 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
     if (targetPomodoros.present) {
       map['target_pomodoros'] = Variable<int>(targetPomodoros.value);
     }
+    if (targetMinutes.present) {
+      map['target_minutes'] = Variable<int>(targetMinutes.value);
+    }
     if (completedPomodoros.present) {
       map['completed_pomodoros'] = Variable<int>(completedPomodoros.value);
     }
@@ -1516,6 +1617,7 @@ class AcademicEventsCompanion extends UpdateCompanion<AcademicEvent> {
           ..write('dueAt: $dueAt, ')
           ..write('hasDueTime: $hasDueTime, ')
           ..write('targetPomodoros: $targetPomodoros, ')
+          ..write('targetMinutes: $targetMinutes, ')
           ..write('completedPomodoros: $completedPomodoros, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('academicWeight: $academicWeight, ')
@@ -2256,6 +2358,18 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         requiredDuringInsert: false,
         defaultValue: const Constant(3),
       );
+  static const VerificationMeta _priorityEventNoticeDaysMeta =
+      const VerificationMeta('priorityEventNoticeDays');
+  @override
+  late final GeneratedColumn<int> priorityEventNoticeDays =
+      GeneratedColumn<int>(
+        'priority_event_notice_days',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(2),
+      );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2285,6 +2399,7 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
     weekStartDay,
     notifyUnattendedSubjects,
     unattendedDaysThreshold,
+    priorityEventNoticeDays,
     updatedAt,
   ];
   @override
@@ -2428,6 +2543,15 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         ),
       );
     }
+    if (data.containsKey('priority_event_notice_days')) {
+      context.handle(
+        _priorityEventNoticeDaysMeta,
+        priorityEventNoticeDays.isAcceptableOrUnknown(
+          data['priority_event_notice_days']!,
+          _priorityEventNoticeDaysMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2503,6 +2627,10 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         DriftSqlType.int,
         data['${effectivePrefix}unattended_days_threshold'],
       )!,
+      priorityEventNoticeDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority_event_notice_days'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2533,6 +2661,7 @@ class PomodoroSettingsEntry extends DataClass
   final String weekStartDay;
   final bool notifyUnattendedSubjects;
   final int unattendedDaysThreshold;
+  final int priorityEventNoticeDays;
   final DateTime updatedAt;
   const PomodoroSettingsEntry({
     required this.id,
@@ -2550,6 +2679,7 @@ class PomodoroSettingsEntry extends DataClass
     required this.weekStartDay,
     required this.notifyUnattendedSubjects,
     required this.unattendedDaysThreshold,
+    required this.priorityEventNoticeDays,
     required this.updatedAt,
   });
   @override
@@ -2572,6 +2702,7 @@ class PomodoroSettingsEntry extends DataClass
       notifyUnattendedSubjects,
     );
     map['unattended_days_threshold'] = Variable<int>(unattendedDaysThreshold);
+    map['priority_event_notice_days'] = Variable<int>(priorityEventNoticeDays);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -2593,6 +2724,7 @@ class PomodoroSettingsEntry extends DataClass
       weekStartDay: Value(weekStartDay),
       notifyUnattendedSubjects: Value(notifyUnattendedSubjects),
       unattendedDaysThreshold: Value(unattendedDaysThreshold),
+      priorityEventNoticeDays: Value(priorityEventNoticeDays),
       updatedAt: Value(updatedAt),
     );
   }
@@ -2624,6 +2756,9 @@ class PomodoroSettingsEntry extends DataClass
       unattendedDaysThreshold: serializer.fromJson<int>(
         json['unattendedDaysThreshold'],
       ),
+      priorityEventNoticeDays: serializer.fromJson<int>(
+        json['priorityEventNoticeDays'],
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -2650,6 +2785,9 @@ class PomodoroSettingsEntry extends DataClass
       'unattendedDaysThreshold': serializer.toJson<int>(
         unattendedDaysThreshold,
       ),
+      'priorityEventNoticeDays': serializer.toJson<int>(
+        priorityEventNoticeDays,
+      ),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -2670,6 +2808,7 @@ class PomodoroSettingsEntry extends DataClass
     String? weekStartDay,
     bool? notifyUnattendedSubjects,
     int? unattendedDaysThreshold,
+    int? priorityEventNoticeDays,
     DateTime? updatedAt,
   }) => PomodoroSettingsEntry(
     id: id ?? this.id,
@@ -2689,6 +2828,8 @@ class PomodoroSettingsEntry extends DataClass
         notifyUnattendedSubjects ?? this.notifyUnattendedSubjects,
     unattendedDaysThreshold:
         unattendedDaysThreshold ?? this.unattendedDaysThreshold,
+    priorityEventNoticeDays:
+        priorityEventNoticeDays ?? this.priorityEventNoticeDays,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   PomodoroSettingsEntry copyWithCompanion(
@@ -2738,6 +2879,9 @@ class PomodoroSettingsEntry extends DataClass
       unattendedDaysThreshold: data.unattendedDaysThreshold.present
           ? data.unattendedDaysThreshold.value
           : this.unattendedDaysThreshold,
+      priorityEventNoticeDays: data.priorityEventNoticeDays.present
+          ? data.priorityEventNoticeDays.value
+          : this.priorityEventNoticeDays,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -2760,6 +2904,7 @@ class PomodoroSettingsEntry extends DataClass
           ..write('weekStartDay: $weekStartDay, ')
           ..write('notifyUnattendedSubjects: $notifyUnattendedSubjects, ')
           ..write('unattendedDaysThreshold: $unattendedDaysThreshold, ')
+          ..write('priorityEventNoticeDays: $priorityEventNoticeDays, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -2782,6 +2927,7 @@ class PomodoroSettingsEntry extends DataClass
     weekStartDay,
     notifyUnattendedSubjects,
     unattendedDaysThreshold,
+    priorityEventNoticeDays,
     updatedAt,
   );
   @override
@@ -2803,6 +2949,7 @@ class PomodoroSettingsEntry extends DataClass
           other.weekStartDay == this.weekStartDay &&
           other.notifyUnattendedSubjects == this.notifyUnattendedSubjects &&
           other.unattendedDaysThreshold == this.unattendedDaysThreshold &&
+          other.priorityEventNoticeDays == this.priorityEventNoticeDays &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -2823,6 +2970,7 @@ class PomodoroSettingsEntriesCompanion
   final Value<String> weekStartDay;
   final Value<bool> notifyUnattendedSubjects;
   final Value<int> unattendedDaysThreshold;
+  final Value<int> priorityEventNoticeDays;
   final Value<DateTime> updatedAt;
   const PomodoroSettingsEntriesCompanion({
     this.id = const Value.absent(),
@@ -2840,6 +2988,7 @@ class PomodoroSettingsEntriesCompanion
     this.weekStartDay = const Value.absent(),
     this.notifyUnattendedSubjects = const Value.absent(),
     this.unattendedDaysThreshold = const Value.absent(),
+    this.priorityEventNoticeDays = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   PomodoroSettingsEntriesCompanion.insert({
@@ -2858,6 +3007,7 @@ class PomodoroSettingsEntriesCompanion
     this.weekStartDay = const Value.absent(),
     this.notifyUnattendedSubjects = const Value.absent(),
     this.unattendedDaysThreshold = const Value.absent(),
+    this.priorityEventNoticeDays = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   static Insertable<PomodoroSettingsEntry> custom({
@@ -2876,6 +3026,7 @@ class PomodoroSettingsEntriesCompanion
     Expression<String>? weekStartDay,
     Expression<bool>? notifyUnattendedSubjects,
     Expression<int>? unattendedDaysThreshold,
+    Expression<int>? priorityEventNoticeDays,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -2897,6 +3048,8 @@ class PomodoroSettingsEntriesCompanion
         'notify_unattended_subjects': notifyUnattendedSubjects,
       if (unattendedDaysThreshold != null)
         'unattended_days_threshold': unattendedDaysThreshold,
+      if (priorityEventNoticeDays != null)
+        'priority_event_notice_days': priorityEventNoticeDays,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -2917,6 +3070,7 @@ class PomodoroSettingsEntriesCompanion
     Value<String>? weekStartDay,
     Value<bool>? notifyUnattendedSubjects,
     Value<int>? unattendedDaysThreshold,
+    Value<int>? priorityEventNoticeDays,
     Value<DateTime>? updatedAt,
   }) {
     return PomodoroSettingsEntriesCompanion(
@@ -2938,6 +3092,8 @@ class PomodoroSettingsEntriesCompanion
           notifyUnattendedSubjects ?? this.notifyUnattendedSubjects,
       unattendedDaysThreshold:
           unattendedDaysThreshold ?? this.unattendedDaysThreshold,
+      priorityEventNoticeDays:
+          priorityEventNoticeDays ?? this.priorityEventNoticeDays,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -2996,6 +3152,11 @@ class PomodoroSettingsEntriesCompanion
         unattendedDaysThreshold.value,
       );
     }
+    if (priorityEventNoticeDays.present) {
+      map['priority_event_notice_days'] = Variable<int>(
+        priorityEventNoticeDays.value,
+      );
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3020,6 +3181,7 @@ class PomodoroSettingsEntriesCompanion
           ..write('weekStartDay: $weekStartDay, ')
           ..write('notifyUnattendedSubjects: $notifyUnattendedSubjects, ')
           ..write('unattendedDaysThreshold: $unattendedDaysThreshold, ')
+          ..write('priorityEventNoticeDays: $priorityEventNoticeDays, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3130,6 +3292,17 @@ class $PomodoroStateEntriesTable extends PomodoroStateEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(4),
   );
+  static const VerificationMeta _currentSegmentStartRemainingSecondsMeta =
+      const VerificationMeta('currentSegmentStartRemainingSeconds');
+  @override
+  late final GeneratedColumn<int> currentSegmentStartRemainingSeconds =
+      GeneratedColumn<int>(
+        'current_segment_start_remaining_seconds',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _lastResumedAtMeta = const VerificationMeta(
     'lastResumedAt',
   );
@@ -3165,6 +3338,7 @@ class $PomodoroStateEntriesTable extends PomodoroStateEntries
     totalSeconds,
     currentCycle,
     cyclesBeforeLongBreak,
+    currentSegmentStartRemainingSeconds,
     lastResumedAt,
     updatedAt,
   ];
@@ -3249,6 +3423,15 @@ class $PomodoroStateEntriesTable extends PomodoroStateEntries
         ),
       );
     }
+    if (data.containsKey('current_segment_start_remaining_seconds')) {
+      context.handle(
+        _currentSegmentStartRemainingSecondsMeta,
+        currentSegmentStartRemainingSeconds.isAcceptableOrUnknown(
+          data['current_segment_start_remaining_seconds']!,
+          _currentSegmentStartRemainingSecondsMeta,
+        ),
+      );
+    }
     if (data.containsKey('last_resumed_at')) {
       context.handle(
         _lastResumedAtMeta,
@@ -3309,6 +3492,10 @@ class $PomodoroStateEntriesTable extends PomodoroStateEntries
         DriftSqlType.int,
         data['${effectivePrefix}cycles_before_long_break'],
       )!,
+      currentSegmentStartRemainingSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_segment_start_remaining_seconds'],
+      ),
       lastResumedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_resumed_at'],
@@ -3337,6 +3524,7 @@ class PomodoroStateEntry extends DataClass
   final int totalSeconds;
   final int currentCycle;
   final int cyclesBeforeLongBreak;
+  final int? currentSegmentStartRemainingSeconds;
   final DateTime? lastResumedAt;
   final DateTime updatedAt;
   const PomodoroStateEntry({
@@ -3349,6 +3537,7 @@ class PomodoroStateEntry extends DataClass
     required this.totalSeconds,
     required this.currentCycle,
     required this.cyclesBeforeLongBreak,
+    this.currentSegmentStartRemainingSeconds,
     this.lastResumedAt,
     required this.updatedAt,
   });
@@ -3368,6 +3557,11 @@ class PomodoroStateEntry extends DataClass
     map['total_seconds'] = Variable<int>(totalSeconds);
     map['current_cycle'] = Variable<int>(currentCycle);
     map['cycles_before_long_break'] = Variable<int>(cyclesBeforeLongBreak);
+    if (!nullToAbsent || currentSegmentStartRemainingSeconds != null) {
+      map['current_segment_start_remaining_seconds'] = Variable<int>(
+        currentSegmentStartRemainingSeconds,
+      );
+    }
     if (!nullToAbsent || lastResumedAt != null) {
       map['last_resumed_at'] = Variable<DateTime>(lastResumedAt);
     }
@@ -3390,6 +3584,10 @@ class PomodoroStateEntry extends DataClass
       totalSeconds: Value(totalSeconds),
       currentCycle: Value(currentCycle),
       cyclesBeforeLongBreak: Value(cyclesBeforeLongBreak),
+      currentSegmentStartRemainingSeconds:
+          currentSegmentStartRemainingSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(currentSegmentStartRemainingSeconds),
       lastResumedAt: lastResumedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastResumedAt),
@@ -3414,6 +3612,9 @@ class PomodoroStateEntry extends DataClass
       cyclesBeforeLongBreak: serializer.fromJson<int>(
         json['cyclesBeforeLongBreak'],
       ),
+      currentSegmentStartRemainingSeconds: serializer.fromJson<int?>(
+        json['currentSegmentStartRemainingSeconds'],
+      ),
       lastResumedAt: serializer.fromJson<DateTime?>(json['lastResumedAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3431,6 +3632,9 @@ class PomodoroStateEntry extends DataClass
       'totalSeconds': serializer.toJson<int>(totalSeconds),
       'currentCycle': serializer.toJson<int>(currentCycle),
       'cyclesBeforeLongBreak': serializer.toJson<int>(cyclesBeforeLongBreak),
+      'currentSegmentStartRemainingSeconds': serializer.toJson<int?>(
+        currentSegmentStartRemainingSeconds,
+      ),
       'lastResumedAt': serializer.toJson<DateTime?>(lastResumedAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3446,6 +3650,7 @@ class PomodoroStateEntry extends DataClass
     int? totalSeconds,
     int? currentCycle,
     int? cyclesBeforeLongBreak,
+    Value<int?> currentSegmentStartRemainingSeconds = const Value.absent(),
     Value<DateTime?> lastResumedAt = const Value.absent(),
     DateTime? updatedAt,
   }) => PomodoroStateEntry(
@@ -3462,6 +3667,10 @@ class PomodoroStateEntry extends DataClass
     totalSeconds: totalSeconds ?? this.totalSeconds,
     currentCycle: currentCycle ?? this.currentCycle,
     cyclesBeforeLongBreak: cyclesBeforeLongBreak ?? this.cyclesBeforeLongBreak,
+    currentSegmentStartRemainingSeconds:
+        currentSegmentStartRemainingSeconds.present
+        ? currentSegmentStartRemainingSeconds.value
+        : this.currentSegmentStartRemainingSeconds,
     lastResumedAt: lastResumedAt.present
         ? lastResumedAt.value
         : this.lastResumedAt,
@@ -3490,6 +3699,10 @@ class PomodoroStateEntry extends DataClass
       cyclesBeforeLongBreak: data.cyclesBeforeLongBreak.present
           ? data.cyclesBeforeLongBreak.value
           : this.cyclesBeforeLongBreak,
+      currentSegmentStartRemainingSeconds:
+          data.currentSegmentStartRemainingSeconds.present
+          ? data.currentSegmentStartRemainingSeconds.value
+          : this.currentSegmentStartRemainingSeconds,
       lastResumedAt: data.lastResumedAt.present
           ? data.lastResumedAt.value
           : this.lastResumedAt,
@@ -3509,6 +3722,9 @@ class PomodoroStateEntry extends DataClass
           ..write('totalSeconds: $totalSeconds, ')
           ..write('currentCycle: $currentCycle, ')
           ..write('cyclesBeforeLongBreak: $cyclesBeforeLongBreak, ')
+          ..write(
+            'currentSegmentStartRemainingSeconds: $currentSegmentStartRemainingSeconds, ',
+          )
           ..write('lastResumedAt: $lastResumedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3526,6 +3742,7 @@ class PomodoroStateEntry extends DataClass
     totalSeconds,
     currentCycle,
     cyclesBeforeLongBreak,
+    currentSegmentStartRemainingSeconds,
     lastResumedAt,
     updatedAt,
   );
@@ -3542,6 +3759,8 @@ class PomodoroStateEntry extends DataClass
           other.totalSeconds == this.totalSeconds &&
           other.currentCycle == this.currentCycle &&
           other.cyclesBeforeLongBreak == this.cyclesBeforeLongBreak &&
+          other.currentSegmentStartRemainingSeconds ==
+              this.currentSegmentStartRemainingSeconds &&
           other.lastResumedAt == this.lastResumedAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3557,6 +3776,7 @@ class PomodoroStateEntriesCompanion
   final Value<int> totalSeconds;
   final Value<int> currentCycle;
   final Value<int> cyclesBeforeLongBreak;
+  final Value<int?> currentSegmentStartRemainingSeconds;
   final Value<DateTime?> lastResumedAt;
   final Value<DateTime> updatedAt;
   const PomodoroStateEntriesCompanion({
@@ -3569,6 +3789,7 @@ class PomodoroStateEntriesCompanion
     this.totalSeconds = const Value.absent(),
     this.currentCycle = const Value.absent(),
     this.cyclesBeforeLongBreak = const Value.absent(),
+    this.currentSegmentStartRemainingSeconds = const Value.absent(),
     this.lastResumedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3582,6 +3803,7 @@ class PomodoroStateEntriesCompanion
     this.totalSeconds = const Value.absent(),
     this.currentCycle = const Value.absent(),
     this.cyclesBeforeLongBreak = const Value.absent(),
+    this.currentSegmentStartRemainingSeconds = const Value.absent(),
     this.lastResumedAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3595,6 +3817,7 @@ class PomodoroStateEntriesCompanion
     Expression<int>? totalSeconds,
     Expression<int>? currentCycle,
     Expression<int>? cyclesBeforeLongBreak,
+    Expression<int>? currentSegmentStartRemainingSeconds,
     Expression<DateTime>? lastResumedAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3609,6 +3832,9 @@ class PomodoroStateEntriesCompanion
       if (currentCycle != null) 'current_cycle': currentCycle,
       if (cyclesBeforeLongBreak != null)
         'cycles_before_long_break': cyclesBeforeLongBreak,
+      if (currentSegmentStartRemainingSeconds != null)
+        'current_segment_start_remaining_seconds':
+            currentSegmentStartRemainingSeconds,
       if (lastResumedAt != null) 'last_resumed_at': lastResumedAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3624,6 +3850,7 @@ class PomodoroStateEntriesCompanion
     Value<int>? totalSeconds,
     Value<int>? currentCycle,
     Value<int>? cyclesBeforeLongBreak,
+    Value<int?>? currentSegmentStartRemainingSeconds,
     Value<DateTime?>? lastResumedAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -3638,6 +3865,9 @@ class PomodoroStateEntriesCompanion
       currentCycle: currentCycle ?? this.currentCycle,
       cyclesBeforeLongBreak:
           cyclesBeforeLongBreak ?? this.cyclesBeforeLongBreak,
+      currentSegmentStartRemainingSeconds:
+          currentSegmentStartRemainingSeconds ??
+          this.currentSegmentStartRemainingSeconds,
       lastResumedAt: lastResumedAt ?? this.lastResumedAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3675,6 +3905,11 @@ class PomodoroStateEntriesCompanion
         cyclesBeforeLongBreak.value,
       );
     }
+    if (currentSegmentStartRemainingSeconds.present) {
+      map['current_segment_start_remaining_seconds'] = Variable<int>(
+        currentSegmentStartRemainingSeconds.value,
+      );
+    }
     if (lastResumedAt.present) {
       map['last_resumed_at'] = Variable<DateTime>(lastResumedAt.value);
     }
@@ -3696,6 +3931,9 @@ class PomodoroStateEntriesCompanion
           ..write('totalSeconds: $totalSeconds, ')
           ..write('currentCycle: $currentCycle, ')
           ..write('cyclesBeforeLongBreak: $cyclesBeforeLongBreak, ')
+          ..write(
+            'currentSegmentStartRemainingSeconds: $currentSegmentStartRemainingSeconds, ',
+          )
           ..write('lastResumedAt: $lastResumedAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4223,6 +4461,7 @@ typedef $$SubjectsTableCreateCompanionBuilder =
       Value<int> totalStudySeconds,
       Value<DateTime?> lastStudiedAt,
       Value<int> completedPomodoros,
+      Value<int> weeklyGoalMinutes,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -4239,6 +4478,7 @@ typedef $$SubjectsTableUpdateCompanionBuilder =
       Value<int> totalStudySeconds,
       Value<DateTime?> lastStudiedAt,
       Value<int> completedPomodoros,
+      Value<int> weeklyGoalMinutes,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -4344,6 +4584,11 @@ class $$SubjectsTableFilterComposer
 
   ColumnFilters<int> get completedPomodoros => $composableBuilder(
     column: $table.completedPomodoros,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weeklyGoalMinutes => $composableBuilder(
+    column: $table.weeklyGoalMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4467,6 +4712,11 @@ class $$SubjectsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get weeklyGoalMinutes => $composableBuilder(
+    column: $table.weeklyGoalMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4524,6 +4774,11 @@ class $$SubjectsTableAnnotationComposer
 
   GeneratedColumn<int> get completedPomodoros => $composableBuilder(
     column: $table.completedPomodoros,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get weeklyGoalMinutes => $composableBuilder(
+    column: $table.weeklyGoalMinutes,
     builder: (column) => column,
   );
 
@@ -4625,6 +4880,7 @@ class $$SubjectsTableTableManager
                 Value<int> totalStudySeconds = const Value.absent(),
                 Value<DateTime?> lastStudiedAt = const Value.absent(),
                 Value<int> completedPomodoros = const Value.absent(),
+                Value<int> weeklyGoalMinutes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4639,6 +4895,7 @@ class $$SubjectsTableTableManager
                 totalStudySeconds: totalStudySeconds,
                 lastStudiedAt: lastStudiedAt,
                 completedPomodoros: completedPomodoros,
+                weeklyGoalMinutes: weeklyGoalMinutes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4655,6 +4912,7 @@ class $$SubjectsTableTableManager
                 Value<int> totalStudySeconds = const Value.absent(),
                 Value<DateTime?> lastStudiedAt = const Value.absent(),
                 Value<int> completedPomodoros = const Value.absent(),
+                Value<int> weeklyGoalMinutes = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4669,6 +4927,7 @@ class $$SubjectsTableTableManager
                 totalStudySeconds: totalStudySeconds,
                 lastStudiedAt: lastStudiedAt,
                 completedPomodoros: completedPomodoros,
+                weeklyGoalMinutes: weeklyGoalMinutes,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -4766,6 +5025,7 @@ typedef $$AcademicEventsTableCreateCompanionBuilder =
       required DateTime dueAt,
       Value<bool> hasDueTime,
       Value<int> targetPomodoros,
+      Value<int> targetMinutes,
       Value<int> completedPomodoros,
       Value<bool> isCompleted,
       Value<int> academicWeight,
@@ -4784,6 +5044,7 @@ typedef $$AcademicEventsTableUpdateCompanionBuilder =
       Value<DateTime> dueAt,
       Value<bool> hasDueTime,
       Value<int> targetPomodoros,
+      Value<int> targetMinutes,
       Value<int> completedPomodoros,
       Value<bool> isCompleted,
       Value<int> academicWeight,
@@ -4883,6 +5144,11 @@ class $$AcademicEventsTableFilterComposer
 
   ColumnFilters<int> get targetPomodoros => $composableBuilder(
     column: $table.targetPomodoros,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetMinutes => $composableBuilder(
+    column: $table.targetMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5009,6 +5275,11 @@ class $$AcademicEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get targetMinutes => $composableBuilder(
+    column: $table.targetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get completedPomodoros => $composableBuilder(
     column: $table.completedPomodoros,
     builder: (column) => ColumnOrderings(column),
@@ -5096,6 +5367,11 @@ class $$AcademicEventsTableAnnotationComposer
 
   GeneratedColumn<int> get targetPomodoros => $composableBuilder(
     column: $table.targetPomodoros,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get targetMinutes => $composableBuilder(
+    column: $table.targetMinutes,
     builder: (column) => column,
   );
 
@@ -5212,6 +5488,7 @@ class $$AcademicEventsTableTableManager
                 Value<DateTime> dueAt = const Value.absent(),
                 Value<bool> hasDueTime = const Value.absent(),
                 Value<int> targetPomodoros = const Value.absent(),
+                Value<int> targetMinutes = const Value.absent(),
                 Value<int> completedPomodoros = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<int> academicWeight = const Value.absent(),
@@ -5228,6 +5505,7 @@ class $$AcademicEventsTableTableManager
                 dueAt: dueAt,
                 hasDueTime: hasDueTime,
                 targetPomodoros: targetPomodoros,
+                targetMinutes: targetMinutes,
                 completedPomodoros: completedPomodoros,
                 isCompleted: isCompleted,
                 academicWeight: academicWeight,
@@ -5246,6 +5524,7 @@ class $$AcademicEventsTableTableManager
                 required DateTime dueAt,
                 Value<bool> hasDueTime = const Value.absent(),
                 Value<int> targetPomodoros = const Value.absent(),
+                Value<int> targetMinutes = const Value.absent(),
                 Value<int> completedPomodoros = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<int> academicWeight = const Value.absent(),
@@ -5262,6 +5541,7 @@ class $$AcademicEventsTableTableManager
                 dueAt: dueAt,
                 hasDueTime: hasDueTime,
                 targetPomodoros: targetPomodoros,
+                targetMinutes: targetMinutes,
                 completedPomodoros: completedPomodoros,
                 isCompleted: isCompleted,
                 academicWeight: academicWeight,
@@ -5861,6 +6141,7 @@ typedef $$PomodoroSettingsEntriesTableCreateCompanionBuilder =
       Value<String> weekStartDay,
       Value<bool> notifyUnattendedSubjects,
       Value<int> unattendedDaysThreshold,
+      Value<int> priorityEventNoticeDays,
       Value<DateTime> updatedAt,
     });
 typedef $$PomodoroSettingsEntriesTableUpdateCompanionBuilder =
@@ -5880,6 +6161,7 @@ typedef $$PomodoroSettingsEntriesTableUpdateCompanionBuilder =
       Value<String> weekStartDay,
       Value<bool> notifyUnattendedSubjects,
       Value<int> unattendedDaysThreshold,
+      Value<int> priorityEventNoticeDays,
       Value<DateTime> updatedAt,
     });
 
@@ -5964,6 +6246,11 @@ class $$PomodoroSettingsEntriesTableFilterComposer
 
   ColumnFilters<int> get unattendedDaysThreshold => $composableBuilder(
     column: $table.unattendedDaysThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priorityEventNoticeDays => $composableBuilder(
+    column: $table.priorityEventNoticeDays,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6057,6 +6344,11 @@ class $$PomodoroSettingsEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get priorityEventNoticeDays => $composableBuilder(
+    column: $table.priorityEventNoticeDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6145,6 +6437,11 @@ class $$PomodoroSettingsEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get priorityEventNoticeDays => $composableBuilder(
+    column: $table.priorityEventNoticeDays,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -6210,6 +6507,7 @@ class $$PomodoroSettingsEntriesTableTableManager
                 Value<String> weekStartDay = const Value.absent(),
                 Value<bool> notifyUnattendedSubjects = const Value.absent(),
                 Value<int> unattendedDaysThreshold = const Value.absent(),
+                Value<int> priorityEventNoticeDays = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroSettingsEntriesCompanion(
                 id: id,
@@ -6227,6 +6525,7 @@ class $$PomodoroSettingsEntriesTableTableManager
                 weekStartDay: weekStartDay,
                 notifyUnattendedSubjects: notifyUnattendedSubjects,
                 unattendedDaysThreshold: unattendedDaysThreshold,
+                priorityEventNoticeDays: priorityEventNoticeDays,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -6246,6 +6545,7 @@ class $$PomodoroSettingsEntriesTableTableManager
                 Value<String> weekStartDay = const Value.absent(),
                 Value<bool> notifyUnattendedSubjects = const Value.absent(),
                 Value<int> unattendedDaysThreshold = const Value.absent(),
+                Value<int> priorityEventNoticeDays = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroSettingsEntriesCompanion.insert(
                 id: id,
@@ -6263,6 +6563,7 @@ class $$PomodoroSettingsEntriesTableTableManager
                 weekStartDay: weekStartDay,
                 notifyUnattendedSubjects: notifyUnattendedSubjects,
                 unattendedDaysThreshold: unattendedDaysThreshold,
+                priorityEventNoticeDays: priorityEventNoticeDays,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -6305,6 +6606,7 @@ typedef $$PomodoroStateEntriesTableCreateCompanionBuilder =
       Value<int> totalSeconds,
       Value<int> currentCycle,
       Value<int> cyclesBeforeLongBreak,
+      Value<int?> currentSegmentStartRemainingSeconds,
       Value<DateTime?> lastResumedAt,
       Value<DateTime> updatedAt,
     });
@@ -6319,6 +6621,7 @@ typedef $$PomodoroStateEntriesTableUpdateCompanionBuilder =
       Value<int> totalSeconds,
       Value<int> currentCycle,
       Value<int> cyclesBeforeLongBreak,
+      Value<int?> currentSegmentStartRemainingSeconds,
       Value<DateTime?> lastResumedAt,
       Value<DateTime> updatedAt,
     });
@@ -6376,6 +6679,12 @@ class $$PomodoroStateEntriesTableFilterComposer
     column: $table.cyclesBeforeLongBreak,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get currentSegmentStartRemainingSeconds =>
+      $composableBuilder(
+        column: $table.currentSegmentStartRemainingSeconds,
+        builder: (column) => ColumnFilters(column),
+      );
 
   ColumnFilters<DateTime> get lastResumedAt => $composableBuilder(
     column: $table.lastResumedAt,
@@ -6442,6 +6751,12 @@ class $$PomodoroStateEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get currentSegmentStartRemainingSeconds =>
+      $composableBuilder(
+        column: $table.currentSegmentStartRemainingSeconds,
+        builder: (column) => ColumnOrderings(column),
+      );
+
   ColumnOrderings<DateTime> get lastResumedAt => $composableBuilder(
     column: $table.lastResumedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6500,6 +6815,12 @@ class $$PomodoroStateEntriesTableAnnotationComposer
     column: $table.cyclesBeforeLongBreak,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get currentSegmentStartRemainingSeconds =>
+      $composableBuilder(
+        column: $table.currentSegmentStartRemainingSeconds,
+        builder: (column) => column,
+      );
 
   GeneratedColumn<DateTime> get lastResumedAt => $composableBuilder(
     column: $table.lastResumedAt,
@@ -6562,6 +6883,8 @@ class $$PomodoroStateEntriesTableTableManager
                 Value<int> totalSeconds = const Value.absent(),
                 Value<int> currentCycle = const Value.absent(),
                 Value<int> cyclesBeforeLongBreak = const Value.absent(),
+                Value<int?> currentSegmentStartRemainingSeconds =
+                    const Value.absent(),
                 Value<DateTime?> lastResumedAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroStateEntriesCompanion(
@@ -6574,6 +6897,8 @@ class $$PomodoroStateEntriesTableTableManager
                 totalSeconds: totalSeconds,
                 currentCycle: currentCycle,
                 cyclesBeforeLongBreak: cyclesBeforeLongBreak,
+                currentSegmentStartRemainingSeconds:
+                    currentSegmentStartRemainingSeconds,
                 lastResumedAt: lastResumedAt,
                 updatedAt: updatedAt,
               ),
@@ -6588,6 +6913,8 @@ class $$PomodoroStateEntriesTableTableManager
                 Value<int> totalSeconds = const Value.absent(),
                 Value<int> currentCycle = const Value.absent(),
                 Value<int> cyclesBeforeLongBreak = const Value.absent(),
+                Value<int?> currentSegmentStartRemainingSeconds =
+                    const Value.absent(),
                 Value<DateTime?> lastResumedAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroStateEntriesCompanion.insert(
@@ -6600,6 +6927,8 @@ class $$PomodoroStateEntriesTableTableManager
                 totalSeconds: totalSeconds,
                 currentCycle: currentCycle,
                 cyclesBeforeLongBreak: cyclesBeforeLongBreak,
+                currentSegmentStartRemainingSeconds:
+                    currentSegmentStartRemainingSeconds,
                 lastResumedAt: lastResumedAt,
                 updatedAt: updatedAt,
               ),

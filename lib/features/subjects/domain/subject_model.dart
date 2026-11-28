@@ -15,6 +15,7 @@ class SubjectModel {
   final int totalStudySeconds;
   final DateTime? lastStudiedAt;
   final int completedPomodoros;
+  final int weeklyGoalMinutes;
 
   SubjectModel({
     required this.id,
@@ -31,10 +32,27 @@ class SubjectModel {
     this.totalStudySeconds = 0,
     this.lastStudiedAt,
     this.completedPomodoros = 0,
-  });
+    int weeklyGoalMinutes = 120,
+  }) : weeklyGoalMinutes = weeklyGoalMinutes.clamp(5, 3600);
 
-  bool get isUpcoming => startDate != null && DateTime.now().isBefore(startDate!);
-  bool get isExpired => endDate != null && DateTime.now().isAfter(endDate!);
+  bool get isUpcoming {
+    if (startDate == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final start = startDate!.toLocal();
+    final startDay = DateTime(start.year, start.month, start.day);
+    return today.isBefore(startDay);
+  }
+
+  bool get isExpired {
+    if (endDate == null) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final end = endDate!.toLocal();
+    final endDay = DateTime(end.year, end.month, end.day);
+    return today.isAfter(endDay);
+  }
+
   bool get isInCurrentPeriod => !isUpcoming && !isExpired;
   bool get isActive => !isArchived && !isPassed && isInCurrentPeriod;
 
@@ -67,8 +85,10 @@ class SubjectModel {
     }
   }
 
-  IconData get iconData {
-    switch (iconKey) {
+  IconData get iconData => iconForKey(iconKey);
+
+  static IconData iconForKey(String key) {
+    switch (key) {
       case 'sigma':
       case 'math':
         return Icons.functions;
@@ -176,21 +196,27 @@ class SubjectModel {
     int? totalStudySeconds,
     DateTime? lastStudiedAt,
     int? completedPomodoros,
+    int? weeklyGoalMinutes,
+    bool clearLastStudiedAt = false,
+    bool clearStartDate = false,
+    bool clearEndDate = false,
   }) {
     final nextPassed = isPassed ?? this.isPassed;
     final nextAnnual = isAnnual ?? this.isAnnual;
-    final nextStartDate = startDate ?? this.startDate;
-    final nextEndDate = endDate ?? this.endDate;
+    final nextStartDate =
+        clearStartDate ? null : (startDate ?? this.startDate);
+    final nextEndDate = clearEndDate ? null : (endDate ?? this.endDate);
     return SubjectModel(
       id: id ?? this.id,
       name: name ?? this.name,
       code: code ?? this.code,
-      period: formatPeriodString(
-        isAnnual: nextAnnual,
-        endDate: nextEndDate,
-        isPassed: nextPassed,
-        startDate: nextStartDate,
-      ),
+      period: period ??
+          formatPeriodString(
+            isAnnual: nextAnnual,
+            endDate: nextEndDate,
+            isPassed: nextPassed,
+            startDate: nextStartDate,
+          ),
       iconKey: iconKey ?? this.iconKey,
       colorValue: colorValue ?? this.colorValue,
       isArchived: isArchived ?? this.isArchived,
@@ -199,8 +225,10 @@ class SubjectModel {
       startDate: nextStartDate,
       endDate: nextEndDate,
       totalStudySeconds: totalStudySeconds ?? this.totalStudySeconds,
-      lastStudiedAt: lastStudiedAt ?? this.lastStudiedAt,
+      lastStudiedAt:
+          clearLastStudiedAt ? null : (lastStudiedAt ?? this.lastStudiedAt),
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
+      weeklyGoalMinutes: weeklyGoalMinutes ?? this.weeklyGoalMinutes,
     );
   }
 
@@ -219,6 +247,7 @@ class SubjectModel {
     'totalStudySeconds': totalStudySeconds,
     'lastStudiedAt': lastStudiedAt?.toIso8601String(),
     'completedPomodoros': completedPomodoros,
+    'weeklyGoalMinutes': weeklyGoalMinutes,
   };
 
   factory SubjectModel.fromJson(Map<String, dynamic> json) {
@@ -242,9 +271,10 @@ class SubjectModel {
           : parsed.endDate,
       totalStudySeconds: json['totalStudySeconds'] as int? ?? 0,
       lastStudiedAt: json['lastStudiedAt'] != null
-          ? DateTime.parse(json['lastStudiedAt'] as String)
+          ? DateTime.tryParse(json['lastStudiedAt'] as String)
           : null,
       completedPomodoros: json['completedPomodoros'] as int? ?? 0,
+      weeklyGoalMinutes: json['weeklyGoalMinutes'] as int? ?? 120,
     );
   }
 }

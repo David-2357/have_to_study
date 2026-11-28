@@ -21,11 +21,43 @@ class TimeUtils {
     }
   }
 
-  static String formatRelativeDate(DateTime date) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final targetDate = DateTime(date.year, date.month, date.day);
-    final difference = targetDate.difference(today).inDays;
+  static int calendarDaysBetween(DateTime from, DateTime to) {
+    final fromLocal = from.toLocal();
+    final toLocal = to.toLocal();
+    final fromUtc = DateTime.utc(fromLocal.year, fromLocal.month, fromLocal.day);
+    final toUtc = DateTime.utc(toLocal.year, toLocal.month, toLocal.day);
+    return toUtc.difference(fromUtc).inDays;
+  }
+
+  static DateTime startOfWeek(DateTime date, {String weekStartDay = 'Lunes'}) {
+    final local = date.toLocal();
+    final int firstWeekday;
+    switch (weekStartDay.toLowerCase()) {
+      case 'domingo':
+        firstWeekday = DateTime.sunday;
+        break;
+      case 'sábado':
+      case 'sabado':
+        firstWeekday = DateTime.saturday;
+        break;
+      default:
+        firstWeekday = DateTime.monday;
+        break;
+    }
+    final offset = (local.weekday - firstWeekday + 7) % 7;
+    return DateTime(local.year, local.month, local.day - offset);
+  }
+
+  static String formatTime(DateTime date, {bool use24Hour = true}) {
+    final local = date.toLocal();
+    final pattern = use24Hour ? 'HH:mm' : 'h:mm a';
+    return DateFormat(pattern, 'es').format(local);
+  }
+
+  static String formatRelativeDate(DateTime date, {DateTime? referenceDate}) {
+    final now = (referenceDate ?? DateTime.now()).toLocal();
+    final localDate = date.toLocal();
+    final difference = calendarDaysBetween(now, localDate);
 
     if (difference == 0) return 'Hoy';
     if (difference == 1) return 'Mañana';
@@ -34,16 +66,20 @@ class TimeUtils {
     if (difference < -1 && difference >= -7) return 'Hace ${-difference} días';
 
     final formatter = DateFormat('d MMM', 'es');
-    return formatter.format(date);
+    return formatter.format(localDate);
   }
 
-  static String formatEventDate(DateTime date, {bool includeTime = false}) {
+  static String formatEventDate(
+    DateTime date, {
+    bool includeTime = false,
+    bool use24Hour = true,
+  }) {
+    final local = date.toLocal();
     final dayFormat = DateFormat('d MMM', 'es');
     if (!includeTime) {
-      return dayFormat.format(date);
+      return dayFormat.format(local);
     }
-    final timeFormat = DateFormat('HH:mm');
-    return '${dayFormat.format(date)}, ${timeFormat.format(date)}';
+    return '${dayFormat.format(local)}, ${formatTime(local, use24Hour: use24Hour)}';
   }
 
   static String formatFullDate(DateTime date) {

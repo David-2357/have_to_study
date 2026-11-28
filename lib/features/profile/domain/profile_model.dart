@@ -14,10 +14,14 @@ class StudentProfileModel {
   });
 
   String get initials {
-    final parts = displayName.trim().split(' ');
+    final parts = displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
+    } else if (parts.length == 1) {
       return parts[0][0].toUpperCase();
     }
     return 'HS';
@@ -29,13 +33,14 @@ class StudentProfileModel {
     String? academicPeriod,
     String? semester,
     String? avatarPath,
+    bool clearAvatar = false,
   }) {
     return StudentProfileModel(
       displayName: displayName ?? this.displayName,
       degreeName: degreeName ?? this.degreeName,
       academicPeriod: academicPeriod ?? this.academicPeriod,
       semester: semester ?? this.semester,
-      avatarPath: avatarPath ?? this.avatarPath,
+      avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
     );
   }
 
@@ -49,10 +54,10 @@ class StudentProfileModel {
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) =>
       StudentProfileModel(
-        displayName: json['displayName'] as String? ?? 'Alejandro Gómez',
-        degreeName: json['degreeName'] as String? ?? 'Grado en Ing. Informática',
-        academicPeriod: json['academicPeriod'] as String? ?? '2024-II',
-        semester: json['semester'] as String? ?? '4° Semestre',
+        displayName: json['displayName'] as String? ?? 'Estudiante',
+        degreeName: json['degreeName'] as String? ?? '',
+        academicPeriod: json['academicPeriod'] as String? ?? '',
+        semester: json['semester'] as String? ?? '',
         avatarPath: json['avatarPath'] as String?,
       );
 }
