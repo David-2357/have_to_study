@@ -82,7 +82,11 @@ Reusable components, widgets, and utilities shared across multiple features. Fea
 - `widgets/`:
   - `academic_event_card.dart`: Reusable expandable card for academic deadlines, exams, and deliverables used across Calendar and Studies.
   - `app_chip.dart`: Centralized semantic chip/tag/pill component supporting icons, labels, custom content, and theme variants.
-  - `app_header.dart`: Common header displaying screen title, logo, settings shortcut, and user avatar.
+  - `app_empty_state.dart`: Consistent empty and no-results state component with optional primary or outlined CTA.
+  - `app_header.dart`: Common header displaying screen title, logo, optional quick action, settings shortcut, and user avatar.
+  - `app_segmented_control.dart`: Accessible, reduce-motion aware segmented control shared across multi-view screens.
+  - `app_stepper.dart`: Accessible numeric stepper with 40dp touch targets, disabled bounds, and tabular numerals.
+  - `responsive_content.dart`: Viewport-aware container constraining readable width on tablets, landscape, and desktop.
   - `stat_card.dart`: Reusable KPI metric card used across Pomodoro, Statistics, and Profile screens.
   - `student_avatar.dart`: Reusable avatar widget rendering custom presets, local user images, or initials.
 

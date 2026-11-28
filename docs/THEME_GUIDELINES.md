@@ -34,19 +34,17 @@ The application uses a hybrid theme architecture:
 
 | Constant | Semantic Role | Foreground Usage | Background / Container Usage |
 |---|---|---|---|
-| `AppColors.primary` | Core brand identity | Primary button labels, active tab icons, key highlight elements. | Elevated buttons, active toggle chips, FABs. |
+| `AppColors.primary` | Core brand identity | Primary button fills, active brand accents in light mode. | Elevated buttons, active toggle chips, primary badges. |
 | `AppColors.primaryDark` | Deep brand shade | Hover/pressed states for primary actions. | — |
-| `AppColors.primaryLight` | Subtle brand tint | — | Selected badge/pill backgrounds in light mode; use with `alpha: 0.25` in dark mode. |
-| `AppColors.success` | Positive state / Completion | Checkmarks, completed status text, on-schedule tags. | Success icons, completion pills. |
-| `AppColors.successLight` | Subtle positive tint | — | Success badge background in light mode; use with `alpha: 0.22` in dark mode. |
-| `AppColors.warning` | Alert / Imminent deadline | Warning icons, due-soon labels, overdue notices. | Alert pills, warning banners. |
-| `AppColors.warningLight` | Subtle warning tint | — | Warning badge background in light mode; use with `alpha: 0.22` in dark mode. |
-| `AppColors.info` | Information | Informational icons, tips, guidance text. | Info badges, informational callouts. |
-| `AppColors.infoLight` | Subtle info tint | — | Info badge background in light mode; use with `alpha: 0.22` in dark mode. |
-| `AppColors.purple` | Focus milestone | Milestone metrics, special achievements. | Milestone badges, purple category chips. |
-| `AppColors.purpleLight` | Subtle purple tint | — | Metric icon backgrounds in light mode; use with `alpha: 0.22` in dark mode. |
-| `AppColors.teal` | Local privacy & calm | Shield icons, local storage badges, zen mode. | Privacy banners, calm metrics. |
-| `AppColors.tealLight` | Subtle teal tint | — | Teal badge background in light mode; use with `alpha: 0.22` in dark mode. |
+| `AppColors.primaryLight` | Subtle brand tint | — | Selected badge/pill and navigation indicator backgrounds in light mode. |
+| `AppColors.primaryOnDark` | High-contrast dark-mode brand coral | Active tab labels/icons, links, and primary text accents on dark surfaces (`#1E293B` / `#0F172A`). | — |
+| `AppColors.success` / `AppColors.successOnDark` | Positive state / Completion | Checkmarks, completed status text, on-schedule tags. | `AppColors.successLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.warning` / `AppColors.warningOnDark` | Alert / Imminent deadline | Warning icons, due-soon labels, priority stars. | `AppColors.warningLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.danger` / `AppColors.dangerOnDark` | Destructive / Overdue | Delete actions, overdue notices, validation errors. | `AppColors.dangerLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.info` / `AppColors.infoOnDark` | Information & Unbounded mode | Unbounded timer accents, informational callouts. | `AppColors.infoLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.indigo` / `AppColors.indigoOnDark` | Calendar & secondary accents | Calendar today highlight, neutral-cool badges. | `AppColors.indigoLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.purple` / `AppColors.purpleOnDark` | Focus milestone | Milestone metrics, special achievements. | `AppColors.purpleLight` (light) / `alpha: 0.22` (dark). |
+| `AppColors.teal` / `AppColors.tealOnDark` | Local privacy & calm | Shield icons, local storage badges, break phases. | `AppColors.tealLight` (light) / `alpha: 0.22` (dark). |
 
 ---
 
@@ -71,15 +69,16 @@ The application uses a hybrid theme architecture:
 ### 2. Cards & Elevation Hierarchy
 - **Level 1 Surface (Cards, list items, modal surfaces):**
   - Background: `colors.surface`
-  - Border: `Border.all(color: colors.border)`
+  - Border: `Border.all(color: colors.border)` (avoid combining 1px borders with wide drop shadows or one-sided thick stripes; standard card radius is `16px`, modal top radius is `24px`).
 - **Level 2 Surface (Nested containers, stepper controls, segmented tracks):**
   - Background: `colors.surfaceVariant`
   - Border: none or `colors.border`
 
-### 3. Navigation Bar (`BottomNavigationBar`)
-- **Bar Container:** `colors.surface` with top border `colors.border`
-- **Active Item (icon & text):** `AppColors.primary`
-- **Inactive Item (icon & text):** `colors.textMuted`
+### 3. Adaptive Navigation (`NavigationBar` & `NavigationRail`)
+- **Compact (`< 640dp`):** Material 3 `NavigationBar` on `colors.surface` with top border `colors.border` and pill indicator (`AppColors.primaryLight` / `AppColors.primary.withValues(alpha: 0.24)`).
+- **Medium / Expanded (`>= 640dp`):** Material 3 `NavigationRail` on `colors.surface` with right border `colors.border` paired with `ResponsiveContent` max-width containers.
+- **Active Item (icon & text):** `AppColors.primaryAdaptive(colors.isDark)`
+- **Inactive Item (icon & text):** `colors.textSecondary`
 
 ### 4. Interactive Buttons & Controls
 - **Filled / Primary Button (`ElevatedButton`):**
