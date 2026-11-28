@@ -68,12 +68,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
       // Comprobar si hay asignaturas activas cuya fecha de finalización ya expiró
       final subjects = ref.read(subjectsProvider);
-      final now = DateTime.now();
-      final hasExpiredSubjects = subjects.any((s) =>
-          !s.isArchived &&
-          !s.isPassed &&
-          s.endDate != null &&
-          now.isAfter(s.endDate!));
+      final hasExpiredSubjects =
+          subjects.any((s) => !s.isArchived && !s.isPassed && s.isExpired);
 
       if (hasExpiredSubjects) {
         if (!mounted) return;

@@ -32,6 +32,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final colors = context.colors;
     final events = ref.watch(academicEventsProvider);
     final subjects = ref.watch(subjectsProvider);
+    final settings = ref.watch(settingsProvider);
+
+    final StartingDayOfWeek startingDay;
+    switch (settings.weekStartDay.toLowerCase()) {
+      case 'domingo':
+        startingDay = StartingDayOfWeek.sunday;
+        break;
+      case 'sábado':
+      case 'sabado':
+        startingDay = StartingDayOfWeek.saturday;
+        break;
+      default:
+        startingDay = StartingDayOfWeek.monday;
+        break;
+    }
 
     // Eventos para el día seleccionado normalizados en fecha local
     final dayEvents = events.where((e) {
@@ -58,10 +73,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       icon: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEEF2FF),
+                          color: colors.isDark
+                              ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
+                              : const Color(0xFFEEF2FF),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.add_rounded, size: 20, color: Color(0xFF4F46E5)),
+                        child: Icon(
+                          Icons.add_rounded,
+                          size: 20,
+                          color: colors.isDark
+                              ? const Color(0xFF818CF8)
+                              : const Color(0xFF4F46E5),
+                        ),
                       ),
                       onPressed: () {
                         showModalBottomSheet(
@@ -216,7 +239,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         firstDay: DateTime.utc(2020, 1, 1),
                         lastDay: DateTime.utc(2040, 12, 31),
                         focusedDay: _focusedDay,
-                        startingDayOfWeek: StartingDayOfWeek.monday,
+                        startingDayOfWeek: startingDay,
                         headerVisible: false,
                         selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                         onDaySelected: (selectedDay, focusedDay) {

@@ -139,6 +139,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
     final allSessions = ref.watch(focusSessionsProvider);
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
+    final use24Hour = ref.watch(settingsProvider).use24HourFormat;
 
     final now = DateTime.now();
 
@@ -304,8 +305,14 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                 final subjectName = subject?.name ?? 'Sesión Libre General';
                 final subjectCode = subject?.code ?? '';
 
-                final startTimeStr = DateFormat('HH:mm').format(session.startedAt.toLocal());
-                final endTimeStr = DateFormat('HH:mm').format(session.completedAt.toLocal());
+                final startTimeStr = TimeUtils.formatTime(
+                  session.startedAt,
+                  use24Hour: use24Hour,
+                );
+                final endTimeStr = TimeUtils.formatTime(
+                  session.completedAt,
+                  use24Hour: use24Hour,
+                );
 
                 // Indicador de fecha si no es hoy
                 final isToday = session.completedAt.toLocal().year == now.year &&

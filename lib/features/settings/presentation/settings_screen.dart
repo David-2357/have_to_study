@@ -172,9 +172,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text('• $eventsCount actividades'),
                 Text('• $sessionsCount sesiones de estudio'),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   '¿Deseas restaurar e importar estos datos en la aplicación?',
-                  style: TextStyle(fontSize: 12, color: Colors.black87),
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
                 ),
               ],
             ),
@@ -393,7 +393,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                       onIncrement: () {
-                        notifier.updateSettings(settings.copyWith(focusMinutes: settings.focusMinutes + 5));
+                        if (settings.focusMinutes < 180) {
+                          notifier.updateSettings(settings.copyWith(focusMinutes: settings.focusMinutes + 5));
+                        }
                       },
                     ),
                     const Divider(height: 20),
@@ -407,7 +409,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                       onIncrement: () {
-                        notifier.updateSettings(settings.copyWith(shortBreakMinutes: settings.shortBreakMinutes + 1));
+                        if (settings.shortBreakMinutes < 60) {
+                          notifier.updateSettings(settings.copyWith(shortBreakMinutes: settings.shortBreakMinutes + 1));
+                        }
                       },
                     ),
                     const Divider(height: 20),
@@ -421,7 +425,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                       onIncrement: () {
-                        notifier.updateSettings(settings.copyWith(longBreakMinutes: settings.longBreakMinutes + 5));
+                        if (settings.longBreakMinutes < 120) {
+                          notifier.updateSettings(settings.copyWith(longBreakMinutes: settings.longBreakMinutes + 5));
+                        }
                       },
                     ),
                     const Divider(height: 20),
@@ -1040,8 +1046,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               _buildChoicePill('24 h', settings.use24HourFormat, () {
                                 notifier.updateSettings(settings.copyWith(use24HourFormat: true));
                               }),
-                              _buildChoicePill('12 h', !settings.use24HourFormat, () {
+                                _buildChoicePill('12 h', !settings.use24HourFormat, () {
                                 notifier.updateSettings(settings.copyWith(use24HourFormat: false));
+                              }),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Inicio de semana', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary)),
+                            const SizedBox(height: 2),
+                            Text('Calendario y métricas semanales', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildChoicePill('Lunes', settings.weekStartDay.toLowerCase() != 'domingo', () {
+                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Lunes'));
+                              }),
+                              _buildChoicePill('Domingo', settings.weekStartDay.toLowerCase() == 'domingo', () {
+                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Domingo'));
                               }),
                             ],
                           ),
@@ -1093,7 +1130,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
                           const SizedBox(width: 6),
                           Text(
-                            'HAVE TO STUDY · v1.2.0 (LOCAL BUILD)',
+                            'HAVE TO STUDY · v1.0.0',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -1326,7 +1363,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: () async {
                 Navigator.pop(dialogCtx);
 
-                // 1. Limpiar completamente la base de datos sin datos de muestra
+                // 1. Limpiar completamente la base de datos y notificaciones activas
+                await ref.read(notificationServiceProvider).cancelAllNotifications();
                 await ref.read(appDatabaseProvider).clearAllData();
 
                 // 2. Eliminar marcas de Onboarding y preferencias guardadas
@@ -1340,6 +1378,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 await ref.read(settingsProvider.notifier).reload();
                 await ref.read(profileProvider.notifier).reload();
                 await ref.read(pomodoroProvider.notifier).reload();
+                ref.read(unboundedSessionProvider.notifier).reset();
 
                 // 4. Redirigir a la pantalla que sale al abrir por primera vez la app
                 if (context.mounted) {

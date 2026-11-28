@@ -5,8 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_color_theme.dart';
 import '../../../../core/providers.dart';
+import '../../../../shared/utils/time_utils.dart';
 import '../../../../shared/widgets/app_chip.dart';
-import '../../../subjects/domain/subject_model.dart';
 import '../../../academic_events/domain/academic_event_model.dart';
 import '../../domain/pomodoro_models.dart';
 
@@ -57,11 +57,15 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   }
 
   Future<void> _pickDateTime() async {
+    final minDate = _completedAt.isBefore(DateTime(2020)) ? _completedAt : DateTime(2020);
+    final maxDate = _completedAt.isAfter(DateTime.now().add(const Duration(days: 365)))
+        ? _completedAt
+        : DateTime.now().add(const Duration(days: 365));
     final pickedDate = await showDatePicker(
       context: context,
       initialDate: _completedAt,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      firstDate: minDate,
+      lastDate: maxDate,
       builder: (context, child) {
         return Theme(
           data: Theme.of(context),
@@ -135,14 +139,27 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
     final colors = context.colors;
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
+    final use24Hour = ref.watch(settingsProvider).use24HourFormat;
+
+    final effectiveSubjectId = (_selectedSubjectId != null &&
+            subjects.any((s) => s.id == _selectedSubjectId))
+        ? _selectedSubjectId
+        : null;
 
     // Actividades de la asignatura elegida
-    final availableEvents = _selectedSubjectId != null
-        ? events.where((e) => e.subjectId == _selectedSubjectId).toList()
+    final availableEvents = effectiveSubjectId != null
+        ? events.where((e) => e.subjectId == effectiveSubjectId).toList()
         : <AcademicEventModel>[];
 
+    final effectiveEventId = (_selectedEventId != null &&
+            availableEvents.any((e) => e.id == _selectedEventId))
+        ? _selectedEventId
+        : null;
+
     final int currentDurationMins = int.tryParse(_durationMinutesController.text.trim()) ?? 0;
-    final formattedDate = DateFormat("d 'de' MMMM, yyyy • HH:mm", 'es').format(_completedAt);
+    final localCompleted = _completedAt.toLocal();
+    final formattedDate =
+        '${DateFormat("d 'de' MMMM, yyyy", 'es').format(localCompleted)} • ${TimeUtils.formatTime(localCompleted, use24Hour: use24Hour)}';
 
     return Container(
       decoration: BoxDecoration(
@@ -335,7 +352,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String?>(
-                    value: _selectedSubjectId,
+                    value: effectiveSubjectId,
                     isExpanded: true,
                     icon: Icon(Icons.arrow_drop_down_rounded, color: colors.textSecondary),
                     dropdownColor: colors.surface,
@@ -425,7 +442,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
               const SizedBox(height: 20),
 
               // 3. ACTIVIDAD (SI HAY ASIGNATURA SELECCIONADA)
-              if (_selectedSubjectId != null) ...[
+              if (effectiveSubjectId != null) ...[
                 Text(
                   'ACTIVIDAD',
                   style: TextStyle(
@@ -446,7 +463,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String?>(
-                      value: _selectedEventId,
+                      value: effectiveEventId,
                       isExpanded: true,
                       icon: Icon(Icons.arrow_drop_down_rounded, color: colors.textSecondary),
                       dropdownColor: colors.surface,

@@ -5,6 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
+import '../../../shared/widgets/app_chip.dart';
+import '../domain/subject_model.dart';
 
 class CreateSubjectScreen extends ConsumerStatefulWidget {
   final String? subjectId;
@@ -22,11 +24,46 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
   String _selectedIcon = 'sigma';
   int _selectedColor = 0xFFB74134;
   int _weeklyMinutes = 120; // Meta semanal en minutos (incrementos de 5 min)
-  int get _estimatedPomos => (_weeklyMinutes / 25.0).ceil();
+  int get _estimatedPomos {
+    final focusMins = ref.watch(settingsProvider).focusMinutes;
+    final validFocusMins = focusMins > 0 ? focusMins : 25;
+    return (_weeklyMinutes / validFocusMins).ceil();
+  }
   bool _isAnnual = false; // false: Semestral, true: Anual
   late DateTime _startDate;
   late DateTime _endDate;
   bool _isEditing = false;
+
+  static String _normalizeIconKey(String key) {
+    switch (key) {
+      case 'math':
+        return 'sigma';
+      case 'science':
+        return 'flask';
+      case 'psychology':
+        return 'gear';
+      case 'art':
+        return 'palette';
+      case 'language':
+        return 'translate';
+      case 'law':
+        return 'balance';
+      case 'medicine':
+        return 'health';
+      case 'geo':
+        return 'globe';
+      case 'economy':
+        return 'chart';
+      case 'bio':
+        return 'biotech';
+      case 'engineering':
+        return 'architecture';
+      case 'sports':
+        return 'fitness';
+      default:
+        return key;
+    }
+  }
 
   static String _formatWeeklyMinutes(int minutes) {
     if (minutes < 60) {
@@ -103,17 +140,18 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
   @override
   void initState() {
     super.initState();
-    _isEditing = widget.subjectId != null;
     final subjects = ref.read(subjectsProvider);
     final subject = widget.subjectId != null
-        ? subjects.firstWhere((s) => s.id == widget.subjectId, orElse: () => subjects.first)
+        ? subjects.where((s) => s.id == widget.subjectId).firstOrNull
         : null;
+    _isEditing = subject != null;
 
     _nameController = TextEditingController(text: subject?.name ?? '');
     _codeController = TextEditingController(text: subject?.code ?? '');
     if (subject != null) {
-      _selectedIcon = subject.iconKey;
+      _selectedIcon = _normalizeIconKey(subject.iconKey);
       _selectedColor = subject.colorValue;
+      _weeklyMinutes = subject.weeklyGoalMinutes;
       _isAnnual = subject.isAnnual;
       _startDate = subject.startDate ?? _calculateDefaultStartDate(isAnnual: subject.isAnnual);
       _endDate = subject.endDate ?? _calculateDefaultEndDate(isAnnual: subject.isAnnual);
@@ -173,7 +211,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
-                        _icons.firstWhere((i) => i['key'] == _selectedIcon)['icon'] as IconData,
+                        SubjectModel.iconForKey(_selectedIcon),
                         color: Colors.white,
                         size: 28,
                       ),
@@ -186,19 +224,14 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                           Row(
                             children: [
                               if (_codeController.text.isNotEmpty)
-                                Container(
+                                AppChip(
+                                  label: _codeController.text,
+                                  variant: AppChipVariant.primary,
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryLight,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    _codeController.text,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.primary,
-                                    ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  textStyle: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                             ],
@@ -604,11 +637,13 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     const SizedBox(height: 8),
                     InkWell(
                       onTap: () async {
+                        final minDate = _startDate.isBefore(DateTime(2020)) ? _startDate : DateTime(2020);
+                        final maxDate = _startDate.isAfter(DateTime(2040)) ? _startDate : DateTime(2040);
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: _startDate,
-                          firstDate: DateTime(2020),
-                          lastDate: DateTime(2040),
+                          firstDate: minDate,
+                          lastDate: maxDate,
                         );
                         if (picked != null) {
                           setState(() {
@@ -665,11 +700,13 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     const SizedBox(height: 8),
                     InkWell(
                       onTap: () async {
+                        final minDate = _endDate.isBefore(DateTime(2020)) ? _endDate : DateTime(2020);
+                        final maxDate = _endDate.isAfter(DateTime(2040)) ? _endDate : DateTime(2040);
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: _endDate,
-                          firstDate: DateTime(2020),
-                          lastDate: DateTime(2040),
+                          firstDate: minDate,
+                          lastDate: maxDate,
                         );
                         if (picked != null) {
                           setState(() {
@@ -769,18 +806,21 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
 
                     if (_isEditing && widget.subjectId != null) {
                       final subjects = ref.read(subjectsProvider);
-                      final existing = subjects.firstWhere((s) => s.id == widget.subjectId);
-                      await ref.read(subjectsProvider.notifier).updateSubject(
-                            existing.copyWith(
-                              name: _nameController.text.trim(),
-                              code: _codeController.text.trim(),
-                              iconKey: _selectedIcon,
-                              colorValue: _selectedColor,
-                              isAnnual: _isAnnual,
-                              startDate: _startDate,
-                              endDate: _endDate,
-                            ),
-                          );
+                      final existing = subjects.where((s) => s.id == widget.subjectId).firstOrNull;
+                      if (existing != null) {
+                        await ref.read(subjectsProvider.notifier).updateSubject(
+                              existing.copyWith(
+                                name: _nameController.text.trim(),
+                                code: _codeController.text.trim(),
+                                iconKey: _selectedIcon,
+                                colorValue: _selectedColor,
+                                isAnnual: _isAnnual,
+                                startDate: _startDate,
+                                endDate: _endDate,
+                                weeklyGoalMinutes: _weeklyMinutes,
+                              ),
+                            );
+                      }
                     } else {
                       await ref.read(subjectsProvider.notifier).createSubject(
                             name: _nameController.text.trim(),
@@ -790,6 +830,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             isAnnual: _isAnnual,
                             startDate: _startDate,
                             endDate: _endDate,
+                            weeklyGoalMinutes: _weeklyMinutes,
                           );
                     }
 

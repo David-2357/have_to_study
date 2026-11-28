@@ -73,7 +73,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         Text(
                           _selectedTab == 0
                               ? '${subjects.where((s) => s.isActive).length} materias activas'
-                              : '${pendingEvents.length} actividades próximas esta semana',
+                              : '${pendingEvents.length} actividades pendientes',
                           style: TextStyle(
                             fontSize: 13,
                             color: colors.textSecondary,
@@ -398,64 +398,67 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         ? (filteredActive.isNotEmpty || filteredUpcoming.isNotEmpty)
         : singleFiltered.isNotEmpty;
 
-    if (!hasContent) {
-      if (subjects.isEmpty) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-          child: Container(
-            padding: const EdgeInsets.all(28),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: colors.border),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryLight,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.school_rounded, color: AppColors.primary, size: 36),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Aún no tienes asignaturas',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Crea tus asignaturas del ciclo para organizar tus actividades y sesiones de estudio.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: () => context.push('/create-subject'),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Crear mi primera asignatura'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                ),
-              ],
-            ),
+    if (subjects.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+        child: Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: colors.border),
           ),
-        );
-      }
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.isDark
+                      ? AppColors.primary.withValues(alpha: 0.22)
+                      : AppColors.primaryLight,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.school_rounded, color: AppColors.primary, size: 36),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Aún no tienes asignaturas',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Crea tus asignaturas del ciclo para organizar tus actividades y sesiones de estudio.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: colors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: () => context.push('/create-subject'),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Crear mi primera asignatura'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_subjectFilter != 0 && singleFiltered.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
         child: Center(
@@ -471,6 +474,18 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_subjectFilter == 0) ...[
+          if (!hasContent)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: Center(
+                child: Text(
+                  _searchQuery.isNotEmpty
+                      ? 'No se encontraron asignaturas activas'
+                      : 'No tienes asignaturas en curso activo ahora mismo',
+                  style: TextStyle(color: colors.textSecondary),
+                ),
+              ),
+            ),
           // Lista de asignaturas en curso activo
           if (filteredActive.isNotEmpty)
             ListView.separated(

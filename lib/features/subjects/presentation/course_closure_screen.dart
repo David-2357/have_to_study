@@ -230,8 +230,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
     if (widget.onlyExpired) {
       targetSubjects = allSubjects.where((s) {
         if (s.isArchived || s.isPassed) return false;
-        if (s.endDate == null) return false;
-        return now.isAfter(s.endDate!);
+        return s.isExpired;
       }).toList();
     } else {
       // Manual desde ajustes: todas las materias activas
@@ -370,7 +369,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
     final nextStartDate = _nextStartDates[subject.id] ?? fallbackDates.nextStartDate;
     final nextEndDate = _nextEndDates[subject.id] ?? fallbackDates.nextEndDate;
 
-    final isExpired = subject.endDate != null && now.isAfter(subject.endDate!);
+    final isExpired = subject.isExpired;
     final isDark = colors.isDark;
 
     return Container(

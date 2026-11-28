@@ -38,7 +38,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     if (pomodoro.activeSubjectId != null) {
       currentSubject = subjects.where((s) => s.id == pomodoro.activeSubjectId).firstOrNull;
     }
-    currentSubject ??= subjects.isNotEmpty ? subjects.first : null;
 
     AcademicEventModel? currentEvent;
     if (pomodoro.activeEventId != null) {
@@ -48,16 +47,17 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     // Calcular estadísticas de hoy
     final now = DateTime.now();
     final todaySessions = sessions.where((s) {
-      return s.completedAt.year == now.year &&
-          s.completedAt.month == now.month &&
-          s.completedAt.day == now.day;
+      final local = s.completedAt.toLocal();
+      return local.year == now.year &&
+          local.month == now.month &&
+          local.day == now.day;
     }).toList();
 
     final todayBlocks = todaySessions.length;
     final todaySeconds = todaySessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
-    final targetBlocks = (settings.dailyGoalHours * 60) ~/ settings.focusMinutes;
-    final goalPercent = targetBlocks > 0
-        ? ((todayBlocks / targetBlocks) * 100).clamp(0, 100).round()
+    final dailyTargetSeconds = settings.dailyGoalHours * 3600;
+    final goalPercent = dailyTargetSeconds > 0
+        ? ((todaySeconds / dailyTargetSeconds) * 100).clamp(0, 100).round()
         : 100;
 
     // Pendientes ordenados por cercanía
@@ -638,7 +638,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required SubjectModel? subject,
   }) {
     final now = DateTime.now();
-    final isDueSoon = event.dueAt.difference(now).inDays <= 2 && event.dueAt.isAfter(now);
+    final use24Hour = ref.watch(settingsProvider).use24HourFormat;
+    final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
+    final isDueSoon = daysUntil >= 0 && daysUntil <= 2 && event.dueAt.isAfter(now);
     final isOverdue = event.dueAt.isBefore(now);
 
     return Container(
@@ -775,7 +777,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                         if (event.hasDueTime) ...[
                           const SizedBox(width: 4),
                           Text(
-                            '• ${TimeUtils.formatEventDate(event.dueAt, includeTime: true).split(', ').last}',
+                            '• ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -805,12 +807,14 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.play_arrow_rounded,
-                color: AppColors.primary,
+                color: colors.isDark ? const Color(0xFFF87171) : AppColors.primary,
                 size: 18,
               ),
             ),

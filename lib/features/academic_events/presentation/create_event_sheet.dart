@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
@@ -213,58 +214,88 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
             ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: subjects.map((sub) {
-                  final isSelected = _selectedSubjectId == sub.id;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedSubjectId = sub.id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : colors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: isSelected ? Colors.white : sub.color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              sub.name,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.white : colors.textPrimary,
-                              ),
-                            ),
-                            if (sub.code.isNotEmpty) ...[
-                              const SizedBox(width: 4),
-                              Text(
-                                sub.code,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: isSelected ? Colors.white70 : colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+            if (subjects.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 18, color: colors.textSecondary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Primero crea una asignatura activa para vincular esta actividad.',
+                        style: TextStyle(fontSize: 12, color: colors.textSecondary),
                       ),
                     ),
-                  );
-                }).toList(),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        context.push('/create-subject');
+                      },
+                      child: const Text('Crear'),
+                    ),
+                  ],
+                ),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: subjects.map((sub) {
+                    final isSelected = _selectedSubjectId == sub.id;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedSubjectId = sub.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.primary : colors.surfaceVariant,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: isSelected ? Colors.white : sub.displayColor(colors.isDark),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                sub.name,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: isSelected ? Colors.white : colors.textPrimary,
+                                ),
+                              ),
+                              if (sub.code.isNotEmpty) ...[
+                                const SizedBox(width: 4),
+                                Text(
+                                  sub.code,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: isSelected ? Colors.white70 : colors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
 
             const SizedBox(height: 16),
 
@@ -309,11 +340,17 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       const SizedBox(height: 6),
                       InkWell(
                         onTap: () async {
+                          final minDate = _selectedDate.isBefore(DateTime(2020))
+                              ? _selectedDate.subtract(const Duration(days: 30))
+                              : DateTime(2020);
+                          final maxDate = _selectedDate.isAfter(DateTime(2040))
+                              ? _selectedDate.add(const Duration(days: 365))
+                              : DateTime(2040);
                           final picked = await showDatePicker(
                             context: context,
                             initialDate: _selectedDate,
-                            firstDate: DateTime.now().subtract(const Duration(days: 30)),
-                            lastDate: DateTime.now().add(const Duration(days: 365)),
+                            firstDate: minDate,
+                            lastDate: maxDate,
                           );
                           if (picked != null) {
                             setState(() => _selectedDate = picked);
@@ -659,6 +696,23 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       ),
                     );
                     return;
+                  }
+
+                  final validSubjectExists = subjects.any((s) => s.id == _selectedSubjectId);
+                  if (_selectedSubjectId.isEmpty || !validSubjectExists) {
+                    if (subjects.isNotEmpty) {
+                      _selectedSubjectId = subjects.first.id;
+                    } else {
+                      final messenger = ScaffoldMessenger.of(context);
+                      messenger.clearSnackBars();
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Debes crear una asignatura antes de guardar una actividad.'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
                   }
 
                   final dueDateTime = DateTime(

@@ -106,12 +106,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
     SubjectModel? currentSubject;
     if (activeSubjectId != null) {
-      currentSubject = subjects.firstWhere(
-        (s) => s.id == activeSubjectId,
-        orElse: () => subjects.isNotEmpty ? subjects.first : SubjectModel(id: '', name: 'General', colorValue: AppColors.primary.toARGB32()),
-      );
-    } else if (subjects.isNotEmpty) {
-      currentSubject = subjects.first;
+      currentSubject =
+          subjects.where((s) => s.id == activeSubjectId).firstOrNull;
     }
 
     final AcademicEventModel? currentEvent = activeEventId != null
@@ -510,8 +506,13 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     final stopwatchTimeStr = hours > 0
                         ? '${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}'
                         : '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
-                    final pomosEarned = (elapsed / 1500).round();
-                    final progressTowardsPomo = elapsed > 0 ? (elapsed % 1500) / 1500.0 : 0.0;
+                    final pomoUnitSecs = (settings.focusMinutes > 0 ? settings.focusMinutes : 25) * 60;
+                    final pomosEarned = (elapsed / pomoUnitSecs).round();
+                    final progressTowardsPomo = elapsed > 0 ? (elapsed % pomoUnitSecs) / pomoUnitSecs : 0.0;
+                    final unboundedFg = colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+                    final unboundedBg = colors.isDark
+                        ? const Color(0xFF2563EB).withValues(alpha: 0.22)
+                        : const Color(0xFFEFF6FF);
 
                     return Column(
                       children: [
@@ -519,7 +520,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: unboundedBg,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -528,18 +529,18 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF2563EB),
+                                decoration: BoxDecoration(
+                                  color: unboundedFg,
                                   shape: BoxShape.circle,
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 unbounded.isRunning ? 'CRONÓMETRO ACTIVO • FLUJO CONTINUO' : 'SESIÓN SIN LÍMITES',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF2563EB),
+                                  color: unboundedFg,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -552,7 +553,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         // Círculo del cronómetro
                         CircularTimerWidget(
                           remainingSeconds: elapsed,
-                          totalSeconds: 1500,
+                          totalSeconds: pomoUnitSecs,
                           phase: PomodoroPhase.focus,
                           customTimeStr: stopwatchTimeStr,
                           customProgress: elapsed > 0 ? progressTowardsPomo : 1.0,
@@ -567,21 +568,25 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: unboundedBg,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFBFDBFE)),
+                            border: Border.all(
+                              color: colors.isDark
+                                  ? const Color(0xFF2563EB).withValues(alpha: 0.4)
+                                  : const Color(0xFFBFDBFE),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.all_inclusive_rounded, size: 16, color: Color(0xFF2563EB)),
+                              Icon(Icons.all_inclusive_rounded, size: 16, color: unboundedFg),
                               const SizedBox(width: 8),
                               Text(
-                                '$pomosEarned pomodoros para metas (~25m c/u)',
-                                style: const TextStyle(
+                                '$pomosEarned pomodoros para metas (~${settings.focusMinutes}m c/u)',
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E40AF),
+                                  color: colors.isDark ? const Color(0xFF93C5FD) : const Color(0xFF1E40AF),
                                 ),
                               ),
                             ],
@@ -619,14 +624,25 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 onPressed: () async {
                                   final res = await ref.read(unboundedSessionProvider.notifier).finishAndSave();
                                   if (context.mounted) {
-                                    final m = res.secondsSaved ~/ 60;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('🎉 ¡Sesión guardada! $m min registrados (${res.pomodorosEarned} pomodoros para metas).'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: const Duration(seconds: 4),
-                                      ),
-                                    );
+                                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                    if (res.secondsSaved <= 0) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('La sesión debe durar al menos 1 minuto para registrarse.'),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: Duration(seconds: 3),
+                                        ),
+                                      );
+                                    } else {
+                                      final m = res.secondsSaved ~/ 60;
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('¡Sesión guardada! $m min registrados (${res.pomodorosEarned} pomodoros para metas).'),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: const Duration(seconds: 4),
+                                        ),
+                                      );
+                                    }
                                   }
                                 },
                                 icon: const Icon(Icons.task_alt_rounded, size: 18, color: Color(0xFF16A34A)),
@@ -888,7 +904,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                           Icon(Icons.calendar_today_outlined, size: 12, color: colors.textSecondary),
                           const SizedBox(width: 4),
                           Text(
-                            'Entrega: ${TimeUtils.formatEventDate(currentEvent.dueAt, includeTime: currentEvent.hasDueTime)}',
+                            'Entrega: ${TimeUtils.formatEventDate(currentEvent.dueAt, includeTime: currentEvent.hasDueTime, use24Hour: settings.use24HourFormat)}',
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -941,21 +957,31 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDCFCE7),
+                              color: colors.isDark
+                                  ? const Color(0xFF16A34A).withValues(alpha: 0.2)
+                                  : const Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF86EFAC)),
+                              border: Border.all(
+                                color: colors.isDark
+                                    ? const Color(0xFF16A34A).withValues(alpha: 0.5)
+                                    : const Color(0xFF86EFAC),
+                              ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF16A34A)),
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 18,
+                                  color: colors.isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A),
+                                ),
                                 const SizedBox(width: 8),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Actividad completada',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF16A34A),
+                                      color: colors.isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A),
                                     ),
                                   ),
                                 ),

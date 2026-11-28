@@ -31,10 +31,20 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final currentWeekday = now.weekday; // 1: Lun .. 7: Dom
-    final thisMonday = today.subtract(Duration(days: currentWeekday - 1));
-    final nextMonday = thisMonday.add(const Duration(days: 7));
-    final lastMonday = thisMonday.subtract(const Duration(days: 7));
+    final thisWeekStart =
+        TimeUtils.startOfWeek(now, weekStartDay: settings.weekStartDay);
+    final nextWeekStart = DateTime(
+      thisWeekStart.year,
+      thisWeekStart.month,
+      thisWeekStart.day + 7,
+    );
+    final lastWeekStart = DateTime(
+      thisWeekStart.year,
+      thisWeekStart.month,
+      thisWeekStart.day - 7,
+    );
+    final daysElapsedInWeek =
+        (TimeUtils.calendarDaysBetween(thisWeekStart, today) + 1).clamp(1, 7);
 
     final currentMonthStart = DateTime(now.year, now.month, 1);
     final nextMonthStart = DateTime(now.year, now.month + 1, 1);
@@ -44,11 +54,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final filteredSessions = sessions.where((s) {
       final completed = s.completedAt.toLocal();
       if (_selectedPeriod == 0) {
-        // Esta semana (lunes a domingo de la semana en curso)
-        return !completed.isBefore(thisMonday) && completed.isBefore(nextMonday);
+        return !completed.isBefore(thisWeekStart) &&
+            completed.isBefore(nextWeekStart);
       } else if (_selectedPeriod == 1) {
-        // Este mes (día 1 al final del mes)
-        return !completed.isBefore(currentMonthStart) && completed.isBefore(nextMonthStart);
+        return !completed.isBefore(currentMonthStart) &&
+            completed.isBefore(nextMonthStart);
       }
       return true; // Global
     }).toList();
@@ -61,12 +71,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     if (_selectedPeriod == 0) {
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
-        return !completed.isBefore(lastMonday) && completed.isBefore(thisMonday);
+        return !completed.isBefore(lastWeekStart) &&
+            completed.isBefore(thisWeekStart);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     } else if (_selectedPeriod == 1) {
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
-        return !completed.isBefore(previousMonthStart) && completed.isBefore(currentMonthStart);
+        return !completed.isBefore(previousMonthStart) &&
+            completed.isBefore(currentMonthStart);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     }
 
@@ -127,12 +139,19 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
 
     // Días transcurridos en el periodo para promedio diario exacto
     final int daysElapsedInPeriod = _selectedPeriod == 0
-        ? currentWeekday.clamp(1, 7)
+        ? daysElapsedInWeek
         : (_selectedPeriod == 1
             ? now.day.clamp(1, 31)
             : (sessions.isNotEmpty
-                ? (now.difference(sessions.map((s) => s.completedAt).reduce((a, b) => a.isBefore(b) ? a : b)).inDays + 1)
-                : 1).clamp(1, 99999));
+                ? (TimeUtils.calendarDaysBetween(
+                          sessions
+                              .map((s) => s.completedAt)
+                              .reduce((a, b) => a.isBefore(b) ? a : b),
+                          now,
+                        ) +
+                        1)
+                    .clamp(1, 99999)
+                : 1));
     final dailyAvgSeconds = daysElapsedInPeriod > 0 ? (totalSeconds ~/ daysElapsedInPeriod) : 0;
 
     // Subtítulo de ciclos según periodo
@@ -151,15 +170,23 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           : 'Sin ciclos completados';
     }
 
-    // Cálculo dinámico de 7 días (Lunes a Domingo) para el gráfico de barras
-    final monday = thisMonday;
+    // Cálculo dinámico de 7 días de la semana en curso para el gráfico de barras
     final dailyHours = List<double>.filled(7, 0.0);
-    int completedDaysCount = 0;
+    int weeklyCompletedDaysCount = 0;
     final dailyGoal = settings.dailyGoalHours.toDouble();
+    final dailyGoalSeconds = settings.dailyGoalHours * 3600;
 
     for (int i = 0; i < 7; i++) {
-      final targetDay = monday.add(Duration(days: i));
-      final nextDay = targetDay.add(const Duration(days: 1));
+      final targetDay = DateTime(
+        thisWeekStart.year,
+        thisWeekStart.month,
+        thisWeekStart.day + i,
+      );
+      final nextDay = DateTime(
+        thisWeekStart.year,
+        thisWeekStart.month,
+        thisWeekStart.day + i + 1,
+      );
       final daySessions = sessions.where((s) {
         final local = s.completedAt.toLocal();
         return !local.isBefore(targetDay) && local.isBefore(nextDay);
@@ -167,18 +194,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       final daySecs = daySessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
       final hours = daySecs / 3600.0;
       dailyHours[i] = double.parse(hours.toStringAsFixed(1));
-      if (hours >= dailyGoal && dailyGoal > 0) {
-        completedDaysCount++;
+      if (daySecs >= dailyGoalSeconds && dailyGoalSeconds > 0) {
+        weeklyCompletedDaysCount++;
       }
     }
 
     final maxDailyHour = dailyHours.fold<double>(0.0, (max, h) => h > max ? h : max);
     final chartMaxY = (maxDailyHour > dailyGoal ? maxDailyHour + 1.0 : (dailyGoal > 0 ? dailyGoal + 1.5 : 4.0)).clamp(4.0, 24.0);
 
-    // Cálculo dinámico de Eficiencia
-    final daysElapsed = currentWeekday.clamp(1, 7);
-    final efficiencyPercent = totalCycles > 0
-        ? ((completedDaysCount / daysElapsed) * 100).clamp(0, 100).round()
+    // Cálculo exacto de días cumplidos y eficiencia dentro del periodo seleccionado
+    final Map<(int, int, int), int> secondsByDayInPeriod = {};
+    for (final s in filteredSessions) {
+      final local = s.completedAt.toLocal();
+      final key = (local.year, local.month, local.day);
+      secondsByDayInPeriod[key] =
+          (secondsByDayInPeriod[key] ?? 0) + s.durationSeconds;
+    }
+    final periodCompletedDaysCount = dailyGoalSeconds > 0
+        ? secondsByDayInPeriod.values
+            .where((secs) => secs >= dailyGoalSeconds)
+            .length
+        : 0;
+    final efficiencyPercent = (totalCycles > 0 && daysElapsedInPeriod > 0)
+        ? ((periodCompletedDaysCount / daysElapsedInPeriod) * 100)
+            .clamp(0, 100)
+            .round()
         : 0;
 
     // Cálculo dinámico de Zona de Oro (Productividad por franja horaria)
@@ -238,7 +278,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         );
         subjectDistribution.add({
           'name': sub.name,
-          'color': sub.color,
+          'color': sub.displayColor(colors.isDark),
           'seconds': sec,
           'percent': totalSeconds > 0 ? ((sec / totalSeconds) * 100).round() : 0,
         });
@@ -323,7 +363,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           title: 'EFICIENCIA',
                           value: '$efficiencyPercent%',
                           subtitle: totalCycles > 0
-                              ? '$completedDaysCount de $daysElapsedInPeriod días en meta'
+                              ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
                               : 'Sin sesiones aún',
                           icon: Icons.bolt_rounded,
                           iconColor: const Color(0xFF9333EA),
@@ -375,7 +415,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             ],
                           ),
                           AppChip(
-                            label: 'Cumplido $completedDaysCount/7',
+                            label: 'Cumplido $weeklyCompletedDaysCount/7',
                             variant: AppChipVariant.teal,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             borderRadius: BorderRadius.circular(10),
@@ -402,7 +442,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 sideTitles: SideTitles(
                                   showTitles: true,
                                   getTitlesWidget: (value, meta) {
-                                    const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+                                    final days = settings.weekStartDay.toLowerCase() == 'domingo'
+                                        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
+                                        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
                                     final index = value.toInt();
                                     if (index >= 0 && index < days.length) {
                                       return Padding(
@@ -431,8 +473,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                               horizontalInterval: dailyGoal > 0 ? dailyGoal : 3,
                               getDrawingHorizontalLine: (value) {
                                 if (dailyGoal > 0 && (value - dailyGoal).abs() < 0.05) {
-                                  return const FlLine(
-                                    color: Color(0xFFE2E8F0),
+                                  return FlLine(
+                                    color: colors.border,
                                     strokeWidth: 1.5,
                                     dashArray: [5, 5],
                                   );
@@ -590,7 +632,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF1F5F9),
+                                      color: colors.surfaceVariant,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
@@ -609,7 +651,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 borderRadius: BorderRadius.circular(4),
                                 child: LinearProgressIndicator(
                                   value: (item['percent'] as int) / 100,
-                                  backgroundColor: const Color(0xFFF1F5F9),
+                                  backgroundColor: colors.surfaceVariant,
                                   valueColor: AlwaysStoppedAnimation<Color>(item['color'] as Color),
                                   minHeight: 6,
                                 ),
@@ -753,7 +795,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       barRods: [
         BarChartRodData(
           toY: y,
-          color: isHighlighted ? AppColors.primary : const Color(0xFFFBCFE8),
+          color: isHighlighted
+              ? AppColors.primary
+              : (colors.isDark
+                  ? AppColors.primary.withValues(alpha: 0.35)
+                  : const Color(0xFFFBCFE8)),
           width: 22,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
         ),

@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
+import '../../../shared/utils/time_utils.dart';
+import '../../../shared/widgets/app_chip.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -127,14 +129,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         );
 
-    // 2. Crear asignaturas seleccionadas
+    // 2. Crear asignaturas seleccionadas con fechas predeterminadas del semestre actual
+    final defaultStart = TimeUtils.calculateDefaultSubjectStartDate(isAnnual: false);
+    final defaultEnd = TimeUtils.calculateDefaultSubjectEndDate(isAnnual: false);
     for (final s in _selectedSubjects) {
       await ref.read(subjectsProvider.notifier).createSubject(
             name: s.name,
             code: s.code,
-            period: '',
             iconKey: s.iconKey,
             colorValue: s.colorValue,
+            startDate: defaultStart,
+            endDate: defaultEnd,
           );
     }
 
@@ -482,7 +487,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected ? Colors.white : colors.textPrimary,
                 ),
-                backgroundColor: Colors.white,
+                backgroundColor: colors.surface,
                 selectedColor: Color(preset.colorValue),
                 checkmarkColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -553,19 +558,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     letterSpacing: 0.6,
                   ),
                 ),
-                Container(
+                AppChip(
+                  label: '${_selectedSubjects.length}',
+                  variant: AppChipVariant.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${_selectedSubjects.length}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                  borderRadius: BorderRadius.circular(8),
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],

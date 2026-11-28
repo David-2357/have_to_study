@@ -46,7 +46,7 @@ void showSelectActivitySheet(BuildContext context, WidgetRef ref) {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: colors.border,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -99,7 +99,51 @@ void showSelectActivitySheet(BuildContext context, WidgetRef ref) {
                         : FontWeight.normal,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                // Opción global: Sesión Libre General
+                InkWell(
+                  onTap: () async {
+                    await ref.read(pomodoroProvider.notifier).selectSubjectAndEvent(null, null);
+                    await ref.read(unboundedSessionProvider.notifier).selectSubjectAndEvent(null, null);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: activeSubjectId == null
+                          ? AppColors.primary.withValues(alpha: colors.isDark ? 0.2 : 0.1)
+                          : colors.surfaceVariant.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: activeSubjectId == null ? AppColors.primary : colors.border,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.timer_outlined,
+                          size: 18,
+                          color: activeSubjectId == null ? AppColors.primary : colors.textSecondary,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Sesión libre general (sin asignatura)',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: activeSubjectId == null ? FontWeight.bold : FontWeight.w600,
+                              color: activeSubjectId == null ? AppColors.primary : colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        if (activeSubjectId == null)
+                          const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 if (subjects.isEmpty)
                   Expanded(
                     child: Center(

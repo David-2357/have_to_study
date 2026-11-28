@@ -1,9 +1,14 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
+import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/student_avatar.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/stat_card.dart';
@@ -39,13 +44,13 @@ class ProfileScreen extends ConsumerWidget {
         ..sort((a, b) => b.compareTo(a));
 
       final today = DateTime(now.year, now.month, now.day);
-      final yesterday = today.subtract(const Duration(days: 1));
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
 
       if (studyDays.contains(today) || studyDays.contains(yesterday)) {
         var checkDay = studyDays.contains(today) ? today : yesterday;
         while (studyDays.contains(checkDay)) {
           currentStreak++;
-          checkDay = checkDay.subtract(const Duration(days: 1));
+          checkDay = DateTime(checkDay.year, checkDay.month, checkDay.day - 1);
         }
       }
 
@@ -53,9 +58,10 @@ class ProfileScreen extends ConsumerWidget {
       int tempStreak = 0;
       DateTime? prevDay;
       for (final day in sortedAsc) {
-        if (prevDay == null || day.difference(prevDay).inDays == 1) {
+        final gap = prevDay == null ? 1 : TimeUtils.calendarDaysBetween(prevDay, day);
+        if (gap == 1) {
           tempStreak++;
-        } else if (day.difference(prevDay).inDays > 1) {
+        } else if (gap > 1) {
           tempStreak = 1;
         }
         if (tempStreak > maxStreak) {
@@ -143,21 +149,23 @@ class ProfileScreen extends ConsumerWidget {
                               profile.degreeName,
                               style: TextStyle(fontSize: 12, color: colors.textSecondary),
                             ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                AppChip(
-                                  label: profile.semester.toUpperCase(),
-                                  variant: AppChipVariant.primary,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  borderRadius: BorderRadius.circular(6),
-                                  textStyle: const TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w800,
+                            if (profile.semester.trim().isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  AppChip(
+                                    label: profile.semester.toUpperCase(),
+                                    variant: AppChipVariant.primary,
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    borderRadius: BorderRadius.circular(6),
+                                    textStyle: const TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -372,94 +380,20 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   void _showEditProfileDialog(BuildContext context, WidgetRef ref, StudentProfileModel profile) {
-    final nameCtrl = TextEditingController(text: profile.displayName);
-    final degreeCtrl = TextEditingController(text: profile.degreeName);
-    final semesterCtrl = TextEditingController(text: profile.semester);
-
     showDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Editar Perfil de Estudiante', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.of(ctx).pop();
-                      _showAvatarPicker(context, ref, profile);
-                    },
-                    child: Column(
-                      children: [
-                        StudentAvatar(
-                          profile: profile,
-                          size: 64,
-                          borderRadius: 22,
-                          showEditBadge: true,
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Cambiar foto de perfil',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Nombre Completo'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: degreeCtrl,
-                  decoration: const InputDecoration(labelText: 'Carrera o Titulación'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: semesterCtrl,
-                  decoration: const InputDecoration(labelText: 'Semestre (ej. 4° Semestre)'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancelar'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final name = nameCtrl.text.trim();
-                if (name.isNotEmpty) {
-                  final updated = profile.copyWith(
-                    displayName: name,
-                    degreeName: degreeCtrl.text.trim(),
-                    semester: semesterCtrl.text.trim(),
-                    academicPeriod: '',
-                  );
-                  await ref.read(profileProvider.notifier).updateProfile(updated);
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Perfil actualizado correctamente')),
-                    );
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Guardar'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _EditProfileDialog(
+        profile: profile,
+        onOpenAvatarPicker: () => _showAvatarPicker(context, ref, profile),
+        onSave: (updated) async {
+          await ref.read(profileProvider.notifier).updateProfile(updated);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Perfil actualizado correctamente')),
+            );
+          }
+        },
+      ),
     );
   }
 
@@ -472,19 +406,14 @@ class ProfileScreen extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return DraggableScrollableSheet(
           initialChildSize: 0.78,
           minChildSize: 0.5,
           maxChildSize: 0.95,
           expand: false,
-          builder: (context, scrollController) {
-            final customUrlCtrl = TextEditingController(
-              text: (profile.avatarPath != null && !profile.avatarPath!.startsWith('avatar_'))
-                  ? profile.avatarPath
-                  : '',
-            );
-
+          builder: (sheetContext, scrollController) {
+            final isInitialsSelected = profile.avatarPath == null || profile.avatarPath!.isEmpty;
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: ListView(
@@ -495,7 +424,7 @@ class ProfileScreen extends ConsumerWidget {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: colors.border,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -528,7 +457,7 @@ class ProfileScreen extends ConsumerWidget {
                         ],
                       ),
                       IconButton(
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () => Navigator.pop(sheetContext),
                         icon: Icon(Icons.close_rounded, color: colors.textSecondary),
                       ),
                     ],
@@ -541,14 +470,14 @@ class ProfileScreen extends ConsumerWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                        color: profile.avatarPath == null || profile.avatarPath!.isEmpty
-                            ? AppColors.primary
-                            : colors.border,
-                        width: profile.avatarPath == null || profile.avatarPath!.isEmpty ? 2 : 1,
+                        color: isInitialsSelected ? AppColors.primary : colors.border,
+                        width: isInitialsSelected ? 2 : 1,
                       ),
                     ),
-                    tileColor: profile.avatarPath == null || profile.avatarPath!.isEmpty
-                        ? AppColors.primaryLight.withValues(alpha: 0.4)
+                    tileColor: isInitialsSelected
+                        ? (colors.isDark
+                            ? AppColors.primary.withValues(alpha: 0.2)
+                            : AppColors.primaryLight.withValues(alpha: 0.4))
                         : colors.surface,
                     leading: Container(
                       width: 44,
@@ -563,14 +492,22 @@ class ProfileScreen extends ConsumerWidget {
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                     ),
-                    title: const Text('Usar mis iniciales', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    subtitle: Text('Mostrar iniciales "${profile.initials}" con fondo terracota', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                    trailing: profile.avatarPath == null || profile.avatarPath!.isEmpty
+                    title: Text(
+                      'Usar mis iniciales',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: colors.textPrimary),
+                    ),
+                    subtitle: Text(
+                      'Mostrar iniciales "${profile.initials}" con fondo terracota',
+                      style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                    ),
+                    trailing: isInitialsSelected
                         ? const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 22)
                         : null,
                     onTap: () async {
-                      await ref.read(profileProvider.notifier).updateProfile(profile.copyWith(avatarPath: ''));
-                      if (context.mounted) Navigator.pop(context);
+                      await ref
+                          .read(profileProvider.notifier)
+                          .updateProfile(profile.copyWith(clearAvatar: true));
+                      if (sheetContext.mounted) Navigator.pop(sheetContext);
                     },
                   ),
 
@@ -597,14 +534,16 @@ class ProfileScreen extends ConsumerWidget {
                       childAspectRatio: 0.85,
                     ),
                     itemCount: kAvatarPresets.length,
-                    itemBuilder: (context, index) {
+                    itemBuilder: (gridCtx, index) {
                       final preset = kAvatarPresets[index];
                       final isSelected = profile.avatarPath == preset.key;
 
                       return GestureDetector(
                         onTap: () async {
-                          await ref.read(profileProvider.notifier).updateProfile(profile.copyWith(avatarPath: preset.key));
-                          if (context.mounted) Navigator.pop(context);
+                          await ref
+                              .read(profileProvider.notifier)
+                              .updateProfile(profile.copyWith(avatarPath: preset.key));
+                          if (sheetContext.mounted) Navigator.pop(sheetContext);
                         },
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -667,7 +606,7 @@ class ProfileScreen extends ConsumerWidget {
 
                   const SizedBox(height: 20),
                   Text(
-                    'ENLACE O RUTA DE IMAGEN PERSONALIZADA',
+                    'IMAGEN PERSONALIZADA (LOCAL)',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -676,36 +615,38 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: customUrlCtrl,
-                          decoration: const InputDecoration(
-                            hintText: 'https://... o ruta en almacenamiento',
-                            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          ),
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: () async {
-                          final text = customUrlCtrl.text.trim();
-                          if (text.isNotEmpty) {
-                            await ref.read(profileProvider.notifier).updateProfile(profile.copyWith(avatarPath: text));
-                            if (context.mounted) Navigator.pop(context);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text('Aplicar'),
-                      ),
-                    ],
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final files = await FilePicker.pickFiles(type: FileType.image);
+                      if (files.isEmpty) return;
+                      final selectedPath = files.first.path;
+                      if (selectedPath == null || selectedPath.isEmpty) return;
+
+                      final appDir = await getApplicationDocumentsDirectory();
+                      final avatarsDir = Directory(p.join(appDir.path, 'avatars'));
+                      if (!await avatarsDir.exists()) {
+                        await avatarsDir.create(recursive: true);
+                      }
+                      final ext = p.extension(selectedPath).isNotEmpty ? p.extension(selectedPath) : '.jpg';
+                      final targetFile = File(p.join(avatarsDir.path, 'profile_avatar$ext'));
+                      await File(selectedPath).copy(targetFile.path);
+
+                      await ref
+                          .read(profileProvider.notifier)
+                          .updateProfile(profile.copyWith(avatarPath: targetFile.path));
+                      if (sheetContext.mounted) Navigator.pop(sheetContext);
+                    },
+                    icon: const Icon(Icons.photo_library_outlined, size: 18),
+                    label: const Text(
+                      'Seleccionar imagen del dispositivo',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],
@@ -714,6 +655,121 @@ class ProfileScreen extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  final StudentProfileModel profile;
+  final VoidCallback onOpenAvatarPicker;
+  final Future<void> Function(StudentProfileModel updated) onSave;
+
+  const _EditProfileDialog({
+    required this.profile,
+    required this.onOpenAvatarPicker,
+    required this.onSave,
+  });
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _degreeCtrl;
+  late final TextEditingController _semesterCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.profile.displayName);
+    _degreeCtrl = TextEditingController(text: widget.profile.degreeName);
+    _semesterCtrl = TextEditingController(text: widget.profile.semester);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _degreeCtrl.dispose();
+    _semesterCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Text('Editar Perfil de Estudiante', style: TextStyle(fontWeight: FontWeight.bold)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.of(context).pop();
+                  widget.onOpenAvatarPicker();
+                },
+                child: Column(
+                  children: [
+                    StudentAvatar(
+                      profile: widget.profile,
+                      size: 64,
+                      borderRadius: 22,
+                      showEditBadge: true,
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Cambiar foto de perfil',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(labelText: 'Nombre Completo'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _degreeCtrl,
+              decoration: const InputDecoration(labelText: 'Carrera o Titulación'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _semesterCtrl,
+              decoration: const InputDecoration(labelText: 'Semestre (ej. 4° Semestre)'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            final name = _nameCtrl.text.trim();
+            if (name.isEmpty) return;
+            final updated = widget.profile.copyWith(
+              displayName: name,
+              degreeName: _degreeCtrl.text.trim(),
+              semester: _semesterCtrl.text.trim(),
+              academicPeriod: '',
+            );
+            if (context.mounted) Navigator.of(context).pop();
+            await widget.onSave(updated);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('Guardar'),
+        ),
+      ],
     );
   }
 }

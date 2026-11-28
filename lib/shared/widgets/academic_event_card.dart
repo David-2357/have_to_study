@@ -98,9 +98,12 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final String lastSessionSubStr;
     if (lastDedicatedDate != null) {
       lastSessionDateStr = TimeUtils.formatRelativeDate(lastDedicatedDate);
-      final formattedDay = DateFormat('d MMM', 'es').format(lastDedicatedDate);
+      final formattedDay = DateFormat('d MMM', 'es').format(lastDedicatedDate.toLocal());
       if (lastSessionDateStr == formattedDay) {
-        lastSessionSubStr = DateFormat('HH:mm').format(lastDedicatedDate);
+        lastSessionSubStr = TimeUtils.formatTime(
+          lastDedicatedDate,
+          use24Hour: settings.use24HourFormat,
+        );
       } else {
         lastSessionSubStr = formattedDay;
       }
@@ -142,61 +145,78 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
             children: [
               // Cabecera: Checkbox + Badge Tipo + Tiempo restante + Icono expandir
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: _handleToggleComplete,
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 8),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: _handleToggleComplete,
                           child: Icon(
-                            event.isCompleted ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                            color: event.isCompleted ? AppColors.success : colors.textSecondary,
+                            event.isCompleted
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: event.isCompleted
+                                ? AppColors.success
+                                : colors.textSecondary,
                             size: 20,
                           ),
                         ),
-                      ),
-                      AppChip(
-                        label: event.type.shortTag,
-                        variant: AppChipVariant.custom,
-                        customBackgroundColor: event.type.displayBackgroundColor(colors.isDark),
-                        customForegroundColor: event.type.displayForegroundColor(colors.isDark),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      const SizedBox(width: 8),
-                      AppChip(
-                        label: TimeUtils.formatRelativeDate(event.dueAt),
-                        icon: Icons.access_time_filled_rounded,
-                        variant: AppChipVariant.warning,
-                        iconSize: 11,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      if (event.isPriority) ...[
-                        const SizedBox(width: 8),
                         AppChip(
-                          label: 'PRIORITARIO',
-                          icon: Icons.star_rounded,
-                          variant: AppChipVariant.warning,
-                          iconSize: 12,
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          borderRadius: BorderRadius.circular(6),
-                          textStyle: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
+                          label: event.type.shortTag,
+                          variant: AppChipVariant.custom,
+                          customBackgroundColor:
+                              event.type.displayBackgroundColor(colors.isDark),
+                          customForegroundColor:
+                              event.type.displayForegroundColor(colors.isDark),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
+                          borderRadius: BorderRadius.circular(6),
                         ),
+                        AppChip(
+                          label: TimeUtils.formatRelativeDate(event.dueAt),
+                          icon: Icons.access_time_filled_rounded,
+                          variant: AppChipVariant.warning,
+                          iconSize: 11,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        if (event.isPriority)
+                          AppChip(
+                            label: 'PRIORITARIO',
+                            icon: Icons.star_rounded,
+                            variant: AppChipVariant.warning,
+                            iconSize: 12,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            textStyle: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
                       ],
-                    ],
+                    ),
                   ),
+                  const SizedBox(width: 4),
                   IconButton(
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     icon: Icon(
-                      _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                      _isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
                       color: colors.textSecondary,
                     ),
                     onPressed: () {
@@ -264,7 +284,11 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                       Icon(Icons.access_time_rounded, size: 14, color: colors.textSecondary),
                       const SizedBox(width: 4),
                       Text(
-                        TimeUtils.formatEventDate(event.dueAt, includeTime: event.hasDueTime),
+                        TimeUtils.formatEventDate(
+                          event.dueAt,
+                          includeTime: event.hasDueTime,
+                          use24Hour: settings.use24HourFormat,
+                        ),
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.textSecondary,
@@ -324,7 +348,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: colors.isDark ? colors.surfaceVariant : const Color(0xFFE2E8F0),
+                    backgroundColor: colors.surfaceVariant,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       isGoalReached ? AppColors.success : AppColors.primary,
                     ),
@@ -358,6 +382,50 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
+                    IconButton(
+                      tooltip: 'Eliminar actividad',
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            title: const Text(
+                              '¿Eliminar actividad?',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            content: Text(
+                              'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                child: const Text('Cancelar'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () => Navigator.of(ctx).pop(true),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFDC2626),
+                                  foregroundColor: Colors.white,
+                                ),
+                                child: const Text('Eliminar'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true && context.mounted) {
+                          await ref
+                              .read(academicEventsProvider.notifier)
+                              .deleteEvent(event.id);
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFDC2626),
+                        size: 20,
+                      ),
+                    ),
                     OutlinedButton.icon(
                       onPressed: () {
                         showModalBottomSheet(

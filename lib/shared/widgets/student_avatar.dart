@@ -149,35 +149,18 @@ class StudentAvatar extends StatelessWidget {
             size: size * 0.55,
           ),
         );
-      } else if (avatarKey.startsWith('http://') || avatarKey.startsWith('https://')) {
-        // 2. Imagen de red
+      } else {
+        // 2. Archivo local en el almacenamiento de la aplicación
         avatarContent = ClipRRect(
           borderRadius: BorderRadius.circular(radius),
-          child: Image.network(
-            avatarKey,
+          child: Image.file(
+            File(avatarKey),
             width: size,
             height: size,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => _buildInitialsFallback(radius),
           ),
         );
-      } else {
-        // 3. Archivo local en el dispositivo
-        final file = File(avatarKey);
-        if (file.existsSync()) {
-          avatarContent = ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: Image.file(
-              file,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _buildInitialsFallback(radius),
-            ),
-          );
-        } else {
-          avatarContent = _buildInitialsFallback(radius);
-        }
       }
     } else {
       // 4. Iniciales por defecto
