@@ -87,6 +87,10 @@ class TimeUtils {
     return formatter.format(date);
   }
 
+  static String formatDateDdMmYyyy(DateTime date) {
+    return DateFormat('dd/MM/yyyy').format(date.toLocal());
+  }
+
   static DateTime calculateDefaultSubjectStartDate({
     required bool isAnnual,
     DateTime? fromDate,

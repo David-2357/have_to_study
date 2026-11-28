@@ -564,6 +564,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               initialDate: _startDate,
                               firstDate: minDate,
                               lastDate: maxDate,
+                              locale: const Locale('es', 'ES'),
                             );
                             if (picked != null) {
                               setState(() {
@@ -651,6 +652,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               initialDate: _endDate,
                               firstDate: minDate,
                               lastDate: maxDate,
+                              locale: const Locale('es', 'ES'),
                             );
                             if (picked != null) {
                               setState(() {

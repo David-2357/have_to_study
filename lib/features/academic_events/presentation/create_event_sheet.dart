@@ -373,6 +373,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                 initialDate: _selectedDate,
                                 firstDate: minDate,
                                 lastDate: maxDate,
+                                locale: const Locale('es', 'ES'),
                               );
                               if (picked != null) {
                                 setState(() => _selectedDate = picked);

@@ -66,6 +66,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
       initialDateRange: DateTimeRange(start: initialStart, end: initialEnd),
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+      locale: const Locale('es', 'ES'),
       helpText: 'PERIODO DEL PRÓXIMO CURSO',
       confirmText: 'ESTABLECER',
       cancelText: 'CANCELAR',

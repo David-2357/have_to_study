@@ -66,6 +66,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
       initialDate: _completedAt,
       firstDate: minDate,
       lastDate: maxDate,
+      locale: const Locale('es', 'ES'),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context),
