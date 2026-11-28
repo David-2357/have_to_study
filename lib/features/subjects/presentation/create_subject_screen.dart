@@ -565,6 +565,22 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               firstDate: minDate,
                               lastDate: maxDate,
                               locale: const Locale('es', 'ES'),
+                              helpText: 'FECHA DE INICIO',
+                              cancelText: 'CANCELAR',
+                              confirmText: 'ACEPTAR',
+                              fieldHintText: 'dd/mm/aaaa',
+                              fieldLabelText: 'Fecha de inicio',
+                              errorFormatText:
+                                  'Formato de fecha no válido (dd/mm/aaaa)',
+                              errorInvalidText:
+                                  'Fecha fuera del rango permitido',
+                              builder: (context, child) {
+                                return Localizations.override(
+                                  context: context,
+                                  locale: const Locale('es', 'ES'),
+                                  child: child!,
+                                );
+                              },
                             );
                             if (picked != null) {
                               setState(() {
@@ -653,6 +669,22 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               firstDate: minDate,
                               lastDate: maxDate,
                               locale: const Locale('es', 'ES'),
+                              helpText: 'FECHA DE FINALIZACIÓN',
+                              cancelText: 'CANCELAR',
+                              confirmText: 'ACEPTAR',
+                              fieldHintText: 'dd/mm/aaaa',
+                              fieldLabelText: 'Fecha de fin',
+                              errorFormatText:
+                                  'Formato de fecha no válido (dd/mm/aaaa)',
+                              errorInvalidText:
+                                  'Fecha fuera del rango permitido',
+                              builder: (context, child) {
+                                return Localizations.override(
+                                  context: context,
+                                  locale: const Locale('es', 'ES'),
+                                  child: child!,
+                                );
+                              },
                             );
                             if (picked != null) {
                               setState(() {
@@ -761,6 +793,20 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             const SnackBar(
                               content: Text(
                                 'Escribe el nombre de la asignatura',
+                              ),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        return;
+                      }
+
+                      if (_startDate.isAfter(_endDate)) {
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'La fecha de inicio debe ser anterior o igual a la de fin',
                               ),
                               duration: Duration(seconds: 2),
                             ),

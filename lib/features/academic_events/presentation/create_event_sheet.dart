@@ -374,6 +374,22 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                 firstDate: minDate,
                                 lastDate: maxDate,
                                 locale: const Locale('es', 'ES'),
+                                helpText: 'SELECCIONAR FECHA',
+                                cancelText: 'CANCELAR',
+                                confirmText: 'ACEPTAR',
+                                fieldHintText: 'dd/mm/aaaa',
+                                fieldLabelText: 'Fecha',
+                                errorFormatText:
+                                    'Formato de fecha no válido (dd/mm/aaaa)',
+                                errorInvalidText:
+                                    'Fecha fuera del rango permitido',
+                                builder: (context, child) {
+                                  return Localizations.override(
+                                    context: context,
+                                    locale: const Locale('es', 'ES'),
+                                    child: child!,
+                                  );
+                                },
                               );
                               if (picked != null) {
                                 setState(() => _selectedDate = picked);
@@ -457,6 +473,20 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                     final picked = await showTimePicker(
                                       context: context,
                                       initialTime: _selectedTime,
+                                      helpText: 'SELECCIONAR HORA',
+                                      cancelText: 'CANCELAR',
+                                      confirmText: 'ACEPTAR',
+                                      hourLabelText: 'Hora',
+                                      minuteLabelText: 'Minuto',
+                                      errorInvalidText:
+                                          'Introduce una hora válida',
+                                      builder: (context, child) {
+                                        return Localizations.override(
+                                          context: context,
+                                          locale: const Locale('es', 'ES'),
+                                          child: child!,
+                                        );
+                                      },
                                     );
                                     if (picked != null) {
                                       setState(() => _selectedTime = picked);

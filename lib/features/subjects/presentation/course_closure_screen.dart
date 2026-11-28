@@ -70,8 +70,18 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
       helpText: 'PERIODO DEL PRÓXIMO CURSO',
       confirmText: 'ESTABLECER',
       cancelText: 'CANCELAR',
+      fieldStartHintText: 'dd/mm/aaaa',
+      fieldEndHintText: 'dd/mm/aaaa',
+      fieldStartLabelText: 'Fecha de inicio',
+      fieldEndLabelText: 'Fecha de fin',
+      errorFormatText: 'Formato de fecha no válido (dd/mm/aaaa)',
+      errorInvalidText: 'Fecha fuera del rango permitido',
+      errorInvalidRangeText: 'El rango de fechas no es válido',
       builder: (context, child) {
-        return Theme(
+        return Localizations.override(
+          context: context,
+          locale: const Locale('es', 'ES'),
+          child: Theme(
           data: Theme.of(context).copyWith(
             scaffoldBackgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
             appBarTheme: AppBarTheme(
@@ -140,8 +150,9 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   ),
           ),
           child: child!,
-        );
-      },
+        ),
+      );
+    },
     );
     if (pickedRange != null) {
       setState(() {

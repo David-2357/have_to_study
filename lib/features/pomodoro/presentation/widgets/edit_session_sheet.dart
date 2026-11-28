@@ -67,10 +67,21 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
       firstDate: minDate,
       lastDate: maxDate,
       locale: const Locale('es', 'ES'),
+      helpText: 'SELECCIONAR FECHA',
+      cancelText: 'CANCELAR',
+      confirmText: 'ACEPTAR',
+      fieldHintText: 'dd/mm/aaaa',
+      fieldLabelText: 'Fecha',
+      errorFormatText: 'Formato de fecha no válido (dd/mm/aaaa)',
+      errorInvalidText: 'Fecha fuera del rango permitido',
       builder: (context, child) {
-        return Theme(
-          data: Theme.of(context),
-          child: child!,
+        return Localizations.override(
+          context: context,
+          locale: const Locale('es', 'ES'),
+          child: Theme(
+            data: Theme.of(context),
+            child: child!,
+          ),
         );
       },
     );
@@ -80,6 +91,19 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_completedAt),
+      helpText: 'SELECCIONAR HORA',
+      cancelText: 'CANCELAR',
+      confirmText: 'ACEPTAR',
+      hourLabelText: 'Hora',
+      minuteLabelText: 'Minuto',
+      errorInvalidText: 'Introduce una hora válida',
+      builder: (context, child) {
+        return Localizations.override(
+          context: context,
+          locale: const Locale('es', 'ES'),
+          child: child!,
+        );
+      },
     );
 
     if (pickedTime == null || !mounted) return;
