@@ -202,50 +202,56 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 12),
 
               // 2x2 Grid de Desempeño
-              Row(
-                children: [
-                  StatCard(
-                    isExpanded: true,
-                    title: 'TIEMPO TOTAL',
-                    value: '${(totalSeconds ~/ 3600)}h ${(totalSeconds % 3600) ~/ 60}m',
-                    subtitle: '✓ Enfoque concentrado',
-                    icon: Icons.access_time_rounded,
-                    iconColor: AppColors.primary,
-                    subtitleColor: colors.isDark ? const Color(0xFF5EEAD4) : AppColors.teal,
-                  ),
-                  const SizedBox(width: 12),
-                  StatCard(
-                    isExpanded: true,
-                    title: 'CICLOS FOCUS',
-                    value: '${sessions.length}',
-                    subtitle: 'Sesiones realizadas',
-                    icon: Icons.check_circle_outline_rounded,
-                    iconColor: AppColors.teal,
-                  ),
-                ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StatCard(
+                      isExpanded: true,
+                      title: 'TIEMPO TOTAL',
+                      value: '${(totalSeconds ~/ 3600)}h ${(totalSeconds % 3600) ~/ 60}m',
+                      subtitle: '✓ Enfoque concentrado',
+                      icon: Icons.access_time_rounded,
+                      iconColor: AppColors.primary,
+                      subtitleColor: colors.isDark ? const Color(0xFF5EEAD4) : AppColors.teal,
+                    ),
+                    const SizedBox(width: 12),
+                    StatCard(
+                      isExpanded: true,
+                      title: 'CICLOS FOCUS',
+                      value: '${sessions.length}',
+                      subtitle: 'Sesiones realizadas',
+                      icon: Icons.check_circle_outline_rounded,
+                      iconColor: AppColors.teal,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  StatCard(
-                    isExpanded: true,
-                    title: 'EVALUACIONES',
-                    value: '$completedEvents / $totalEvents',
-                    subtitle: '${totalEvents > 0 ? ((completedEvents / totalEvents) * 100).round() : 0}% Completado',
-                    icon: Icons.checklist_rounded,
-                    iconColor: const Color(0xFF4F46E5),
-                    hasBadge: true,
-                  ),
-                  const SizedBox(width: 12),
-                  StatCard(
-                    isExpanded: true,
-                    title: 'CONSTANCIA',
-                    value: '$currentStreak ${currentStreak == 1 ? "día" : "días"}',
-                    subtitle: maxStreak > 0 ? 'Récord: $maxStreak ${maxStreak == 1 ? "día" : "días"}' : 'Sin racha activa',
-                    icon: Icons.local_fire_department_rounded,
-                    iconColor: const Color(0xFFEA580C),
-                  ),
-                ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StatCard(
+                      isExpanded: true,
+                      title: 'EVALUACIONES',
+                      value: '$completedEvents / $totalEvents',
+                      subtitle: '${totalEvents > 0 ? ((completedEvents / totalEvents) * 100).round() : 0}% Completado',
+                      icon: Icons.checklist_rounded,
+                      iconColor: const Color(0xFF4F46E5),
+                      hasBadge: true,
+                    ),
+                    const SizedBox(width: 12),
+                    StatCard(
+                      isExpanded: true,
+                      title: 'CONSTANCIA',
+                      value: '$currentStreak ${currentStreak == 1 ? "día" : "días"}',
+                      subtitle: maxStreak > 0 ? 'Récord: $maxStreak ${maxStreak == 1 ? "día" : "días"}' : 'Sin racha activa',
+                      icon: Icons.local_fire_department_rounded,
+                      iconColor: const Color(0xFFEA580C),
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 24),

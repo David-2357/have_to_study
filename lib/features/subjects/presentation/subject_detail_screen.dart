@@ -450,52 +450,55 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
 
                 const SizedBox(height: 14),
 
-                Row(
-                  children: [
-                    StatCard(
-                      isExpanded: true,
-                      padding: const EdgeInsets.all(12),
-                      borderRadius: 14,
-                      valueFontSize: 16,
-                      title: 'DEDICADO',
-                      value: TimeUtils.formatDurationHoursMinutes(
-                        subject.totalStudySeconds,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      StatCard(
+                        isExpanded: true,
+                        padding: const EdgeInsets.all(12),
+                        borderRadius: 14,
+                        valueFontSize: 16,
+                        title: 'DEDICADO',
+                        value: TimeUtils.formatDurationHoursMinutes(
+                          subject.totalStudySeconds,
+                        ),
+                        subtitle:
+                            '${TimeUtils.formatDurationHoursMinutes(weekStudySeconds)} / ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)} sem.',
+                        icon: Icons.access_time_rounded,
+                        iconColor: AppColors.info,
+                        progress: weeklyGoalProgress,
+                        progressColor: AppColors.info,
                       ),
-                      subtitle:
-                          '${TimeUtils.formatDurationHoursMinutes(weekStudySeconds)} / ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)} sem.',
-                      icon: Icons.access_time_rounded,
-                      iconColor: AppColors.info,
-                      progress: weeklyGoalProgress,
-                      progressColor: AppColors.info,
-                    ),
-                    const SizedBox(width: 10),
-                    StatCard(
-                      isExpanded: true,
-                      padding: const EdgeInsets.all(12),
-                      borderRadius: 14,
-                      valueFontSize: 16,
-                      title: 'POMODOROS',
-                      value: '${subject.completedPomodoros}',
-                      subtitle: pomoSub,
-                      icon: Icons.hourglass_empty_rounded,
-                      iconColor: AppColors.primary,
-                      progress: showPomoProgress ? pomoProgress : null,
-                    ),
-                    const SizedBox(width: 10),
-                    StatCard(
-                      isExpanded: true,
-                      padding: const EdgeInsets.all(12),
-                      borderRadius: 14,
-                      valueFontSize: 16,
-                      title: 'PENDIENTES',
-                      value: '${pendingEvents.length}',
-                      subtitle: pendingEvents.length == 1
-                          ? 'actividad'
-                          : 'actividades',
-                      icon: Icons.assignment_outlined,
-                      iconColor: AppColors.purple,
-                    ),
-                  ],
+                      const SizedBox(width: 10),
+                      StatCard(
+                        isExpanded: true,
+                        padding: const EdgeInsets.all(12),
+                        borderRadius: 14,
+                        valueFontSize: 16,
+                        title: 'POMODOROS',
+                        value: '${subject.completedPomodoros}',
+                        subtitle: pomoSub,
+                        icon: Icons.hourglass_empty_rounded,
+                        iconColor: AppColors.primary,
+                        progress: showPomoProgress ? pomoProgress : null,
+                      ),
+                      const SizedBox(width: 10),
+                      StatCard(
+                        isExpanded: true,
+                        padding: const EdgeInsets.all(12),
+                        borderRadius: 14,
+                        valueFontSize: 16,
+                        title: 'PENDIENTES',
+                        value: '${pendingEvents.length}',
+                        subtitle: pendingEvents.length == 1
+                            ? 'actividad'
+                            : 'actividades',
+                        icon: Icons.assignment_outlined,
+                        iconColor: AppColors.purple,
+                      ),
+                    ],
+                  ),
                 ),
 
                 const SizedBox(height: 14),

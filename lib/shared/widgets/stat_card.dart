@@ -22,6 +22,7 @@ class StatCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double borderRadius;
   final double valueFontSize;
+  final double? height;
   final bool isExpanded;
   final VoidCallback? onTap;
 
@@ -44,6 +45,7 @@ class StatCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(14),
     this.borderRadius = 16,
     this.valueFontSize = 22,
+    this.height,
     this.isExpanded = false,
     this.onTap,
   });
@@ -101,6 +103,7 @@ class StatCard extends StatelessWidget {
     final effectiveIconBg = _resolveIconBg(isDark, effectiveIconColor);
 
     final cardChild = Container(
+      height: height,
       padding: padding,
       decoration: BoxDecoration(
         color: colors.surface,
@@ -109,108 +112,126 @@ class StatCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: colors.textSecondary,
-                    letterSpacing: 0.3,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (showIconContainer)
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: effectiveIconBg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(icon, color: effectiveIconColor, size: 15),
-                )
-              else
-                Icon(icon, color: effectiveIconColor, size: 15),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (valueWidget != null)
-            valueWidget!
-          else
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: valueFontSize,
-                fontWeight: FontWeight.w900,
-                color: colors.textPrimary,
-                letterSpacing: -0.5,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          if (progress != null) ...[
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: progress!.clamp(0.0, 1.0),
-                backgroundColor: colors.surfaceVariant,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  progressColor ?? AppColors.primaryAdaptive(isDark),
-                ),
-                minHeight: 4,
-              ),
-            ),
-          ],
-          if (subtitle != null && subtitle!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            if (hasBadge)
-              AppChip(
-                label: subtitle!,
-                variant: badgeVariant,
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                borderRadius: BorderRadius.circular(6),
-                textStyle: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              )
-            else
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (subtitleIcon != null) ...[
-                    Icon(
-                      subtitleIcon,
-                      size: 13,
-                      color: subtitleColor ?? colors.textSecondary,
-                    ),
-                    const SizedBox(width: 4),
-                  ],
-                  Flexible(
+                  Expanded(
                     child: Text(
-                      subtitle!,
+                      title,
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: subtitleColor ?? colors.textSecondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        fontWeight: FontWeight.w700,
+                        color: colors.textSecondary,
+                        letterSpacing: 0.3,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  if (showIconContainer)
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: effectiveIconBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(icon, color: effectiveIconColor, size: 15),
+                    )
+                  else
+                    Icon(icon, color: effectiveIconColor, size: 15),
                 ],
               ),
+              const SizedBox(height: 8),
+              if (valueWidget != null)
+                valueWidget!
+              else
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: valueFontSize,
+                    fontWeight: FontWeight.w900,
+                    color: colors.textPrimary,
+                    letterSpacing: -0.5,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            ],
+          ),
+          if (progress != null || (subtitle != null && subtitle!.isNotEmpty)) ...[
+            const SizedBox(height: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (progress != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: progress!.clamp(0.0, 1.0),
+                      backgroundColor: colors.surfaceVariant,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        progressColor ?? AppColors.primaryAdaptive(isDark),
+                      ),
+                      minHeight: 4,
+                    ),
+                  ),
+                  if (subtitle != null && subtitle!.isNotEmpty)
+                    const SizedBox(height: 6),
+                ],
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  if (hasBadge)
+                    AppChip(
+                      label: subtitle!,
+                      variant: badgeVariant,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                      textStyle: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (subtitleIcon != null) ...[
+                          Icon(
+                            subtitleIcon,
+                            size: 13,
+                            color: subtitleColor ?? colors.textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            subtitle!,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: subtitleColor ?? colors.textSecondary,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ],
+            ),
           ],
         ],
       ),

@@ -901,55 +901,58 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              StatCard(
-                isExpanded: true,
-                title: 'BLOQUES HOY',
-                value: '$todayBlocks bloques',
-                valueWidget: RichText(
-                  text: TextSpan(
-                    text: '$todayBlocks ',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: colors.textPrimary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    children: [
-                      TextSpan(
-                        text: todayBlocks == 1 ? 'bloque' : 'bloques',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textSecondary,
-                        ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                StatCard(
+                  isExpanded: true,
+                  title: 'BLOQUES HOY',
+                  value: '$todayBlocks bloques',
+                  valueWidget: RichText(
+                    text: TextSpan(
+                      text: '$todayBlocks ',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: colors.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                    ],
+                      children: [
+                        TextSpan(
+                          text: todayBlocks == 1 ? 'bloque' : 'bloques',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  icon: Icons.local_fire_department_rounded,
+                  iconColor: AppColors.primary,
+                  progress: goalPercent / 100.0,
+                  subtitle: '$goalPercent% de tu meta diaria',
+                  subtitleColor:
+                      colors.isDark ? AppColors.tealOnDark : AppColors.teal,
                 ),
-                icon: Icons.local_fire_department_rounded,
-                iconColor: AppColors.primary,
-                progress: goalPercent / 100.0,
-                subtitle: '$goalPercent% de tu meta diaria',
-                subtitleColor:
-                    colors.isDark ? AppColors.tealOnDark : AppColors.teal,
-              ),
-              const SizedBox(width: 12),
-              StatCard(
-                isExpanded: true,
-                title: 'TIEMPO DE HOY',
-                value: TimeUtils.formatDurationHoursMinutes(todaySeconds),
-                icon: Icons.access_time_rounded,
-                iconColor: AppColors.info,
-                progress: goalPercent / 100.0,
-                progressColor: AppColors.info,
-                subtitle: todaySeconds > 0 ? 'Tiempo concentrado' : 'Sin sesiones hoy',
-                subtitleColor: todaySeconds > 0
-                    ? (colors.isDark ? AppColors.tealOnDark : AppColors.teal)
-                    : colors.textSecondary,
-              ),
-            ],
+                const SizedBox(width: 12),
+                StatCard(
+                  isExpanded: true,
+                  title: 'TIEMPO DE HOY',
+                  value: TimeUtils.formatDurationHoursMinutes(todaySeconds),
+                  icon: Icons.access_time_rounded,
+                  iconColor: AppColors.info,
+                  progress: goalPercent / 100.0,
+                  progressColor: AppColors.info,
+                  subtitle: todaySeconds > 0 ? 'Tiempo concentrado' : 'Sin sesiones hoy',
+                  subtitleColor: todaySeconds > 0
+                      ? (colors.isDark ? AppColors.tealOnDark : AppColors.teal)
+                      : colors.textSecondary,
+                ),
+              ],
+            ),
           ),
         ],
       ),

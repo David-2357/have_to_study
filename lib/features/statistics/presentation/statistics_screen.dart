@@ -341,53 +341,58 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          StatCard(
-                            isExpanded: true,
-                            title: 'TIEMPO TOTAL',
-                            value: TimeUtils.formatDurationHoursMinutes(
-                              totalSeconds,
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            StatCard(
+                              isExpanded: true,
+                              title: 'TIEMPO TOTAL',
+                              value: TimeUtils.formatDurationHoursMinutes(
+                                totalSeconds,
+                              ),
+                              subtitle: timeSubText,
+                              icon: Icons.access_time_rounded,
+                              iconColor: AppColors.primary,
+                              subtitleIcon: timeSubIcon,
+                              subtitleColor: timeSubColor,
                             ),
-                            subtitle: timeSubText,
-                            icon: Icons.access_time_rounded,
-                            iconColor: AppColors.primary,
-                            subtitleIcon: timeSubIcon,
-                            subtitleColor: timeSubColor,
-                          ),
-                          const SizedBox(width: 12),
-                          StatCard(
-                            isExpanded: true,
-                            title: 'CICLOS COMPLETOS',
-                            value: '$totalCycles',
-                            subtitle: cyclesSubText,
-                            icon: Icons.check_circle_outline_rounded,
-                            iconColor: AppColors.teal,
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            StatCard(
+                              isExpanded: true,
+                              title: 'CICLOS COMPLETOS',
+                              value: '$totalCycles',
+                              subtitle: cyclesSubText,
+                              icon: Icons.check_circle_outline_rounded,
+                              iconColor: AppColors.teal,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          StatCard(
-                            isExpanded: true,
-                            title: 'PROMEDIO DIARIO',
-                            value: TimeUtils.formatDurationHoursMinutes(
-                              dailyAvgSeconds,
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            StatCard(
+                              isExpanded: true,
+                              title: 'PROMEDIO DIARIO',
+                              value: TimeUtils.formatDurationHoursMinutes(
+                                dailyAvgSeconds,
+                              ),
+                              subtitle: 'Meta diaria: ${settings.dailyGoalHours}h',
+                              icon: Icons.speed_rounded,
+                              iconColor: AppColors.indigo,
                             ),
-                            subtitle: 'Meta diaria: ${settings.dailyGoalHours}h',
-                            icon: Icons.speed_rounded,
-                            iconColor: AppColors.indigo,
-                          ),
-                          const SizedBox(width: 12),
-                          StatCard(
-                            isExpanded: true,
-                            title: 'EFICIENCIA',
-                            value: '$efficiencyPercent%',
-                            subtitle: totalCycles > 0
-                                ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
-                                : 'Sin sesiones aún',
-                            icon: Icons.bolt_rounded,
+                            const SizedBox(width: 12),
+                            StatCard(
+                              isExpanded: true,
+                              title: 'EFICIENCIA',
+                              value: '$efficiencyPercent%',
+                              subtitle: totalCycles > 0
+                                  ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
+                                  : 'Sin sesiones aún',
+                              icon: Icons.bolt_rounded,
                             iconColor: AppColors.purple,
                             subtitleColor: efficiencyPercent > 0
                                 ? tealAdaptive
@@ -395,9 +400,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
 
                 const SizedBox(height: 20),
 
