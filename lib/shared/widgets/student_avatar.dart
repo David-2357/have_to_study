@@ -225,6 +225,9 @@ class StudentAvatar extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         profile.initials,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.clip,
         style: TextStyle(
           color: Colors.white,
           fontSize: size * 0.38,

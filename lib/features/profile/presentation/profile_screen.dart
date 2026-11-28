@@ -23,7 +23,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final profile = ref.watch(profileProvider);
-    final subjects = ref.watch(subjectsProvider).where((s) => !s.isArchived).toList();
+    final subjects = ref.watch(subjectsProvider).where((s) => s.isActive).toList();
     final sessions = ref.watch(focusSessionsProvider);
     final events = ref.watch(academicEventsProvider);
 
@@ -126,12 +126,16 @@ class ProfileScreen extends ConsumerWidget {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  profile.displayName,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: colors.textPrimary,
+                                Flexible(
+                                  child: Text(
+                                    profile.displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: colors.textPrimary,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -141,6 +145,8 @@ class ProfileScreen extends ConsumerWidget {
                             const SizedBox(height: 2),
                             Text(
                               profile.degreeName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12, color: colors.textSecondary),
                             ),
                             if (profile.semester.trim().isNotEmpty) ...[
@@ -292,86 +298,122 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 12),
 
               // Lista de Asignaturas Activas
-              ...subjects.map((sub) {
-                final subColor = sub.displayColor(colors.isDark);
-                return InkWell(
-                  onTap: () => context.push('/subject-detail?id=${sub.id}'),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
+              if (subjects.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AppEmptyState(
+                    compact: true,
+                    icon: Icons.school_outlined,
+                    title: 'Sin asignaturas activas',
+                    description:
+                        'Añade o activa asignaturas para visualizar su progreso aquí.',
+                    actionLabel: 'Ver asignaturas',
+                    actionIcon: Icons.menu_book_rounded,
+                    onAction: () {
+                      ref.read(studiesActiveTabProvider.notifier).state = 0;
+                      context.go('/studies');
+                    },
+                  ),
+                )
+              else
+                ...subjects.map((sub) {
+                  final subColor = sub.displayColor(colors.isDark);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Material(
                       color: colors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: colors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: subColor.withValues(alpha: colors.isDark ? 0.25 : 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(sub.iconData, color: subColor, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                sub.name,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${sub.code} · ${(sub.totalStudySeconds ~/ 3600)}h acumuladas',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: colors.isDark
-                                ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
-                                : const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: BorderSide(color: colors.border),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => context.push('/subject-detail?id=${sub.id}'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.timer_outlined,
-                                size: 12,
-                                color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: subColor.withValues(
+                                    alpha: colors.isDark ? 0.25 : 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(sub.iconData, color: subColor, size: 20),
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${sub.completedPomodoros} ciclos',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      sub.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${sub.code.isNotEmpty ? "${sub.code} · " : ""}${(sub.totalStudySeconds ~/ 3600)}h acumuladas',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: colors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.isDark
+                                      ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
+                                      : const Color(0xFFEEF2FF),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.timer_outlined,
+                                      size: 12,
+                                      color: colors.isDark
+                                          ? const Color(0xFF818CF8)
+                                          : const Color(0xFF4F46E5),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${sub.completedPomodoros} ciclos',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.isDark
+                                            ? const Color(0xFF818CF8)
+                                            : const Color(0xFF4F46E5),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
               if (subjects.isEmpty)
                 AppEmptyState(
                   compact: true,
