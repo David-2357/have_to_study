@@ -647,7 +647,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             title: 'Sin tiempo registrado',
                             description:
                                 'Completa sesiones de estudio para visualizar tu distribución por asignatura.',
-                            actionLabel: 'Iniciar sesión',
+                            actionLabel: 'Iniciar sesión de estudio',
                             actionIcon: Icons.play_arrow_rounded,
                             onAction: () => context.push('/session'),
                           )
