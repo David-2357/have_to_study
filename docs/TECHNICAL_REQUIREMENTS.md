@@ -15,12 +15,14 @@
 |---|---|---|
 | Application ID / Namespace | `com.havetostudy.have_to_study` | `android/app/build.gradle.kts` |
 | Compile SDK | `37` | `android/app/build.gradle.kts` |
-| Minimum SDK | Dynamic via Flutter SDK (`flutter.minSdkVersion`) | `android/app/build.gradle.kts` |
-| Target SDK | Dynamic via Flutter SDK (`flutter.targetSdkVersion`) | `android/app/build.gradle.kts` |
+| Minimum SDK | `24` (Android 7.0 Nougat) | `android/app/build.gradle.kts` |
+| Target SDK | `36` (Android 16 — Google Play compliant) | `android/app/build.gradle.kts` |
+| Native Page Alignment | `16 KB` (`ndkVersion = flutter.ndkVersion`, `useLegacyPackaging = false`) | `android/app/build.gradle.kts` |
+| Release Shrinking / R8 | `isMinifyEnabled = true`, `isShrinkResources = true` | `android/app/build.gradle.kts`, `android/app/proguard-rules.pro` |
 | Core Library Desugaring | `com.android.tools:desugar_jdk_libs:2.1.4` | `android/app/build.gradle.kts` |
-| Android Gradle Plugin (AGP) | `9.0.1` | `android/settings.gradle.kts` |
+| Android Gradle Plugin (AGP) | `9.1.0` | `android/settings.gradle.kts` |
 | Kotlin Gradle Plugin | `2.3.20` | `android/settings.gradle.kts` |
-| Gradle Distribution | `9.1.0-all` | `android/gradle/wrapper/gradle-wrapper.properties` |
+| Gradle Distribution | `9.3.1-bin` | `android/gradle/wrapper/gradle-wrapper.properties` |
 
 ### iOS
 | Component | Value / Constraint | Source File |

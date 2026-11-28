@@ -100,3 +100,12 @@ Run unit and widget tests:
 ```bash
 flutter test
 ```
+
+## Release Build (Android / Google Play)
+
+1. Generate an upload keystore and copy `android/key.properties.example` to `android/key.properties` with your signing credentials (never commit `key.properties` or `.jks` files).
+2. Build the signed Android App Bundle targeting Android 16 (API 36):
+   ```bash
+   flutter build appbundle --release
+   ```
+3. Full store listing materials, privacy policy, and Play Console checklist are located in `docs/play_store/`.

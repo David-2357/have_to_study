@@ -10,6 +10,7 @@ have_to_study/
 ├── assets/               # Application static assets (icons, images)
 │   └── icon/             # Launcher and application branding icons
 ├── docs/                 # Project documentation
+│   ├── play_store/                # Google Play Store listing, privacy policy, and graphic assets
 │   ├── PROJECT_STRUCTURE.md       # Directory organization and module responsibilities
 │   ├── TECHNICAL_REQUIREMENTS.md  # Technical inventory, dependencies, and versions
 │   └── THEME_GUIDELINES.md        # Semantic theme color tokens and UI role usage guide
