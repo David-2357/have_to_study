@@ -5,7 +5,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/app_color_theme.dart';
 import 'core/providers.dart';
 import 'data/database/app_database.dart';
 import 'data/database/daos/subjects_dao.dart';
@@ -75,9 +74,9 @@ void main() async {
 }
 
 class HaveToStudyApp extends ConsumerWidget {
-  final GoRouter router;
+  final GoRouter? router;
 
-  const HaveToStudyApp({super.key, required this.router});
+  const HaveToStudyApp({super.key, this.router});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,7 +117,7 @@ class HaveToStudyApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
-      routerConfig: router,
+      routerConfig: router ?? appRouter,
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemOverlayStyle,

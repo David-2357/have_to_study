@@ -1,29 +1,32 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../providers.dart';
-import '../../features/subjects/domain/subject_model.dart';
+import '../../data/database/app_database.dart';
+import '../../data/database/daos/academic_events_dao.dart';
+import '../../data/database/daos/focus_sessions_dao.dart';
+import '../../data/database/daos/pomodoro_dao.dart';
+import '../../data/database/daos/profile_dao.dart';
+import '../../data/database/daos/subjects_dao.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/profile/domain/profile_model.dart';
 import '../../features/settings/domain/settings_models.dart';
+import '../../features/subjects/domain/subject_model.dart';
+import '../providers.dart';
+import 'notification_service.dart';
 
 class BackupService {
   static const String localBackupFileName = 'have_to_study_local_backup.json';
   static const String keyAutoBackupEnabled = 'auto_backup_enabled';
   static const String keyAutoBackupDays = 'auto_backup_days';
   static const String keyLastAutoBackup = 'last_auto_backup_timestamp';
-
-  // Métodos de compatibilidad previa
-  static Future<File> exportBackupToFile(WidgetRef ref) => createLocalBackup(ref);
-  static Future<File?> getBackupFileIfExists() => getLocalBackupFile();
 
   // ==========================================
   // CONFIGURACIÓN DE COPIA AUTOMÁTICA
@@ -40,7 +43,7 @@ class BackupService {
 
   static Future<int> getAutoBackupDays() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(keyAutoBackupDays) ?? 20; // 20 días por defecto
+    return prefs.getInt(keyAutoBackupDays) ?? 20;
   }
 
   static Future<void> setAutoBackupDays(int days) async {
@@ -57,7 +60,6 @@ class BackupService {
     return null;
   }
 
-  // Verifica y ejecuta la copia automática si han pasado los X días
   static Future<bool> checkAndPerformAutoBackup(WidgetRef ref) async {
     try {
       final enabled = await isAutoBackupEnabled();
@@ -67,10 +69,9 @@ class BackupService {
       final lastBackup = await getLastAutoBackupDate();
       final now = DateTime.now();
 
-      if (lastBackup == null || now.difference(lastBackup).inDays >= intervalDays) {
+      if (lastBackup == null ||
+          now.difference(lastBackup).inDays >= intervalDays) {
         await createLocalBackup(ref);
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(keyLastAutoBackup, now.toIso8601String());
         return true;
       }
     } catch (_) {}
@@ -78,14 +79,14 @@ class BackupService {
   }
 
   // ==========================================
-  // GENERACIÓN DE DATOS JSON
+  // GENERACIÓN Y RESTAURACIÓN TRANSACCIONAL EN DB
   // ==========================================
-  static Future<String> getBackupJsonString(WidgetRef ref) async {
-    final subjects = ref.read(subjectsProvider);
-    final events = ref.read(academicEventsProvider);
-    final sessions = ref.read(focusSessionsProvider);
-    final profile = ref.read(profileProvider);
-    final settings = ref.read(settingsProvider);
+  static Future<String> exportDatabaseToJson(AppDatabase db) async {
+    final subjects = await SubjectsDao(db).getAllSubjects();
+    final events = await AcademicEventsDao(db).getAllEvents();
+    final sessions = await FocusSessionsDao(db).getAllSessions();
+    final profile = await ProfileDao(db).getProfile();
+    final settings = await PomodoroDao(db).getSettings();
 
     final data = {
       'app': 'Have to Study',
@@ -101,8 +102,137 @@ class BackupService {
     return const JsonEncoder.withIndent('  ').convert(data);
   }
 
+  static Future<void> restoreDatabaseFromJson(
+    AppDatabase db,
+    String jsonStr,
+  ) async {
+    final dynamic decoded = jsonDecode(jsonStr);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('El archivo JSON no tiene un formato válido.');
+    }
+
+    final subjectsList = (decoded['subjects'] is List)
+        ? (decoded['subjects'] as List)
+            .whereType<Map>()
+            .map((item) => SubjectModel.fromJson(Map<String, dynamic>.from(item)))
+            .toList()
+        : <SubjectModel>[];
+
+    final eventsList = (decoded['academicEvents'] is List)
+        ? (decoded['academicEvents'] as List)
+            .whereType<Map>()
+            .map(
+              (item) => AcademicEventModel.fromJson(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : <AcademicEventModel>[];
+
+    final sessionsList = (decoded['focusSessions'] is List)
+        ? (decoded['focusSessions'] as List)
+            .whereType<Map>()
+            .map(
+              (item) => FocusSessionModel.fromJson(
+                Map<String, dynamic>.from(item),
+              ),
+            )
+            .toList()
+        : <FocusSessionModel>[];
+
+    final profile = (decoded['profile'] is Map)
+        ? StudentProfileModel.fromJson(
+            Map<String, dynamic>.from(decoded['profile'] as Map),
+          )
+        : null;
+
+    final settings = (decoded['settings'] is Map)
+        ? PomodoroSettingsModel.fromJson(
+            Map<String, dynamic>.from(decoded['settings'] as Map),
+          )
+        : null;
+
+    final subjectsDao = SubjectsDao(db);
+    final eventsDao = AcademicEventsDao(db);
+    final sessionsDao = FocusSessionsDao(db);
+    final profileDao = ProfileDao(db);
+    final pomodoroDao = PomodoroDao(db);
+
+    await db.transaction(() async {
+      await db.delete(db.focusSessions).go();
+      await db.delete(db.academicEvents).go();
+      await db.delete(db.subjects).go();
+
+      final validSubjectIds = <String>{};
+      for (final s in subjectsList) {
+        await subjectsDao.insertSubject(s);
+        validSubjectIds.add(s.id);
+      }
+
+      final validEventIds = <String>{};
+      for (final e in eventsList) {
+        if (validSubjectIds.contains(e.subjectId)) {
+          await eventsDao.insertEvent(e);
+          validEventIds.add(e.id);
+        }
+      }
+
+      for (final s in sessionsList) {
+        final safeSubjectId =
+            (s.subjectId != null && validSubjectIds.contains(s.subjectId))
+                ? s.subjectId
+                : null;
+        final safeEventId =
+            (s.academicEventId != null &&
+                    validEventIds.contains(s.academicEventId))
+                ? s.academicEventId
+                : null;
+        await sessionsDao.insertSession(
+          s.copyWith(
+            subjectId: safeSubjectId,
+            academicEventId: safeEventId,
+            clearSubject: safeSubjectId == null,
+            clearEvent: safeEventId == null,
+          ),
+        );
+      }
+
+      if (profile != null) {
+        await profileDao.saveProfile(profile);
+      }
+      if (settings != null) {
+        await pomodoroDao.saveSettings(settings);
+      }
+    });
+  }
+
+  static Future<String> getBackupJsonString(WidgetRef ref) {
+    final db = ref.read(appDatabaseProvider);
+    return exportDatabaseToJson(db);
+  }
+
+  static Future<void> restoreFromJsonString(
+    WidgetRef ref,
+    String jsonStr,
+  ) async {
+    final db = ref.read(appDatabaseProvider);
+    await NotificationService().cancelAllNotifications();
+    await restoreDatabaseFromJson(db, jsonStr);
+    await _reloadAllNotifiers(ref);
+  }
+
+  static Future<void> _reloadAllNotifiers(WidgetRef ref) async {
+    await ref.read(settingsProvider.notifier).reload();
+    await ref.read(subjectsProvider.notifier).reload();
+    await ref.read(academicEventsProvider.notifier).reload();
+    await ref.read(focusSessionsProvider.notifier).reload();
+    await ref.read(profileProvider.notifier).reload();
+    await ref.read(pomodoroProvider.notifier).reload();
+    ref.read(unboundedSessionProvider.notifier).reset();
+  }
+
   // ==========================================
-  // COPIAS DE SEGURIDAD LOCALES (INSTANTÁNEAS)
+  // COPIAS DE SEGURIDAD LOCALES
   // ==========================================
   static Future<File> createLocalBackup(WidgetRef ref) async {
     final jsonStr = await getBackupJsonString(ref);
@@ -136,43 +266,15 @@ class BackupService {
   }
 
   // ==========================================
-  // EXPORTAR BASE DE DATOS SQLITE (.SQLITE) CON SHARE
-  // ==========================================
-  static Future<void> exportAndShareSqliteDatabase() async {
-    final appDir = await getApplicationDocumentsDirectory();
-    final dbFile = File(p.join(appDir.path, 'have_to_study.sqlite'));
-
-    if (!await dbFile.exists()) {
-      throw Exception('El archivo de la base de datos no existe.');
-    }
-
-    // Crear una copia temporal con fecha en el nombre para compartir
-    final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final tempDir = await getTemporaryDirectory();
-    final exportFile = File(p.join(tempDir.path, 'have_to_study_database_$dateStr.sqlite'));
-    await dbFile.copy(exportFile.path);
-
-    final xfile = XFile(
-      exportFile.path,
-      name: 'have_to_study_database_$dateStr.sqlite',
-      mimeType: 'application/x-sqlite3',
-    );
-
-    await Share.shareXFiles(
-      [xfile],
-      subject: 'Base de datos Have to Study ($dateStr)',
-      text: 'Copia de seguridad física de la base de datos SQLite de Have to Study.',
-    );
-  }
-
-  // ==========================================
-  // EXPORTAR ARCHIVO JSON (.JSON) CON SHARE
+  // EXPORTAR E IMPORTAR ARCHIVO JSON (.JSON)
   // ==========================================
   static Future<void> exportAndShareJson(WidgetRef ref) async {
     final jsonStr = await getBackupJsonString(ref);
     final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final tempDir = await getTemporaryDirectory();
-    final exportFile = File(p.join(tempDir.path, 'have_to_study_backup_$dateStr.json'));
+    final exportFile = File(
+      p.join(tempDir.path, 'have_to_study_backup_$dateStr.json'),
+    );
     await exportFile.writeAsString(jsonStr);
 
     final xfile = XFile(
@@ -181,16 +283,15 @@ class BackupService {
       mimeType: 'application/json',
     );
 
-    await Share.shareXFiles(
-      [xfile],
-      subject: 'Copia de seguridad Have to Study ($dateStr)',
-      text: 'Exportación completa de datos de Have to Study en formato JSON.',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [xfile],
+        subject: 'Copia de seguridad Have to Study ($dateStr)',
+        text: 'Exportación completa de datos de Have to Study en formato JSON.',
+      ),
     );
   }
 
-  // ==========================================
-  // IMPORTAR DESDE ARCHIVO JSON (.JSON)
-  // ==========================================
   static Future<Map<String, dynamic>?> pickJsonFile() async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -208,75 +309,16 @@ class BackupService {
 
     final file = File(path);
     final jsonStr = await file.readAsString();
-    final data = jsonDecode(jsonStr) as Map<String, dynamic>;
+    final decoded = jsonDecode(jsonStr);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('El archivo seleccionado no es un respaldo JSON válido.');
+    }
 
     return {
       'path': path,
       'name': result.first.name,
       'json': jsonStr,
-      'data': data,
+      'data': decoded,
     };
-  }
-
-  // ==========================================
-  // RESTAURACIÓN EN LA BASE DE DATOS
-  // ==========================================
-  static Future<void> restoreFromJsonString(WidgetRef ref, String jsonStr) async {
-    final data = jsonDecode(jsonStr) as Map<String, dynamic>;
-
-    final subjectsDao = ref.read(subjectsDaoProvider);
-    final eventsDao = ref.read(academicEventsDaoProvider);
-    final sessionsDao = ref.read(focusSessionsDaoProvider);
-    final profileDao = ref.read(profileDaoProvider);
-    final pomodoroDao = ref.read(pomodoroDaoProvider);
-
-    // Restaurar materias
-    if (data['subjects'] is List) {
-      final subjectsList = (data['subjects'] as List)
-          .map((item) => SubjectModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-      for (final s in subjectsList) {
-        await subjectsDao.insertSubject(s);
-      }
-    }
-
-    // Restaurar eventos / tareas
-    if (data['academicEvents'] is List) {
-      final eventsList = (data['academicEvents'] as List)
-          .map((item) => AcademicEventModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-      for (final e in eventsList) {
-        await eventsDao.insertEvent(e);
-      }
-    }
-
-    // Restaurar sesiones de concentración
-    if (data['focusSessions'] is List) {
-      final sessionsList = (data['focusSessions'] as List)
-          .map((item) => FocusSessionModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-      for (final s in sessionsList) {
-        await sessionsDao.insertSession(s);
-      }
-    }
-
-    // Restaurar perfil
-    if (data['profile'] is Map) {
-      final profile = StudentProfileModel.fromJson(data['profile'] as Map<String, dynamic>);
-      await profileDao.saveProfile(profile);
-    }
-
-    // Restaurar ajustes
-    if (data['settings'] is Map) {
-      final settings = PomodoroSettingsModel.fromJson(data['settings'] as Map<String, dynamic>);
-      await pomodoroDao.saveSettings(settings);
-    }
-
-    // Recargar notifiers
-    await ref.read(subjectsProvider.notifier).reload();
-    await ref.read(academicEventsProvider.notifier).reload();
-    await ref.read(focusSessionsProvider.notifier).reload();
-    await ref.read(profileProvider.notifier).reload();
-    await ref.read(settingsProvider.notifier).reload();
   }
 }

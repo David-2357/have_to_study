@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -7,7 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
-import '../../../shared/utils/time_utils.dart';
+import '../../shared/utils/time_utils.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -29,29 +30,52 @@ class NotificationService {
   static const String priorityEventsChannelDesc =
       'Alertas con antelación para actividades prioritarias';
 
-  static const String unattendedSubjectsChannelId = 'unattended_subjects_channel';
-  static const String unattendedSubjectsChannelName = 'Asignaturas Desatendidas';
+  static const String unattendedSubjectsChannelId =
+      'unattended_subjects_channel';
+  static const String unattendedSubjectsChannelName =
+      'Asignaturas Desatendidas';
   static const String unattendedSubjectsChannelDesc =
       'Alertas para asignaturas activas que llevan días sin sesiones de estudio';
 
   bool _isInitialized = false;
+  bool _timeZonesInitialized = false;
+
+  bool get _isSupportedPlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  void _ensureTimeZonesInitialized() {
+    if (_timeZonesInitialized) return;
+    try {
+      tz.initializeTimeZones();
+      tz.setLocalLocation(tz.getLocation('UTC'));
+      _timeZonesInitialized = true;
+    } catch (_) {}
+  }
+
+  Future<bool> _ensurePluginReady() async {
+    _ensureTimeZonesInitialized();
+    if (!_isSupportedPlatform) return false;
+    if (_isInitialized) return true;
+    try {
+      await initialize();
+      return _isInitialized;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> initialize() async {
     if (_isInitialized) return;
+    _ensureTimeZonesInitialized();
+    if (!_isSupportedPlatform) return;
 
-    // 1. Inicializar base de datos de zonas horarias
     try {
-      tz.initializeTimeZones();
       final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timeZoneInfo.identifier));
     } catch (e) {
       debugPrint('[NotificationService] Error al configurar zona horaria: $e');
-      try {
-        tz.setLocalLocation(tz.getLocation('UTC'));
-      } catch (_) {}
     }
 
-    // 2. Configurar inicialización según plataforma
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
@@ -64,59 +88,66 @@ class NotificationService {
       iOS: darwinSettings,
     );
 
-    await _notificationsPlugin.initialize(
-      settings: initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        debugPrint('[NotificationService] Notificación tocada: ${response.payload}');
-      },
-    );
-
-    // 3. Crear canal de alta prioridad en Android
-    if (Platform.isAndroid) {
-      final androidImplementation = _notificationsPlugin
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
-
-      const channel = AndroidNotificationChannel(
-        pomodoroChannelId,
-        pomodoroChannelName,
-        description: pomodoroChannelDesc,
-        importance: Importance.max,
-        playSound: true,
-        enableVibration: true,
-        showBadge: true,
+    try {
+      await _notificationsPlugin.initialize(
+        settings: initSettings,
+        onDidReceiveNotificationResponse: (response) {
+          debugPrint(
+            '[NotificationService] Notificación tocada: ${response.payload}',
+          );
+        },
       );
 
-      const priorityChannel = AndroidNotificationChannel(
-        priorityEventsChannelId,
-        priorityEventsChannelName,
-        description: priorityEventsChannelDesc,
-        importance: Importance.high,
-        playSound: true,
-        enableVibration: true,
-        showBadge: true,
-      );
+      if (Platform.isAndroid) {
+        final androidImplementation = _notificationsPlugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>();
 
-      const unattendedChannel = AndroidNotificationChannel(
-        unattendedSubjectsChannelId,
-        unattendedSubjectsChannelName,
-        description: unattendedSubjectsChannelDesc,
-        importance: Importance.high,
-        playSound: true,
-        enableVibration: true,
-        showBadge: true,
-      );
+        const channel = AndroidNotificationChannel(
+          pomodoroChannelId,
+          pomodoroChannelName,
+          description: pomodoroChannelDesc,
+          importance: Importance.max,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
 
-      await androidImplementation?.createNotificationChannel(channel);
-      await androidImplementation?.createNotificationChannel(priorityChannel);
-      await androidImplementation?.createNotificationChannel(unattendedChannel);
+        const priorityChannel = AndroidNotificationChannel(
+          priorityEventsChannelId,
+          priorityEventsChannelName,
+          description: priorityEventsChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+
+        const unattendedChannel = AndroidNotificationChannel(
+          unattendedSubjectsChannelId,
+          unattendedSubjectsChannelName,
+          description: unattendedSubjectsChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+
+        await androidImplementation?.createNotificationChannel(channel);
+        await androidImplementation?.createNotificationChannel(priorityChannel);
+        await androidImplementation?.createNotificationChannel(
+          unattendedChannel,
+        );
+      }
+
+      _isInitialized = true;
+    } catch (e) {
+      debugPrint('[NotificationService] Error al inicializar plugin: $e');
     }
-
-    _isInitialized = true;
   }
 
-  /// Solicitar permisos de notificación y alarmas exactas en Android 13+ / 12+
   Future<void> requestPermissions() async {
+    if (!_isSupportedPlatform) return;
     try {
       if (Platform.isAndroid) {
         final androidImplementation = _notificationsPlugin
@@ -141,48 +172,51 @@ class NotificationService {
     }
   }
 
-  /// Programar notificación exacta para cuando venza el temporizador
+  Future<void> _zonedScheduleWithFallback({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails notificationDetails,
+  }) async {
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+    } on PlatformException {
+      // Fallback si el usuario denegó alarmas exactas en Android 12+
+      await _notificationsPlugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: notificationDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+
   Future<void> schedulePomodoroCompletion({
     required DateTime scheduledTime,
     required PomodoroPhase phase,
     String? subjectName,
   }) async {
-    if (!_isInitialized) {
-      await initialize();
-    }
+    if (!await _ensurePluginReady()) return;
 
-    // Cancelar cualquier notificación previa de pomodoro
     await cancelPomodoroNotification();
 
-    // Si la fecha ya pasó o es en menos de 1 segundo, no programar
     final now = DateTime.now();
     if (scheduledTime.isBefore(now.add(const Duration(seconds: 1)))) {
       return;
     }
 
     final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
-
-    final String title;
-    final String body;
-
-    switch (phase) {
-      case PomodoroPhase.focus:
-        title = '¡Pomodoro completado!';
-        if (subjectName != null && subjectName.trim().isNotEmpty) {
-          body = 'Completaste tu sesión de $subjectName. ¡Momento de descansar!';
-        } else {
-          body = '¡Excelente trabajo! Has completado tu tiempo de estudio. ¡Tómate un descanso!';
-        }
-        break;
-      case PomodoroPhase.shortBreak:
-        title = '¡Descanso terminado!';
-        body = 'Tu descanso corto ha concluido. ¿Listo para concentrarte de nuevo?';
-        break;
-      case PomodoroPhase.longBreak:
-        title = '¡Descanso largo finalizado!';
-        body = 'Has recargado energías. ¡Hora de iniciar una nueva ronda de concentración!';
-        break;
-    }
+    final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
     const androidDetails = AndroidNotificationDetails(
       pomodoroChannelId,
@@ -210,22 +244,48 @@ class NotificationService {
     );
 
     try {
-      await _notificationsPlugin.zonedSchedule(
+      await _zonedScheduleWithFallback(
         id: pomodoroNotificationId,
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
         notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
-      debugPrint('[NotificationService] Notificación programada para: $tzScheduledTime');
     } catch (e) {
       debugPrint('[NotificationService] Error al programar notificación: $e');
     }
   }
 
-  /// Cancelar la notificación programada de Pomodoro
+  ({String title, String body}) _buildPomodoroCopy(
+    PomodoroPhase phase,
+    String? subjectName,
+  ) {
+    switch (phase) {
+      case PomodoroPhase.focus:
+        final hasName = subjectName != null && subjectName.trim().isNotEmpty;
+        return (
+          title: '¡Pomodoro completado!',
+          body: hasName
+              ? 'Completaste tu sesión de $subjectName. ¡Momento de descansar!'
+              : '¡Excelente trabajo! Has completado tu tiempo de estudio. ¡Tómate un descanso!',
+        );
+      case PomodoroPhase.shortBreak:
+        return (
+          title: '¡Descanso terminado!',
+          body:
+              'Tu descanso corto ha concluido. ¿Listo para concentrarte de nuevo?',
+        );
+      case PomodoroPhase.longBreak:
+        return (
+          title: '¡Descanso largo finalizado!',
+          body:
+              'Has recargado energías. ¡Hora de iniciar una nueva ronda de concentración!',
+        );
+    }
+  }
+
   Future<void> cancelPomodoroNotification() async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       await _notificationsPlugin.cancel(id: pomodoroNotificationId);
     } catch (e) {
@@ -233,8 +293,8 @@ class NotificationService {
     }
   }
 
-  /// Cancelar todas las notificaciones de pomodoro (programada y completada)
   Future<void> cancelAllPomodoroNotifications() async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       await _notificationsPlugin.cancel(id: pomodoroNotificationId);
       await _notificationsPlugin.cancel(id: pomodoroCompletionNotificationId);
@@ -243,37 +303,25 @@ class NotificationService {
     }
   }
 
-  /// Mostrar notificación inmediata cuando concluye la fase en segundo plano o fuera de la app
+  Future<void> cancelAllNotifications() async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
+    try {
+      await _notificationsPlugin.cancelAll();
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] Error al cancelar todas las notificaciones: $e',
+      );
+    }
+  }
+
   Future<void> showImmediateCompletionNotification({
     required PomodoroPhase phase,
     String? subjectName,
   }) async {
-    if (!_isInitialized) {
-      await initialize();
-    }
+    if (!await _ensurePluginReady()) return;
 
-    // Cancelar la alarma programada para evitar duplicados
     await cancelPomodoroNotification();
-
-    final String title;
-    final String body;
-
-    switch (phase) {
-      case PomodoroPhase.focus:
-        title = '¡Pomodoro completado!';
-        body = subjectName != null && subjectName.trim().isNotEmpty
-            ? 'Completaste tu sesión de $subjectName. ¡Momento de descansar!'
-            : '¡Excelente trabajo! Has completado tu tiempo de estudio. ¡Tómate un descanso!';
-        break;
-      case PomodoroPhase.shortBreak:
-        title = '¡Descanso terminado!';
-        body = 'Tu descanso corto ha concluido. ¿Listo para concentrarte de nuevo?';
-        break;
-      case PomodoroPhase.longBreak:
-        title = '¡Descanso largo finalizado!';
-        body = 'Has recargado energías. ¡Hora de iniciar una nueva ronda de concentración!';
-        break;
-    }
+    final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
     const androidDetails = AndroidNotificationDetails(
       pomodoroChannelId,
@@ -307,9 +355,10 @@ class NotificationService {
         body: body,
         notificationDetails: notificationDetails,
       );
-      debugPrint('[NotificationService] Notificación inmediata enviada: $title - $body');
     } catch (e) {
-      debugPrint('[NotificationService] Error mostrando notificación inmediata: $e');
+      debugPrint(
+        '[NotificationService] Error mostrando notificación inmediata: $e',
+      );
     }
   }
 
@@ -317,44 +366,43 @@ class NotificationService {
     return 1000 + (eventId.hashCode.abs() % 1000000);
   }
 
-  /// Programar recordatorio con días de antelación para una actividad prioritaria
   Future<void> schedulePriorityEventNotification({
     required AcademicEventModel event,
     required String subjectName,
     required int noticeDays,
+    bool use24HourFormat = true,
   }) async {
-    if (!_isInitialized) {
-      await initialize();
-    }
+    if (!await _ensurePluginReady()) return;
 
     final notifId = _eventNotificationId(event.id);
     await cancelEventNotification(event.id);
 
-    // Solo programar si es prioritario y no está completado
     if (!event.isPriority || event.isCompleted) {
       return;
     }
 
     final now = DateTime.now();
+    final localDue = event.dueAt.toLocal();
 
-    // Calcular fecha y hora de la notificación con los días de antelación configurados
     DateTime scheduledDate;
     if (event.hasDueTime) {
-      scheduledDate = event.dueAt.subtract(Duration(days: noticeDays));
+      scheduledDate = localDue.subtract(Duration(days: noticeDays));
     } else {
-      // Si el evento no tiene hora fija, notificar a las 09:00 AM de esa fecha de antelación
-      final targetDay = event.dueAt.subtract(Duration(days: noticeDays));
-      scheduledDate = DateTime(targetDay.year, targetDay.month, targetDay.day, 9, 0);
+      final targetDay = DateTime(
+        localDue.year,
+        localDue.month,
+        localDue.day - noticeDays,
+        9,
+        0,
+      );
+      scheduledDate = targetDay;
     }
 
-    // Si la fecha calculada ya pasó:
-    // Comprobamos si el evento aún no ha vencido
     if (scheduledDate.isBefore(now)) {
-      if (event.dueAt.isAfter(now.add(const Duration(minutes: 30)))) {
-        // Vence pronto: notificar en 5 segundos
-        scheduledDate = now.add(const Duration(seconds: 5));
+      final twoHoursBefore = localDue.subtract(const Duration(hours: 2));
+      if (twoHoursBefore.isAfter(now)) {
+        scheduledDate = twoHoursBefore;
       } else {
-        // Ya venció o está venciendo ahora mismo, no programar
         return;
       }
     }
@@ -362,9 +410,14 @@ class NotificationService {
     final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
 
     final String dayWord = noticeDays == 1 ? '1 día' : '$noticeDays días';
-    final String title = '⚠️ Actividad prioritaria: ${event.title}';
-    final String formattedDate = TimeUtils.formatEventDate(event.dueAt, includeTime: event.hasDueTime);
-    final String body = 'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!';
+    final String title = 'Actividad prioritaria: ${event.title}';
+    final String formattedDate = TimeUtils.formatEventDate(
+      localDue,
+      includeTime: event.hasDueTime,
+      use24Hour: use24HourFormat,
+    );
+    final String body =
+        'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!';
 
     const androidDetails = AndroidNotificationDetails(
       priorityEventsChannelId,
@@ -391,27 +444,29 @@ class NotificationService {
     );
 
     try {
-      await _notificationsPlugin.zonedSchedule(
+      await _zonedScheduleWithFallback(
         id: notifId,
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
         notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
-      debugPrint('[NotificationService] Notificación de evento prioritario programada: $tzScheduledTime (ID: $notifId)');
     } catch (e) {
-      debugPrint('[NotificationService] Error al programar notificación de evento prioritario: $e');
+      debugPrint(
+        '[NotificationService] Error al programar notificación de evento prioritario: $e',
+      );
     }
   }
 
-  /// Cancelar recordatorio de un evento
   Future<void> cancelEventNotification(String eventId) async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       final notifId = _eventNotificationId(eventId);
       await _notificationsPlugin.cancel(id: notifId);
     } catch (e) {
-      debugPrint('[NotificationService] Error al cancelar notificación de evento: $e');
+      debugPrint(
+        '[NotificationService] Error al cancelar notificación de evento: $e',
+      );
     }
   }
 
@@ -419,12 +474,13 @@ class NotificationService {
     return 2000000 + (subjectId.hashCode.abs() % 1000000);
   }
 
-  /// Programar recordatorio de asignatura desatendida (notificación del dispositivo en segundo plano)
   Future<void> scheduleUnattendedSubjectNotification({
     required SubjectModel subject,
     required int thresholdDays,
   }) async {
-    if (subject.isArchived || subject.isPassed) {
+    if (!await _ensurePluginReady()) return;
+
+    if (!subject.isActive) {
       await cancelSubjectNotification(subject.id);
       return;
     }
@@ -433,30 +489,22 @@ class NotificationService {
     await cancelSubjectNotification(subject.id);
 
     final now = DateTime.now();
-    final DateTime baseDate = subject.lastStudiedAt ?? now;
-    final targetDate = baseDate.add(Duration(days: thresholdDays));
-
-    // Programar para las 18:00 (6:00 PM) del día en que se cumple el límite
+    final DateTime baseDate = (subject.lastStudiedAt ?? now).toLocal();
     DateTime scheduledDate = DateTime(
-      targetDate.year,
-      targetDate.month,
-      targetDate.day,
+      baseDate.year,
+      baseDate.month,
+      baseDate.day + thresholdDays,
       18,
       0,
     );
 
-    // Si la fecha u hora calculada ya pasó:
     if (scheduledDate.isBefore(now)) {
-      final daysSince = now.difference(baseDate).inDays;
+      final daysSince = TimeUtils.calendarDaysBetween(baseDate, now);
       if (daysSince >= thresholdDays) {
-        // La asignatura ya lleva los días configurados desatendida.
-        // Si aún es horario diurno razonable (< 21:00), avisar en breve (15 segundos).
-        // Si ya es tarde, programar para mañana a las 11:00 AM.
-        if (now.hour >= 9 && now.hour < 21) {
-          scheduledDate = now.add(const Duration(seconds: 15));
+        if (now.hour < 18) {
+          scheduledDate = DateTime(now.year, now.month, now.day, 18, 0);
         } else {
-          final tomorrow = now.add(const Duration(days: 1));
-          scheduledDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 11, 0);
+          scheduledDate = DateTime(now.year, now.month, now.day + 1, 18, 0);
         }
       } else {
         return;
@@ -466,7 +514,7 @@ class NotificationService {
     final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
 
     final String dayWord = thresholdDays == 1 ? '1 día' : '$thresholdDays días';
-    final String title = '📚 ¡No descuides ${subject.name}!';
+    final String title = '¡No descuides ${subject.name}!';
     final String body = subject.lastStudiedAt == null
         ? 'Aún no has registrado sesiones en ${subject.name}. ¡Dedícale un pomodoro hoy!'
         : 'Llevas más de $dayWord sin estudiar ${subject.name}. ¡Mantén el ritmo con una sesión!';
@@ -496,27 +544,29 @@ class NotificationService {
     );
 
     try {
-      await _notificationsPlugin.zonedSchedule(
+      await _zonedScheduleWithFallback(
         id: notifId,
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
         notificationDetails: notificationDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
-      debugPrint('[NotificationService] Notificación de asignatura desatendida programada para ${subject.name}: $tzScheduledTime (ID: $notifId)');
     } catch (e) {
-      debugPrint('[NotificationService] Error al programar notificación de asignatura desatendida: $e');
+      debugPrint(
+        '[NotificationService] Error al programar notificación de asignatura desatendida: $e',
+      );
     }
   }
 
-  /// Cancelar recordatorio de asignatura desatendida
   Future<void> cancelSubjectNotification(String subjectId) async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       final notifId = _subjectNotificationId(subjectId);
       await _notificationsPlugin.cancel(id: notifId);
     } catch (e) {
-      debugPrint('[NotificationService] Error al cancelar notificación de asignatura: $e');
+      debugPrint(
+        '[NotificationService] Error al cancelar notificación de asignatura: $e',
+      );
     }
   }
 }
