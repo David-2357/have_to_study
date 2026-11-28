@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -17,12 +18,7 @@ void main() {
     await initializeDateFormatting('es', null);
   });
 
-  testWidgets('App initializes with Drift/SQLite and navigates main tabs', (WidgetTester tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(() async {
-      await db.close();
-    });
-
+  Future<Widget> buildTestApp(AppDatabase db) async {
     final subjectsDao = SubjectsDao(db);
     final eventsDao = AcademicEventsDao(db);
     final sessionsDao = FocusSessionsDao(db);
@@ -32,45 +28,93 @@ void main() {
     final initialSubjects = await subjectsDao.getAllSubjects();
     final initialEvents = await eventsDao.getAllEvents();
     final initialSessions = await sessionsDao.getAllSessions();
-    final initialPomodoroState = await pomodoroDao.getStateWithDeterministicRecovery();
+    final initialPomodoroState =
+        await pomodoroDao.getStateWithDeterministicRecovery();
     final initialSettings = await pomodoroDao.getSettings();
     final initialProfile = await profileDao.getProfile();
 
     final router = createAppRouter(initialLocation: '/pomodoro');
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(db),
-          subjectsProvider.overrideWith((ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref)),
-          academicEventsProvider.overrideWith((ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref)),
-          focusSessionsProvider.overrideWith((ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref)),
-          pomodoroProvider.overrideWith((ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState)),
-          settingsProvider.overrideWith((ref) => SettingsNotifier(pomodoroDao, initialSettings, ref)),
-          profileProvider.overrideWith((ref) => ProfileNotifier(profileDao, initialProfile)),
-        ],
-        child: HaveToStudyApp(router: router),
-      ),
+    return ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        subjectsProvider.overrideWith(
+          (ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref),
+        ),
+        academicEventsProvider.overrideWith(
+          (ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref),
+        ),
+        focusSessionsProvider.overrideWith(
+          (ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref),
+        ),
+        pomodoroProvider.overrideWith(
+          (ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState),
+        ),
+        settingsProvider.overrideWith(
+          (ref) => SettingsNotifier(pomodoroDao, initialSettings, ref),
+        ),
+        profileProvider.overrideWith(
+          (ref) => ProfileNotifier(profileDao, initialProfile),
+        ),
+      ],
+      child: HaveToStudyApp(router: router),
     );
+  }
 
-    await tester.pumpAndSettle();
+  testWidgets(
+    'App renders Material 3 NavigationBar on compact phone width and navigates main tabs',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    expect(find.text('Have to study'), findsWidgets);
-    expect(find.text('LISTO PARA INICIAR'), findsOneWidget);
-    expect(find.text('Estudios'), findsOneWidget);
-    expect(find.text('Calendario'), findsOneWidget);
-    expect(find.text('Estadísticas'), findsOneWidget);
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async => db.close());
 
-    await tester.tap(find.text('Estudios'));
-    await tester.pumpAndSettle();
-    expect(find.text('Estudios'), findsWidgets);
+      await tester.pumpWidget(await buildTestApp(db));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Calendario'));
-    await tester.pumpAndSettle();
-    expect(find.text('Calendario'), findsWidgets);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(find.text('Have to study'), findsWidgets);
+      expect(find.text('LISTO PARA INICIAR'), findsOneWidget);
 
-    await tester.tap(find.text('Estadísticas'));
-    await tester.pumpAndSettle();
-    expect(find.text('Estadísticas'), findsWidgets);
-  });
+      await tester.tap(find.text('Estudios'));
+      await tester.pumpAndSettle();
+      expect(find.text('Asignaturas'), findsOneWidget);
+
+      await tester.tap(find.text('Calendario'));
+      await tester.pumpAndSettle();
+      expect(find.text('Calendario académico'), findsOneWidget);
+
+      await tester.tap(find.text('Estadísticas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rendimiento y constancia'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'App adapts to NavigationRail on expanded tablet/landscape widths',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1024, 768);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async => db.close());
+
+      await tester.pumpWidget(await buildTestApp(db));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('LISTO PARA INICIAR'), findsOneWidget);
+    },
+  );
 }
