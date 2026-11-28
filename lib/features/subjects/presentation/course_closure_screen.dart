@@ -239,17 +239,20 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
 
     _initDecisions(targetSubjects);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+      backgroundColor: colors.background,
       appBar: AppBar(
+        leading: widget.onlyExpired
+            ? null
+            : IconButton(
+                tooltip: 'Volver',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/pomodoro'),
+              ),
         title: Text(
-          widget.onlyExpired ? 'Fin de Periodo Académico' : 'Cierre de Fin de Curso',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+          widget.onlyExpired ? 'Fin de periodo académico' : 'Cierre de fin de curso',
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
         actions: [
           if (widget.onlyExpired)
             TextButton(
@@ -260,7 +263,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   context.go('/pomodoro');
                 }
               },
-              child: const Text('Más tarde', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Más tarde'),
             ),
         ],
       ),

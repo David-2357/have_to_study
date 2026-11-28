@@ -11,6 +11,8 @@ import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/student_avatar.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../domain/profile_model.dart';
 
@@ -75,24 +77,15 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          tooltip: 'Volver',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/pomodoro'),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Have to study',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
-            ),
-            Text(
-              'PERFIL DE ESTUDIANTE',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: colors.textSecondary, letterSpacing: 0.8),
-            ),
-          ],
-        ),
+        title: const Text('Perfil de estudiante'),
         actions: [
           IconButton(
+            tooltip: 'Ajustes',
             icon: Icon(Icons.settings_outlined, color: colors.textPrimary),
             onPressed: () => context.push('/settings'),
           ),
@@ -101,10 +94,11 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          child: ResponsiveContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Tarjeta Superior de Usuario
               Container(
                 padding: const EdgeInsets.all(18),
@@ -372,11 +366,23 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 );
               }),
+              if (subjects.isEmpty)
+                AppEmptyState(
+                  compact: true,
+                  icon: Icons.school_outlined,
+                  iconColor: AppColors.primary,
+                  title: 'Sin asignaturas activas',
+                  description:
+                      'Añade tus materias en Estudios para ver aquí tu inversión de tiempo.',
+                  actionLabel: 'Ir a Estudios',
+                  onAction: () => context.go('/studies'),
+                ),
             ],
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   void _showEditProfileDialog(BuildContext context, WidgetRef ref, StudentProfileModel profile) {
@@ -433,30 +439,18 @@ class ProfileScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'FOTO DE PERFIL',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                              letterSpacing: 0.8,
-                            ),
+                      Expanded(
+                        child: Text(
+                          'Elige tu avatar de estudiante',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Elige tu Avatar de Estudiante',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       IconButton(
+                        tooltip: 'Cerrar',
                         onPressed: () => Navigator.pop(sheetContext),
                         icon: Icon(Icons.close_rounded, color: colors.textSecondary),
                       ),

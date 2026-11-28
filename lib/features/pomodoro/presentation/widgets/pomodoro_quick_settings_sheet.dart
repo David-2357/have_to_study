@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_color_theme.dart';
 import '../../../../core/providers.dart';
+import '../../../../shared/widgets/app_stepper.dart';
 
 void showPomodoroQuickSettingsSheet(BuildContext context) {
   showModalBottomSheet(
@@ -28,7 +29,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       constraints: BoxConstraints(
         maxHeight: (MediaQuery.sizeOf(context).height -
@@ -41,25 +42,20 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Tirador central
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Center(
                 child: Container(
-                  width: 44,
-                  height: 5,
+                  width: 40,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: colors.isDark
-                        ? const Color(0xFF475569)
-                        : const Color(0xFFD1D5DB),
-                    borderRadius: BorderRadius.circular(3),
+                    color: colors.border,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-
-            // Encabezado
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -76,10 +72,10 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                               : AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.tune_rounded,
-                          color: AppColors.primary,
-                          size: 22,
+                          color: AppColors.primaryAdaptive(colors.isDark),
+                          size: 20,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -89,17 +85,16 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                           Text(
                             'Ajustes de Pomodoro',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 18,
                               fontWeight: FontWeight.w800,
                               color: colors.textPrimary,
                             ),
                           ),
                           Text(
-                            'Duración de fases y ciclos',
+                            'Duración de bloques, descansos y ciclos',
                             style: TextStyle(
                               fontSize: 12,
                               color: colors.textSecondary,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -114,10 +109,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 14),
-
-            // Contenedor con scroll para los ajustes
             Flexible(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -125,14 +117,11 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Contenedor principal de duraciones y ciclos
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? colors.surfaceVariant.withValues(alpha: 0.45)
-                            : colors.surfaceVariant.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(20),
+                        color: colors.surfaceVariant.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: colors.border),
                       ),
                       child: Column(
@@ -142,110 +131,119 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             icon: Icons.timer_rounded,
                             iconColor: AppColors.primary,
                             title: 'Sesión de estudio',
-                            subtitle: 'Tiempo de concentración',
+                            subtitle: 'Bloque de concentración',
                             value: '${settings.focusMinutes} min',
-                            onDecrement: () {
-                              if (settings.focusMinutes > 5) {
-                                notifier.updateSettings(
-                                  settings.copyWith(focusMinutes: settings.focusMinutes - 5),
-                                );
-                              }
-                            },
-                            onIncrement: () {
-                              if (settings.focusMinutes < 120) {
-                                notifier.updateSettings(
-                                  settings.copyWith(focusMinutes: settings.focusMinutes + 5),
-                                );
-                              }
-                            },
+                            onDecrement: settings.focusMinutes > 5
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        focusMinutes: settings.focusMinutes - 5,
+                                      ),
+                                    )
+                                : null,
+                            onIncrement: settings.focusMinutes < 180
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        focusMinutes: settings.focusMinutes + 5,
+                                      ),
+                                    )
+                                : null,
                           ),
-                          Divider(height: 24, color: colors.border),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider(height: 1),
+                          ),
                           _buildStepperRow(
                             context: context,
                             icon: Icons.coffee_rounded,
                             iconColor: AppColors.teal,
                             title: 'Descanso corto',
-                            subtitle: 'Pausa para hidratación',
+                            subtitle: 'Pausa breve entre bloques',
                             value: '${settings.shortBreakMinutes} min',
-                            onDecrement: () {
-                              if (settings.shortBreakMinutes > 1) {
-                                notifier.updateSettings(
-                                  settings.copyWith(shortBreakMinutes: settings.shortBreakMinutes - 1),
-                                );
-                              }
-                            },
-                            onIncrement: () {
-                              if (settings.shortBreakMinutes < 30) {
-                                notifier.updateSettings(
-                                  settings.copyWith(shortBreakMinutes: settings.shortBreakMinutes + 1),
-                                );
-                              }
-                            },
+                            onDecrement: settings.shortBreakMinutes > 1
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        shortBreakMinutes:
+                                            settings.shortBreakMinutes - 1,
+                                      ),
+                                    )
+                                : null,
+                            onIncrement: settings.shortBreakMinutes < 60
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        shortBreakMinutes:
+                                            settings.shortBreakMinutes + 1,
+                                      ),
+                                    )
+                                : null,
                           ),
-                          Divider(height: 24, color: colors.border),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider(height: 1),
+                          ),
                           _buildStepperRow(
                             context: context,
                             icon: Icons.weekend_rounded,
                             iconColor: AppColors.info,
                             title: 'Descanso largo',
-                            subtitle: 'Recuperación profunda',
+                            subtitle: 'Recuperación tras una ronda',
                             value: '${settings.longBreakMinutes} min',
-                            onDecrement: () {
-                              if (settings.longBreakMinutes > 5) {
-                                notifier.updateSettings(
-                                  settings.copyWith(longBreakMinutes: settings.longBreakMinutes - 5),
-                                );
-                              }
-                            },
-                            onIncrement: () {
-                              if (settings.longBreakMinutes < 90) {
-                                notifier.updateSettings(
-                                  settings.copyWith(longBreakMinutes: settings.longBreakMinutes + 5),
-                                );
-                              }
-                            },
+                            onDecrement: settings.longBreakMinutes > 5
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        longBreakMinutes:
+                                            settings.longBreakMinutes - 5,
+                                      ),
+                                    )
+                                : null,
+                            onIncrement: settings.longBreakMinutes < 120
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        longBreakMinutes:
+                                            settings.longBreakMinutes + 5,
+                                      ),
+                                    )
+                                : null,
                           ),
-                          Divider(height: 24, color: colors.border),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10),
+                            child: Divider(height: 1),
+                          ),
                           _buildStepperRow(
                             context: context,
                             icon: Icons.repeat_rounded,
                             iconColor: AppColors.purple,
                             title: 'Ciclos por ronda',
-                            subtitle: 'Ciclos antes del descanso largo',
+                            subtitle: 'Bloques antes del descanso largo',
                             value: '${settings.cyclesBeforeLongBreak}',
-                            onDecrement: () {
-                              if (settings.cyclesBeforeLongBreak > 1) {
-                                notifier.updateSettings(
-                                  settings.copyWith(
-                                    cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak - 1,
-                                  ),
-                                );
-                              }
-                            },
-                            onIncrement: () {
-                              if (settings.cyclesBeforeLongBreak < 16) {
-                                notifier.updateSettings(
-                                  settings.copyWith(
-                                    cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak + 1,
-                                  ),
-                                );
-                              }
-                            },
+                            onDecrement: settings.cyclesBeforeLongBreak > 1
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        cyclesBeforeLongBreak:
+                                            settings.cyclesBeforeLongBreak - 1,
+                                      ),
+                                    )
+                                : null,
+                            onIncrement: settings.cyclesBeforeLongBreak < 16
+                                ? () => notifier.updateSettings(
+                                      settings.copyWith(
+                                        cyclesBeforeLongBreak:
+                                            settings.cyclesBeforeLongBreak + 1,
+                                      ),
+                                    )
+                                : null,
                           ),
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: 16),
-
-                    // Contenedor de automatizaciones y pantalla
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? colors.surfaceVariant.withValues(alpha: 0.45)
-                            : colors.surfaceVariant.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(20),
+                        color: colors.surfaceVariant.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: colors.border),
                       ),
                       child: Column(
@@ -253,31 +251,31 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                           _buildSwitchRow(
                             context: context,
                             title: 'Iniciar descansos automáticamente',
-                            subtitle: 'Pasa a descanso sin pulsar la pantalla',
+                            subtitle: 'Pasa a descanso al terminar el bloque',
                             value: settings.autoStartBreaks,
-                            onChanged: (val) {
-                              notifier.updateSettings(settings.copyWith(autoStartBreaks: val));
-                            },
+                            onChanged: (val) => notifier.updateSettings(
+                              settings.copyWith(autoStartBreaks: val),
+                            ),
                           ),
-                          Divider(height: 20, color: colors.border),
+                          const Divider(height: 16),
                           _buildSwitchRow(
                             context: context,
                             title: 'Iniciar estudio automáticamente',
-                            subtitle: 'Comienza el siguiente ciclo tras el descanso',
+                            subtitle: 'Arranca el siguiente ciclo tras el descanso',
                             value: settings.autoStartFocus,
-                            onChanged: (val) {
-                              notifier.updateSettings(settings.copyWith(autoStartFocus: val));
-                            },
+                            onChanged: (val) => notifier.updateSettings(
+                              settings.copyWith(autoStartFocus: val),
+                            ),
                           ),
-                          Divider(height: 20, color: colors.border),
+                          const Divider(height: 16),
                           _buildSwitchRow(
                             context: context,
-                            title: 'Prevenir bloqueo de pantalla',
-                            subtitle: 'Mantiene la pantalla activa durante la sesión',
+                            title: 'Mantener pantalla encendida',
+                            subtitle: 'Evita el bloqueo mientras el reloj corre',
                             value: settings.preventScreenLock,
-                            onChanged: (val) {
-                              notifier.updateSettings(settings.copyWith(preventScreenLock: val));
-                            },
+                            onChanged: (val) => notifier.updateSettings(
+                              settings.copyWith(preventScreenLock: val),
+                            ),
                           ),
                         ],
                       ),
@@ -287,8 +285,6 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                 ),
               ),
             ),
-
-            // Botón de Listo fijo en la parte inferior, protegido por SafeArea
             Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -300,19 +296,6 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                   child: const Text('Listo'),
                 ),
               ),
@@ -330,20 +313,18 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
     required String title,
     required String subtitle,
     required String value,
-    required VoidCallback onDecrement,
-    required VoidCallback onIncrement,
+    required VoidCallback? onDecrement,
+    required VoidCallback? onIncrement,
   }) {
     final colors = context.colors;
 
     return Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
-            color: colors.isDark
-                ? iconColor.withValues(alpha: 0.18)
-                : iconColor.withValues(alpha: 0.12),
+            color: iconColor.withValues(alpha: colors.isDark ? 0.2 : 0.12),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: iconColor, size: 18),
@@ -371,46 +352,11 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
             ],
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: colors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove_rounded, size: 18),
-                color: colors.textPrimary,
-                onPressed: onDecrement,
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.all(6),
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              ),
-              Container(
-                constraints: const BoxConstraints(minWidth: 54),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.add_rounded, size: 18),
-                color: colors.textPrimary,
-                onPressed: onIncrement,
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.all(6),
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              ),
-            ],
-          ),
+        const SizedBox(width: 8),
+        AppStepper(
+          valueLabel: value,
+          onDecrement: onDecrement,
+          onIncrement: onIncrement,
         ),
       ],
     );
@@ -424,7 +370,6 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
     required ValueChanged<bool> onChanged,
   }) {
     final colors = context.colors;
-
     return Row(
       children: [
         Expanded(
@@ -439,7 +384,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                   color: colors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 1),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
                 style: TextStyle(
@@ -450,9 +395,10 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
             ],
           ),
         ),
-        Switch.adaptive(
+        Switch(
           value: value,
-          activeThumbColor: AppColors.primary,
+          activeThumbColor: Colors.white,
+          activeTrackColor: AppColors.primary,
           onChanged: onChanged,
         ),
       ],

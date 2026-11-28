@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_color_theme.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/providers.dart';
 
@@ -29,26 +30,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 650),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.82, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0.94, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: Curves.easeOutBack,
+        curve: Curves.easeOutCubic,
       ),
     );
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.75, curve: Curves.easeIn),
+        curve: Curves.easeOut,
       ),
     );
 
     _controller.forward();
-
-    _timer = Timer(const Duration(milliseconds: 1800), _navigateToNext);
+    _timer = Timer(const Duration(milliseconds: 1400), _navigateToNext);
   }
 
   Future<void> _navigateToNext() async {
@@ -63,10 +63,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final hasCompleted = prefs.getBool('has_completed_onboarding') ?? false;
 
     if (hasCompleted) {
-      // Comprobar y realizar copia automática si corresponde
       BackupService.checkAndPerformAutoBackup(ref);
 
-      // Comprobar si hay asignaturas activas cuya fecha de finalización ya expiró
       final subjects = ref.read(subjectsProvider);
       final hasExpiredSubjects =
           subjects.any((s) => !s.isArchived && !s.isPassed && s.isExpired);
@@ -91,125 +89,108 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFFBF8F6);
+    final colors = context.colors;
+    final disableMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return FadeTransition(
-              opacity: _fadeAnimation,
-              child: Transform.scale(
-                scale: _scaleAnimation.value,
-                child: child,
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Spacer(flex: 3),
+            Container(
+              width: 108,
+              height: 108,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: colors.border, width: 1.5),
               ),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                const Spacer(flex: 3),
-                // App Logo
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.06),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.22),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.asset(
+                  'assets/icon/app_icon.png',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: AppColors.primary,
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.timer_outlined,
+                        size: 54,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(26),
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: AppColors.primary,
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.timer_outlined,
-                            size: 64,
-                            color: Colors.white,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                    );
+                  },
                 ),
-                const SizedBox(height: 28),
-                // App Title
-                Text(
-                  'Have to Study',
-                  style: TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    color: isDark ? Colors.white : const Color(0xFF1E2638),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // Subtitle
-                Text(
-                  'Organiza tu tiempo de estudio y tus actividades',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF6B7280),
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const Spacer(flex: 3),
-                // Subtle loading indicator
-                SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primary.withValues(alpha: 0.8),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'v1.0.0',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isDark
-                        ? const Color(0xFF64748B)
-                        : const Color(0xFF9CA3AF),
-                  ),
-                ),
-                const Spacer(flex: 1),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 24),
+            Text(
+              'Have to study',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.6,
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Organiza tus asignaturas, entregas y sesiones de enfoque',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: colors.textSecondary,
+                height: 1.35,
+              ),
+            ),
+            const Spacer(flex: 3),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.primaryAdaptive(colors.isDark),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'v1.0.0',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: colors.textMuted,
+              ),
+            ),
+            const Spacer(flex: 1),
+          ],
         ),
       ),
-    ),
-  );
-}
+    );
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: disableMotion
+            ? content
+            : AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  return FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Transform.scale(
+                      scale: _scaleAnimation.value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: content,
+              ),
+      ),
+    );
+  }
 }

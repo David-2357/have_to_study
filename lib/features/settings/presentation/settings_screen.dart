@@ -11,6 +11,8 @@ import '../../../core/providers.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_stepper.dart';
+import '../../../shared/widgets/responsive_content.dart';
 import '../domain/settings_models.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -231,25 +233,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
-        leading: TextButton.icon(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: AppColors.primary),
-          label: const Text('Volver', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+        leading: IconButton(
+          tooltip: 'Volver',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/pomodoro'),
         ),
-        leadingWidth: 100,
-        title: Text('Ajustes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        centerTitle: true,
-        actions: [
-          Icon(Icons.settings_outlined, color: colors.textPrimary),
-          SizedBox(width: 16),
-        ],
+        title: const Text('Ajustes'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          child: ResponsiveContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               // Privacidad Soberana Banner
               Container(
                 padding: const EdgeInsets.all(18),
@@ -1170,7 +1168,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSectionHeader(IconData icon, String title, Color color) {
@@ -1195,35 +1194,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required VoidCallback onDecrement,
     required VoidCallback onIncrement,
   }) {
-    final activeColor = colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: Icon(Icons.remove_rounded, size: 18, color: activeColor),
-            onPressed: onDecrement,
-          ),
-          const SizedBox(width: 10),
-          Text(
-            value,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: activeColor),
-          ),
-          const SizedBox(width: 10),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            icon: Icon(Icons.add_rounded, size: 18, color: activeColor),
-            onPressed: onIncrement,
-          ),
-        ],
-      ),
+    return AppStepper(
+      valueLabel: value,
+      onDecrement: onDecrement,
+      onIncrement: onIncrement,
     );
   }
 

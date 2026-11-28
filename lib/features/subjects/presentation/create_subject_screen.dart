@@ -6,6 +6,9 @@ import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/app_stepper.dart';
+import '../../../shared/widgets/responsive_content.dart';
 import '../domain/subject_model.dart';
 
 class CreateSubjectScreen extends ConsumerStatefulWidget {
@@ -14,7 +17,8 @@ class CreateSubjectScreen extends ConsumerStatefulWidget {
   const CreateSubjectScreen({super.key, this.subjectId});
 
   @override
-  ConsumerState<CreateSubjectScreen> createState() => _CreateSubjectScreenState();
+  ConsumerState<CreateSubjectScreen> createState() =>
+      _CreateSubjectScreenState();
 }
 
 class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
@@ -23,13 +27,15 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
   late final TextEditingController _codeController;
   String _selectedIcon = 'sigma';
   int _selectedColor = 0xFFB74134;
-  int _weeklyMinutes = 120; // Meta semanal en minutos (incrementos de 5 min)
+  int _weeklyMinutes = 120;
+
   int get _estimatedPomos {
     final focusMins = ref.watch(settingsProvider).focusMinutes;
     final validFocusMins = focusMins > 0 ? focusMins : 25;
     return (_weeklyMinutes / validFocusMins).ceil();
   }
-  bool _isAnnual = false; // false: Semestral, true: Anual
+
+  bool _isAnnual = false;
   late DateTime _startDate;
   late DateTime _endDate;
   bool _isEditing = false;
@@ -104,37 +110,48 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
     return month >= 1 && month <= 12 ? months[month] : '';
   }
 
-  final List<Map<String, dynamic>> _icons = [
-    {'key': 'sigma', 'icon': Icons.functions},
-    {'key': 'book', 'icon': Icons.menu_book_rounded},
-    {'key': 'code', 'icon': Icons.code_rounded},
-    {'key': 'flask', 'icon': Icons.science_rounded},
-    {'key': 'pencil', 'icon': Icons.edit_rounded},
-    {'key': 'gear', 'icon': Icons.psychology_rounded},
-    {'key': 'school', 'icon': Icons.school_rounded},
-    {'key': 'calculate', 'icon': Icons.calculate_rounded},
-    {'key': 'palette', 'icon': Icons.palette_rounded},
-    {'key': 'music', 'icon': Icons.music_note_rounded},
-    {'key': 'translate', 'icon': Icons.translate_rounded},
-    {'key': 'balance', 'icon': Icons.account_balance_rounded},
-    {'key': 'health', 'icon': Icons.health_and_safety_rounded},
-    {'key': 'globe', 'icon': Icons.public_rounded},
-    {'key': 'chart', 'icon': Icons.insert_chart_rounded},
-    {'key': 'biotech', 'icon': Icons.biotech_rounded},
-    {'key': 'desktop', 'icon': Icons.computer_rounded},
-    {'key': 'rocket', 'icon': Icons.rocket_launch_rounded},
-    {'key': 'architecture', 'icon': Icons.architecture_rounded},
-    {'key': 'fitness', 'icon': Icons.fitness_center_rounded},
-    {'key': 'history', 'icon': Icons.history_edu_rounded},
-    {'key': 'camera', 'icon': Icons.camera_alt_rounded},
+  final List<Map<String, dynamic>> _icons = const [
+    {'key': 'sigma', 'icon': Icons.functions, 'label': 'Matemáticas'},
+    {'key': 'book', 'icon': Icons.menu_book_rounded, 'label': 'Lectura'},
+    {'key': 'code', 'icon': Icons.code_rounded, 'label': 'Programación'},
+    {'key': 'flask', 'icon': Icons.science_rounded, 'label': 'Química'},
+    {'key': 'pencil', 'icon': Icons.edit_rounded, 'label': 'Redacción'},
+    {'key': 'gear', 'icon': Icons.psychology_rounded, 'label': 'Psicología'},
+    {'key': 'school', 'icon': Icons.school_rounded, 'label': 'Académico'},
+    {'key': 'calculate', 'icon': Icons.calculate_rounded, 'label': 'Cálculo'},
+    {'key': 'palette', 'icon': Icons.palette_rounded, 'label': 'Diseño'},
+    {'key': 'music', 'icon': Icons.music_note_rounded, 'label': 'Música'},
+    {'key': 'translate', 'icon': Icons.translate_rounded, 'label': 'Idiomas'},
+    {'key': 'balance', 'icon': Icons.account_balance_rounded, 'label': 'Derecho'},
+    {'key': 'health', 'icon': Icons.health_and_safety_rounded, 'label': 'Salud'},
+    {'key': 'globe', 'icon': Icons.public_rounded, 'label': 'Geografía'},
+    {'key': 'chart', 'icon': Icons.insert_chart_rounded, 'label': 'Economía'},
+    {'key': 'biotech', 'icon': Icons.biotech_rounded, 'label': 'Biología'},
+    {'key': 'desktop', 'icon': Icons.computer_rounded, 'label': 'Informática'},
+    {'key': 'rocket', 'icon': Icons.rocket_launch_rounded, 'label': 'Física'},
+    {
+      'key': 'architecture',
+      'icon': Icons.architecture_rounded,
+      'label': 'Ingeniería',
+    },
+    {
+      'key': 'fitness',
+      'icon': Icons.fitness_center_rounded,
+      'label': 'Deporte',
+    },
+    {'key': 'history', 'icon': Icons.history_edu_rounded, 'label': 'Historia'},
+    {'key': 'camera', 'icon': Icons.camera_alt_rounded, 'label': 'Audiovisual'},
   ];
 
-  final List<int> _colors = [
-    0xFFB74134, // Terracota
-    0xFF4F46E5, // Índigo
-    0xFF16A085, // Verde esmeralda
-    0xFFE67E22, // Naranja
-    0xFF8E44AD, // Morado
+  final List<int> _colors = const [
+    0xFFB74134,
+    0xFF4F46E5,
+    0xFF16A085,
+    0xFFE67E22,
+    0xFF8E44AD,
+    0xFF2563EB,
+    0xFF16A34A,
+    0xFFD81B60,
   ];
 
   @override
@@ -153,8 +170,10 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
       _selectedColor = subject.colorValue;
       _weeklyMinutes = subject.weeklyGoalMinutes;
       _isAnnual = subject.isAnnual;
-      _startDate = subject.startDate ?? _calculateDefaultStartDate(isAnnual: subject.isAnnual);
-      _endDate = subject.endDate ?? _calculateDefaultEndDate(isAnnual: subject.isAnnual);
+      _startDate = subject.startDate ??
+          _calculateDefaultStartDate(isAnnual: subject.isAnnual);
+      _endDate = subject.endDate ??
+          _calculateDefaultEndDate(isAnnual: subject.isAnnual);
     } else {
       _isAnnual = false;
       _startDate = _calculateDefaultStartDate(isAnnual: false);
@@ -175,680 +194,628 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
-        leading: TextButton.icon(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: AppColors.primary),
-          label: const Text('Estudios', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+        leading: IconButton(
+          tooltip: 'Volver',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/studies'),
         ),
-        leadingWidth: 110,
-        title: Text(
-          _isEditing ? 'Editar Asignatura' : 'Nueva Asignatura',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-        ),
-        centerTitle: true,
+        title: Text(_isEditing ? 'Editar asignatura' : 'Nueva asignatura'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Tarjeta de Previsualización Superior
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          child: ResponsiveContent(
+            maxWidth: 640,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: Color(_selectedColor),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          SubjectModel.iconForKey(_selectedIcon),
+                          color: Colors.white,
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (_codeController.text.trim().isNotEmpty) ...[
+                              AppChip(
+                                label: _codeController.text.trim(),
+                                variant: AppChipVariant.primary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            Text(
+                              _nameController.text.trim().isEmpty
+                                  ? 'Vista previa de asignatura'
+                                  : _nameController.text.trim(),
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: _nameController.text.trim().isEmpty
+                                    ? colors.textSecondary
+                                    : colors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${_formatWeeklyMinutes(_weeklyMinutes)}/sem (~$_estimatedPomos pomos) · ${_isAnnual ? 'Anual' : 'Semestral'}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Color(_selectedColor),
-                        borderRadius: BorderRadius.circular(16),
+
+                const SizedBox(height: 16),
+
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Identidad académica',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
                       ),
-                      child: Icon(
-                        SubjectModel.iconForKey(_selectedIcon),
-                        color: Colors.white,
-                        size: 28,
+                      const SizedBox(height: 14),
+                      Text(
+                        'Nombre de la asignatura',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (_codeController.text.isNotEmpty)
-                                AppChip(
-                                  label: _codeController.text,
-                                  variant: AppChipVariant.primary,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  borderRadius: BorderRadius.circular(6),
-                                  textStyle: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _nameController,
+                        textCapitalization: TextCapitalization.words,
+                        onChanged: (_) => setState(() {}),
+                        decoration:
+                            const InputDecoration(hintText: 'Ej. Física Cuántica'),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Código o abreviatura (opcional)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _codeController,
+                        textCapitalization: TextCapitalization.characters,
+                        onChanged: (_) => setState(() {}),
+                        decoration:
+                            const InputDecoration(hintText: 'Ej. FIS-201'),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Icono representativo',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.center,
+                          children: _icons.map((item) {
+                            final isSelected = _selectedIcon == item['key'];
+                            return Tooltip(
+                              message: item['label'] as String,
+                              child: Material(
+                                color: isSelected
+                                    ? colors.surface
+                                    : Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  side: isSelected
+                                      ? BorderSide(
+                                          color: AppColors.primaryAdaptive(
+                                              colors.isDark),
+                                          width: 1.5,
+                                        )
+                                      : BorderSide.none,
+                                ),
+                                child: InkWell(
+                                  onTap: () => setState(() =>
+                                      _selectedIcon = item['key'] as String),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Icon(
+                                      item['icon'] as IconData,
+                                      color: isSelected
+                                          ? AppColors.primaryAdaptive(
+                                              colors.isDark)
+                                          : colors.textSecondary,
+                                      size: 21,
+                                    ),
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _nameController.text.isEmpty ? 'Nombre Asignatura' : _nameController.text,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${_formatWeeklyMinutes(_weeklyMinutes)}/sem (~$_estimatedPomos pomos) · ${_isAnnual ? 'Anual' : 'Semestral'}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colors.isDark ? const Color(0xFF22C55E).withValues(alpha: 0.22) : const Color(0xFFE6F4EA),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Borrador',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: colors.isDark ? const Color(0xFF86EFAC) : const Color(0xFF137333),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Sección: Identidad Académica
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.menu_book_rounded, color: AppColors.primary, size: 20),
-                        SizedBox(width: 8),
-                        Text(
-                          'Identidad académica',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    Text(
-                      'NOMBRE DE LA ASIGNATURA',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 6),
-                    TextField(
-                      controller: _nameController,
-                      onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(hintText: 'Ej. Física Cuántica'),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'CÓDIGO (OPCIONAL)',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                        ),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _codeController,
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(hintText: 'Ej. FIS-201'),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Text(
-                      'ICONO TEMÁTICO',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        alignment: WrapAlignment.center,
-                        children: _icons.map((item) {
-                          final isSelected = _selectedIcon == item['key'];
-                          return GestureDetector(
-                            onTap: () => setState(() => _selectedIcon = item['key'] as String),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: isSelected ? colors.surface : Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.08),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ]
-                                    : null,
                               ),
-                              child: Icon(
-                                item['icon'] as IconData,
-                                color: isSelected ? AppColors.primary : colors.textSecondary,
-                                size: 22,
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Color de identificación',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: _colors.map((colorVal) {
+                          final isSelected = _selectedColor == colorVal;
+                          return Semantics(
+                            button: true,
+                            selected: isSelected,
+                            label: 'Color de asignatura',
+                            child: GestureDetector(
+                              onTap: () =>
+                                  setState(() => _selectedColor = colorVal),
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: Color(colorVal),
+                                  shape: BoxShape.circle,
+                                  border: isSelected
+                                      ? Border.all(
+                                          color: colors.textPrimary,
+                                          width: 2.5,
+                                        )
+                                      : null,
+                                ),
+                                child: isSelected
+                                    ? const Icon(
+                                        Icons.check_rounded,
+                                        color: Colors.white,
+                                        size: 20,
+                                      )
+                                    : null,
                               ),
                             ),
                           );
                         }).toList(),
                       ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Text(
-                      'TONO VISUAL DE ENFOQUE',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: _colors.map((colorVal) {
-                        final isSelected = _selectedColor == colorVal;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedColor = colorVal),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Color(colorVal),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(colorVal).withValues(alpha: 0.35),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: isSelected
-                                ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
-                                : null,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Sección: Ritmo Pomodoro & Metas
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.timer_outlined, color: AppColors.primary, size: 20),
-                            SizedBox(width: 8),
-                            Text(
-                              'Ritmo Pomodoro & Metas',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? const Color(0xFF0284C7).withValues(alpha: 0.22) : const Color(0xFFE0F2FE),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Hábito',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: colors.isDark ? const Color(0xFF7DD3FC) : const Color(0xFF0369A1),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Meta Semanal Box
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Meta semanal',
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '~$_estimatedPomos ${_estimatedPomos == 1 ? 'pomodoro estimado' : 'pomodoros estimados'}',
-                                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: colors.surface,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: colors.border),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.remove_rounded, size: 18),
-                                  onPressed: () {
-                                    if (_weeklyMinutes > 5) {
-                                      setState(() => _weeklyMinutes -= 5);
-                                    }
-                                  },
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                  child: Text(
-                                    _formatWeeklyMinutes(_weeklyMinutes),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.add_rounded, size: 18),
-                                  onPressed: () {
-                                    if (_weeklyMinutes < 3600) {
-                                      setState(() => _weeklyMinutes += 5);
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // TIPO DE ASIGNATURA: Semestral / Anual
-                    Text(
-                      'TIPO DE ASIGNATURA',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _isAnnual = false;
-                                  _startDate = _calculateDefaultStartDate(isAnnual: false);
-                                  _endDate = _calculateDefaultEndDate(isAnnual: false);
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: !_isAnnual ? colors.surface : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: !_isAnnual
-                                      ? [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.05),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'Semestral',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: !_isAnnual ? FontWeight.bold : FontWeight.w500,
-                                    color: !_isAnnual ? AppColors.primary : colors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _isAnnual = true;
-                                  _startDate = _calculateDefaultStartDate(isAnnual: true);
-                                  _endDate = _calculateDefaultEndDate(isAnnual: true);
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _isAnnual ? colors.surface : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: _isAnnual
-                                      ? [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.05),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'Anual',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _isAnnual ? FontWeight.bold : FontWeight.w500,
-                                    color: _isAnnual ? AppColors.primary : colors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // FECHA DE INICIO
-                    Text(
-                      'FECHA DE INICIO',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 8),
-                    InkWell(
-                      onTap: () async {
-                        final minDate = _startDate.isBefore(DateTime(2020)) ? _startDate : DateTime(2020);
-                        final maxDate = _startDate.isAfter(DateTime(2040)) ? _startDate : DateTime(2040);
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _startDate,
-                          firstDate: minDate,
-                          lastDate: maxDate,
-                        );
-                        if (picked != null) {
-                          setState(() {
-                            _startDate = picked;
-                            if (_endDate.isBefore(_startDate)) {
-                              _endDate = _isAnnual
-                                  ? DateTime(_startDate.year + 1, 6, 30)
-                                  : DateTime(_startDate.year, _startDate.month + 5, 28);
-                            }
-                          });
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.play_circle_outline_rounded, size: 20, color: AppColors.primary),
-                                const SizedBox(width: 10),
-                                Text(
-                                  '${_startDate.day} de ${_getMonthName(_startDate.month)} de ${_startDate.year}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Text(
-                              'Cambiar',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // FECHA DE FINALIZACIÓN
-                    Text(
-                      'FECHA DE FINALIZACIÓN',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: 8),
-                    InkWell(
-                      onTap: () async {
-                        final minDate = _endDate.isBefore(DateTime(2020)) ? _endDate : DateTime(2020);
-                        final maxDate = _endDate.isAfter(DateTime(2040)) ? _endDate : DateTime(2040);
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _endDate,
-                          firstDate: minDate,
-                          lastDate: maxDate,
-                        );
-                        if (picked != null) {
-                          setState(() {
-                            _endDate = picked;
-                            if (_startDate.isAfter(_endDate)) {
-                              _startDate = _endDate.subtract(const Duration(days: 120));
-                            }
-                          });
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.calendar_month_rounded, size: 20, color: AppColors.primary),
-                                const SizedBox(width: 10),
-                                Text(
-                                  '${_endDate.day} de ${_getMonthName(_endDate.month)} de ${_endDate.year}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Text(
-                              'Cambiar',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Tip Box informativa
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: colors.isDark ? AppColors.teal.withValues(alpha: 0.15) : const Color(0xFFE6FFFA),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: colors.isDark ? AppColors.teal.withValues(alpha: 0.3) : const Color(0xFFB2F5EA)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline_rounded,
-                      color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0D9488),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Configurar una meta semanal visible activa el efecto Zeigarnik positivo, impulsando hábitos de estudio constantes.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.isDark ? const Color(0xFF99F6E4) : const Color(0xFF0F766E),
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Botón Guardar y Empezar
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    if (_nameController.text.trim().isEmpty) {
-                      final messenger = ScaffoldMessenger.of(context);
-                      messenger.clearSnackBars();
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Por favor ingresa el nombre de la asignatura'),
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
-                      return;
-                    }
-
-                    if (_isEditing && widget.subjectId != null) {
-                      final subjects = ref.read(subjectsProvider);
-                      final existing = subjects.where((s) => s.id == widget.subjectId).firstOrNull;
-                      if (existing != null) {
-                        await ref.read(subjectsProvider.notifier).updateSubject(
-                              existing.copyWith(
-                                name: _nameController.text.trim(),
-                                code: _codeController.text.trim(),
-                                iconKey: _selectedIcon,
-                                colorValue: _selectedColor,
-                                isAnnual: _isAnnual,
-                                startDate: _startDate,
-                                endDate: _endDate,
-                                weeklyGoalMinutes: _weeklyMinutes,
-                              ),
-                            );
-                      }
-                    } else {
-                      await ref.read(subjectsProvider.notifier).createSubject(
-                            name: _nameController.text.trim(),
-                            code: _codeController.text.trim(),
-                            iconKey: _selectedIcon,
-                            colorValue: _selectedColor,
-                            isAnnual: _isAnnual,
-                            startDate: _startDate,
-                            endDate: _endDate,
-                            weeklyGoalMinutes: _weeklyMinutes,
-                          );
-                    }
-
-                    if (context.mounted) {
-                      context.pop();
-                    }
-                  },
-                  icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
-                  label: Text(_isEditing ? 'Guardar Cambios' : 'Guardar y Empezar Asignatura'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    ],
                   ),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 16),
+
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Planificación y metas',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceVariant.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Meta semanal',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '~$_estimatedPomos ${_estimatedPomos == 1 ? 'pomodoro estimado' : 'pomodoros estimados'}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            AppStepper(
+                              valueLabel: _formatWeeklyMinutes(_weeklyMinutes),
+                              onDecrement: _weeklyMinutes > 5
+                                  ? () => setState(() => _weeklyMinutes -= 5)
+                                  : null,
+                              onIncrement: _weeklyMinutes < 3600
+                                  ? () => setState(() => _weeklyMinutes += 5)
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Duración del periodo',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      AppSegmentedControl<bool>(
+                        selected: _isAnnual,
+                        onChanged: (annual) {
+                          setState(() {
+                            _isAnnual = annual;
+                            _startDate =
+                                _calculateDefaultStartDate(isAnnual: annual);
+                            _endDate =
+                                _calculateDefaultEndDate(isAnnual: annual);
+                          });
+                        },
+                        segments: const [
+                          AppSegment(value: false, label: 'Semestral'),
+                          AppSegment(value: true, label: 'Anual'),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Fecha de inicio',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Material(
+                        color: colors.surfaceVariant,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(color: colors.border),
+                        ),
+                        child: InkWell(
+                          onTap: () async {
+                            final minDate = _startDate.isBefore(DateTime(2020))
+                                ? _startDate
+                                : DateTime(2020);
+                            final maxDate = _startDate.isAfter(DateTime(2040))
+                                ? _startDate
+                                : DateTime(2040);
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _startDate,
+                              firstDate: minDate,
+                              lastDate: maxDate,
+                            );
+                            if (picked != null) {
+                              setState(() {
+                                _startDate = picked;
+                                if (_endDate.isBefore(_startDate)) {
+                                  _endDate = _isAnnual
+                                      ? DateTime(_startDate.year + 1, 6, 30)
+                                      : DateTime(
+                                          _startDate.year,
+                                          _startDate.month + 5,
+                                          28,
+                                        );
+                                }
+                              });
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 13,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.play_circle_outline_rounded,
+                                      size: 20,
+                                      color: AppColors.primaryAdaptive(
+                                          colors.isDark),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${_startDate.day} de ${_getMonthName(_startDate.month)} de ${_startDate.year}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  'Cambiar',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryAdaptive(
+                                        colors.isDark),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Fecha de finalización',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Material(
+                        color: colors.surfaceVariant,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(color: colors.border),
+                        ),
+                        child: InkWell(
+                          onTap: () async {
+                            final minDate = _endDate.isBefore(DateTime(2020))
+                                ? _endDate
+                                : DateTime(2020);
+                            final maxDate = _endDate.isAfter(DateTime(2040))
+                                ? _endDate
+                                : DateTime(2040);
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _endDate,
+                              firstDate: minDate,
+                              lastDate: maxDate,
+                            );
+                            if (picked != null) {
+                              setState(() {
+                                _endDate = picked;
+                                if (_startDate.isAfter(_endDate)) {
+                                  _startDate = _endDate
+                                      .subtract(const Duration(days: 120));
+                                }
+                              });
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 13,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_month_rounded,
+                                      size: 20,
+                                      color: AppColors.primaryAdaptive(
+                                          colors.isDark),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${_endDate.day} de ${_getMonthName(_endDate.month)} de ${_endDate.year}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  'Cambiar',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryAdaptive(
+                                        colors.isDark),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: colors.isDark
+                        ? AppColors.teal.withValues(alpha: 0.14)
+                        : AppColors.tealLight,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.teal
+                          .withValues(alpha: colors.isDark ? 0.35 : 0.25),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 20,
+                        color: colors.isDark
+                            ? AppColors.tealOnDark
+                            : AppColors.teal,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Tu progreso semanal se reinicia cada semana para ayudarte a mantener un ritmo constante.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      if (_nameController.text.trim().isEmpty) {
+                        ScaffoldMessenger.of(context)
+                          ..clearSnackBars()
+                          ..showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Escribe el nombre de la asignatura',
+                              ),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        return;
+                      }
+
+                      if (_isEditing && widget.subjectId != null) {
+                        final subjects = ref.read(subjectsProvider);
+                        final existing = subjects
+                            .where((s) => s.id == widget.subjectId)
+                            .firstOrNull;
+                        if (existing != null) {
+                          await ref
+                              .read(subjectsProvider.notifier)
+                              .updateSubject(
+                                existing.copyWith(
+                                  name: _nameController.text.trim(),
+                                  code: _codeController.text.trim(),
+                                  iconKey: _selectedIcon,
+                                  colorValue: _selectedColor,
+                                  isAnnual: _isAnnual,
+                                  startDate: _startDate,
+                                  endDate: _endDate,
+                                  weeklyGoalMinutes: _weeklyMinutes,
+                                ),
+                              );
+                        }
+                      } else {
+                        await ref.read(subjectsProvider.notifier).createSubject(
+                              name: _nameController.text.trim(),
+                              code: _codeController.text.trim(),
+                              iconKey: _selectedIcon,
+                              colorValue: _selectedColor,
+                              isAnnual: _isAnnual,
+                              startDate: _startDate,
+                              endDate: _endDate,
+                              weeklyGoalMinutes: _weeklyMinutes,
+                            );
+                      }
+
+                      if (context.mounted) {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/studies');
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.check_rounded, size: 20),
+                    label: Text(
+                      _isEditing ? 'Guardar cambios' : 'Guardar asignatura',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
