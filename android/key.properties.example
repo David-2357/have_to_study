@@ -1,0 +1,11 @@
+# Copy this file to android/key.properties and fill in your upload keystore credentials.
+# NEVER commit android/key.properties or any *.jks / *.keystore file to Git.
+#
+# Generate an upload keystore (run from the android/ directory):
+#   keytool -genkey -v -keystore app/upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# Note: storeFile is resolved relative to android/app/
+storePassword=CHANGE_ME_STORE_PASSWORD
+keyPassword=CHANGE_ME_KEY_PASSWORD
+keyAlias=upload
+storeFile=upload-keystore.jks
