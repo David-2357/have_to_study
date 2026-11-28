@@ -102,28 +102,64 @@ class BackupService {
     return const JsonEncoder.withIndent('  ').convert(data);
   }
 
-  static Future<void> restoreDatabaseFromJson(
-    AppDatabase db,
-    String jsonStr,
-  ) async {
-    final dynamic decoded = jsonDecode(jsonStr);
+  static Map<String, dynamic> _validateBackupMap(dynamic decoded) {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('El archivo JSON no tiene un formato válido.');
     }
 
+    const knownSections = {
+      'subjects',
+      'academicEvents',
+      'focusSessions',
+      'profile',
+      'settings',
+    };
+    if (!knownSections.any(decoded.containsKey)) {
+      throw const FormatException(
+        'El archivo JSON no corresponde a una copia de seguridad de Have to Study.',
+      );
+    }
+
+    final version = decoded['version'];
+    if (version is int && version > 1) {
+      throw FormatException('Versión de copia de seguridad no soportada: $version.');
+    }
+
+    for (final listKey in ['subjects', 'academicEvents', 'focusSessions']) {
+      if (decoded[listKey] != null) {
+        if (decoded[listKey] is! List) {
+          throw FormatException('La sección "$listKey" debe ser una lista.');
+        }
+        for (final item in decoded[listKey] as List) {
+          if (item is! Map) {
+            throw FormatException(
+              'Elemento corrupto detectado en la sección "$listKey".',
+            );
+          }
+        }
+      }
+    }
+
+    return decoded;
+  }
+
+  static Future<void> restoreDatabaseFromJson(
+    AppDatabase db,
+    String jsonStr,
+  ) async {
+    final decoded = _validateBackupMap(jsonDecode(jsonStr));
+
     final subjectsList = (decoded['subjects'] is List)
         ? (decoded['subjects'] as List)
-            .whereType<Map>()
-            .map((item) => SubjectModel.fromJson(Map<String, dynamic>.from(item)))
+            .map((item) => SubjectModel.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList()
         : <SubjectModel>[];
 
     final eventsList = (decoded['academicEvents'] is List)
         ? (decoded['academicEvents'] as List)
-            .whereType<Map>()
             .map(
               (item) => AcademicEventModel.fromJson(
-                Map<String, dynamic>.from(item),
+                Map<String, dynamic>.from(item as Map),
               ),
             )
             .toList()
@@ -131,10 +167,9 @@ class BackupService {
 
     final sessionsList = (decoded['focusSessions'] is List)
         ? (decoded['focusSessions'] as List)
-            .whereType<Map>()
             .map(
               (item) => FocusSessionModel.fromJson(
-                Map<String, dynamic>.from(item),
+                Map<String, dynamic>.from(item as Map),
               ),
             )
             .toList()
@@ -309,10 +344,7 @@ class BackupService {
 
     final file = File(path);
     final jsonStr = await file.readAsString();
-    final decoded = jsonDecode(jsonStr);
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('El archivo seleccionado no es un respaldo JSON válido.');
-    }
+    final decoded = _validateBackupMap(jsonDecode(jsonStr));
 
     return {
       'path': path,
