@@ -194,11 +194,12 @@ void showSelectActivitySheet(BuildContext context, WidgetRef ref) {
                               .toList();
                           final isSubjectActive = activeSubjectId == subject.id;
 
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: colors.surface,
+                          return Material(
+                            color: colors.surface,
+                            clipBehavior: Clip.antiAlias,
+                            shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
+                              side: BorderSide(
                                 color:
                                     isSubjectActive ? subColor : colors.border,
                                 width: isSubjectActive ? 1.5 : 1.0,

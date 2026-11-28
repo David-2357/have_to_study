@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/services/backup_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -63,6 +64,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final hasCompleted = prefs.getBool('has_completed_onboarding') ?? false;
 
     if (hasCompleted) {
+      unawaited(NotificationService().requestPermissions());
       BackupService.checkAndPerformAutoBackup(ref);
 
       final subjects = ref.read(subjectsProvider);

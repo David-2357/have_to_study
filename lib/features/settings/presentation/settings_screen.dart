@@ -678,11 +678,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Sección: Gestión Académica y Fin de Curso
               _buildSectionHeader(Icons.school_rounded, 'Gestión Académica y Fin de Curso', const Color(0xFF4F46E5)),
               const SizedBox(height: 12),
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
+              Material(
+                color: colors.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
+                  side: BorderSide(color: colors.border),
                 ),
                 child: Column(
                   children: [
@@ -723,11 +724,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Sección: Copias de Seguridad y Almacenamiento
               _buildSectionHeader(Icons.backup_rounded, 'Copias de Seguridad y Almacenamiento', const Color(0xFF0F766E)),
               const SizedBox(height: 12),
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
+              Material(
+                color: colors.surface,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.border),
+                  side: BorderSide(color: colors.border),
                 ),
                 child: Column(
                   children: [

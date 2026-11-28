@@ -1,3 +1,5 @@
+import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,9 +22,43 @@ import 'core/services/notification_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializar notificaciones locales y solicitar permisos para alertas en segundo plano
+  // Manejadores globales de errores para evitar cierres inesperados o pantallas grises en producción
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    debugPrint('[FlutterError] ${details.exceptionAsString()}');
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint('[UncaughtAsyncError] $error\n$stack');
+    return true;
+  };
+
+  if (kReleaseMode) {
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      return Material(
+        color: Colors.transparent,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'No se pudo mostrar esta sección temporalmente.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ),
+        ),
+      );
+    };
+  }
+
+  // Modo pantalla completa de borde a borde (requerido en Android 15/16+)
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
+  // Inicializar canales de notificaciones locales sin bloquear el arranque con diálogos del sistema
   await NotificationService().initialize();
-  await NotificationService().requestPermissions();
 
   // Inicializar localización en español para fechas y calendarios
   await initializeDateFormatting('es', null);

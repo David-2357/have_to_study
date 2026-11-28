@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
@@ -167,6 +168,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('has_completed_onboarding', true);
+
+    await NotificationService().requestPermissions();
 
     if (mounted) {
       context.go('/pomodoro');

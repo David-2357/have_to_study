@@ -76,7 +76,7 @@ class NotificationService {
       debugPrint('[NotificationService] Error al configurar zona horaria: $e');
     }
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings('@drawable/ic_notification');
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -146,7 +146,7 @@ class NotificationService {
     }
   }
 
-  Future<void> requestPermissions() async {
+  Future<void> requestPermissions({bool requestExactAlarms = false}) async {
     if (!_isSupportedPlatform) return;
     try {
       if (Platform.isAndroid) {
@@ -155,7 +155,9 @@ class NotificationService {
                 AndroidFlutterLocalNotificationsPlugin>();
 
         await androidImplementation?.requestNotificationsPermission();
-        await androidImplementation?.requestExactAlarmsPermission();
+        if (requestExactAlarms) {
+          await androidImplementation?.requestExactAlarmsPermission();
+        }
       } else if (Platform.isIOS) {
         final iosImplementation = _notificationsPlugin
             .resolvePlatformSpecificImplementation<
@@ -228,7 +230,6 @@ class NotificationService {
       enableVibration: true,
       category: AndroidNotificationCategory.alarm,
       visibility: NotificationVisibility.public,
-      fullScreenIntent: true,
     );
 
     const darwinDetails = DarwinNotificationDetails(
@@ -333,7 +334,6 @@ class NotificationService {
       enableVibration: true,
       category: AndroidNotificationCategory.alarm,
       visibility: NotificationVisibility.public,
-      fullScreenIntent: true,
     );
 
     const darwinDetails = DarwinNotificationDetails(
