@@ -1,55 +1,190 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:have_to_study/core/providers.dart';
 import 'package:have_to_study/core/services/backup_service.dart';
 import 'package:have_to_study/data/database/app_database.dart';
+import 'package:have_to_study/features/academic_events/domain/academic_event_model.dart';
 
 void main() {
-  test('BackupService exports JSON and restores data cleanly', () async {
-    final inMemoryDb = AppDatabase(NativeDatabase.memory());
-    final container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(inMemoryDb),
-      ],
-    );
+  group('BackupService transactional export & restore', () {
+    late AppDatabase inMemoryDb;
+    late ProviderContainer container;
 
-    // Esperar inicialización con datos semilla
-    await container.read(subjectsProvider.notifier).createSubject(
-      name: 'Inteligencia Artificial',
-      code: 'IA-401',
-      period: '2024-II',
-      iconKey: 'code',
-      colorValue: 0xFF2563EB,
-    );
+    setUp(() {
+      inMemoryDb = AppDatabase(NativeDatabase.memory());
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(inMemoryDb),
+        ],
+      );
+    });
 
-    final jsonStr = await BackupService.getBackupJsonString(WidgetRefStub(container));
-    final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
+    tearDown(() async {
+      container.dispose();
+      await inMemoryDb.close();
+    });
 
-    expect(decoded['version'], 1);
-    expect(decoded['subjects'], isA<List>());
-    expect((decoded['subjects'] as List).any((s) => s['name'] == 'Inteligencia Artificial'), isTrue);
+    test('exports JSON and restores data cleanly while removing post-backup zombie records', () async {
+      final createdSubject = await container.read(subjectsProvider.notifier).createSubject(
+        name: 'Inteligencia Artificial',
+        code: 'IA-401',
+        period: '2025-I',
+        iconKey: 'code',
+        colorValue: 0xFF2563EB,
+        weeklyGoalMinutes: 185,
+      );
 
-    // Modificar datos y restaurar
-    final backupModified = Map<String, dynamic>.from(decoded);
-    backupModified['profile'] = {
-      'displayName': 'Carlos Santana',
-      'degreeName': 'Ingeniería de Software',
-      'academicPeriod': '2025-I',
-      'semester': '6° Semestre',
-      'avatarPath': null,
-    };
+      await container.read(academicEventsProvider.notifier).createEvent(
+        subjectId: createdSubject.id,
+        title: 'Entrega Agentes',
+        type: EventType.assignment,
+        dueAt: DateTime(2026, 12, 15, 18, 0),
+        targetMinutes: 15,
+      );
 
-    await BackupService.restoreFromJsonString(
-      WidgetRefStub(container),
-      jsonEncode(backupModified),
-    );
+      final jsonStr = await BackupService.getBackupJsonString(WidgetRefStub(container));
+      final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
 
-    final updatedProfile = container.read(profileProvider);
-    expect(updatedProfile.displayName, 'Carlos Santana');
-    expect(updatedProfile.degreeName, 'Ingeniería de Software');
+      expect(decoded['version'], 1);
+      expect(decoded['subjects'], isA<List>());
+      expect((decoded['subjects'] as List).any((s) => s['name'] == 'Inteligencia Artificial'), isTrue);
+
+      // Crear asignatura extra posterior al backup (registro zombie que debe desaparecer al restaurar)
+      await container.read(subjectsProvider.notifier).createSubject(
+        name: 'Asignatura Zombie',
+        code: 'ZOM-999',
+        period: '2025-I',
+        iconKey: 'book',
+        colorValue: 0xFFDC2626,
+      );
+      expect(container.read(subjectsProvider).any((s) => s.name == 'Asignatura Zombie'), isTrue);
+
+      final backupModified = Map<String, dynamic>.from(decoded);
+      backupModified['profile'] = {
+        'displayName': 'Carlos Santana',
+        'degreeName': 'Ingeniería de Software',
+        'academicPeriod': '2025-I',
+        'semester': '6° Semestre',
+        'avatarPath': null,
+      };
+
+      await BackupService.restoreFromJsonString(
+        WidgetRefStub(container),
+        jsonEncode(backupModified),
+      );
+
+      final updatedProfile = container.read(profileProvider);
+      expect(updatedProfile.displayName, 'Carlos Santana');
+      expect(updatedProfile.degreeName, 'Ingeniería de Software');
+
+      final restoredSubjects = container.read(subjectsProvider);
+      expect(restoredSubjects.any((s) => s.name == 'Asignatura Zombie'), isFalse);
+      final ia = restoredSubjects.singleWhere((s) => s.name == 'Inteligencia Artificial');
+      expect(ia.weeklyGoalMinutes, 185);
+
+      final restoredEvents = container.read(academicEventsProvider);
+      expect(restoredEvents.single.targetMinutes, 15);
+    });
+
+    test('rejects corrupted or unrelated JSON payloads without wiping existing data', () async {
+      await container.read(subjectsProvider.notifier).createSubject(
+        name: 'Física Cuántica',
+        code: 'FIS-300',
+        period: '2025-I',
+        iconKey: 'science',
+        colorValue: 0xFF0D9488,
+      );
+
+      // 1. Elemento corrupto en mitad del listado de asignaturas
+      final corruptedPayload = jsonEncode({
+        'version': 1,
+        'subjects': [
+          {
+            'id': 'valid-1',
+            'name': 'Temporal',
+            'code': 'TMP',
+            'colorValue': 0xFF000000,
+          },
+          'NOT_A_MAP_ELEMENT',
+        ],
+      });
+
+      await expectLater(
+        BackupService.restoreFromJsonString(WidgetRefStub(container), corruptedPayload),
+        throwsA(isA<FormatException>()),
+      );
+
+      // 2. Archivo JSON ajeno a la app (p.ej. package.json) no debe borrar la base de datos
+      final unrelatedJson = jsonEncode({
+        'name': 'unrelated-project',
+        'dependencies': {'flutter': '3.0.0'},
+      });
+
+      await expectLater(
+        BackupService.restoreFromJsonString(WidgetRefStub(container), unrelatedJson),
+        throwsA(isA<FormatException>()),
+      );
+
+      await container.read(subjectsProvider.notifier).reload();
+      final survivingSubjects = container.read(subjectsProvider);
+      expect(survivingSubjects.length, 1);
+      expect(survivingSubjects.single.name, 'Física Cuántica');
+    });
+
+    test('sanitizes dangling foreign keys during restore instead of crashing or creating orphans', () async {
+      final nowIso = DateTime.utc(2026, 11, 20, 10, 0).toIso8601String();
+      final payloadWithDanglingRefs = jsonEncode({
+        'version': 1,
+        'subjects': [
+          {
+            'id': 'sub-real',
+            'name': 'Álgebra Lineal',
+            'code': 'ALG-101',
+            'period': 'Semestral',
+            'iconKey': 'calculate',
+            'colorValue': 0xFF4F46E5,
+          },
+        ],
+        'academicEvents': [
+          {
+            'id': 'evt-orphan',
+            'subjectId': 'sub-deleted-long-ago',
+            'title': 'Evento Huérfano',
+            'type': 'examen',
+            'dueAt': nowIso,
+            'targetMinutes': 50,
+          },
+        ],
+        'focusSessions': [
+          {
+            'id': 'ses-dangling',
+            'subjectId': 'sub-deleted-long-ago',
+            'academicEventId': 'evt-orphan',
+            'startedAt': nowIso,
+            'completedAt': nowIso,
+            'durationSeconds': 1500,
+          },
+        ],
+      });
+
+      await BackupService.restoreFromJsonString(
+        WidgetRefStub(container),
+        payloadWithDanglingRefs,
+      );
+
+      expect(container.read(subjectsProvider).length, 1);
+      // Orphan event with nonexistent subjectId is dropped cleanly
+      expect(container.read(academicEventsProvider), isEmpty);
+      // Historical session is preserved with sanitized null FKs
+      final sessions = container.read(focusSessionsProvider);
+      expect(sessions.length, 1);
+      expect(sessions.single.subjectId, isNull);
+      expect(sessions.single.academicEventId, isNull);
+      expect(sessions.single.durationSeconds, 1500);
+    });
   });
 }
 
