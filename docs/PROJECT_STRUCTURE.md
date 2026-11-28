@@ -15,8 +15,10 @@ have_to_study/
 │   └── THEME_GUIDELINES.md        # Semantic theme color tokens and UI role usage guide
 ├── ios/                  # iOS platform configuration and build scripts
 ├── lib/                  # Dart/Flutter source code
-├── test/                 # Unit and widget test suite
+├── test/                 # Unit, migration, backup, and widget test suite
 ├── AGENTS.md             # Development, commit, and documentation rules
+├── analysis_options.yaml # Dart and Flutter static analysis configuration
+├── build.yaml            # Drift code generation target configuration
 ├── pubspec.yaml          # Project metadata and dependencies manifest
 ├── pubspec.lock          # Locked package dependency versions
 └── README.md             # General project overview and getting started guide
@@ -46,8 +48,8 @@ Foundational services, state notifiers, and design system definitions.
 - `providers.dart`: Riverpod state notifiers managing global application state (timer, database notifiers, user profile, settings).
 - `services/`:
   - `audio_feedback_service.dart`: Sound effect generation and playback for timer events.
-  - `backup_service.dart`: Automated and manual SQLite/JSON backup, restore, and file sharing.
-  - `notification_service.dart`: Scheduled and immediate local device notifications for Pomodoro and break completion.
+  - `backup_service.dart`: Automated local backups and transactional JSON export, restore, and file sharing.
+  - `notification_service.dart`: Scheduled and immediate local device notifications for Pomodoro, priority deliverables, and unattended subjects.
 - `theme/`:
   - `app_colors.dart`: Static brand tokens, status colors, and event milestone palettes.
   - `app_color_theme.dart`: Reactive ThemeExtension with dynamic surface and typography tokens.
@@ -56,9 +58,9 @@ Foundational services, state notifiers, and design system definitions.
 ### 3. `lib/data/`
 Local data persistence using Drift and SQLite.
 - `database/`:
-  - `app_database.dart`: Database singleton, table registry, and initialization logic.
+  - `app_database.dart`: Database configuration, schema v2 migration, SQLite index creation, and transactional reset logic.
   - `app_database.g.dart`: Generated Drift query code and table data classes.
-  - `tables/`: Schema definitions for SQLite tables (`Subjects`, `AcademicEvents`, `FocusSessions`, `PomodoroSettings`, `StudentProfile`).
+  - `tables/`: Schema definitions for SQLite tables (`Subjects`, `AcademicEvents`, `FocusSessions`, `PomodoroSettingsEntries`, `PomodoroStateEntries`, `StudentProfileEntries`).
   - `daos/`: Data Access Objects encapsulating domain-specific database queries.
 
 ### 4. `lib/features/`
@@ -81,7 +83,8 @@ Reusable components, widgets, and utilities shared across multiple features. Fea
   - `academic_event_card.dart`: Reusable expandable card for academic deadlines, exams, and deliverables used across Calendar and Studies.
   - `app_chip.dart`: Centralized semantic chip/tag/pill component supporting icons, labels, custom content, and theme variants.
   - `app_header.dart`: Common header displaying screen title, logo, settings shortcut, and user avatar.
-  - `student_avatar.dart`: Reusable avatar widget rendering custom presets, user images, or initials.
+  - `stat_card.dart`: Reusable KPI metric card used across Pomodoro, Statistics, and Profile screens.
+  - `student_avatar.dart`: Reusable avatar widget rendering custom presets, local user images, or initials.
 
 ## Placement Guidelines
 

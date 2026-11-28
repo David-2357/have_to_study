@@ -14,9 +14,10 @@
 | Component | Value / Constraint | Source File |
 |---|---|---|
 | Application ID / Namespace | `com.havetostudy.have_to_study` | `android/app/build.gradle.kts` |
-| Compile SDK | Dynamic via Flutter SDK (`flutter.compileSdkVersion`) | `android/app/build.gradle.kts` |
+| Compile SDK | `37` | `android/app/build.gradle.kts` |
 | Minimum SDK | Dynamic via Flutter SDK (`flutter.minSdkVersion`) | `android/app/build.gradle.kts` |
 | Target SDK | Dynamic via Flutter SDK (`flutter.targetSdkVersion`) | `android/app/build.gradle.kts` |
+| Core Library Desugaring | `com.android.tools:desugar_jdk_libs:2.1.4` | `android/app/build.gradle.kts` |
 | Android Gradle Plugin (AGP) | `9.0.1` | `android/settings.gradle.kts` |
 | Kotlin Gradle Plugin | `2.3.20` | `android/settings.gradle.kts` |
 | Gradle Distribution | `9.1.0-all` | `android/gradle/wrapper/gradle-wrapper.properties` |
@@ -31,10 +32,8 @@
 | Package | Version Constraint | Category / Purpose |
 |---|---|---|
 | `flutter` | `sdk: flutter` | Core UI SDK |
-| `cupertino_icons` | `^1.0.8` | Cupertino icon assets |
 | `flutter_riverpod` | `^2.6.1` | State management runtime |
-| `riverpod_annotation` | `^2.6.1` | Annotations for Riverpod providers |
-| `drift` | `^2.22.1` | SQLite persistence ORM |
+| `drift` | `^2.22.1` | SQLite persistence ORM (schema v2) |
 | `sqlite3_flutter_libs` | `^0.5.28` | Native SQLite libraries for Flutter platforms |
 | `path_provider` | `^2.1.5` | Platform-specific file system directories |
 | `path` | `^1.9.1` | Path manipulation utilities |
@@ -46,12 +45,11 @@
 | `wakelock_plus` | `^1.2.10` | Screen wake-lock for active sessions |
 | `audioplayers` | `^6.1.0` | Audio playback for notifications and timer alerts |
 | `shared_preferences` | `^2.3.4` | Key-value persistent storage |
-| `freezed_annotation` | `^2.4.4` | Data class annotations |
-| `json_annotation` | `^4.9.0` | JSON serialization annotations |
 | `share_plus` | `^13.3.1` | System share dialog integration |
-| `file_picker` | `^13.3.3` | Native file picker for database imports |
+| `file_picker` | `^13.3.3` | Native file picker for JSON backups and local avatars |
 | `flutter_local_notifications` | `^23.0.2` | Local scheduled device notifications for background alerts |
-| `flutter_timezone` | `^5.1.1` | Native device timezone lookup for accurate notification scheduling |
+| `flutter_timezone` | `^5.1.1` | Native device timezone lookup for notification scheduling |
+| `timezone` | `^0.11.0` | IANA timezone database and `TZDateTime` scheduling |
 
 ## Development & Code Generation Tools
 
@@ -61,9 +59,6 @@
 | `flutter_lints` | `^6.0.0` | Dart and Flutter static analysis rules |
 | `build_runner` | `^2.4.14` | Code generation orchestration tool |
 | `drift_dev` | `^2.22.1` | Code generator for Drift SQLite tables and DAOs |
-| `riverpod_generator` | `^2.6.3` | Code generator for Riverpod providers (disabled in `build.yaml`) |
-| `freezed` | `^2.5.7` | Code generator for immutable models (disabled in `build.yaml`) |
-| `json_serializable` | `^6.9.2` | Code generator for JSON serializers (disabled in `build.yaml`) |
 
 ## Relevant Transitive & Native Dependencies
 
@@ -82,7 +77,3 @@
 ### Code Generation (`build.yaml`)
 - **Active Builders**:
   - `drift_dev`: Targets `lib/data/database/**`
-- **Disabled Builders**:
-  - `riverpod_generator`: Disabled (`enabled: false`)
-  - `freezed`: Disabled (`enabled: false`)
-  - `json_serializable`: Disabled (`enabled: false`)

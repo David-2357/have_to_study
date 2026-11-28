@@ -10,38 +10,38 @@ HaveToStudy helps students organize their academic schedule, track study time, a
 
 - **Focus Sessions**:
   - **Pomodoro Mode**: Configurable study blocks (25 min default), short breaks (5 min), and long breaks (15 min) with audio alerts and notification support.
-  - **Unbounded Session Mode**: Continuous stopwatch mode for open-ended study sessions, converting accumulated focus time into Pomodoro units `(time / 25 min)` towards subject goals.
+  - **Unbounded Session Mode**: Continuous stopwatch mode for open-ended study sessions, converting accumulated focus time into Pomodoro units using the configured focus duration.
 - **Subject & Course Management**:
-  - Support for annual and semestral subjects with automatic smart end-date defaults (January / June).
+  - Support for annual and semestral subjects with smart start/end date defaults (September–January / February–June / September–June), upcoming subject scheduling, and minute-based weekly goals.
   - Year-end course closure flow to classify continuing vs. passed/archived subjects, triggered manually from settings or automatically upon opening the app when subject deadlines expire.
   - Track study hours, target goals, passed courses, and associated assignments.
 - **Academic Events & Deliverables**:
-  - Track assignments, projects, and exams with due dates, priority tags, and completion status.
+  - Track assignments, projects, and exams with due dates, minute-based study targets, priority notifications, and completion status.
   - Mark deliverables completed directly from active sessions or task cards.
 - **Calendar & Planning**:
-  - Monthly calendar view displaying scheduled deliveries and exams.
+  - Monthly calendar view displaying scheduled deliveries and exams with configurable week start day.
   - Dynamic indicator dots reflecting pending work for each day.
 - **Statistics & Insights**:
-  - Total study hours and Pomodoros completed.
+  - Total study hours, daily goal efficiency, and Pomodoros completed across weekly, monthly, and historical views.
   - Time distribution across subjects and peak study hour analysis.
 - **Data & Backups**:
-  - Local SQLite persistence powered by Drift.
+  - Local SQLite persistence powered by Drift (schema v2 with automatic migration).
   - Automated periodic local backups (configurable interval).
-  - JSON and SQLite export/import with system share dialog integration.
+  - Transactional JSON export/import with system share dialog integration.
 
 ## Tech Stack
 
-- **Framework**: Flutter (Dart ^3.5.0)
+- **Framework**: Flutter (Dart ^3.12.0)
 - **State Management**: Riverpod (`flutter_riverpod`)
-- **Database**: Drift (`drift`, `drift_flutter`, `sqlite3_flutter_libs`)
-- **Audio**: `audioplayers`
+- **Database**: Drift (`drift`, `sqlite3_flutter_libs`)
+- **Notifications & Audio**: `flutter_local_notifications`, `timezone`, `flutter_timezone`, `audioplayers`
 - **File & Share**: `file_picker`, `share_plus`, `path_provider`
 
 ## Getting Started
 
 ### Prerequisites
 
-- Flutter SDK (>= 3.5.0)
+- Flutter SDK (compatible with Dart ^3.12.0)
 - Android Studio / Xcode (for device emulators or physical deployment)
 
 ### Installation
@@ -74,10 +74,10 @@ lib/
 ├── app/                  # App routing and shell navigation scaffold
 ├── core/
 │   ├── providers.dart    # Riverpod state notifiers and providers
-│   ├── services/         # Audio feedback and backup services
+│   ├── services/         # Local notifications, audio feedback, and backup services
 │   └── theme/            # Color palettes and app themes
 ├── data/
-│   └── database/         # Drift tables, DAOs, and database configuration
+│   └── database/         # Drift tables, migrations, DAOs, and database configuration
 ├── features/
 │   ├── academic_events/  # Assignment and exam management
 │   ├── calendar/         # Monthly calendar and scheduling
@@ -89,8 +89,8 @@ lib/
 │   ├── statistics/       # Study analytics and charts
 │   └── subjects/         # Subjects CRUD, detail views, and course modes
 ├── shared/
-│   ├── utils/            # Shared formatting and time utilities
-│   └── widgets/          # Reusable UI widgets (header, avatar)
+│   ├── utils/            # Shared formatting and DST-safe time utilities
+│   └── widgets/          # Reusable UI widgets (header, cards, chips, avatar)
 └── main.dart             # Application entry point
 ```
 
