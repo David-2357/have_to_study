@@ -40,7 +40,7 @@ class AppStepper extends StatelessWidget {
             onPressed: onDecrement == null
                 ? null
                 : () {
-                    HapticFeedback.selectionClick();
+                    HapticFeedback.lightImpact();
                     onDecrement!();
                   },
             activeColor: accent,
@@ -68,7 +68,7 @@ class AppStepper extends StatelessWidget {
             onPressed: onIncrement == null
                 ? null
                 : () {
-                    HapticFeedback.selectionClick();
+                    HapticFeedback.lightImpact();
                     onIncrement!();
                   },
             activeColor: accent,

@@ -503,6 +503,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           variant: AppChipVariant.primary,
                           iconSize: 16,
                           onTap: () {
+                            HapticFeedback.lightImpact();
                             AudioFeedbackService().playTone(settings.completionSound);
                           },
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -523,6 +524,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: ElevatedButton(
                               onPressed: () {
+                                HapticFeedback.lightImpact();
                                 notifier.updateSettings(settings.copyWith(completionSound: sound));
                                 AudioFeedbackService().playTone(sound);
                               },
@@ -1245,11 +1247,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-        Switch(
+        Switch.adaptive(
           value: value,
           activeThumbColor: Colors.white,
           activeTrackColor: AppColors.primary,
-          onChanged: onChanged,
+          onChanged: (val) {
+            HapticFeedback.lightImpact();
+            onChanged(val);
+          },
         ),
       ],
     );

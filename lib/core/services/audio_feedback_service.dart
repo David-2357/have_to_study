@@ -9,6 +9,7 @@ class AudioFeedbackService {
   AudioFeedbackService._internal();
 
   AudioPlayer? _player;
+  static final Map<String, Uint8List> _wavCache = {};
 
   AudioPlayer get player {
     if (_player == null) {
@@ -98,7 +99,7 @@ class AudioFeedbackService {
   // Reproducir sonido al completar fase de pomodoro
   Future<void> playCompletionAlert(String soundType) async {
     try {
-      await HapticFeedback.heavyImpact();
+      HapticFeedback.mediumImpact();
       await playTone(soundType);
     } catch (_) {
       try {
@@ -110,39 +111,44 @@ class AudioFeedbackService {
   // Reproducir tono para previsualización o alerta
   Future<void> playTone(String soundType) async {
     try {
-      Uint8List bytes;
       final soundLower = soundType.toLowerCase();
+      Uint8List? bytes = _wavCache[soundLower];
 
-      if (soundLower.contains('cuenco')) {
-        // Cuenco tibetano: frecuencias graves y resonantes
-        bytes = _generateWav(
-          freqs: [216.0, 432.0, 648.0],
-          weights: [0.6, 0.3, 0.1],
-          durationSec: 1.8,
-          decayFactor: 1.8,
-        );
-      } else if (soundLower.contains('zen')) {
-        // Campana zen: tono alto y brillante (528 Hz)
-        bytes = _generateWav(
-          freqs: [528.0, 1056.0],
-          weights: [0.8, 0.2],
-          durationSec: 1.5,
-          decayFactor: 2.2,
-        );
-      } else {
-        // Tono suave: acorde armónico cálido C5 + E5
-        bytes = _generateWav(
-          freqs: [523.25, 659.25],
-          weights: [0.5, 0.5],
-          durationSec: 1.2,
-          decayFactor: 2.5,
-        );
+      if (bytes == null) {
+        if (soundLower.contains('cuenco')) {
+          // Cuenco tibetano: frecuencias graves y resonantes
+          bytes = _generateWav(
+            freqs: [216.0, 432.0, 648.0],
+            weights: [0.6, 0.3, 0.1],
+            durationSec: 1.8,
+            decayFactor: 1.8,
+          );
+        } else if (soundLower.contains('zen')) {
+          // Campana zen: tono alto y brillante (528 Hz)
+          bytes = _generateWav(
+            freqs: [528.0, 1056.0],
+            weights: [0.8, 0.2],
+            durationSec: 1.5,
+            decayFactor: 2.2,
+          );
+        } else {
+          // Tono suave: acorde armónico cálido C5 + E5
+          bytes = _generateWav(
+            freqs: [523.25, 659.25],
+            weights: [0.5, 0.5],
+            durationSec: 1.2,
+            decayFactor: 2.5,
+          );
+        }
+        _wavCache[soundLower] = bytes;
       }
 
       await player.stop();
       await player.play(BytesSource(bytes));
     } catch (_) {
-      await SystemSound.play(SystemSoundType.alert);
+      try {
+        await SystemSound.play(SystemSoundType.alert);
+      } catch (_) {}
     }
   }
 
