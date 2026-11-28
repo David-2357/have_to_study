@@ -9,11 +9,13 @@ import 'student_avatar.dart';
 class AppHeader extends ConsumerWidget {
   final String subtitle;
   final Widget? trailing;
+  final Widget? leadingAction;
 
   const AppHeader({
     super.key,
     required this.subtitle,
     this.trailing,
+    this.leadingAction,
   });
 
   @override
@@ -22,111 +24,97 @@ class AppHeader extends ConsumerWidget {
     final colors = context.colors;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(20, 12, 16, 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: colors.border, width: 1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                'assets/icon/app_icon.png',
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: colors.isDark
-                        ? Colors.white.withValues(alpha: 0.12)
-                        : colors.border.withValues(alpha: 0.6),
-                    width: 1,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.isDark
-                          ? Colors.black.withValues(alpha: 0.25)
-                          : AppColors.primary.withValues(alpha: 0.12),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
-                  child: Image.asset(
-                    'assets/icon/app_icon.png',
-                    width: 38,
-                    height: 38,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: const Icon(
-                        Icons.school_rounded,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
+                  child: const Icon(
+                    Icons.school_rounded,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Have to study',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: colors.textPrimary,
-                      letterSpacing: -0.3,
-                    ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Have to study',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                    letterSpacing: -0.3,
                   ),
-                  Text(
-                    subtitle.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: colors.textSecondary,
-                      letterSpacing: 0.8,
-                    ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textSecondary,
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           if (trailing != null)
             trailing!
           else
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
+                ?leadingAction,
                 IconButton(
+                  tooltip: 'Ajustes',
                   icon: Icon(Icons.settings_outlined, color: colors.textPrimary),
                   onPressed: () => context.push('/settings'),
                 ),
-                const SizedBox(width: 4),
-                GestureDetector(
-                  onTap: () => context.push('/profile'),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.surface, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+                Semantics(
+                  button: true,
+                  label: 'Abrir perfil de estudiante (${profile.displayName})',
+                  child: Tooltip(
+                    message: 'Perfil de estudiante',
+                    child: InkResponse(
+                      onTap: () => context.push('/profile'),
+                      radius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: StudentAvatar(
+                          profile: profile,
+                          size: 36,
+                          borderRadius: 18,
                         ),
-                      ],
-                    ),
-                    child: StudentAvatar(
-                      profile: profile,
-                      size: 36,
-                      borderRadius: 18,
+                      ),
                     ),
                   ),
                 ),

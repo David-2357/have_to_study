@@ -132,7 +132,6 @@ class StudentAvatar extends StatelessWidget {
     Widget avatarContent;
 
     if (avatarKey != null && avatarKey.isNotEmpty) {
-      // 1. Preset de avatar predefinido
       final preset = kAvatarPresets.where((p) => p.key == avatarKey).firstOrNull;
       if (preset != null) {
         avatarContent = Container(
@@ -146,11 +145,10 @@ class StudentAvatar extends StatelessWidget {
           child: Icon(
             preset.icon,
             color: preset.iconColor,
-            size: size * 0.55,
+            size: size * 0.54,
           ),
         );
       } else {
-        // 2. Archivo local en el almacenamiento de la aplicación
         avatarContent = ClipRRect(
           borderRadius: BorderRadius.circular(radius),
           child: Image.file(
@@ -163,51 +161,55 @@ class StudentAvatar extends StatelessWidget {
         );
       }
     } else {
-      // 4. Iniciales por defecto
       avatarContent = _buildInitialsFallback(radius);
     }
 
     if (!showEditBadge && onTap == null) {
-      return avatarContent;
+      return Semantics(
+        label: 'Avatar de ${profile.displayName}',
+        child: avatarContent,
+      );
     }
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          avatarContent,
-          if (showEditBadge)
-            Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
+    return Semantics(
+      button: onTap != null,
+      label: showEditBadge
+          ? 'Cambiar avatar de ${profile.displayName}'
+          : 'Perfil de ${profile.displayName}',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            avatarContent,
+            if (showEditBadge)
+              Positioned(
+                right: -2,
+                bottom: -2,
                 child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
                     shape: BoxShape.circle,
+                    border: Border.all(color: colors.border),
                   ),
-                  child: const Icon(
-                    Icons.edit_rounded,
-                    size: 11,
-                    color: Colors.white,
+                  child: Container(
+                    padding: const EdgeInsets.all(3.5),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.edit_rounded,
+                      size: 11,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -225,7 +227,7 @@ class StudentAvatar extends StatelessWidget {
         profile.initials,
         style: TextStyle(
           color: Colors.white,
-          fontSize: size * 0.4,
+          fontSize: size * 0.38,
           fontWeight: FontWeight.w900,
         ),
       ),
