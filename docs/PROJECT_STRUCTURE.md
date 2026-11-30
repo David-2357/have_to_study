@@ -62,7 +62,9 @@ Foundational services, error classification, state notifiers, and design system 
   - `app_theme.dart`: ThemeData configurations registering extensions for light and dark modes.
 
 ### 3. `lib/data/`
-Local data persistence using Drift and SQLite.
+Local data persistence using Drift and SQLite, plus debug-only development fixtures.
+- `demo/`:
+  - `demo_data_seeder.dart`: Debug-only (`kDebugMode`) curated demo dataset seeder for local testing and store screenshots.
 - `database/`:
   - `app_database.dart`: Database configuration, schema v2 migration, SQLite index creation, and transactional reset logic.
   - `app_database.g.dart`: Generated Drift query code and table data classes.
