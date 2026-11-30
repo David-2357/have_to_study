@@ -11,6 +11,7 @@ have_to_study/
 │   └── icon/             # Launcher and application branding icons
 ├── docs/                 # Project documentation
 │   ├── play_store/                # Google Play Store listing, privacy policy, and graphic assets
+│   ├── ERROR_CODES.md             # Diagnostic error code catalog (HTS-*) and developer lookup guide
 │   ├── PROJECT_STRUCTURE.md       # Directory organization and module responsibilities
 │   ├── TECHNICAL_REQUIREMENTS.md  # Technical inventory, dependencies, and versions
 │   └── THEME_GUIDELINES.md        # Semantic theme color tokens and UI role usage guide
@@ -45,11 +46,14 @@ Application bootstrap and global navigation.
 - `router.dart`: GoRouter declarative routing configuration and path declarations.
 
 ### 2. `lib/core/`
-Foundational services, state notifiers, and design system definitions.
+Foundational services, error classification, state notifiers, and design system definitions.
+- `errors/`:
+  - `app_error_models.dart`: Structured error catalog (`AppErrorCode`), module origin tags (`AppErrorOrigin`), typed exceptions, and deterministic `HTS-*` code generator.
 - `providers.dart`: Riverpod state notifiers managing global application state (timer, database notifiers, user profile, settings).
 - `services/`:
   - `audio_feedback_service.dart`: Sound effect generation and playback for timer events.
   - `backup_service.dart`: Automated local backups and transactional JSON export, restore, and file sharing.
+  - `error_reporter_service.dart`: Global error capture, modal deduplication, and persistent local diagnostic history for beta support.
   - `notification_service.dart`: Scheduled and immediate local device notifications for Pomodoro, priority deliverables, and unattended subjects.
 - `theme/`:
   - `app_colors.dart`: Static brand tokens, status colors, and event milestone palettes.
@@ -84,6 +88,7 @@ Reusable components, widgets, and utilities shared across multiple features. Fea
   - `academic_event_card.dart`: Reusable expandable card for academic deadlines, exams, and deliverables used across Calendar and Studies.
   - `app_chip.dart`: Centralized semantic chip/tag/pill component supporting icons, labels, custom content, and theme variants.
   - `app_empty_state.dart`: Consistent empty and no-results state component with optional primary or outlined CTA.
+  - `app_error_modal.dart`: Reusable error modal and global listener displaying actionable recovery steps and copyable `HTS-*` support codes.
   - `app_header.dart`: Common header displaying screen title, logo, optional quick action, settings shortcut, and user avatar.
   - `app_segmented_control.dart`: Accessible, reduce-motion aware segmented control shared across multi-view screens.
   - `app_stepper.dart`: Accessible numeric stepper with 40dp touch targets, disabled bounds, and tabular numerals.
