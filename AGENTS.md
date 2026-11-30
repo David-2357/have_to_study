@@ -61,6 +61,16 @@ Before creating commits:
 
 **Goal:** Maintain a clean, consistent, readable Git history with small, atomic, and meaningful commits.
 
+## Branching & Release Workflow
+
+Follow these branch management rules strictly on every task:
+
+- **Default Branch (`development`)**: `development` is the default integration branch for all ongoing work.
+- **Protected Release Branch (`main`)**: `main` is strictly reserved for version releases. Never commit directly to `main` and never merge task branches into `main`. Only merge `development` into `main` when cutting a new version release, using an explicit merge commit (`--no-ff`) that includes the version number in the commit message (e.g., `🚀 release v1.0.0`).
+- **Task Branches Required**: For any task requested by the user, first switch to `development` and pull the latest changes (`git checkout development` and `git pull --ff-only origin development`), then create a dedicated branch off `development` (e.g., `feat/<name>`, `fix/<name>`, `improve/<name>`, `chores/<name>`, `docs/<name>`) before modifying files.
+- **Merge Only When Instructed**: Keep work on the task branch until it is finished and the user explicitly instructs to merge it into `development`.
+- **Delete Merged Branches Immediately**: Whenever any branch is merged, always delete it immediately afterward—both locally (`git branch -d <branch>`) and on the remote (`git push origin --delete <branch>` if it was pushed to `origin`).
+
 ## Documentation Guidelines
 
 - Keep the README.md clear, concise, and useful.
@@ -78,6 +88,8 @@ Before creating commits:
 Documentation files can be reviewed and updated whenever necessary to keep them aligned with the actual implementation. Consult these documents whenever they are relevant to the task and avoid unnecessary changes or duplicated information.
 
 - `README.md`: Main project documentation, covering its purpose, features, setup, installation, and usage.
+- `docs/GIT_WORKFLOW.md`: Branching model (`development` default branch, `main` release protection, task branch lifecycle, and post-merge cleanup).
+- `docs/ERROR_CODES.md`: Diagnostic error code catalog (`HTS-*`) and developer lookup reference for tester reports.
 - `docs/TECHNICAL_REQUIREMENTS.md`: Technical inventory of dependencies, versions, SDKs, development tools, and environment requirements.
 - `docs/PROJECT_STRUCTURE.md`: Reference for the project's directory organization, modules, and their responsibilities.
 - `docs/THEME_GUIDELINES.md`: Guidelines defining how existing semantic theme variables should be applied to different UI elements and interaction states.
