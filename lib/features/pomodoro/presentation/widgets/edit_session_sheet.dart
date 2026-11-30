@@ -162,7 +162,10 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final subjects = ref.watch(subjectsProvider);
+    final allSubjects = ref.watch(subjectsProvider);
+    final subjects = allSubjects
+        .where((s) => s.isActive || s.id == widget.session.subjectId)
+        .toList();
     final events = ref.watch(academicEventsProvider);
     final use24Hour = ref.watch(settingsProvider).use24HourFormat;
 

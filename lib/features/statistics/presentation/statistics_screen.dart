@@ -640,16 +640,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         ),
                         const SizedBox(height: 16),
                         if (totalSeconds == 0 || subjectDistribution.isEmpty)
-                          AppEmptyState(
-                            compact: true,
-                            icon: Icons.pie_chart_outline_rounded,
-                            iconColor: AppColors.indigo,
-                            title: 'Sin tiempo registrado',
-                            description:
-                                'Completa sesiones de estudio para visualizar tu distribución por asignatura.',
-                            actionLabel: 'Iniciar sesión de estudio',
-                            actionIcon: Icons.play_arrow_rounded,
-                            onAction: () => context.push('/session'),
+                          Builder(
+                            builder: (context) {
+                              final hasActiveSubjects =
+                                  subjects.any((s) => s.isActive);
+                              return AppEmptyState(
+                                compact: true,
+                                icon: Icons.pie_chart_outline_rounded,
+                                iconColor: AppColors.indigo,
+                                title: 'Sin tiempo registrado',
+                                description: hasActiveSubjects
+                                    ? 'Completa sesiones de estudio para visualizar tu distribución por asignatura.'
+                                    : 'Crea o activa una asignatura para empezar a registrar tus sesiones de estudio.',
+                                actionLabel: hasActiveSubjects
+                                    ? 'Iniciar sesión de estudio'
+                                    : 'Crear asignatura',
+                                actionIcon: hasActiveSubjects
+                                    ? Icons.play_arrow_rounded
+                                    : Icons.add_rounded,
+                                onAction: () => context.push(
+                                  hasActiveSubjects
+                                      ? '/session'
+                                      : '/create-subject',
+                                ),
+                              );
+                            },
                           )
                         else
                           ...subjectDistribution.take(6).map((item) {
