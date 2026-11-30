@@ -1,4 +1,5 @@
 ﻿import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../../core/providers.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
+import '../../../data/demo/demo_data_seeder.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_stepper.dart';
@@ -1154,6 +1156,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Sección: Diagnóstico y Soporte (Códigos de error para Testers)
               _buildDiagnosticSupportSection(context, ref),
 
+              if (kDebugMode) ...[
+                const SizedBox(height: 24),
+                _buildDebugDemoSection(context, ref),
+              ],
+
               const SizedBox(height: 28),
 
               // Footer con Versión
@@ -1214,6 +1221,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     ),
   );
+  }
+
+  Widget _buildDebugDemoSection(BuildContext context, WidgetRef ref) {
+    if (!kDebugMode) return const SizedBox.shrink();
+    final purpleAccent =
+        colors.isDark ? AppColors.purpleOnDark : AppColors.purple;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.auto_fix_high_rounded,
+          'Entorno de Desarrollo (Solo Debug)',
+          purpleAccent,
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: colors.border),
+          ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: colors.isDark
+                    ? AppColors.purple.withValues(alpha: 0.22)
+                    : AppColors.purpleLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.science_outlined,
+                color: purpleAccent,
+                size: 20,
+              ),
+            ),
+            title: const Text(
+              'Cargar datos de demostración',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa). Invisible en release.',
+              style: TextStyle(fontSize: 11, color: colors.textSecondary),
+            ),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              color: colors.textSecondary,
+            ),
+            onTap: () async {
+              HapticFeedback.lightImpact();
+              await DemoDataSeeder.seedAndReload(ref);
+              await _loadBackupSettings();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Datos de demostración cargados (solo modo desarrollo).',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildDiagnosticSupportSection(BuildContext context, WidgetRef ref) {

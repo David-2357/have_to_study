@@ -15,6 +15,7 @@ import 'data/database/daos/academic_events_dao.dart';
 import 'data/database/daos/focus_sessions_dao.dart';
 import 'data/database/daos/pomodoro_dao.dart';
 import 'data/database/daos/profile_dao.dart';
+import 'data/demo/demo_data_seeder.dart';
 import 'app/router.dart';
 import 'core/errors/app_error_models.dart';
 import 'core/services/error_reporter_service.dart';
@@ -107,7 +108,10 @@ void main() async {
   // Inicializar Base de Datos Drift/SQLite relacional
   final db = AppDatabase();
 
-  if (!hasCompletedOnboarding) {
+  const bool seedDemoOnLaunch = bool.fromEnvironment('SEED_DEMO');
+  if (kDebugMode && seedDemoOnLaunch) {
+    await DemoDataSeeder.seedDatabase(db);
+  } else if (!hasCompletedOnboarding) {
     // Si aún no ha completado el asistente, garantizar que la base de datos empiece completamente limpia
     await db.clearAllData();
   }
