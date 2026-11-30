@@ -108,6 +108,25 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }
   }
 
+  void _handleSubjectStateChanged(SubjectModel subject) {
+    _syncNotificationForSubject(subject);
+    final ref = _ref;
+    if (ref == null || !mounted) return;
+    if (!subject.isActive) {
+      unawaited(
+        ref
+            .read(pomodoroProvider.notifier)
+            .clearDeletedReferences(deletedSubjectId: subject.id),
+      );
+      ref
+          .read(unboundedSessionProvider.notifier)
+          .clearDeletedReferences(deletedSubjectId: subject.id);
+    }
+    ref
+        .read(academicEventsProvider.notifier)
+        .rescheduleAllPriorityNotifications();
+  }
+
   Future<SubjectModel> createSubject({
     required String name,
     required String code,
@@ -119,7 +138,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     DateTime? endDate,
     int weeklyGoalMinutes = 120,
   }) async {
-    final hadNoSubjects = state.where((s) => !s.isArchived).isEmpty;
+    final hadNoActiveSubjects = state.where((s) => s.isActive).isEmpty;
     final newSubject = SubjectModel(
       id: const Uuid().v4(),
       name: name,
@@ -147,7 +166,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     _syncNotificationForSubject(newSubject);
 
     final ref = _ref;
-    if (ref != null && hadNoSubjects && newSubject.isActive) {
+    if (ref != null && hadNoActiveSubjects && newSubject.isActive) {
       final pomo = ref.read(pomodoroProvider);
       if (pomo.isIdle && pomo.activeSubjectId == null) {
         await ref.read(pomodoroProvider.notifier).selectSubject(newSubject.id);
@@ -159,7 +178,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
   Future<void> updateSubject(SubjectModel updated) async {
     await _dao.updateSubject(updated);
     state = state.map((s) => s.id == updated.id ? updated : s).toList();
-    _syncNotificationForSubject(updated);
+    _handleSubjectStateChanged(updated);
   }
 
   Future<void> updateSubjects(List<SubjectModel> updatedList) async {
@@ -169,7 +188,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     final map = {for (final s in updatedList) s.id: s};
     state = state.map((s) => map[s.id] ?? s).toList();
     for (final s in updatedList) {
-      _syncNotificationForSubject(s);
+      _handleSubjectStateChanged(s);
     }
   }
 
@@ -211,7 +230,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }).toList();
     await _dao.toggleArchive(id);
     if (updatedSubject != null) {
-      _syncNotificationForSubject(updatedSubject!);
+      _handleSubjectStateChanged(updatedSubject!);
     }
   }
 
@@ -227,7 +246,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }).toList();
     await _dao.togglePassed(id);
     if (updatedSubject != null) {
-      _syncNotificationForSubject(updatedSubject!);
+      _handleSubjectStateChanged(updatedSubject!);
     }
   }
 
@@ -328,10 +347,11 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     }
 
     final subjects = ref.read(subjectsProvider);
-    final subject = subjects.firstWhere(
-      (s) => s.id == event.subjectId,
-      orElse: () => SubjectModel(id: '', name: 'General', colorValue: 0),
-    );
+    final subject = subjects.where((s) => s.id == event.subjectId).firstOrNull;
+    if (subject == null || !subject.isActive) {
+      _notifications.cancelEventNotification(event.id);
+      return;
+    }
     final settings = ref.read(settingsProvider);
 
     _notifications.schedulePriorityEventNotification(
@@ -363,6 +383,16 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   }) async {
     if (subjectId.trim().isEmpty) {
       throw ArgumentError('Debe seleccionarse una asignatura válida.');
+    }
+    final ref = _ref;
+    if (ref != null) {
+      final targetSub =
+          ref.read(subjectsProvider).where((s) => s.id == subjectId).firstOrNull;
+      if (targetSub != null && !targetSub.isActive) {
+        throw StateError(
+          'Solo se pueden crear actividades en asignaturas activas.',
+        );
+      }
     }
     final newEvent = AcademicEventModel(
       id: const Uuid().v4(),
@@ -623,11 +653,16 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       final events = _ref.read(academicEventsProvider);
 
       final validSubjectId = (state.activeSubjectId != null &&
-              subjects.any((s) => s.id == state.activeSubjectId))
+              subjects.any((s) => s.id == state.activeSubjectId && s.isActive))
           ? state.activeSubjectId
           : null;
-      final validEventId = (state.activeEventId != null &&
-              events.any((e) => e.id == state.activeEventId))
+      final validEventId = (validSubjectId != null &&
+              state.activeEventId != null &&
+              events.any(
+                (e) =>
+                    e.id == state.activeEventId &&
+                    e.subjectId == validSubjectId,
+              ))
           ? state.activeEventId
           : null;
 
@@ -1332,12 +1367,16 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 
     final validSubjectId = (state.activeSubjectId != null &&
             state.activeSubjectId!.isNotEmpty &&
-            subjects.any((s) => s.id == state.activeSubjectId))
+            subjects.any((s) => s.id == state.activeSubjectId && s.isActive))
         ? state.activeSubjectId
         : null;
-    final validEventId = (state.activeEventId != null &&
+    final validEventId = (validSubjectId != null &&
+            state.activeEventId != null &&
             state.activeEventId!.isNotEmpty &&
-            events.any((e) => e.id == state.activeEventId))
+            events.any(
+              (e) =>
+                  e.id == state.activeEventId && e.subjectId == validSubjectId,
+            ))
         ? state.activeEventId
         : null;
 

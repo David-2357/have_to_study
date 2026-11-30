@@ -12,6 +12,7 @@ have_to_study/
 ├── docs/                 # Project documentation
 │   ├── play_store/                # Google Play Store listing, privacy policy, and graphic assets
 │   ├── ERROR_CODES.md             # Diagnostic error code catalog (HTS-*) and developer lookup guide
+│   ├── GIT_WORKFLOW.md            # Branching model, main release protection, and branch cleanup rules
 │   ├── PROJECT_STRUCTURE.md       # Directory organization and module responsibilities
 │   ├── TECHNICAL_REQUIREMENTS.md  # Technical inventory, dependencies, and versions
 │   └── THEME_GUIDELINES.md        # Semantic theme color tokens and UI role usage guide

@@ -167,30 +167,32 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
         ),
         title: Text(subject.name),
         actions: [
-          IconButton(
-            icon: Icon(Icons.edit_outlined, color: colors.textPrimary),
-            tooltip: 'Editar asignatura',
-            onPressed: () {
-              context.push('/create-subject?id=${subject.id}');
-            },
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.add_circle_outline_rounded,
-              color: AppColors.primaryAdaptive(colors.isDark),
+          if (subject.isActive) ...[
+            IconButton(
+              icon: Icon(Icons.edit_outlined, color: colors.textPrimary),
+              tooltip: 'Editar asignatura',
+              onPressed: () {
+                context.push('/create-subject?id=${subject.id}');
+              },
             ),
-            tooltip: 'Nueva actividad',
-            onPressed: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) =>
-                    CreateEventSheet(preselectedSubjectId: subject.id),
-              );
-            },
-          ),
+            IconButton(
+              icon: Icon(
+                Icons.add_circle_outline_rounded,
+                color: AppColors.primaryAdaptive(colors.isDark),
+              ),
+              tooltip: 'Nueva actividad',
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) =>
+                      CreateEventSheet(preselectedSubjectId: subject.id),
+                );
+              },
+            ),
+          ],
           PopupMenuButton<String>(
             tooltip: 'Más opciones',
             icon: Icon(Icons.more_vert_rounded, color: colors.textPrimary),
@@ -790,32 +792,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
         icon: Icons.assignment_outlined,
         iconColor: AppColors.primary,
         title: 'Sin actividades registradas',
-        description:
-            'Crea un examen, proyecto o entrega para seguir tu preparación en ${subject.name}.',
-        actionLabel: 'Nueva actividad',
+        description: subject.isActive
+            ? 'Crea un examen, proyecto o entrega para seguir tu preparación en ${subject.name}.'
+            : 'Esta asignatura no está en curso activo, por lo que no admite nuevas actividades.',
+        actionLabel: subject.isActive ? 'Nueva actividad' : null,
         primaryAction: true,
-        onAction: () {
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) =>
-                CreateEventSheet(preselectedSubjectId: subject.id),
-          );
-        },
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () {
+        onAction: subject.isActive
+            ? () {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
@@ -824,12 +807,35 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   builder: (context) =>
                       CreateEventSheet(preselectedSubjectId: subject.id),
                 );
-              },
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Añadir actividad'),
+              }
+            : null,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (subject.isActive)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) =>
+                        CreateEventSheet(preselectedSubjectId: subject.id),
+                  );
+                },
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Añadir actividad'),
+              ),
             ),
           ),
-        ),
         ...pending.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: 12),

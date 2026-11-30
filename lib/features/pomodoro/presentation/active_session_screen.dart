@@ -61,13 +61,21 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
     SubjectModel? currentSubject;
     if (activeSubjectId != null) {
-      currentSubject =
-          subjects.where((s) => s.id == activeSubjectId).firstOrNull;
+      currentSubject = subjects
+          .where((s) => s.id == activeSubjectId && s.isActive)
+          .firstOrNull;
     }
 
-    final AcademicEventModel? currentEvent = activeEventId != null
-        ? events.where((e) => e.id == activeEventId).firstOrNull
-        : null;
+    final AcademicEventModel? currentEvent =
+        (currentSubject != null && activeEventId != null)
+            ? events
+                .where(
+                  (e) =>
+                      e.id == activeEventId &&
+                      e.subjectId == currentSubject!.id,
+                )
+                .firstOrNull
+            : null;
 
     final isFocus = pomodoro.phase == PomodoroPhase.focus;
 

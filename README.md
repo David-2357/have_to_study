@@ -101,6 +101,11 @@ Run unit and widget tests:
 flutter test
 ```
 
+## Branching & Release Workflow
+
+- **`development` (default branch):** Base branch for all day-to-day development. Every change is developed in a dedicated task branch created from `development`, merged back into `development` once approved, and deleted immediately after merging.
+- **`main` (protected release branch):** Updated exclusively when publishing a version release by merging `development` into `main` (`--no-ff`) with the version number in the merge commit message (e.g., `🚀 release v1.0.0`). See [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for full details.
+
 ## Release Build (Android / Google Play)
 
 1. Generate an upload keystore and copy `android/key.properties.example` to `android/key.properties` with your signing credentials (never commit `key.properties` or `.jks` files).

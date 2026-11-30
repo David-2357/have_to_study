@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
+import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../domain/academic_event_model.dart';
 
@@ -68,13 +69,15 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
   void initState() {
     super.initState();
     final event = widget.eventToEdit;
-    final subjects = ref.read(subjectsProvider);
+    final activeSubjects =
+        ref.read(subjectsProvider).where((s) => s.isActive).toList();
 
     _selectedType = event?.type ?? EventType.exam;
-    _selectedSubjectId = event?.subjectId ??
-        widget.preselectedSubjectId ??
-        (subjects.where((s) => s.isActive).firstOrNull?.id ??
-            (subjects.isNotEmpty ? subjects.first.id : ''));
+    final preferredId = event?.subjectId ?? widget.preselectedSubjectId;
+    _selectedSubjectId = (preferredId != null &&
+            activeSubjects.any((s) => s.id == preferredId))
+        ? preferredId
+        : (activeSubjects.firstOrNull?.id ?? '');
 
     _titleController = TextEditingController(text: event?.title ?? '');
     _notesController = TextEditingController(text: event?.description ?? '');
@@ -109,14 +112,69 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     final use24Hour = ref.watch(settingsProvider).use24HourFormat;
     final subjects = ref
         .watch(subjectsProvider)
-        .where((s) => !s.isArchived)
+        .where((s) => s.isActive)
         .toList()
-      ..sort((a, b) {
-        if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-        return a.name.compareTo(b.name);
-      });
+      ..sort((a, b) => a.name.compareTo(b.name));
     final topPadding = MediaQuery.paddingOf(context).top;
     final availableHeight = MediaQuery.sizeOf(context).height - topPadding;
+
+    // Bloqueo completo si no existe ninguna asignatura activa (o la actividad editada pertenece a una materia inactiva)
+    final editingInactiveSubject = _isEditing &&
+        widget.eventToEdit != null &&
+        !subjects.any((s) => s.id == widget.eventToEdit!.subjectId);
+
+    if (subjects.isEmpty || editingInactiveSubject) {
+      return Container(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppEmptyState(
+                compact: true,
+                icon: Icons.school_outlined,
+                iconColor: AppColors.primary,
+                title: editingInactiveSubject
+                    ? 'Asignatura no activa'
+                    : 'Necesitas una asignatura activa',
+                description: editingInactiveSubject
+                    ? 'Solo puedes editar actividades pertenecientes a asignaturas en curso activo.'
+                    : 'Crea o reactiva al menos una asignatura en Estudios antes de añadir exámenes, entregas o deberes.',
+                actionLabel:
+                    editingInactiveSubject ? 'Entendido' : 'Crear asignatura',
+                actionIcon:
+                    editingInactiveSubject ? null : Icons.add_rounded,
+                primaryAction: true,
+                onAction: () {
+                  Navigator.pop(context);
+                  if (!editingInactiveSubject) {
+                    context.push('/create-subject');
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (!subjects.any((s) => s.id == _selectedSubjectId)) {
+      _selectedSubjectId = subjects.first.id;
+    }
 
     final selectedDateTimePreview = DateTime(
       _selectedDate.year,

@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
@@ -40,9 +41,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final events = ref.watch(academicEventsProvider);
+    final allEvents = ref.watch(academicEventsProvider);
     final subjects = ref.watch(subjectsProvider);
     final settings = ref.watch(settingsProvider);
+
+    final activeSubjects = subjects.where((s) => s.isActive).toList();
+    final hasActiveSubjects = activeSubjects.isNotEmpty;
+    final activeSubjectIds = activeSubjects.map((s) => s.id).toSet();
+    final events = allEvents
+        .where((e) => activeSubjectIds.contains(e.subjectId))
+        .toList();
 
     final StartingDayOfWeek startingDay;
     switch (settings.weekStartDay.toLowerCase()) {
@@ -79,14 +87,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               children: [
                 AppHeader(
                   subtitle: 'Calendario académico',
-                  leadingAction: IconButton(
-                    tooltip: 'Añadir actividad en el día seleccionado',
-                    onPressed: () => _openCreateForSelectedDay(context),
-                    icon: Icon(
-                      Icons.add_circle_outline_rounded,
-                      color: AppColors.primaryAdaptive(colors.isDark),
-                    ),
-                  ),
+                  leadingAction: hasActiveSubjects
+                      ? IconButton(
+                          tooltip: 'Añadir actividad en el día seleccionado',
+                          onPressed: () => _openCreateForSelectedDay(context),
+                          icon: Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                          ),
+                        )
+                      : null,
                 ),
 
                 const SizedBox(height: 6),
@@ -390,13 +400,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: AppEmptyState(
                       compact: true,
-                      icon: Icons.event_available_rounded,
-                      iconColor: AppColors.teal,
-                      title: 'Día despejado',
-                      description:
-                          'No hay entregas ni exámenes programados para esta fecha.',
-                      actionLabel: 'Añadir actividad en este día',
-                      onAction: () => _openCreateForSelectedDay(context),
+                      icon: hasActiveSubjects
+                          ? Icons.event_available_rounded
+                          : Icons.school_outlined,
+                      iconColor:
+                          hasActiveSubjects ? AppColors.teal : AppColors.primary,
+                      title: hasActiveSubjects
+                          ? 'Día despejado'
+                          : 'No tienes asignaturas activas',
+                      description: hasActiveSubjects
+                          ? 'No hay entregas ni exámenes programados para esta fecha.'
+                          : 'Crea o activa una asignatura en Estudios para programar entregas y exámenes en el calendario.',
+                      actionLabel: hasActiveSubjects
+                          ? 'Añadir actividad en este día'
+                          : 'Crear asignatura',
+                      actionIcon: hasActiveSubjects ? null : Icons.add_rounded,
+                      primaryAction: !hasActiveSubjects,
+                      onAction: hasActiveSubjects
+                          ? () => _openCreateForSelectedDay(context)
+                          : () => context.push('/create-subject'),
                     ),
                   )
                 else
