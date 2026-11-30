@@ -172,7 +172,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                           ? 'Marcar como pendiente'
                           : 'Marcar como completada',
                       child: InkResponse(
-                        onTap: _handleToggleComplete,
+                        onTap: subject.isActive ? _handleToggleComplete : null,
                         radius: 22,
                         child: SizedBox(
                           width: 40,
@@ -552,16 +552,20 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   ),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () {
-                                    showModalBottomSheet(
-                                      context: context,
-                                      isScrollControlled: true,
-                                      useSafeArea: true,
-                                      backgroundColor: Colors.transparent,
-                                      builder: (context) =>
-                                          CreateEventSheet(eventToEdit: event),
-                                    );
-                                  },
+                                  onPressed: subject.isActive
+                                      ? () {
+                                          showModalBottomSheet(
+                                            context: context,
+                                            isScrollControlled: true,
+                                            useSafeArea: true,
+                                            backgroundColor: Colors.transparent,
+                                            builder: (context) =>
+                                                CreateEventSheet(
+                                              eventToEdit: event,
+                                            ),
+                                          );
+                                        }
+                                      : null,
                                   icon: const Icon(Icons.edit_outlined, size: 16),
                                   label: const Text('Editar'),
                                   style: OutlinedButton.styleFrom(
