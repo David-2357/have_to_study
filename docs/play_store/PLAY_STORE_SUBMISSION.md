@@ -88,7 +88,9 @@ CALENDARIO Y ESTADÍSTICAS CLARAS
 - **Categoría principal recomendada:** `Educación` (*Education*) — alternativa: `Productividad` (*Productivity*)
 - **Etiquetas recomendadas:** Educación, Productividad, Gestión del tiempo, Estudio
 - **Gratuita o de pago:** Gratuita
-- **Datos de contacto obligatorios en Play Console:** Correo electrónico de soporte (obligatorio), URL de la Política de Privacidad (obligatorio). Sitio web y teléfono (opcionales para cuenta personal, verificar según tipo de cuenta de desarrollador).
+- **Correo de la cuenta de desarrollador (uso interno en Play Console → Detalles de la cuenta):** `davidyluni.personal@gmail.com`
+- **Correo público de contacto / soporte (Ficha de Play Store y Política de Privacidad):** `david2357.support@gmail.com`
+- **URL de la Política de Privacidad:** obligatoria en Play Console (ver sección 4.A). Sitio web y teléfono: opcionales según configuración de cuenta personal.
 
 ---
 
@@ -117,7 +119,7 @@ Google Play exige un mínimo de **2 capturas** por factor de forma (se recomiend
 ## 4. Declaraciones Normativas en Play Console (Contenido de la App)
 
 ### A. Política de Privacidad
-- Aloja el archivo `docs/play_store/privacy_policy.html` (por ejemplo, activando **GitHub Pages** en este repositorio o en un dominio propio; antes sustituye `[INSERTAR_CORREO_DE_CONTACTO]` por tu correo real).
+- El archivo `docs/play_store/privacy_policy.html` ya incluye configurado el correo público de soporte (`david2357.support@gmail.com`). Alójalo en una URL HTTPS pública (por ejemplo, activando **GitHub Pages** en este repositorio o en un dominio propio).
 - Pega la URL pública HTTPS resultante en **Contenido de la aplicación → Política de privacidad**.
 
 ### B. Seguridad de los Datos (*Data Safety*)
@@ -192,7 +194,7 @@ Por seguridad, el repositorio **nunca incluye claves privadas** (protegidas en `
 
 ### Acciones Manuales Requeridas por el Desarrollador (Fuera del Código)
 - [ ] Generar tu keystore personal `android/app/upload-keystore.jks`, crear `android/key.properties` y ejecutar `flutter build appbundle --release` para firmar el `.aab` con tu clave privada definitiva.
-- [ ] Reemplazar `[INSERTAR_CORREO_DE_CONTACTO]` en `docs/play_store/privacy_policy.html` y publicar el HTML en una URL HTTPS pública (p. ej. GitHub Pages).
+- [ ] Publicar `docs/play_store/privacy_policy.html` (ya actualizado con `david2357.support@gmail.com`) en una URL HTTPS pública (p. ej. GitHub Pages).
 - [ ] Tomar de 4 a 6 capturas reales en móvil y tablet (7" y 10") siguiendo la sección 3.
 - [ ] Crear la aplicación en **Google Play Console** (`Have to Study`, Español `es-ES`, App, Gratuita).
 - [ ] Completar la sección **Contenido de la aplicación** usando las respuestas exactas de la sección 4 (Política de privacidad, Seguridad de datos, Acceso a la app, Anuncios, Clasificación IARC, Audiencia objetivo).

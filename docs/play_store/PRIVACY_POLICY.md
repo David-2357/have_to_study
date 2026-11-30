@@ -2,7 +2,7 @@
 
 **Última actualización:** 28 de noviembre de 2026  
 **Aplicación:** Have to Study (`com.havetostudy.have_to_study`)  
-**Desarrollador / Responsable:** David (`[INSERTAR_CORREO_DE_CONTACTO]`)
+**Desarrollador / Responsable:** David (`david2357.support@gmail.com`)
 
 ---
 
@@ -67,7 +67,7 @@ Si en futuras versiones cambiara la forma en que funciona la aplicación, actual
 ## 7. Contacto
 
 Para cualquier consulta relacionada con esta Política de Privacidad o con la aplicación, puedes escribir a:  
-**Correo electrónico:** `[INSERTAR_CORREO_DE_CONTACTO]`
+**Correo electrónico:** `david2357.support@gmail.com`
 
 ---
 
@@ -77,4 +77,4 @@ Para cualquier consulta relacionada con esta Política de Privacidad o con la ap
 - **Zero data collection or sharing:** We do not collect, transmit, store on external servers, or share any personal or usage data. The production Android release does not even declare the `INTERNET` permission.
 - **No accounts, ads, or trackers:** There is no user registration, analytics SDK, crash-reporting network SDK, or advertising SDK.
 - **Local-only storage & full user control:** All study subjects, deadlines, focus sessions, and optional profile details remain exclusively on your device. You can export your data manually to a `.json` file or permanently erase all local data at any time via **Settings → Delete all local data** or by uninstalling the app.
-- **Contact:** `[INSERTAR_CORREO_DE_CONTACTO]`
+- **Contact:** `david2357.support@gmail.com`
