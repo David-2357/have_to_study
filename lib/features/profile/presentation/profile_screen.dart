@@ -7,11 +7,13 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
+import '../../../core/errors/app_error_models.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/student_avatar.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../domain/profile_model.dart';
@@ -659,24 +661,59 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () async {
-                      final files = await FilePicker.pickFiles(type: FileType.image);
-                      if (files.isEmpty) return;
-                      final selectedPath = files.first.path;
-                      if (selectedPath == null || selectedPath.isEmpty) return;
+                      try {
+                        final List<PlatformFile> files;
+                        try {
+                          files = await FilePicker.pickFiles(
+                            type: FileType.image,
+                          );
+                        } catch (e) {
+                          throw AppException(
+                            AppErrorCode.fil301,
+                            origin: AppErrorOrigin.profile,
+                            cause: e,
+                          );
+                        }
+                        if (files.isEmpty) return;
+                        final selectedPath = files.first.path;
+                        if (selectedPath == null || selectedPath.isEmpty) {
+                          throw const AppException(
+                            AppErrorCode.fil302,
+                            origin: AppErrorOrigin.profile,
+                          );
+                        }
 
-                      final appDir = await getApplicationDocumentsDirectory();
-                      final avatarsDir = Directory(p.join(appDir.path, 'avatars'));
-                      if (!await avatarsDir.exists()) {
-                        await avatarsDir.create(recursive: true);
+                        final appDir =
+                            await getApplicationDocumentsDirectory();
+                        final avatarsDir =
+                            Directory(p.join(appDir.path, 'avatars'));
+                        if (!await avatarsDir.exists()) {
+                          await avatarsDir.create(recursive: true);
+                        }
+                        final ext = p.extension(selectedPath).isNotEmpty
+                            ? p.extension(selectedPath)
+                            : '.jpg';
+                        final targetFile = File(
+                          p.join(avatarsDir.path, 'profile_avatar$ext'),
+                        );
+                        await File(selectedPath).copy(targetFile.path);
+
+                        await ref
+                            .read(profileProvider.notifier)
+                            .updateProfile(
+                              profile.copyWith(avatarPath: targetFile.path),
+                            );
+                        if (sheetContext.mounted) Navigator.pop(sheetContext);
+                      } catch (e, st) {
+                        if (!sheetContext.mounted) return;
+                        await AppErrorModal.showFromException(
+                          sheetContext,
+                          e,
+                          st,
+                          origin: AppErrorOrigin.profile,
+                          fallbackCode: AppErrorCode.fil303,
+                        );
                       }
-                      final ext = p.extension(selectedPath).isNotEmpty ? p.extension(selectedPath) : '.jpg';
-                      final targetFile = File(p.join(avatarsDir.path, 'profile_avatar$ext'));
-                      await File(selectedPath).copy(targetFile.path);
-
-                      await ref
-                          .read(profileProvider.notifier)
-                          .updateProfile(profile.copyWith(avatarPath: targetFile.path));
-                      if (sheetContext.mounted) Navigator.pop(sheetContext);
                     },
                     icon: const Icon(Icons.photo_library_outlined, size: 18),
                     label: const Text(

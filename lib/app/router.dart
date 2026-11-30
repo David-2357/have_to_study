@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'main_navigation_scaffold.dart';
+import '../core/services/error_reporter_service.dart';
 import '../features/pomodoro/presentation/pomodoro_screen.dart';
 import '../features/pomodoro/presentation/active_session_screen.dart';
 import '../features/subjects/presentation/studies_screen.dart';
@@ -14,12 +15,13 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/splash/presentation/splash_screen.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey =
+final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'root');
 
 GoRouter createAppRouter({String initialLocation = '/splash'}) {
-  return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+  late final GoRouter router;
+  router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
@@ -72,7 +74,7 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
       // Pantalla de bienvenida / Splash
       GoRoute(
         path: '/splash',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final next = state.uri.queryParameters['next'];
           return SplashScreen(nextRoute: next);
@@ -82,19 +84,19 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
       // Asistente de inicio (Onboarding)
       GoRoute(
         path: '/onboarding',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const OnboardingScreen(),
       ),
 
       // Rutas de pantalla completa / secundarias
       GoRoute(
         path: '/session',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ActiveSessionScreen(),
       ),
       GoRoute(
         path: '/create-subject',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = state.uri.queryParameters['id'];
           return CreateSubjectScreen(subjectId: id);
@@ -102,7 +104,7 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
       ),
       GoRoute(
         path: '/subject-detail',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final subjectId = state.uri.queryParameters['id'] ?? '';
           return SubjectDetailScreen(subjectId: subjectId);
@@ -110,17 +112,17 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
       ),
       GoRoute(
         path: '/profile',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/settings',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: '/course-closure',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final onlyExpired = state.uri.queryParameters['onlyExpired'] == 'true';
           return CourseClosureScreen(onlyExpired: onlyExpired);
@@ -128,6 +130,16 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
       ),
     ],
   );
+
+  ErrorReporterService().currentRouteResolver = () {
+    try {
+      return router.routerDelegate.currentConfiguration.uri.path;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  return router;
 }
 
 final appRouter = createAppRouter();

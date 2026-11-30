@@ -19,6 +19,7 @@ import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/profile/domain/profile_model.dart';
 import '../../features/settings/domain/settings_models.dart';
 import '../../features/subjects/domain/subject_model.dart';
+import '../errors/app_error_models.dart';
 import '../providers.dart';
 import 'notification_service.dart';
 
@@ -104,7 +105,11 @@ class BackupService {
 
   static Map<String, dynamic> _validateBackupMap(dynamic decoded) {
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('El archivo JSON no tiene un formato válido.');
+      throw const AppFormatException(
+        AppErrorCode.bkp201,
+        'El archivo JSON no tiene un formato válido.',
+        origin: AppErrorOrigin.settings,
+      );
     }
 
     const knownSections = {
@@ -115,25 +120,37 @@ class BackupService {
       'settings',
     };
     if (!knownSections.any(decoded.containsKey)) {
-      throw const FormatException(
+      throw const AppFormatException(
+        AppErrorCode.bkp202,
         'El archivo JSON no corresponde a una copia de seguridad de Have to Study.',
+        origin: AppErrorOrigin.settings,
       );
     }
 
     final version = decoded['version'];
     if (version is int && version > 1) {
-      throw FormatException('Versión de copia de seguridad no soportada: $version.');
+      throw AppFormatException(
+        AppErrorCode.bkp203,
+        'Versión de copia de seguridad no soportada: $version.',
+        origin: AppErrorOrigin.settings,
+      );
     }
 
     for (final listKey in ['subjects', 'academicEvents', 'focusSessions']) {
       if (decoded[listKey] != null) {
         if (decoded[listKey] is! List) {
-          throw FormatException('La sección "$listKey" debe ser una lista.');
+          throw AppFormatException(
+            AppErrorCode.bkp202,
+            'La sección "$listKey" debe ser una lista.',
+            origin: AppErrorOrigin.settings,
+          );
         }
         for (final item in decoded[listKey] as List) {
           if (item is! Map) {
-            throw FormatException(
+            throw AppFormatException(
+              AppErrorCode.bkp202,
               'Elemento corrupto detectado en la sección "$listKey".',
+              origin: AppErrorOrigin.settings,
             );
           }
         }
@@ -143,11 +160,24 @@ class BackupService {
     return decoded;
   }
 
+  static dynamic _decodeJsonStrict(String jsonStr) {
+    try {
+      return jsonDecode(jsonStr);
+    } on FormatException catch (e) {
+      throw AppFormatException(
+        AppErrorCode.bkp201,
+        e.message,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
+  }
+
   static Future<void> restoreDatabaseFromJson(
     AppDatabase db,
     String jsonStr,
   ) async {
-    final decoded = _validateBackupMap(jsonDecode(jsonStr));
+    final decoded = _validateBackupMap(_decodeJsonStrict(jsonStr));
 
     final subjectsList = (decoded['subjects'] is List)
         ? (decoded['subjects'] as List)
@@ -193,52 +223,61 @@ class BackupService {
     final profileDao = ProfileDao(db);
     final pomodoroDao = PomodoroDao(db);
 
-    await db.transaction(() async {
-      await db.delete(db.focusSessions).go();
-      await db.delete(db.academicEvents).go();
-      await db.delete(db.subjects).go();
+    try {
+      await db.transaction(() async {
+        await db.delete(db.focusSessions).go();
+        await db.delete(db.academicEvents).go();
+        await db.delete(db.subjects).go();
 
-      final validSubjectIds = <String>{};
-      for (final s in subjectsList) {
-        await subjectsDao.insertSubject(s);
-        validSubjectIds.add(s.id);
-      }
-
-      final validEventIds = <String>{};
-      for (final e in eventsList) {
-        if (validSubjectIds.contains(e.subjectId)) {
-          await eventsDao.insertEvent(e);
-          validEventIds.add(e.id);
+        final validSubjectIds = <String>{};
+        for (final s in subjectsList) {
+          await subjectsDao.insertSubject(s);
+          validSubjectIds.add(s.id);
         }
-      }
 
-      for (final s in sessionsList) {
-        final safeSubjectId =
-            (s.subjectId != null && validSubjectIds.contains(s.subjectId))
-                ? s.subjectId
-                : null;
-        final safeEventId =
-            (s.academicEventId != null &&
-                    validEventIds.contains(s.academicEventId))
-                ? s.academicEventId
-                : null;
-        await sessionsDao.insertSession(
-          s.copyWith(
-            subjectId: safeSubjectId,
-            academicEventId: safeEventId,
-            clearSubject: safeSubjectId == null,
-            clearEvent: safeEventId == null,
-          ),
-        );
-      }
+        final validEventIds = <String>{};
+        for (final e in eventsList) {
+          if (validSubjectIds.contains(e.subjectId)) {
+            await eventsDao.insertEvent(e);
+            validEventIds.add(e.id);
+          }
+        }
 
-      if (profile != null) {
-        await profileDao.saveProfile(profile);
-      }
-      if (settings != null) {
-        await pomodoroDao.saveSettings(settings);
-      }
-    });
+        for (final s in sessionsList) {
+          final safeSubjectId =
+              (s.subjectId != null && validSubjectIds.contains(s.subjectId))
+                  ? s.subjectId
+                  : null;
+          final safeEventId =
+              (s.academicEventId != null &&
+                      validEventIds.contains(s.academicEventId))
+                  ? s.academicEventId
+                  : null;
+          await sessionsDao.insertSession(
+            s.copyWith(
+              subjectId: safeSubjectId,
+              academicEventId: safeEventId,
+              clearSubject: safeSubjectId == null,
+              clearEvent: safeEventId == null,
+            ),
+          );
+        }
+
+        if (profile != null) {
+          await profileDao.saveProfile(profile);
+        }
+        if (settings != null) {
+          await pomodoroDao.saveSettings(settings);
+        }
+      });
+    } catch (e) {
+      if (e is AppCodedError) rethrow;
+      throw AppException(
+        AppErrorCode.bkp207,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
   }
 
   static Future<String> getBackupJsonString(WidgetRef ref) {
@@ -270,14 +309,26 @@ class BackupService {
   // COPIAS DE SEGURIDAD LOCALES
   // ==========================================
   static Future<File> createLocalBackup(WidgetRef ref) async {
-    final jsonStr = await getBackupJsonString(ref);
-    final appDir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(appDir.path, localBackupFileName));
-    await file.writeAsString(jsonStr);
+    try {
+      final jsonStr = await getBackupJsonString(ref);
+      final appDir = await getApplicationDocumentsDirectory();
+      final file = File(p.join(appDir.path, localBackupFileName));
+      await file.writeAsString(jsonStr);
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(keyLastAutoBackup, DateTime.now().toIso8601String());
-    return file;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        keyLastAutoBackup,
+        DateTime.now().toIso8601String(),
+      );
+      return file;
+    } catch (e) {
+      if (e is AppCodedError) rethrow;
+      throw AppException(
+        AppErrorCode.bkp205,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
   }
 
   static Future<File?> getLocalBackupFile() async {
@@ -294,9 +345,21 @@ class BackupService {
   static Future<void> restoreFromLocalBackup(WidgetRef ref) async {
     final file = await getLocalBackupFile();
     if (file == null || !await file.exists()) {
-      throw Exception('No se encontró archivo de copia de seguridad local.');
+      throw const AppException(
+        AppErrorCode.bkp204,
+        origin: AppErrorOrigin.settings,
+      );
     }
-    final jsonStr = await file.readAsString();
+    final String jsonStr;
+    try {
+      jsonStr = await file.readAsString();
+    } catch (e) {
+      throw AppException(
+        AppErrorCode.fil302,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
     await restoreFromJsonString(ref, jsonStr);
   }
 
@@ -304,47 +367,78 @@ class BackupService {
   // EXPORTAR E IMPORTAR ARCHIVO JSON (.JSON)
   // ==========================================
   static Future<void> exportAndShareJson(WidgetRef ref) async {
-    final jsonStr = await getBackupJsonString(ref);
-    final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final tempDir = await getTemporaryDirectory();
-    final exportFile = File(
-      p.join(tempDir.path, 'have_to_study_backup_$dateStr.json'),
-    );
-    await exportFile.writeAsString(jsonStr);
+    try {
+      final jsonStr = await getBackupJsonString(ref);
+      final dateStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final tempDir = await getTemporaryDirectory();
+      final exportFile = File(
+        p.join(tempDir.path, 'have_to_study_backup_$dateStr.json'),
+      );
+      await exportFile.writeAsString(jsonStr);
 
-    final xfile = XFile(
-      exportFile.path,
-      name: 'have_to_study_backup_$dateStr.json',
-      mimeType: 'application/json',
-    );
+      final xfile = XFile(
+        exportFile.path,
+        name: 'have_to_study_backup_$dateStr.json',
+        mimeType: 'application/json',
+      );
 
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [xfile],
-        subject: 'Copia de seguridad Have to Study ($dateStr)',
-        text: 'Exportación completa de datos de Have to Study en formato JSON.',
-      ),
-    );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [xfile],
+          subject: 'Copia de seguridad Have to Study ($dateStr)',
+          text: 'Exportación completa de datos de Have to Study en formato JSON.',
+        ),
+      );
+    } catch (e) {
+      if (e is AppCodedError) rethrow;
+      throw AppException(
+        AppErrorCode.bkp206,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
   }
 
   static Future<Map<String, dynamic>?> pickJsonFile() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
+    final List<PlatformFile> result;
+    try {
+      result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+      );
+    } catch (e) {
+      throw AppException(
+        AppErrorCode.fil301,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
 
     if (result.isEmpty) {
       return null;
     }
 
     final path = result.first.path;
-    if (path == null) {
-      throw Exception('No se pudo acceder a la ruta del archivo seleccionado.');
+    if (path == null || path.isEmpty) {
+      throw const AppException(
+        AppErrorCode.fil302,
+        origin: AppErrorOrigin.settings,
+      );
     }
 
-    final file = File(path);
-    final jsonStr = await file.readAsString();
-    final decoded = _validateBackupMap(jsonDecode(jsonStr));
+    final String jsonStr;
+    try {
+      final file = File(path);
+      jsonStr = await file.readAsString();
+    } catch (e) {
+      throw AppException(
+        AppErrorCode.fil302,
+        origin: AppErrorOrigin.settings,
+        cause: e,
+      );
+    }
+
+    final decoded = _validateBackupMap(_decodeJsonStrict(jsonStr));
 
     return {
       'path': path,

@@ -16,37 +16,74 @@ import 'data/database/daos/focus_sessions_dao.dart';
 import 'data/database/daos/pomodoro_dao.dart';
 import 'data/database/daos/profile_dao.dart';
 import 'app/router.dart';
+import 'core/errors/app_error_models.dart';
+import 'core/services/error_reporter_service.dart';
 import 'features/settings/domain/settings_models.dart';
 import 'core/services/notification_service.dart';
+import 'shared/widgets/app_error_modal.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Manejadores globales de errores para evitar cierres inesperados o pantallas grises en producción
+  await ErrorReporterService().initialize();
+
+  // Manejadores globales de errores clasificados con códigos de soporte HTS-*
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
-    debugPrint('[FlutterError] ${details.exceptionAsString()}');
+    final ignoreModal =
+        ErrorReporterService().shouldIgnoreGlobalFlutterError(details);
+    ErrorReporterService().recordError(
+      details.exception,
+      details.stack,
+      fallbackCode: AppErrorCode.ui901,
+      requestGlobalModal: !ignoreModal,
+    );
   };
 
   PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    debugPrint('[UncaughtAsyncError] $error\n$stack');
+    ErrorReporterService().recordError(
+      error,
+      stack,
+      fallbackCode: AppErrorCode.sys902,
+      requestGlobalModal: true,
+    );
     return true;
   };
 
   if (kReleaseMode) {
     ErrorWidget.builder = (FlutterErrorDetails details) {
+      final report = AppErrorCatalog.classify(
+        details.exception,
+        details.stack,
+        fallbackCode: AppErrorCode.ui901,
+      );
       return Material(
         color: Colors.transparent,
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              'No se pudo mostrar esta sección temporalmente.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  report.errorCode.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Código: ${report.fullCode}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -168,7 +205,10 @@ class HaveToStudyApp extends ConsumerWidget {
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: systemOverlayStyle,
-          child: child!,
+          child: GlobalErrorModalListener(
+            navigatorKey: rootNavigatorKey,
+            child: child!,
+          ),
         );
       },
     );

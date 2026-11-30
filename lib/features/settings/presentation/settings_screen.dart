@@ -8,10 +8,13 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
+import '../../../core/errors/app_error_models.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
+import '../../../core/services/error_reporter_service.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/settings_models.dart';
@@ -64,10 +67,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al crear copia local: $e'), backgroundColor: Colors.red),
+        await AppErrorModal.showFromException(
+          context,
+          e,
+          st,
+          origin: AppErrorOrigin.settings,
+          fallbackCode: AppErrorCode.bkp205,
+          onRetry: _handleCreateLocalBackup,
         );
       }
     }
@@ -77,8 +85,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final file = _localBackupFile ?? await BackupService.getLocalBackupFile();
     if (file == null || !await file.exists()) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se encontró ninguna copia de seguridad local en el dispositivo.')),
+        await AppErrorModal.showFromException(
+          context,
+          const AppException(
+            AppErrorCode.bkp204,
+            origin: AppErrorOrigin.settings,
+          ),
+          StackTrace.current,
+          origin: AppErrorOrigin.settings,
         );
       }
       return;
@@ -112,10 +126,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       backgroundColor: Color(0xFF0D9488),
                     ),
                   );
-                } catch (e) {
+                } catch (e, st) {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error al restaurar: $e'), backgroundColor: Colors.red),
+                  await AppErrorModal.showFromException(
+                    context,
+                    e,
+                    st,
+                    origin: AppErrorOrigin.settings,
+                    fallbackCode: AppErrorCode.bkp207,
+                    onRetry: _handleRestoreLocalBackup,
                   );
                 }
               },
@@ -134,10 +153,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _handleExportJson() async {
     try {
       await BackupService.exportAndShareJson(ref);
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al exportar JSON: $e'), backgroundColor: Colors.red),
+        await AppErrorModal.showFromException(
+          context,
+          e,
+          st,
+          origin: AppErrorOrigin.settings,
+          fallbackCode: AppErrorCode.bkp206,
+          onRetry: _handleExportJson,
         );
       }
     }
@@ -199,10 +223,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         backgroundColor: const Color(0xFF0D9488),
                       ),
                     );
-                  } catch (e) {
+                  } catch (e, st) {
                     if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error al importar: $e'), backgroundColor: Colors.red),
+                    await AppErrorModal.showFromException(
+                      context,
+                      e,
+                      st,
+                      origin: AppErrorOrigin.settings,
+                      fallbackCode: AppErrorCode.bkp207,
+                      onRetry: _handleImportJson,
                     );
                   }
                 },
@@ -216,10 +245,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           );
         },
       );
-    } catch (e) {
+    } catch (e, st) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al seleccionar archivo: $e'), backgroundColor: Colors.red),
+        await AppErrorModal.showFromException(
+          context,
+          e,
+          st,
+          origin: AppErrorOrigin.settings,
+          fallbackCode: AppErrorCode.bkp201,
+          onRetry: _handleImportJson,
         );
       }
     }
@@ -1115,7 +1149,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
+
+              // Sección: Diagnóstico y Soporte (Códigos de error para Testers)
+              _buildDiagnosticSupportSection(context, ref),
+
+              const SizedBox(height: 28),
 
               // Footer con Versión
               Center(
@@ -1175,6 +1214,174 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     ),
   );
+  }
+
+  Widget _buildDiagnosticSupportSection(BuildContext context, WidgetRef ref) {
+    final historyAsync = ref.watch(errorHistoryProvider);
+    final reports =
+        historyAsync.valueOrNull ?? ErrorReporterService().recentReports;
+    final infoAccent = AppColors.infoAdaptive(colors.isDark);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.bug_report_outlined,
+          'Diagnóstico y Soporte',
+          infoAccent,
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: colors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (reports.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colors.isDark
+                              ? AppColors.teal.withValues(alpha: 0.20)
+                              : AppColors.tealLight,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.verified_outlined,
+                          color: AppColors.tealAdaptive(colors.isDark),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sin errores registrados',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Si ocurre algún problema, su código aparecerá aquí para que puedas enviarlo a soporte.',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 12, 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Toca un registro para ver o copiar su código de soporte',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          HapticFeedback.lightImpact();
+                          await ErrorReporterService().clearHistory();
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.textSecondary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: const Size(0, 32),
+                        ),
+                        child: const Text(
+                          'Limpiar',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ...reports.take(5).map((report) {
+                  final isWarn =
+                      report.errorCode.severity == AppErrorSeverity.warning;
+                  final itemColor = isWarn
+                      ? AppColors.warningAdaptive(colors.isDark)
+                      : AppColors.dangerAdaptive(colors.isDark);
+                  return Column(
+                    children: [
+                      const Divider(height: 1),
+                      ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        leading: Icon(
+                          isWarn
+                              ? Icons.warning_amber_rounded
+                              : Icons.error_outline_rounded,
+                          color: itemColor,
+                          size: 20,
+                        ),
+                        title: Text(
+                          report.fullCode,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${report.errorCode.title} · ${DateFormat('dd/MM HH:mm').format(report.occurredAt.toLocal())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: colors.textSecondary,
+                        ),
+                        onTap: () => AppErrorModal.show(context, report),
+                      ),
+                    ],
+                  );
+                }),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildSectionHeader(IconData icon, String title, Color color) {
@@ -1344,27 +1551,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ElevatedButton(
               onPressed: () async {
                 Navigator.pop(dialogCtx);
+                try {
+                  // 1. Limpiar completamente la base de datos y notificaciones activas
+                  await ref
+                      .read(notificationServiceProvider)
+                      .cancelAllNotifications();
+                  await ref.read(appDatabaseProvider).clearAllData();
 
-                // 1. Limpiar completamente la base de datos y notificaciones activas
-                await ref.read(notificationServiceProvider).cancelAllNotifications();
-                await ref.read(appDatabaseProvider).clearAllData();
+                  // 2. Eliminar marcas de Onboarding y preferencias guardadas
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.clear();
+                  await ErrorReporterService().clearHistory();
 
-                // 2. Eliminar marcas de Onboarding y preferencias guardadas
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.clear();
+                  // 3. Recargar notifiers para reflejar el estado limpio
+                  await ref.read(subjectsProvider.notifier).reload();
+                  await ref.read(academicEventsProvider.notifier).reload();
+                  await ref.read(focusSessionsProvider.notifier).reload();
+                  await ref.read(settingsProvider.notifier).reload();
+                  await ref.read(profileProvider.notifier).reload();
+                  await ref.read(pomodoroProvider.notifier).reload();
+                  ref.read(unboundedSessionProvider.notifier).reset();
 
-                // 3. Recargar notifiers para reflejar el estado limpio
-                await ref.read(subjectsProvider.notifier).reload();
-                await ref.read(academicEventsProvider.notifier).reload();
-                await ref.read(focusSessionsProvider.notifier).reload();
-                await ref.read(settingsProvider.notifier).reload();
-                await ref.read(profileProvider.notifier).reload();
-                await ref.read(pomodoroProvider.notifier).reload();
-                ref.read(unboundedSessionProvider.notifier).reset();
-
-                // 4. Redirigir a la pantalla que sale al abrir por primera vez la app
-                if (context.mounted) {
-                  context.go('/splash');
+                  // 4. Redirigir a la pantalla que sale al abrir por primera vez la app
+                  if (context.mounted) {
+                    context.go('/splash');
+                  }
+                } catch (e, st) {
+                  if (context.mounted) {
+                    await AppErrorModal.showFromException(
+                      context,
+                      e,
+                      st,
+                      origin: AppErrorOrigin.settings,
+                      fallbackCode: AppErrorCode.db105,
+                    );
+                  }
                 }
               },
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
