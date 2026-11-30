@@ -46,4 +46,14 @@ class AppColors {
 
   static Color primaryAdaptive(bool isDark) =>
       isDark ? primaryOnDark : primary;
+  static Color successAdaptive(bool isDark) =>
+      isDark ? successOnDark : success;
+  static Color warningAdaptive(bool isDark) =>
+      isDark ? warningOnDark : warning;
+  static Color dangerAdaptive(bool isDark) =>
+      isDark ? dangerOnDark : danger;
+  static Color infoAdaptive(bool isDark) =>
+      isDark ? infoOnDark : info;
+  static Color tealAdaptive(bool isDark) =>
+      isDark ? tealOnDark : teal;
 }
