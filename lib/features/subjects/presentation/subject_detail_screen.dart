@@ -838,8 +838,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ),
         ...pending.map(
           (e) => Padding(
+            key: ValueKey('pending-${e.id}'),
             padding: const EdgeInsets.only(bottom: 12),
-            child: AcademicEventCard(event: e, subject: subject),
+            child: AcademicEventCard(
+              key: ValueKey(e.id),
+              event: e,
+              subject: subject,
+            ),
           ),
         ),
         if (completed.isNotEmpty) ...[
@@ -857,8 +862,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ),
           ...completed.map(
             (e) => Padding(
+              key: ValueKey('completed-${e.id}'),
               padding: const EdgeInsets.only(bottom: 12),
-              child: AcademicEventCard(event: e, subject: subject),
+              child: AcademicEventCard(
+                key: ValueKey(e.id),
+                event: e,
+                subject: subject,
+              ),
             ),
           ),
         ],

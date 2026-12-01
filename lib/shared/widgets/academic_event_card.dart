@@ -11,6 +11,7 @@ import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../../features/academic_events/presentation/create_event_sheet.dart';
 import 'app_chip.dart';
+import 'event_completion_snackbar.dart';
 
 class AcademicEventCard extends ConsumerStatefulWidget {
   final AcademicEventModel event;
@@ -57,25 +58,10 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
   }
 
   void _handleToggleComplete() {
-    HapticFeedback.lightImpact();
-    final wasCompleted = widget.event.isCompleted;
-    ref.read(academicEventsProvider.notifier).toggleComplete(widget.event.id);
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          wasCompleted ? 'Actividad reabierta' : 'Actividad completada',
-        ),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: 'Deshacer',
-          onPressed: () {
-            ref
-                .read(academicEventsProvider.notifier)
-                .toggleComplete(widget.event.id);
-          },
-        ),
-      ),
+    toggleEventCompletionWithUndo(
+      context: context,
+      ref: ref,
+      event: widget.event,
     );
   }
 

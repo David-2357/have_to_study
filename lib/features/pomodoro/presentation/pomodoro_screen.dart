@@ -8,6 +8,7 @@ import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
@@ -655,6 +656,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final accent = AppColors.primaryAdaptive(colors.isDark);
 
     return Material(
+      key: ValueKey(event.id),
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -682,34 +684,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 child: Tooltip(
                   message: 'Completar actividad',
                   child: InkResponse(
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final wasCompleted = event.isCompleted;
-                      await ref
-                          .read(academicEventsProvider.notifier)
-                          .toggleComplete(event.id);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              wasCompleted
-                                  ? 'Actividad reabierta'
-                                  : '"${event.title}" completada',
-                            ),
-                            duration: const Duration(seconds: 4),
-                            action: SnackBarAction(
-                              label: 'Deshacer',
-                              onPressed: () {
-                                ref
-                                    .read(academicEventsProvider.notifier)
-                                    .toggleComplete(event.id);
-                              },
-                            ),
-                          ),
-                        );
-                      }
-                    },
+                    onTap: () => toggleEventCompletionWithUndo(
+                      context: context,
+                      ref: ref,
+                      event: event,
+                    ),
                     radius: 22,
                     child: SizedBox(
                       width: 42,

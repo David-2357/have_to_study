@@ -421,20 +421,19 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     _syncNotificationForEvent(updated);
   }
 
+  Future<void> setCompleted(String id, bool isCompleted) async {
+    final existing = state.where((e) => e.id == id).firstOrNull;
+    if (existing == null || existing.isCompleted == isCompleted) return;
+    final updated = existing.copyWith(isCompleted: isCompleted);
+    state = state.map((e) => e.id == id ? updated : e).toList();
+    await _dao.updateEvent(updated);
+    _syncNotificationForEvent(updated);
+  }
+
   Future<void> toggleComplete(String id) async {
-    AcademicEventModel? toggled;
-    state = state.map((e) {
-      if (e.id == id) {
-        final updated = e.copyWith(isCompleted: !e.isCompleted);
-        toggled = updated;
-        return updated;
-      }
-      return e;
-    }).toList();
-    await _dao.toggleComplete(id);
-    if (toggled != null) {
-      _syncNotificationForEvent(toggled!);
-    }
+    final existing = state.where((e) => e.id == id).firstOrNull;
+    if (existing == null) return;
+    await setCompleted(id, !existing.isCompleted);
   }
 
   Future<void> deleteEvent(String id) async {

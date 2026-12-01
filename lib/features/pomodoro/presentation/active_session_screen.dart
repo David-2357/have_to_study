@@ -8,6 +8,7 @@ import '../../../shared/utils/time_utils.dart';
 import '../../../core/providers.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/pomodoro_models.dart';
 import '../../subjects/domain/subject_model.dart';
@@ -134,34 +135,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                 tooltip: currentEvent.isCompleted
                     ? 'Desmarcar actividad'
                     : 'Completar actividad',
-                onPressed: () async {
-                  HapticFeedback.lightImpact();
-                  final wasCompleted = currentEvent.isCompleted;
-                  await ref
-                      .read(academicEventsProvider.notifier)
-                      .toggleComplete(currentEvent.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          wasCompleted
-                              ? 'Actividad reabierta'
-                              : 'Actividad "${currentEvent.title}" completada',
-                        ),
-                        duration: const Duration(seconds: 4),
-                        action: SnackBarAction(
-                          label: 'Deshacer',
-                          onPressed: () {
-                            ref
-                                .read(academicEventsProvider.notifier)
-                                .toggleComplete(currentEvent.id);
-                          },
-                        ),
-                      ),
-                    );
-                  }
-                },
+                onPressed: () => toggleEventCompletionWithUndo(
+                  context: context,
+                  ref: ref,
+                  event: currentEvent,
+                ),
               ),
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),

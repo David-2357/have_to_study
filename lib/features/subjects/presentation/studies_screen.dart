@@ -1324,6 +1324,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         final isExpanded = _expandedEvents.contains(event.id);
 
         return AcademicEventCard(
+          key: ValueKey(event.id),
           event: event,
           subject: subject,
           initialExpanded: isExpanded,

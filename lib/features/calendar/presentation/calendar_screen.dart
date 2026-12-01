@@ -440,6 +440,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       );
 
                       return AcademicEventCard(
+                        key: ValueKey(event.id),
                         event: event,
                         subject: subject,
                       );
