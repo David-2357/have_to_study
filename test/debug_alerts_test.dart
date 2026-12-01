@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:have_to_study/core/providers.dart';
 import 'package:have_to_study/core/services/notification_service.dart';
@@ -9,9 +10,12 @@ import 'package:have_to_study/data/database/app_database.dart';
 import 'package:have_to_study/data/database/daos/academic_events_dao.dart';
 import 'package:have_to_study/data/database/daos/focus_sessions_dao.dart';
 import 'package:have_to_study/data/database/daos/pomodoro_dao.dart';
+import 'package:have_to_study/data/database/daos/profile_dao.dart';
 import 'package:have_to_study/data/database/daos/subjects_dao.dart';
+import 'package:have_to_study/data/demo/demo_data_seeder.dart';
 import 'package:have_to_study/features/academic_events/domain/academic_event_model.dart';
 import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
+import 'package:have_to_study/features/profile/domain/profile_model.dart';
 import 'package:have_to_study/features/settings/domain/settings_models.dart';
 
 void main() {
@@ -109,6 +113,28 @@ void main() {
       event: sampleEvent,
       subjectName: 'Bases de Datos',
       noticeDays: 2,
+      isUnlocked: true,
     );
+  });
+
+  test('[DEBUG] profile name unlocks debug features and preserves token on demo seed', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect(StudentProfileModel(displayName: '[DEBUG]').hasDebugUnlockName, isTrue);
+    expect(StudentProfileModel(displayName: ' [DEBUG] ').hasDebugUnlockName, isTrue);
+    expect(StudentProfileModel(displayName: '[DEBUG]').initials, 'DB');
+    expect(StudentProfileModel(displayName: 'debug').hasDebugUnlockName, isFalse);
+    expect(StudentProfileModel(displayName: 'Estudiante').hasDebugUnlockName, isFalse);
+
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(() async => db.close());
+
+    await DemoDataSeeder.seedDatabase(
+      db,
+      isUnlocked: true,
+      preserveDebugName: true,
+    );
+    final profile = await ProfileDao(db).getProfile();
+    expect(profile.displayName, '[DEBUG]');
+    expect(profile.hasDebugUnlockName, isTrue);
   });
 }
