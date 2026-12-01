@@ -41,6 +41,7 @@ class AppHeader extends ConsumerWidget {
                 width: 38,
                 height: 38,
                 fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
                 errorBuilder: (_, _, _) => Container(
                   width: 38,
                   height: 38,

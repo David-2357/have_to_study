@@ -113,6 +113,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: Image.asset(
                   'assets/icon/app_icon.png',
                   fit: BoxFit.cover,
+                  filterQuality: FilterQuality.medium,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       color: AppColors.primary,
