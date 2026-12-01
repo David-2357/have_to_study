@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -1001,6 +1002,41 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _setWakelockSafe(false, hasBinding: _observerAttached);
     state = await _dao.getStateWithDeterministicRecovery();
     _bootstrapInitialState();
+  }
+
+  /// Solo desarrollo (`kDebugMode`): inicia la fase indicada a pocos segundos
+  /// de terminar para probar en vivo sonido, guardado y notificación real.
+  Future<void> debugStartCountdownAtSeconds({
+    int seconds = 5,
+    PomodoroPhase? phase,
+  }) async {
+    if (!kDebugMode) return;
+    _timer?.cancel();
+    await _notifications.cancelAllPomodoroNotifications();
+    final settings = _ref.read(settingsProvider);
+    final targetPhase = phase ?? state.phase;
+    final clampedSeconds = seconds < 2 ? 2 : seconds;
+    final fullDuration = _getPhaseDuration(targetPhase, settings);
+    final total = fullDuration >= clampedSeconds ? fullDuration : clampedSeconds;
+    final now = DateTime.now();
+
+    if (settings.preventScreenLock) {
+      _setWakelockSafe(true, hasBinding: _observerAttached);
+    }
+
+    state = state.copyWith(
+      phase: targetPhase,
+      status: PomodoroStatus.running,
+      remainingSeconds: clampedSeconds,
+      totalSeconds: total,
+      currentSegmentStartRemainingSeconds:
+          targetPhase == PomodoroPhase.focus ? clampedSeconds : null,
+      clearCurrentSegment: targetPhase != PomodoroPhase.focus,
+    );
+    _lastResumedAt = now;
+    await _dao.persistState(state: state, lastResumedAt: now);
+    _startTicker();
+    _scheduleNotificationForCurrentPhase();
   }
 
   @override
