@@ -496,115 +496,114 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Eliminar actividad',
-                                  onPressed: () async {
-                                    final confirm = await showDialog<bool>(
-                                      context: context,
-                                      builder: (ctx) => AlertDialog(
-                                        title: const Text('¿Eliminar actividad?'),
-                                        content: Text(
-                                          'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                            if (subject.isActive) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Eliminar actividad',
+                                    onPressed: () async {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: const Text(
+                                            '¿Eliminar actividad?',
+                                          ),
+                                          content: Text(
+                                            'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.of(ctx).pop(false),
+                                              child: const Text('Cancelar'),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.of(ctx).pop(true),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppColors.danger,
+                                                foregroundColor: Colors.white,
+                                              ),
+                                              child: const Text('Eliminar'),
+                                            ),
+                                          ],
                                         ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.of(ctx).pop(false),
-                                            child: const Text('Cancelar'),
-                                          ),
-                                          ElevatedButton(
-                                            onPressed: () =>
-                                                Navigator.of(ctx).pop(true),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.danger,
-                                              foregroundColor: Colors.white,
-                                            ),
-                                            child: const Text('Eliminar'),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirm == true && context.mounted) {
-                                      await ref
-                                          .read(academicEventsProvider.notifier)
-                                          .deleteEvent(event.id);
-                                    }
-                                  },
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: colors.isDark
-                                        ? AppColors.dangerOnDark
-                                        : AppColors.danger,
-                                    size: 20,
-                                  ),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: subject.isActive
-                                      ? () {
-                                          showModalBottomSheet(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            useSafeArea: true,
-                                            backgroundColor: Colors.transparent,
-                                            builder: (context) =>
-                                                CreateEventSheet(
-                                              eventToEdit: event,
-                                            ),
-                                          );
-                                        }
-                                      : null,
-                                  icon: const Icon(Icons.edit_outlined, size: 16),
-                                  label: const Text('Editar'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: colors.textPrimary,
-                                    side: BorderSide(color: colors.border),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 10,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: subject.isActive
-                                        ? () {
-                                            ref
-                                                .read(pomodoroProvider.notifier)
-                                                .selectSubjectAndEvent(
-                                                  subject.id,
-                                                  event.id,
-                                                );
-                                            ref
-                                                .read(pomodoroProvider.notifier)
-                                                .startFocus();
-                                            context.push('/session');
-                                          }
-                                        : null,
-                                    icon: const Icon(
-                                      Icons.play_arrow_rounded,
+                                      );
+                                      if (confirm == true && context.mounted) {
+                                        await ref
+                                            .read(
+                                              academicEventsProvider.notifier,
+                                            )
+                                            .deleteEvent(event.id);
+                                      }
+                                    },
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: colors.isDark
+                                          ? AppColors.dangerOnDark
+                                          : AppColors.danger,
                                       size: 20,
                                     ),
-                                    label: Text(
-                                      subject.isPassed
-                                          ? 'Aprobada'
-                                          : (!subject.isActive
-                                              ? 'No disponible'
-                                              : 'Estudiar'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        isScrollControlled: true,
+                                        useSafeArea: true,
+                                        backgroundColor: Colors.transparent,
+                                        builder: (context) => CreateEventSheet(
+                                          eventToEdit: event,
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 16,
                                     ),
-                                    style: ElevatedButton.styleFrom(
+                                    label: const Text('Editar'),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: colors.textPrimary,
+                                      side: BorderSide(color: colors.border),
                                       padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
                                         horizontal: 14,
+                                        vertical: 10,
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () {
+                                        ref
+                                            .read(pomodoroProvider.notifier)
+                                            .selectSubjectAndEvent(
+                                              subject.id,
+                                              event.id,
+                                            );
+                                        ref
+                                            .read(pomodoroProvider.notifier)
+                                            .startFocus();
+                                        context.push('/session');
+                                      },
+                                      icon: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        size: 20,
+                                      ),
+                                      label: const Text('Estudiar'),
+                                      style: ElevatedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       )

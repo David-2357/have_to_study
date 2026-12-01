@@ -69,11 +69,53 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         .toList();
     final pendingEvents = activeEvents.where((e) => !e.isCompleted).toList();
 
+    final showCreationFab = _selectedTab == 0
+        ? (subjects.isNotEmpty &&
+            !(_subjectFilter == 0 && activeCount == 0 && _searchQuery.isEmpty))
+        : (activeCount > 0 &&
+            !(pendingEvents.isEmpty &&
+                _eventFilter == 0 &&
+                _searchQuery.isEmpty));
+
     return Scaffold(
       backgroundColor: colors.background,
+      floatingActionButton: showCreationFab
+          ? FloatingActionButton.extended(
+              heroTag: 'studies_create_fab',
+              onPressed: () {
+                if (_selectedTab == 0) {
+                  context.push('/create-subject');
+                } else {
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const CreateEventSheet(),
+                  );
+                }
+              },
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 2,
+              highlightElevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: Text(
+                _selectedTab == 0 ? 'Nueva asignatura' : 'Nueva actividad',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.1,
+                ),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(bottom: showCreationFab ? 92 : 32),
           child: ResponsiveContent(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,62 +129,26 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final isVeryNarrow = constraints.maxWidth < 330;
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: AppSegmentedControl<int>(
-                              selected: _selectedTab,
-                              onChanged: (tab) => ref
-                                  .read(studiesActiveTabProvider.notifier)
-                                  .state = tab,
-                              segments: [
-                                AppSegment(
-                                  value: 0,
-                                  label: 'Asignaturas',
-                                  icon: isVeryNarrow
-                                      ? null
-                                      : Icons.menu_book_rounded,
-                                  badge: '$activeCount',
-                                ),
-                                AppSegment(
-                                  value: 1,
-                                  label: 'Actividades',
-                                  icon: isVeryNarrow
-                                      ? null
-                                      : Icons.assignment_outlined,
-                                  badge: '${pendingEvents.length}',
-                                ),
-                              ],
-                            ),
+                      final hideTabIcons = constraints.maxWidth < 310;
+                      return AppSegmentedControl<int>(
+                        selected: _selectedTab,
+                        onChanged: (tab) => ref
+                            .read(studiesActiveTabProvider.notifier)
+                            .state = tab,
+                        segments: [
+                          AppSegment(
+                            value: 0,
+                            label: 'Asignaturas',
+                            icon: hideTabIcons ? null : Icons.menu_book_rounded,
+                            badge: '$activeCount',
                           ),
-                          const SizedBox(width: 8),
-                          ElevatedButton.icon(
-                            onPressed: (_selectedTab == 0 || activeCount > 0)
-                                ? () {
-                                    if (_selectedTab == 0) {
-                                      context.push('/create-subject');
-                                    } else {
-                                      showModalBottomSheet(
-                                        context: context,
-                                        isScrollControlled: true,
-                                        useSafeArea: true,
-                                        backgroundColor: Colors.transparent,
-                                        builder: (context) =>
-                                            const CreateEventSheet(),
-                                      );
-                                    }
-                                  }
-                                : null,
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text('Nueva'),
-                            style: ElevatedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: isVeryNarrow ? 11 : 14,
-                                vertical: 12,
-                              ),
-                            ),
+                          AppSegment(
+                            value: 1,
+                            label: 'Actividades',
+                            icon: hideTabIcons
+                                ? null
+                                : Icons.assignment_outlined,
+                            badge: '${pendingEvents.length}',
                           ),
                         ],
                       );
@@ -227,6 +233,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         )
         .length;
     final archived = subjects.where((s) => s.isArchived).length;
+    final passed = subjects.where((s) => s.isPassed).length;
 
     final chips = [
       {'label': 'Activas (${active.length})', 'index': 0},
@@ -235,6 +242,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         {'label': 'Pendientes de empezar (${upcoming.length})', 'index': 3},
       if (expiredPending.isNotEmpty)
         {'label': 'Finalizadas sin resolver (${expiredPending.length})', 'index': 4},
+      if (passed > 0) {'label': 'Aprobadas ($passed)', 'index': 5},
       {'label': 'Archivadas ($archived)', 'index': 2},
     ];
 
@@ -369,6 +377,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       singleFiltered = upcomingList;
     } else if (_subjectFilter == 4) {
       singleFiltered = expiredPendingList;
+    } else if (_subjectFilter == 5) {
+      singleFiltered = subjects.where((s) => s.isPassed).toList();
     }
 
     if (_searchQuery.isNotEmpty) {
@@ -519,8 +529,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                   count: filteredExpiredPending.length,
                   icon: Icons.history_edu_rounded,
                   iconColor: colors.isDark
-                      ? const Color(0xFFFBBF24)
-                      : const Color(0xFFD97706),
+                      ? AppColors.warningOnDark
+                      : AppColors.warning,
                   isExpanded: _isPendingResolutionExpanded,
                   onToggle: () => setState(() =>
                       _isPendingResolutionExpanded =
@@ -533,85 +543,99 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                           : '';
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colors.surface,
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: colors.border),
+                            side: BorderSide(color: colors.border),
                           ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: subColor.withValues(
-                                    alpha: colors.isDark ? 0.22 : 0.14,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  subject.iconData,
-                                  color: subColor,
-                                  size: 18,
-                                ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => context.push(
+                              '/subject-detail?id=${subject.id}',
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      subject.name,
-                                      style: TextStyle(
-                                        fontSize: 13,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: subColor.withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      subject.iconData,
+                                      color: subColor,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          subject.name,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          formattedEnd.isNotEmpty
+                                              ? 'Finalizó el $formattedEnd'
+                                              : 'Periodo concluido',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.isDark
+                                                ? AppColors.warningOnDark
+                                                : AppColors.warning,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ElevatedButton.icon(
+                                    onPressed: () => context.push(
+                                      '/course-closure?onlyExpired=true',
+                                    ),
+                                    icon: const Icon(
+                                      Icons.tune_rounded,
+                                      size: 14,
+                                    ),
+                                    label: const Text('Resolver'),
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
                                       ),
+                                      minimumSize: const Size(0, 36),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      formattedEnd.isNotEmpty
-                                          ? 'Finalizó el $formattedEnd'
-                                          : 'Periodo concluido',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: colors.isDark
-                                            ? const Color(0xFFFBBF24)
-                                            : const Color(0xFFD97706),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              ElevatedButton.icon(
-                                onPressed: () => context.push(
-                                  '/course-closure?onlyExpired=true',
-                                ),
-                                icon: const Icon(
-                                  Icons.tune_rounded,
-                                  size: 14,
-                                ),
-                                label: const Text('Resolver'),
-                                style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 8,
                                   ),
-                                  textStyle: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: colors.textMuted,
                                   ),
-                                  minimumSize: const Size(0, 36),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       );
@@ -643,78 +667,117 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                   else
                     ...subjects.where((s) => s.isArchived).map((subject) {
                       final subColor = subject.displayColor(colors.isDark);
-                      return Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                      final summaryParts = <String>[
+                        if (subject.code.isNotEmpty) subject.code,
+                        TimeUtils.formatDurationHoursMinutes(
+                          subject.totalStudySeconds,
                         ),
-                        decoration: BoxDecoration(
+                        '${subject.completedPomodoros} pomos',
+                      ];
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Material(
                           color: colors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: subColor.withValues(
-                                  alpha: colors.isDark ? 0.22 : 0.14,
-                                ),
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Icon(
-                                subject.iconData,
-                                color: subColor,
-                                size: 17,
-                              ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: BorderSide(color: colors.border),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => context.push(
+                              '/subject-detail?id=${subject.id}',
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
+                              ),
+                              child: Row(
                                 children: [
-                                  Text(
-                                    subject.name,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.textPrimary,
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: subColor.withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Icon(
+                                      subject.iconData,
+                                      color: subColor,
+                                      size: 17,
                                     ),
                                   ),
-                                  Text(
-                                    subject.code.isNotEmpty
-                                        ? subject.code
-                                        : 'Archivada',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: colors.textSecondary,
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          subject.name,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          summaryParts.join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.textSecondary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      ref
+                                          .read(subjectsProvider.notifier)
+                                          .toggleArchive(subject.id);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '${subject.name} reactivada',
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                    },
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(0, 36),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 6,
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.unarchive_rounded,
+                                      size: 15,
+                                    ),
+                                    label: const Text('Reactivar'),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: colors.textMuted,
                                   ),
                                 ],
                               ),
                             ),
-                            TextButton.icon(
-                              onPressed: () {
-                                ref
-                                    .read(subjectsProvider.notifier)
-                                    .toggleArchive(subject.id);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('${subject.name} reactivada'),
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.unarchive_rounded,
-                                size: 15,
-                              ),
-                              label: const Text('Reactivar'),
-                            ),
-                          ],
+                          ),
                         ),
                       );
                     }),
@@ -743,79 +806,117 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     )
                   else
                     ...subjects.where((s) => s.isPassed).map((subject) {
+                      final summaryParts = <String>[
+                        if (subject.code.isNotEmpty) subject.code,
+                        TimeUtils.formatDurationHoursMinutes(
+                          subject.totalStudySeconds,
+                        ),
+                        '${subject.completedPomodoros} pomodoros',
+                      ];
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colors.surface,
+                        child: Material(
+                          color: colors.surface,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: colors.border),
+                            side: BorderSide(color: colors.border),
                           ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: AppColors.teal.withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Icon(
-                                  Icons.check_circle_rounded,
-                                  color: colors.isDark
-                                      ? AppColors.tealOnDark
-                                      : AppColors.teal,
-                                  size: 17,
-                                ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () => context.push(
+                              '/subject-detail?id=${subject.id}',
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      subject.name,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          AppColors.teal.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(9),
+                                    ),
+                                    child: Icon(
+                                      Icons.check_circle_rounded,
+                                      color: colors.isDark
+                                          ? AppColors.tealOnDark
+                                          : AppColors.teal,
+                                      size: 17,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          subject.name,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          summaryParts.join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: colors.textSecondary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      ref
+                                          .read(subjectsProvider.notifier)
+                                          .togglePassed(subject.id);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '${subject.name} reactivada en curso activo',
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                        ),
+                                      );
+                                    },
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(0, 36),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 6,
                                       ),
                                     ),
-                                    Text(
-                                      '${subject.completedPomodoros} pomodoros acumulados',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: colors.textSecondary,
-                                      ),
+                                    icon: const Icon(
+                                      Icons.replay_rounded,
+                                      size: 15,
                                     ),
-                                  ],
-                                ),
+                                    label: const Text('Reactivar'),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 18,
+                                    color: colors.textMuted,
+                                  ),
+                                ],
                               ),
-                              TextButton.icon(
-                                onPressed: () {
-                                  ref
-                                      .read(subjectsProvider.notifier)
-                                      .togglePassed(subject.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        '${subject.name} reactivada en curso activo',
-                                      ),
-                                      duration: const Duration(seconds: 2),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.replay_rounded,
-                                  size: 15,
-                                ),
-                                label: const Text('Reactivar'),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       );
@@ -872,9 +973,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           Icon(
             Icons.history_edu_rounded,
             size: 18,
-            color: colors.isDark
-                ? const Color(0xFFFBBF24)
-                : const Color(0xFFD97706),
+            color: colors.isDark ? AppColors.warningOnDark : AppColors.warning,
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -937,30 +1036,44 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: subject.isActive
-            ? () => context.push('/subject-detail?id=${subject.id}')
-            : null,
+        onTap: () => context.push('/subject-detail?id=${subject.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: LayoutBuilder(
             builder: (context, cardConstraints) {
               final isCompactCard = cardConstraints.maxWidth < 270;
+              final String statusLabel;
+              final IconData statusIcon;
+              final AppChipVariant statusVariant;
+
+              if (subject.isPassed) {
+                statusLabel = 'Aprobada';
+                statusIcon = Icons.verified_rounded;
+                statusVariant = AppChipVariant.success;
+              } else if (subject.isArchived) {
+                statusLabel = 'En pausa';
+                statusIcon = Icons.pause_circle_outline_rounded;
+                statusVariant = AppChipVariant.neutral;
+              } else if (subject.isUpcoming) {
+                statusLabel = 'Próximo curso';
+                statusIcon = Icons.schedule_rounded;
+                statusVariant = AppChipVariant.info;
+              } else if (subject.isExpired) {
+                statusLabel = 'Finalizada';
+                statusIcon = Icons.history_edu_rounded;
+                statusVariant = AppChipVariant.warning;
+              } else {
+                statusLabel = TimeUtils.formatDurationHoursMinutes(
+                  subject.totalStudySeconds,
+                );
+                statusIcon = Icons.access_time_rounded;
+                statusVariant = AppChipVariant.info;
+              }
+
               final statusChip = AppChip(
-                label: subject.isUpcoming
-                    ? 'Próximo curso'
-                    : (subject.isExpired
-                        ? 'Finalizada'
-                        : TimeUtils.formatDurationHoursMinutes(
-                            subject.totalStudySeconds,
-                          )),
-                icon: subject.isUpcoming
-                    ? Icons.schedule_rounded
-                    : (subject.isExpired
-                        ? Icons.history_edu_rounded
-                        : Icons.access_time_rounded),
-                variant: subject.isExpired
-                    ? AppChipVariant.warning
-                    : AppChipVariant.info,
+                label: statusLabel,
+                icon: statusIcon,
+                variant: statusVariant,
                 iconSize: 12,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 9,
@@ -1055,8 +1168,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: colors.isDark
-                                  ? const Color(0xFFFBBF24)
-                                  : const Color(0xFFD97706),
+                                  ? AppColors.warningOnDark
+                                  : AppColors.warning,
                             ),
                           ),
                         ),
@@ -1070,7 +1183,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         ),
                       ],
                     ),
-                  ] else if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
+                  ] else if (subject.isActive && weeklyTargetSecs > 0) ...[
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1125,7 +1238,40 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (subject.isUpcoming)
+                      if (subject.isPassed || subject.isArchived) ...[
+                        AppChip(
+                          label: TimeUtils.formatDurationHoursMinutes(
+                            subject.totalStudySeconds,
+                          ),
+                          icon: Icons.access_time_rounded,
+                          variant: AppChipVariant.info,
+                          iconSize: 12,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        AppChip(
+                          label: '${subject.completedPomodoros} pomodoros',
+                          icon: Icons.timer_outlined,
+                          variant: AppChipVariant.neutral,
+                          iconSize: 12,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        if (subject.lastStudiedAt != null)
+                          Text(
+                            'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                      ] else if (subject.isUpcoming)
                         AppChip(
                           label:
                               'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
