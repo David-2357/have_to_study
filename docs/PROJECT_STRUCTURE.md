@@ -64,7 +64,7 @@ Foundational services, error classification, state notifiers, and design system 
 ### 3. `lib/data/`
 Local data persistence using Drift and SQLite, plus debug-only development fixtures.
 - `demo/`:
-  - `demo_data_seeder.dart`: Debug-only (`kDebugMode`) curated demo dataset seeder for local testing and store screenshots.
+  - `demo_data_seeder.dart`: Curated demo dataset seeder available in debug builds (`kDebugMode`) or when unlocked via the `[DEBUG]` profile token.
 - `database/`:
   - `app_database.dart`: Database configuration, schema v2 migration, SQLite index creation, and transactional reset logic.
   - `app_database.g.dart`: Generated Drift query code and table data classes.
