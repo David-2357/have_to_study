@@ -14,11 +14,15 @@ import '../../../core/providers.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../data/demo/demo_data_seeder.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
+import '../../academic_events/domain/academic_event_model.dart';
+import '../../pomodoro/domain/pomodoro_models.dart';
 import '../domain/settings_models.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -34,6 +38,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _autoBackupDays = 20;
   DateTime? _lastAutoBackupDate;
   File? _localBackupFile;
+  bool _debugDelayedAlert = false;
 
   @override
   void initState() {
@@ -1227,6 +1232,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!kDebugMode) return const SizedBox.shrink();
     final purpleAccent =
         colors.isDark ? AppColors.purpleOnDark : AppColors.purple;
+    final tealAccent = AppColors.tealAdaptive(colors.isDark);
+    final warningAccent = AppColors.warningAdaptive(colors.isDark);
+    final primaryAccent = AppColors.primaryAdaptive(colors.isDark);
+    final indigoAccent =
+        colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
+
+    final settings = ref.watch(settingsProvider);
+    final subjects = ref.watch(subjectsProvider);
+    final events = ref.watch(academicEventsProvider);
+    final activeSubjects = subjects.where((s) => s.isActive).toList();
+    final sampleSubjectName = activeSubjects.isNotEmpty
+        ? activeSubjects.first.name
+        : 'Estructura de Datos';
+    final delay = _debugDelayedAlert ? const Duration(seconds: 5) : null;
+
+    void notifyTriggered(String label) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              _debugDelayedAlert
+                  ? '$label programado en 5 s (puedes bloquear la pantalla).'
+                  : 'Aviso disparado: $label',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1241,7 +1277,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           color: colors.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: colors.border),
           ),
           child: ListTile(
@@ -1291,7 +1327,336 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
           ),
         ),
+        const SizedBox(height: 12),
+        Material(
+          color: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Probar avisos y notificaciones',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _debugDelayedAlert
+                          ? 'Programa la alarma real a 5 segundos vista para probar pantalla bloqueada o segundo plano.'
+                          : 'Dispara al instante la notificación del sistema (y sonido en avisos de temporizador).',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.textSecondary,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AppSegmentedControl<bool>(
+                      selected: _debugDelayedAlert,
+                      onChanged: (val) =>
+                          setState(() => _debugDelayedAlert = val),
+                      segments: const [
+                        AppSegment(
+                          value: false,
+                          label: 'Al instante',
+                          icon: Icons.bolt_rounded,
+                        ),
+                        AppSegment(
+                          value: true,
+                          label: 'En 5 s (2º plano)',
+                          icon: Icons.schedule_send_rounded,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.check_circle_outline_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: 'Fin de Pomodoro (concentración)',
+                subtitle:
+                    'Notificación y alarma "${settings.completionSound}" en $sampleSubjectName',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.focus,
+                    subjectName: sampleSubjectName,
+                    delay: delay,
+                  );
+                  notifyTriggered('Fin de Pomodoro');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.coffee_outlined,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: 'Fin de descanso corto',
+                subtitle: 'Aviso de fin de pausa breve y vuelta al estudio',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.shortBreak,
+                    delay: delay,
+                  );
+                  notifyTriggered('Fin de descanso corto');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.self_improvement_rounded,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: 'Fin de descanso largo',
+                subtitle: 'Aviso tras completar una ronda entera de ciclos',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.longBreak,
+                    delay: delay,
+                  );
+                  notifyTriggered('Fin de descanso largo');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.timelapse_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: 'Cuenta atrás real a 5 s del final',
+                subtitle:
+                    'Abre la sesión activa en 00:05 para probar transición real sin sumar horas falsas',
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.focus,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.notifications_paused_outlined,
+                accent: warningAccent,
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: 'Asignatura desatendida (con días sin estudio)',
+                subtitle:
+                    'Simula más de ${settings.unattendedDaysThreshold} días sin estudiar $sampleSubjectName',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await NotificationService()
+                      .debugTriggerUnattendedSubjectAlert(
+                    subjectName: sampleSubjectName,
+                    thresholdDays: settings.unattendedDaysThreshold,
+                    hasPreviousSessions: true,
+                    delay: delay,
+                  );
+                  notifyTriggered('Asignatura desatendida');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.bookmark_added_outlined,
+                accent: warningAccent,
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: 'Asignatura desatendida (sin primera sesión)',
+                subtitle:
+                    'Variante cuando $sampleSubjectName aún no registra ningún pomodoro',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await NotificationService()
+                      .debugTriggerUnattendedSubjectAlert(
+                    subjectName: sampleSubjectName,
+                    thresholdDays: settings.unattendedDaysThreshold,
+                    hasPreviousSessions: false,
+                    delay: delay,
+                  );
+                  notifyTriggered('Asignatura sin sesiones');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.priority_high_rounded,
+                accent: indigoAccent,
+                tint: colors.isDark
+                    ? AppColors.indigo.withValues(alpha: 0.22)
+                    : AppColors.indigoLight,
+                title: 'Actividad prioritaria próxima',
+                subtitle:
+                    'Recordatorio con ${settings.priorityEventNoticeDays} ${settings.priorityEventNoticeDays == 1 ? "día" : "días"} de antelación',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final realPriority = events
+                      .where((e) => e.isPriority && !e.isCompleted)
+                      .firstOrNull;
+                  final sampleEvent = realPriority ??
+                      AcademicEventModel(
+                        id: 'debug-priority-preview',
+                        subjectId: activeSubjects.firstOrNull?.id ?? 'debug-sub',
+                        title: 'Examen Parcial: Grafos y Árboles',
+                        type: EventType.exam,
+                        dueAt: DateTime.now().add(
+                          Duration(days: settings.priorityEventNoticeDays),
+                        ),
+                        hasDueTime: true,
+                        isPriority: true,
+                      );
+                  final eventSubjectName = subjects
+                          .where((s) => s.id == sampleEvent.subjectId)
+                          .firstOrNull
+                          ?.name ??
+                      sampleSubjectName;
+                  await NotificationService().debugTriggerPriorityEventAlert(
+                    event: sampleEvent,
+                    subjectName: eventSubjectName,
+                    noticeDays: settings.priorityEventNoticeDays,
+                    use24HourFormat: settings.use24HourFormat,
+                    delay: delay,
+                  );
+                  notifyTriggered('Actividad prioritaria');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.history_edu_rounded,
+                accent: indigoAccent,
+                tint: colors.isDark
+                    ? AppColors.indigo.withValues(alpha: 0.22)
+                    : AppColors.indigoLight,
+                title: 'Aviso de Fin de Curso (asignatura vencida)',
+                subtitle:
+                    'Abre la pantalla de resolución de periodo vencido',
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final hasExpired = subjects.any(
+                    (s) => !s.isArchived && !s.isPassed && s.isExpired,
+                  );
+                  if (!hasExpired) {
+                    final now = DateTime.now();
+                    await ref.read(subjectsProvider.notifier).createSubject(
+                          name: 'Asignatura Demo Vencida',
+                          code: 'DBG-01',
+                          iconKey: 'school',
+                          colorValue: AppColors.indigo.toARGB32(),
+                          startDate: now.subtract(const Duration(days: 120)),
+                          endDate: now.subtract(const Duration(days: 2)),
+                        );
+                  }
+                  if (!context.mounted) return;
+                  context.push('/course-closure?onlyExpired=true');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.error_outline_rounded,
+                accent: AppColors.dangerAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.danger.withValues(alpha: 0.22)
+                    : AppColors.dangerLight,
+                title: 'Modal de aviso de diagnóstico (HTS-*)',
+                subtitle:
+                    'Previsualiza el diálogo de soporte sin guardar errores en el historial',
+                trailingIcon: Icons.visibility_outlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  final previewReport = AppErrorReport(
+                    errorCode: AppErrorCode.ntf403,
+                    origin: AppErrorOrigin.settings,
+                    signature: 'DBG0',
+                    exceptionType: 'DebugPreviewException',
+                    location: 'settings_screen.dart:debug',
+                    occurredAt: DateTime.now(),
+                    route: '/settings',
+                  );
+                  AppErrorModal.show(context, previewReport);
+                },
+              ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _buildDebugAlertTile({
+    required IconData icon,
+    required Color accent,
+    required Color tint,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    IconData trailingIcon = Icons.play_arrow_rounded,
+  }) {
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: accent, size: 19),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: colors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+      ),
+      trailing: Icon(trailingIcon, size: 19, color: accent),
+      onTap: onTap,
     );
   }
 
