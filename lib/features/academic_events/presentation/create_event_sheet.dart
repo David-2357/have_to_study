@@ -827,6 +827,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         (int.tryParse(_weightController.text) ?? 0)
                             .clamp(0, 100);
 
+                    final AcademicEventModel savedEvent;
                     if (_isEditing && widget.eventToEdit != null) {
                       final updated = widget.eventToEdit!.copyWith(
                         subjectId: _selectedSubjectId,
@@ -842,8 +843,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       await ref
                           .read(academicEventsProvider.notifier)
                           .updateEvent(updated);
+                      savedEvent = updated;
                     } else {
-                      await ref
+                      savedEvent = await ref
                           .read(academicEventsProvider.notifier)
                           .createEvent(
                             subjectId: _selectedSubjectId,
@@ -859,7 +861,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     }
 
                     if (context.mounted) {
-                      Navigator.pop(context);
+                      Navigator.pop(context, savedEvent);
                     }
                   },
                   icon: const Icon(Icons.check_rounded, size: 20),
