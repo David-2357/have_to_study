@@ -1,5 +1,4 @@
 ﻿import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -271,6 +270,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final colors = context.colors;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final isDebugUnlocked = ref.watch(isDebugModeUnlockedProvider);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -1161,9 +1161,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Sección: Diagnóstico y Soporte (Códigos de error para Testers)
               _buildDiagnosticSupportSection(context, ref),
 
-              if (kDebugMode) ...[
+              if (isDebugUnlocked) ...[
                 const SizedBox(height: 24),
-                _buildDebugDemoSection(context, ref),
+                _buildDebugDemoSection(context, ref, isDebugUnlocked),
               ],
 
               const SizedBox(height: 28),
@@ -1228,8 +1228,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   );
   }
 
-  Widget _buildDebugDemoSection(BuildContext context, WidgetRef ref) {
-    if (!kDebugMode) return const SizedBox.shrink();
+  Widget _buildDebugDemoSection(
+    BuildContext context,
+    WidgetRef ref,
+    bool isDebugUnlocked,
+  ) {
+    if (!isDebugUnlocked) return const SizedBox.shrink();
     final purpleAccent =
         colors.isDark ? AppColors.purpleOnDark : AppColors.purple;
     final tealAccent = AppColors.tealAdaptive(colors.isDark);
@@ -1269,7 +1273,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         _buildSectionHeader(
           Icons.auto_fix_high_rounded,
-          'Entorno de Desarrollo (Solo Debug)',
+          'Herramientas de Desarrollo (Debug)',
           purpleAccent,
         ),
         const SizedBox(height: 12),
@@ -1304,7 +1308,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa). Invisible en release.',
+              'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).',
               style: TextStyle(fontSize: 11, color: colors.textSecondary),
             ),
             trailing: Icon(
@@ -1318,9 +1322,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text(
-                    'Datos de demostración cargados (solo modo desarrollo).',
-                  ),
+                  content: Text('Datos de demostración cargados.'),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -1403,6 +1405,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     phase: PomodoroPhase.focus,
                     subjectName: sampleSubjectName,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Fin de Pomodoro');
                 },
@@ -1425,6 +1428,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.shortBreak,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Fin de descanso corto');
                 },
@@ -1447,6 +1451,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.longBreak,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Fin de descanso largo');
                 },
@@ -1492,6 +1497,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: true,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Asignatura desatendida');
                 },
@@ -1514,6 +1520,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: false,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Asignatura sin sesiones');
                 },
@@ -1556,6 +1563,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     noticeDays: settings.priorityEventNoticeDays,
                     use24HourFormat: settings.use24HourFormat,
                     delay: delay,
+                    isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered('Actividad prioritaria');
                 },

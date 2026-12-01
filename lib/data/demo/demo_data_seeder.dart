@@ -20,17 +20,18 @@ import '../database/daos/pomodoro_dao.dart';
 import '../database/daos/profile_dao.dart';
 import '../database/daos/subjects_dao.dart';
 
-/// Generador de datos de demostración exclusivo para entorno de desarrollo (`kDebugMode`).
-///
-/// En compilaciones `--release` o `--profile`, cualquier invocación queda bloqueada
-/// y eliminada por *tree-shaking* gracias a la guarda constante [kDebugMode].
+/// Generador de datos de demostración para desarrollo (`kDebugMode` o perfil `[DEBUG]`).
 class DemoDataSeeder {
   DemoDataSeeder._();
 
-  static Future<void> seedDatabase(AppDatabase db) async {
-    if (!kDebugMode) {
+  static Future<void> seedDatabase(
+    AppDatabase db, {
+    bool isUnlocked = false,
+    bool preserveDebugName = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) {
       throw UnsupportedError(
-        'DemoDataSeeder solo está disponible durante el desarrollo (kDebugMode).',
+        'DemoDataSeeder solo está disponible en modo desarrollo o con perfil [DEBUG].',
       );
     }
 
@@ -335,7 +336,9 @@ class DemoDataSeeder {
     ];
 
     final demoProfile = StudentProfileModel(
-      displayName: 'Lucía Martín',
+      displayName: preserveDebugName
+          ? StudentProfileModel.debugUnlockToken
+          : 'Lucía Martín',
       degreeName: 'Grado en Ingeniería Informática',
       avatarPath: 'avatar_rocket',
     );
@@ -384,10 +387,17 @@ class DemoDataSeeder {
 
   /// Recarga todos los proveedores activos tras inyectar los datos de demostración desde Ajustes.
   static Future<void> seedAndReload(WidgetRef ref) async {
-    if (!kDebugMode) return;
+    final isUnlocked = ref.read(isDebugModeUnlockedProvider);
+    if (!isUnlocked) return;
+    final preserveDebugName =
+        !kDebugMode && ref.read(profileProvider).hasDebugUnlockName;
     final db = ref.read(appDatabaseProvider);
     await NotificationService().cancelAllNotifications();
-    await seedDatabase(db);
+    await seedDatabase(
+      db,
+      isUnlocked: isUnlocked,
+      preserveDebugName: preserveDebugName,
+    );
     await ref.read(settingsProvider.notifier).reload();
     await ref.read(subjectsProvider.notifier).reload();
     await ref.read(academicEventsProvider.notifier).reload();

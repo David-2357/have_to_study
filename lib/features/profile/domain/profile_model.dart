@@ -1,4 +1,6 @@
 class StudentProfileModel {
+  static const String debugUnlockToken = '[DEBUG]';
+
   final String displayName;
   final String degreeName;
   final String academicPeriod;
@@ -13,7 +15,10 @@ class StudentProfileModel {
     this.avatarPath,
   });
 
+  bool get hasDebugUnlockName => displayName.trim() == debugUnlockToken;
+
   String get initials {
+    if (hasDebugUnlockName) return 'DB';
     final parts = displayName
         .trim()
         .split(RegExp(r'\s+'))

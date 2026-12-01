@@ -1004,13 +1004,13 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _bootstrapInitialState();
   }
 
-  /// Solo desarrollo (`kDebugMode`): inicia la fase indicada a pocos segundos
-  /// de terminar para probar en vivo sonido, guardado y notificación real.
+  /// Solo desarrollo (`kDebugMode` o usuario `[DEBUG]`): inicia la fase indicada
+  /// a pocos segundos de terminar para probar en vivo sonido y notificación real.
   Future<void> debugStartCountdownAtSeconds({
     int seconds = 5,
     PomodoroPhase? phase,
   }) async {
-    if (!kDebugMode) return;
+    if (!_ref.read(isDebugModeUnlockedProvider)) return;
     _timer?.cancel();
     await _notifications.cancelAllPomodoroNotifications();
     final settings = _ref.read(settingsProvider);
@@ -1159,6 +1159,11 @@ final profileProvider =
     StateNotifierProvider<ProfileNotifier, StudentProfileModel>((ref) {
   final dao = ref.watch(profileDaoProvider);
   return ProfileNotifier(dao, StudentProfileModel());
+});
+
+final isDebugModeUnlockedProvider = Provider<bool>((ref) {
+  final profile = ref.watch(profileProvider);
+  return kDebugMode || profile.hasDebugUnlockName;
 });
 
 // ==========================================

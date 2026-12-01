@@ -574,8 +574,9 @@ class NotificationService {
     required String body,
     required NotificationDetails details,
     Duration? delay,
+    bool isUnlocked = false,
   }) async {
-    if (!kDebugMode) return;
+    if (!kDebugMode && !isUnlocked) return;
     if (!await _ensurePluginReady()) return;
     await requestPermissions(requestExactAlarms: delay != null);
     try {
@@ -606,8 +607,9 @@ class NotificationService {
     required PomodoroPhase phase,
     String? subjectName,
     Duration? delay,
+    bool isUnlocked = false,
   }) async {
-    if (!kDebugMode) return;
+    if (!kDebugMode && !isUnlocked) return;
     final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
     await _debugDispatch(
       id: _debugPomodoroTestId + phase.index,
@@ -615,6 +617,7 @@ class NotificationService {
       body: body,
       details: _pomodoroDetails,
       delay: delay,
+      isUnlocked: isUnlocked,
     );
   }
 
@@ -623,8 +626,9 @@ class NotificationService {
     required int thresholdDays,
     required bool hasPreviousSessions,
     Duration? delay,
+    bool isUnlocked = false,
   }) async {
-    if (!kDebugMode) return;
+    if (!kDebugMode && !isUnlocked) return;
     final (:title, :body) = _buildUnattendedSubjectCopy(
       subjectName: subjectName,
       thresholdDays: thresholdDays,
@@ -636,6 +640,7 @@ class NotificationService {
       body: body,
       details: _unattendedSubjectDetails,
       delay: delay,
+      isUnlocked: isUnlocked,
     );
   }
 
@@ -645,8 +650,9 @@ class NotificationService {
     required int noticeDays,
     bool use24HourFormat = true,
     Duration? delay,
+    bool isUnlocked = false,
   }) async {
-    if (!kDebugMode) return;
+    if (!kDebugMode && !isUnlocked) return;
     final (:title, :body) = _buildPriorityEventCopy(
       event: event,
       subjectName: subjectName,
@@ -659,6 +665,7 @@ class NotificationService {
       body: body,
       details: _priorityEventDetails,
       delay: delay,
+      isUnlocked: isUnlocked,
     );
   }
 }
