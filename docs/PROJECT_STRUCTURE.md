@@ -95,6 +95,7 @@ Reusable components, widgets, and utilities shared across multiple features. Fea
   - `app_header.dart`: Common header displaying screen title, logo, optional quick action, settings shortcut, and user avatar.
   - `app_segmented_control.dart`: Accessible, reduce-motion aware segmented control shared across multi-view screens.
   - `app_stepper.dart`: Accessible numeric stepper with 40dp touch targets, disabled bounds, and tabular numerals.
+  - `event_completion_snackbar.dart`: Shared undoable completion SnackBar helper (`persist: false`) safe across widget disposal.
   - `responsive_content.dart`: Viewport-aware container constraining readable width on tablets, landscape, and desktop.
   - `stat_card.dart`: Reusable KPI metric card used across Pomodoro, Statistics, and Profile screens.
   - `student_avatar.dart`: Reusable avatar widget rendering custom presets, local user images, or initials.
