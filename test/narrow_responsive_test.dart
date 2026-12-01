@@ -215,6 +215,17 @@ void main() {
         failures: failures,
       );
 
+      // Verificar vista detalle en modo consulta (asignatura aprobada y en pausa)
+      await container.read(subjectsProvider.notifier).togglePassed('demo-sub-eda');
+      await pumpAndScrollWithoutOverflow(
+        tester,
+        container,
+        const SubjectDetailScreen(subjectId: 'demo-sub-eda'),
+        size: const Size(320, 640),
+        textScale: 1.15,
+        failures: failures,
+      );
+
       expect(failures, isEmpty, reason: failures.join('\n---\n'));
     },
   );
