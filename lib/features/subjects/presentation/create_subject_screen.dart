@@ -606,25 +606,32 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.play_circle_outline_rounded,
-                                      size: 20,
-                                      color: AppColors.primaryAdaptive(
-                                          colors.isDark),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      '${_startDate.day} de ${_getMonthName(_startDate.month)} de ${_startDate.year}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.play_circle_outline_rounded,
+                                        size: 20,
+                                        color: AppColors.primaryAdaptive(
+                                            colors.isDark),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          '${_startDate.day} de ${_getMonthName(_startDate.month)} de ${_startDate.year}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Cambiar',
                                   style: TextStyle(
@@ -705,25 +712,32 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.calendar_month_rounded,
-                                      size: 20,
-                                      color: AppColors.primaryAdaptive(
-                                          colors.isDark),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      '${_endDate.day} de ${_getMonthName(_endDate.month)} de ${_endDate.year}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month_rounded,
+                                        size: 20,
+                                        color: AppColors.primaryAdaptive(
+                                            colors.isDark),
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          '${_endDate.day} de ${_getMonthName(_endDate.month)} de ${_endDate.year}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: colors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Cambiar',
                                   style: TextStyle(

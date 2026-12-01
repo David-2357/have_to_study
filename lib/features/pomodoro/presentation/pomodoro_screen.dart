@@ -183,6 +183,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             ),
                             const SizedBox(width: 6),
                             Flexible(
+                              flex: 3,
                               child: Text(
                                 statusLabel,
                                 maxLines: 1,
@@ -196,22 +197,29 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              pomodoro.phase == PomodoroPhase.longBreak
-                                  ? '· Descanso largo'
-                                  : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: pomodoro.phase
-                                    .displayForegroundColor(colors.isDark)
-                                    .withValues(alpha: 0.85),
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                            if (MediaQuery.sizeOf(context).width >= 350) ...[
+                              const SizedBox(width: 4),
+                              Flexible(
+                                flex: 2,
+                                child: Text(
+                                  pomodoro.phase == PomodoroPhase.longBreak
+                                      ? '· Descanso largo'
+                                      : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: pomodoro.phase
+                                        .displayForegroundColor(colors.isDark)
+                                        .withValues(alpha: 0.85),
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -789,37 +797,39 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                       : colors.textSecondary),
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              TimeUtils.formatRelativeDate(event.dueAt),
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: isDueSoon || isOverdue
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isOverdue
-                                    ? accent
-                                    : (isDueSoon
-                                        ? (colors.isDark
-                                            ? AppColors.warningOnDark
-                                            : AppColors.warning)
-                                        : colors.textSecondary),
-                              ),
-                            ),
-                            if (event.hasDueTime) ...[
-                              const SizedBox(width: 4),
-                              Text(
-                                '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
+                            Flexible(
+                              child: Text(
+                                TimeUtils.formatRelativeDate(event.dueAt),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: colors.textSecondary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                                  fontWeight: isDueSoon || isOverdue
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isOverdue
+                                      ? accent
+                                      : (isDueSoon
+                                          ? (colors.isDark
+                                              ? AppColors.warningOnDark
+                                              : AppColors.warning)
+                                          : colors.textSecondary),
                                 ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
+                        if (event.hasDueTime)
+                          Text(
+                            '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                         Text(
                           '· Meta: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)}',
                           style: TextStyle(

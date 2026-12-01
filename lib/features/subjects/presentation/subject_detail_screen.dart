@@ -592,11 +592,15 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Wrap(
                               spacing: 6,
+                              runSpacing: 4,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 const AppChip(
@@ -652,15 +656,19 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                               color: colors.textSecondary,
                             ),
                             const SizedBox(width: 5),
-                            Text(
-                              TimeUtils.formatEventDate(
-                                nextExam.dueAt,
-                                includeTime: nextExam.hasDueTime,
-                                use24Hour: settings.use24HourFormat,
-                              ),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.textSecondary,
+                            Expanded(
+                              child: Text(
+                                TimeUtils.formatEventDate(
+                                  nextExam.dueAt,
+                                  includeTime: nextExam.hasDueTime,
+                                  use24Hour: settings.use24HourFormat,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.textSecondary,
+                                ),
                               ),
                             ),
                           ],
@@ -686,29 +694,38 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Preparación acumulada',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: colors.textSecondary,
+                                    Expanded(
+                                      child: Text(
+                                        'Preparación acumulada',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: colors.textSecondary,
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      examPercent >= 100
-                                          ? '100% preparado'
-                                          : '$examPercent% (${TimeUtils.formatDurationHoursMinutes(actualExamSecs)})',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: examPercent >= 100
-                                            ? (colors.isDark
-                                                ? AppColors.successOnDark
-                                                : AppColors.success)
-                                            : AppColors.primaryAdaptive(
-                                                colors.isDark),
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        examPercent >= 100
+                                            ? '100% preparado'
+                                            : '$examPercent% (${TimeUtils.formatDurationHoursMinutes(actualExamSecs)})',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: examPercent >= 100
+                                              ? (colors.isDark
+                                                  ? AppColors.successOnDark
+                                                  : AppColors.success)
+                                              : AppColors.primaryAdaptive(
+                                                  colors.isDark),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],

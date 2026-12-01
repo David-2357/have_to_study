@@ -68,6 +68,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     bool disableMotion,
   ) {
     final isSelected = segment.value == selected;
+    final isNarrow = MediaQuery.sizeOf(context).width < 360;
 
     return Semantics(
       button: true,
@@ -91,7 +92,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 : const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: isNarrow ? 8 : 12,
+              vertical: 8,
+            ),
             decoration: BoxDecoration(
               color: isSelected ? colors.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(10),

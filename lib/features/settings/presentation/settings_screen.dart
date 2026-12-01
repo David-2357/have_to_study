@@ -316,25 +316,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.shield_rounded,
-                              color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
-                              size: 24,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Privacidad\nSoberana',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF134E4A),
-                                height: 1.15,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.shield_rounded,
+                                color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
+                                size: 24,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Privacidad Soberana',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                    color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF134E4A),
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         const AppChip(
                           label: 'OFFLINE',
                           variant: AppChipVariant.teal,
@@ -378,20 +383,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Meta diaria de estudio',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Objetivo de horas de estudio para\nestadísticas y ritmo semanal',
-                          style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Meta diaria de estudio',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Objetivo de horas de estudio para estadísticas y ritmo semanal',
+                            style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 10),
                     _buildStepper(
                       value: '${settings.dailyGoalHours} h',
                       onDecrement: () {
@@ -535,10 +543,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Alarma de finalización',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                        Flexible(
+                          child: Text(
+                            'Alarma de finalización',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         AppChip(
                           label: 'Probar sonido',
                           icon: Icons.play_circle_fill_rounded,
@@ -573,12 +584,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isSelected ? AppColors.primary : colors.surfaceVariant,
                                 foregroundColor: isSelected ? Colors.white : colors.textPrimary,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                minimumSize: const Size(0, 40),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
-                              child: Text(sound, textAlign: TextAlign.center, maxLines: 1),
+                              child: Text(
+                                sound,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                         );
@@ -588,20 +605,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Aviso de asignatura desatendida',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Alerta si pasan días sin sesiones en una materia activa',
-                              style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                            ),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Aviso de asignatura desatendida',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Alerta si pasan días sin sesiones en una materia activa',
+                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Switch.adaptive(
                           value: settings.notifyUnattendedSubjects,
                           activeThumbColor: AppColors.primary,
@@ -630,12 +650,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   foregroundColor: isSelected
                                       ? Colors.white
                                       : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  minimumSize: const Size(0, 38),
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
-                                child: Text('$days días', textAlign: TextAlign.center),
+                                child: Text(
+                                  '$days días',
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           );
@@ -662,6 +688,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         _buildStepper(
                           value: '${settings.priorityEventNoticeDays} d',
                           onDecrement: () {
@@ -687,7 +714,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         final isSelected = settings.priorityEventNoticeDays == days;
                         return Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: ElevatedButton(
                               onPressed: () {
                                 notifier.updateSettings(settings.copyWith(priorityEventNoticeDays: days));
@@ -699,12 +726,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 foregroundColor: isSelected
                                     ? Colors.white
                                     : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
-                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
-                              child: Text('$days ${days == 1 ? "día" : "días"}', textAlign: TextAlign.center),
+                              child: Text(
+                                '$days ${days == 1 ? "día" : "días"}',
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                         );
@@ -783,40 +816,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: colors.isDark
-                                          ? const Color(0xFF0D9488).withValues(alpha: 0.22)
-                                          : const Color(0xFFE6FFFA),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Icon(
-                                      Icons.sync_rounded,
-                                      color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Copia automática periódica',
-                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: colors.isDark
+                                            ? const Color(0xFF0D9488).withValues(alpha: 0.22)
+                                            : const Color(0xFFE6FFFA),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
-                                      Text(
-                                        _autoBackupEnabled
-                                            ? 'Cada $_autoBackupDays días se creará una copia interna'
-                                            : 'Copia automática desactivada',
-                                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                      child: Icon(
+                                        Icons.sync_rounded,
+                                        color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
+                                        size: 20,
                                       ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Copia automática periódica',
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                          ),
+                                          Text(
+                                            _autoBackupEnabled
+                                                ? 'Cada $_autoBackupDays días se creará una copia interna'
+                                                : 'Copia automática desactivada',
+                                            style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: 8),
                               Switch(
                                 value: _autoBackupEnabled,
                                 activeThumbColor: Colors.white,
@@ -839,21 +877,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Frecuencia de respaldo',
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                                      ),
-                                      Text(
-                                        _lastAutoBackupDate != null
-                                            ? 'Última: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastAutoBackupDate!)}'
-                                            : 'Pendiente de realizar la primera copia',
-                                        style: TextStyle(fontSize: 10, color: colors.textSecondary),
-                                      ),
-                                    ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Frecuencia de respaldo',
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                        ),
+                                        Text(
+                                          _lastAutoBackupDate != null
+                                              ? 'Última: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastAutoBackupDate!)}'
+                                              : 'Pendiente de realizar la primera copia',
+                                          style: TextStyle(fontSize: 10, color: colors.textSecondary),
+                                        ),
+                                      ],
+                                    ),
                                   ),
+                                  const SizedBox(width: 8),
                                   _buildStepper(
                                     value: '$_autoBackupDays d',
                                     onDecrement: () async {
@@ -1024,107 +1065,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Aspecto visual', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                            SizedBox(height: 2),
-                            Text('Diseñado con calma y alto contraste', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(12),
+                    _buildAdaptiveChoiceRow(
+                      title: 'Aspecto visual',
+                      subtitle: 'Diseñado con calma y alto contraste',
+                      stackBelowWidth: 400,
+                      usePrimarySelectedStyle: true,
+                      options: AppThemePreference.values
+                          .map(
+                            (pref) => (
+                              label: pref.displayName,
+                              isSelected: settings.themePreference == pref,
+                              onTap: () => notifier.updateSettings(
+                                settings.copyWith(themePreference: pref),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const Divider(height: 24),
+                    _buildAdaptiveChoiceRow(
+                      title: 'Formato de hora',
+                      subtitle: 'Estilo de registro horario',
+                      stackBelowWidth: 300,
+                      options: [
+                        (
+                          label: '24 h',
+                          isSelected: settings.use24HourFormat,
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(use24HourFormat: true),
                           ),
-                          child: Row(
-                            children: AppThemePreference.values.map((pref) {
-                              final isSelected = settings.themePreference == pref;
-                              return GestureDetector(
-                                onTap: () => notifier.updateSettings(settings.copyWith(themePreference: pref)),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? AppColors.primary : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    pref.displayName,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                      color: isSelected ? Colors.white : colors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                        ),
+                        (
+                          label: '12 h',
+                          isSelected: !settings.use24HourFormat,
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(use24HourFormat: false),
                           ),
                         ),
                       ],
                     ),
                     const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Formato de hora', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                            SizedBox(height: 2),
-                            Text('Estilo de registro horario', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildChoicePill('24 h', settings.use24HourFormat, () {
-                                notifier.updateSettings(settings.copyWith(use24HourFormat: true));
-                              }),
-                                _buildChoicePill('12 h', !settings.use24HourFormat, () {
-                                notifier.updateSettings(settings.copyWith(use24HourFormat: false));
-                              }),
-                            ],
+                    _buildAdaptiveChoiceRow(
+                      title: 'Inicio de semana',
+                      subtitle: 'Calendario y métricas semanales',
+                      stackBelowWidth: 340,
+                      options: [
+                        (
+                          label: 'Lunes',
+                          isSelected:
+                              settings.weekStartDay.toLowerCase() != 'domingo',
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(weekStartDay: 'Lunes'),
                           ),
                         ),
-                      ],
-                    ),
-                    const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Inicio de semana', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary)),
-                            const SizedBox(height: 2),
-                            Text('Calendario y métricas semanales', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildChoicePill('Lunes', settings.weekStartDay.toLowerCase() != 'domingo', () {
-                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Lunes'));
-                              }),
-                              _buildChoicePill('Domingo', settings.weekStartDay.toLowerCase() == 'domingo', () {
-                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Domingo'));
-                              }),
-                            ],
+                        (
+                          label: 'Domingo',
+                          isSelected:
+                              settings.weekStartDay.toLowerCase() == 'domingo',
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(weekStartDay: 'Domingo'),
                           ),
                         ),
                       ],
@@ -1183,13 +1182,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         children: [
                           const Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
                           const SizedBox(width: 6),
-                          Text(
-                            'HAVE TO STUDY · v1.0.0',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-                              letterSpacing: 0.5,
+                          Flexible(
+                            child: Text(
+                              'HAVE TO STUDY · v1.0.0',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ],
@@ -1210,9 +1213,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         Icon(Icons.shield_outlined, size: 14, color: AppColors.teal),
                         SizedBox(width: 4),
-                        Text(
-                          'Almacenamiento 100% local en este dispositivo',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                        Flexible(
+                          child: Text(
+                            'Almacenamiento 100% local en este dispositivo',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                          ),
                         ),
                       ],
                     ),
@@ -1841,12 +1847,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Icon(icon, color: color, size: 18),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: colors.textPrimary,
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: colors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -1922,26 +1930,112 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildChoicePill(String label, bool isSelected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+  Widget _buildAdaptiveChoiceRow({
+    required String title,
+    required String subtitle,
+    required List<({String label, bool isSelected, VoidCallback onTap})> options,
+    required double stackBelowWidth,
+    bool usePrimarySelectedStyle = false,
+  }) {
+    Widget buildSelector({required bool expandItems}) {
+      return Container(
+        padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: isSelected ? colors.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: usePrimarySelectedStyle
+              ? colors.surfaceVariant
+              : (colors.isDark ? colors.surfaceVariant : AppColors.indigoLight),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5))
-                : colors.textSecondary,
-          ),
+        child: Row(
+          mainAxisSize: expandItems ? MainAxisSize.max : MainAxisSize.min,
+          children: options.map((opt) {
+            final pill = GestureDetector(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                opt.onTap();
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: opt.isSelected
+                      ? (usePrimarySelectedStyle
+                          ? AppColors.primary
+                          : colors.surface)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  opt.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight:
+                        opt.isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: opt.isSelected
+                        ? (usePrimarySelectedStyle
+                            ? Colors.white
+                            : (colors.isDark
+                                ? AppColors.indigoOnDark
+                                : AppColors.indigo))
+                        : colors.textSecondary,
+                  ),
+                ),
+              ),
+            );
+            return expandItems ? Expanded(child: pill) : pill;
+          }).toList(),
         ),
-      ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertically = constraints.maxWidth < stackBelowWidth;
+        final labelBlock = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: TextStyle(fontSize: 11, color: colors.textSecondary),
+            ),
+          ],
+        );
+
+        if (stackVertically) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              labelBlock,
+              const SizedBox(height: 10),
+              buildSelector(expandItems: true),
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(child: labelBlock),
+            const SizedBox(width: 12),
+            buildSelector(expandItems: false),
+          ],
+        );
+      },
     );
   }
 

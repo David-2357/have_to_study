@@ -314,18 +314,22 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   color: colors.textSecondary,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  TimeUtils.formatEventDate(
-                                    event.dueAt,
-                                    includeTime: event.hasDueTime,
-                                    use24Hour: settings.use24HourFormat,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.textSecondary,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                                Flexible(
+                                  child: Text(
+                                    TimeUtils.formatEventDate(
+                                      event.dueAt,
+                                      includeTime: event.hasDueTime,
+                                      use24Hour: settings.use24HourFormat,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colors.textSecondary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],

@@ -187,14 +187,17 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Desempeño Académico',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: colors.textPrimary,
+                  Expanded(
+                    child: Text(
+                      'Desempeño Académico',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     'HISTÓRICO',
                     style: TextStyle(
@@ -268,23 +271,25 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Asignaturas Activas',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: colors.textPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Asignaturas Activas',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: colors.textPrimary,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Distribución del tiempo por materia',
-                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          'Distribución del tiempo por materia',
+                          style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: () {
@@ -416,17 +421,6 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   );
                 }),
-              if (subjects.isEmpty)
-                AppEmptyState(
-                  compact: true,
-                  icon: Icons.school_outlined,
-                  iconColor: AppColors.primary,
-                  title: 'Sin asignaturas activas',
-                  description:
-                      'Añade tus materias en Estudios para ver aquí tu inversión de tiempo.',
-                  actionLabel: 'Ir a Estudios',
-                  onAction: () => context.go('/studies'),
-                ),
             ],
           ),
         ),

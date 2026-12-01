@@ -102,69 +102,112 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary
-                      .withValues(alpha: colors.isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.history_rounded,
-                  color: AppColors.primaryAdaptive(colors.isDark),
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Historial de sesiones',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: colors.textPrimary,
-                      ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stackFilter = constraints.maxWidth < 310;
+              final titleRow = Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary
+                          .withValues(alpha: colors.isDark ? 0.22 : 0.12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      '${displayedSessions.length} bloques · ${TimeUtils.formatDurationHoursMinutes(totalSeconds)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.textSecondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                    child: Icon(
+                      Icons.history_rounded,
+                      color: AppColors.primaryAdaptive(colors.isDark),
+                      size: 19,
                     ),
-                  ],
-                ),
-              ),
-              Container(
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Historial de sesiones',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          '${displayedSessions.length} bloques · ${TimeUtils.formatDurationHoursMinutes(totalSeconds)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+
+              final filterSelector = Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: colors.surfaceVariant,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: stackFilter ? MainAxisSize.max : MainAxisSize.min,
                   children: [
-                    _buildFilterTab(
-                      label: 'Hoy (${todaySessions.length})',
-                      isSelected: _showOnlyToday,
-                      onTap: () => setState(() => _showOnlyToday = true),
-                    ),
-                    _buildFilterTab(
-                      label: 'Todos (${allSessions.length})',
-                      isSelected: !_showOnlyToday,
-                      onTap: () => setState(() => _showOnlyToday = false),
-                    ),
+                    if (stackFilter)
+                      Expanded(
+                        child: _buildFilterTab(
+                          label: 'Hoy (${todaySessions.length})',
+                          isSelected: _showOnlyToday,
+                          onTap: () => setState(() => _showOnlyToday = true),
+                        ),
+                      )
+                    else
+                      _buildFilterTab(
+                        label: 'Hoy (${todaySessions.length})',
+                        isSelected: _showOnlyToday,
+                        onTap: () => setState(() => _showOnlyToday = true),
+                      ),
+                    if (stackFilter)
+                      Expanded(
+                        child: _buildFilterTab(
+                          label: 'Todos (${allSessions.length})',
+                          isSelected: !_showOnlyToday,
+                          onTap: () => setState(() => _showOnlyToday = false),
+                        ),
+                      )
+                    else
+                      _buildFilterTab(
+                        label: 'Todos (${allSessions.length})',
+                        isSelected: !_showOnlyToday,
+                        onTap: () => setState(() => _showOnlyToday = false),
+                      ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              if (stackFilter) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleRow,
+                    const SizedBox(height: 10),
+                    filterSelector,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: titleRow),
+                  const SizedBox(width: 8),
+                  filterSelector,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           const Divider(height: 1),
@@ -281,9 +324,12 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 2,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    if (subjectCode.isNotEmpty) ...[
+                                    if (subjectCode.isNotEmpty)
                                       AppChip(
                                         label: subjectCode,
                                         variant: AppChipVariant.info,
@@ -297,18 +343,14 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      const SizedBox(width: 6),
-                                    ],
-                                    Expanded(
-                                      child: Text(
-                                        subjectName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                          color: colors.textPrimary,
-                                        ),
+                                    Text(
+                                      subjectName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
                                       ),
                                     ),
                                   ],
@@ -365,9 +407,12 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                             icon: const Icon(Icons.edit_outlined, size: 18),
                             color: colors.textSecondary,
                             tooltip: 'Editar sesión',
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
+                              minWidth: 36,
+                              minHeight: 36,
                             ),
                             onPressed: () =>
                                 EditSessionSheet.show(context, session),
@@ -381,9 +426,12 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                                 ? AppColors.dangerOnDark
                                 : AppColors.danger,
                             tooltip: 'Eliminar sesión',
+                            style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
+                              minWidth: 36,
+                              minHeight: 36,
                             ),
                             onPressed: () => _confirmDelete(
                               context,

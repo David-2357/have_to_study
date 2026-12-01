@@ -793,7 +793,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Text(
                                       'Franja más productiva',
@@ -803,7 +806,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                         color: colors.textPrimary,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
                                     AppChip(
                                       label: goldenZoneLabel,
                                       variant: AppChipVariant.teal,
@@ -846,6 +848,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     bool isHighlighted,
     double maxY,
   ) {
+    final rodWidth = MediaQuery.sizeOf(context).width < 360 ? 14.0 : 20.0;
     return BarChartGroupData(
       x: x,
       barRods: [
@@ -856,7 +859,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               : (colors.isDark
                   ? AppColors.indigoOnDark.withValues(alpha: 0.85)
                   : AppColors.indigo.withValues(alpha: 0.7)),
-          width: 20,
+          width: rodWidth,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
           backDrawRodData: BackgroundBarChartRodData(
             show: true,

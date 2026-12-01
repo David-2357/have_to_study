@@ -85,59 +85,68 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AppSegmentedControl<int>(
-                          selected: _selectedTab,
-                          onChanged: (tab) => ref
-                              .read(studiesActiveTabProvider.notifier)
-                              .state = tab,
-                          segments: [
-                            AppSegment(
-                              value: 0,
-                              label: 'Asignaturas',
-                              icon: Icons.menu_book_rounded,
-                              badge: '$activeCount',
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isVeryNarrow = constraints.maxWidth < 330;
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: AppSegmentedControl<int>(
+                              selected: _selectedTab,
+                              onChanged: (tab) => ref
+                                  .read(studiesActiveTabProvider.notifier)
+                                  .state = tab,
+                              segments: [
+                                AppSegment(
+                                  value: 0,
+                                  label: 'Asignaturas',
+                                  icon: isVeryNarrow
+                                      ? null
+                                      : Icons.menu_book_rounded,
+                                  badge: '$activeCount',
+                                ),
+                                AppSegment(
+                                  value: 1,
+                                  label: 'Actividades',
+                                  icon: isVeryNarrow
+                                      ? null
+                                      : Icons.assignment_outlined,
+                                  badge: '${pendingEvents.length}',
+                                ),
+                              ],
                             ),
-                            AppSegment(
-                              value: 1,
-                              label: 'Actividades',
-                              icon: Icons.assignment_outlined,
-                              badge: '${pendingEvents.length}',
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      ElevatedButton.icon(
-                        onPressed: (_selectedTab == 0 || activeCount > 0)
-                            ? () {
-                                if (_selectedTab == 0) {
-                                  context.push('/create-subject');
-                                } else {
-                                  showModalBottomSheet(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    useSafeArea: true,
-                                    backgroundColor: Colors.transparent,
-                                    builder: (context) =>
-                                        const CreateEventSheet(),
-                                  );
-                                }
-                              }
-                            : null,
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Nueva'),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(88, 48),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
                           ),
-                        ),
-                      ),
-                    ],
+                          const SizedBox(width: 8),
+                          ElevatedButton.icon(
+                            onPressed: (_selectedTab == 0 || activeCount > 0)
+                                ? () {
+                                    if (_selectedTab == 0) {
+                                      context.push('/create-subject');
+                                    } else {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        isScrollControlled: true,
+                                        useSafeArea: true,
+                                        backgroundColor: Colors.transparent,
+                                        builder: (context) =>
+                                            const CreateEventSheet(),
+                                      );
+                                    }
+                                  }
+                                : null,
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: const Text('Nueva'),
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isVeryNarrow ? 11 : 14,
+                                vertical: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
 
@@ -831,12 +840,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             color: colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
           ),
           const SizedBox(width: 8),
-          Text(
-            'Pendientes de empezar',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
+          Flexible(
+            child: Text(
+              'Pendientes de empezar',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -864,12 +877,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 : const Color(0xFFD97706),
           ),
           const SizedBox(width: 8),
-          Text(
-            'Finalizadas sin resolver',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
+          Flexible(
+            child: Text(
+              'Finalizadas sin resolver',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -925,217 +942,254 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             : null,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+          child: LayoutBuilder(
+            builder: (context, cardConstraints) {
+              final isCompactCard = cardConstraints.maxWidth < 270;
+              final statusChip = AppChip(
+                label: subject.isUpcoming
+                    ? 'Próximo curso'
+                    : (subject.isExpired
+                        ? 'Finalizada'
+                        : TimeUtils.formatDurationHoursMinutes(
+                            subject.totalStudySeconds,
+                          )),
+                icon: subject.isUpcoming
+                    ? Icons.schedule_rounded
+                    : (subject.isExpired
+                        ? Icons.history_edu_rounded
+                        : Icons.access_time_rounded),
+                variant: subject.isExpired
+                    ? AppChipVariant.warning
+                    : AppChipVariant.info,
+                iconSize: 12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                textStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              );
+
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: subColor.withValues(
-                        alpha: colors.isDark ? 0.22 : 0.14,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: subColor.withValues(
+                            alpha: colors.isDark ? 0.22 : 0.14,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          subject.iconData,
+                          color: subColor,
+                          size: 22,
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(subject.iconData, color: subColor, size: 22),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              subject.name,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              subject.code.isNotEmpty
+                                  ? '${subject.code} · ${subject.isAnnual ? 'Anual' : 'Semestral'}'
+                                  : (subject.isAnnual ? 'Anual' : 'Semestral'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                            if (isCompactCard) ...[
+                              const SizedBox(height: 6),
+                              statusChip,
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (!isCompactCard) ...[
+                        const SizedBox(width: 8),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: cardConstraints.maxWidth * 0.4,
+                          ),
+                          child: statusChip,
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (subject.isExpired &&
+                      !subject.isPassed &&
+                      !subject.isArchived) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          subject.name,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: colors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            subject.endDate != null
+                                ? 'Finalizó: ${TimeUtils.formatDateDdMmYyyy(subject.endDate!)}'
+                                : 'Periodo concluido',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: colors.isDark
+                                  ? const Color(0xFFFBBF24)
+                                  : const Color(0xFFD97706),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(width: 8),
+                        TextButton.icon(
+                          onPressed: () => context.push(
+                            '/course-closure?onlyExpired=true',
+                          ),
+                          icon: const Icon(Icons.tune_rounded, size: 14),
+                          label: const Text('Resolver curso'),
+                        ),
+                      ],
+                    ),
+                  ] else if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Meta semanal: ${TimeUtils.formatDurationHoursMinutes(weekSecs)} / ${TimeUtils.formatDurationHoursMinutes(weeklyTargetSecs)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Text(
-                          subject.code.isNotEmpty
-                              ? '${subject.code} · ${subject.isAnnual ? 'Anual' : 'Semestral'}'
-                              : (subject.isAnnual ? 'Anual' : 'Semestral'),
+                          '${(weekProgress * 100).round()}%',
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: colors.textSecondary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: weekProgress >= 1.0
+                                ? (colors.isDark
+                                    ? AppColors.successOnDark
+                                    : AppColors.success)
+                                : subColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  AppChip(
-                    label: subject.isUpcoming
-                        ? 'Próximo curso'
-                        : (subject.isExpired
-                            ? 'Finalizada'
-                            : TimeUtils.formatDurationHoursMinutes(
-                                subject.totalStudySeconds,
-                              )),
-                    icon: subject.isUpcoming
-                        ? Icons.schedule_rounded
-                        : (subject.isExpired
-                            ? Icons.history_edu_rounded
-                            : Icons.access_time_rounded),
-                    variant: subject.isExpired
-                        ? AppChipVariant.warning
-                        : AppChipVariant.info,
-                    iconSize: 12,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: weekProgress,
+                        minHeight: 5,
+                        backgroundColor: colors.surfaceVariant,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          weekProgress >= 1.0 ? AppColors.success : subColor,
+                        ),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(10),
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (subject.isUpcoming)
+                        AppChip(
+                          label:
+                              'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
+                          icon: Icons.play_circle_outline_rounded,
+                          variant: AppChipVariant.info,
+                          iconSize: 13,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                        )
+                      else ...[
+                        if (pendingDeliveries > 0)
+                          AppChip(
+                            label: '$pendingDeliveries pendientes',
+                            icon: Icons.assignment_outlined,
+                            variant: AppChipVariant.warning,
+                            iconSize: 13,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        if (nextExam != null)
+                          AppChip(
+                            label:
+                                'Examen: ${TimeUtils.formatEventDate(nextExam.dueAt)}',
+                            icon: Icons.calendar_today_rounded,
+                            variant: AppChipVariant.error,
+                            iconSize: 12,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        if (pendingDeliveries == 0 && nextExam == null)
+                          const AppChip(
+                            label: 'Todo al día',
+                            icon: Icons.check_circle_outline_rounded,
+                            variant: AppChipVariant.success,
+                            iconSize: 13,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                          ),
+                        if (subject.lastStudiedAt != null)
+                          Text(
+                            'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ],
                   ),
                 ],
-              ),
-              if (subject.isExpired && !subject.isPassed && !subject.isArchived) ...[
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      subject.endDate != null
-                          ? 'Finalizó: ${TimeUtils.formatDateDdMmYyyy(subject.endDate!)}'
-                          : 'Periodo concluido',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: colors.isDark
-                            ? const Color(0xFFFBBF24)
-                            : const Color(0xFFD97706),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => context.push(
-                        '/course-closure?onlyExpired=true',
-                      ),
-                      icon: const Icon(Icons.tune_rounded, size: 14),
-                      label: const Text('Resolver curso'),
-                    ),
-                  ],
-                ),
-              ] else if (!subject.isUpcoming && weeklyTargetSecs > 0) ...[
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Meta semanal: ${TimeUtils.formatDurationHoursMinutes(weekSecs)} / ${TimeUtils.formatDurationHoursMinutes(weeklyTargetSecs)}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textSecondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      '${(weekProgress * 100).round()}%',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: weekProgress >= 1.0
-                            ? (colors.isDark
-                                ? AppColors.successOnDark
-                                : AppColors.success)
-                            : subColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: weekProgress,
-                    minHeight: 5,
-                    backgroundColor: colors.surfaceVariant,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      weekProgress >= 1.0 ? AppColors.success : subColor,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (subject.isUpcoming)
-                    AppChip(
-                      label:
-                          'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
-                      icon: Icons.play_circle_outline_rounded,
-                      variant: AppChipVariant.info,
-                      iconSize: 13,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    )
-                  else ...[
-                    if (pendingDeliveries > 0)
-                      AppChip(
-                        label: '$pendingDeliveries pendientes',
-                        icon: Icons.assignment_outlined,
-                        variant: AppChipVariant.warning,
-                        iconSize: 13,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    if (nextExam != null)
-                      AppChip(
-                        label:
-                            'Examen: ${TimeUtils.formatEventDate(nextExam.dueAt)}',
-                        icon: Icons.calendar_today_rounded,
-                        variant: AppChipVariant.error,
-                        iconSize: 12,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    if (pendingDeliveries == 0 && nextExam == null)
-                      const AppChip(
-                        label: 'Todo al día',
-                        icon: Icons.check_circle_outline_rounded,
-                        variant: AppChipVariant.success,
-                        iconSize: 13,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                      ),
-                    if (subject.lastStudiedAt != null)
-                      Text(
-                        'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -1181,35 +1235,47 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     child: Icon(icon, color: effectiveColor, size: 16),
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: colors.textPrimary,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '$count',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: colors.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
                   Icon(
                     isExpanded
                         ? Icons.keyboard_arrow_up_rounded
