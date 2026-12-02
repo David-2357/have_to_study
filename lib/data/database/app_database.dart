@@ -76,6 +76,31 @@ class AppDatabase extends _$AppDatabase {
           'ON focus_sessions (academic_event_id, completed_at DESC)',
         );
 
+        final settingsCols = await customSelect(
+          "PRAGMA table_info('pomodoro_settings_entries')",
+        ).get();
+        final hasWeeklyGoalDays = settingsCols.any(
+          (r) => r.read<String>('name') == 'weekly_goal_days',
+        );
+        if (!hasWeeklyGoalDays) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN weekly_goal_days INTEGER NOT NULL DEFAULT 5',
+          );
+        }
+
+        final profileCols = await customSelect(
+          "PRAGMA table_info('student_profile_entries')",
+        ).get();
+        final hasSemesterCol = profileCols.any(
+          (r) => r.read<String>('name') == 'semester',
+        );
+        if (hasSemesterCol) {
+          await customStatement(
+            'ALTER TABLE student_profile_entries DROP COLUMN semester',
+          );
+        }
+
         if (details.wasCreated) {
           await into(pomodoroSettingsEntries).insert(
             const PomodoroSettingsEntriesCompanion(
@@ -118,7 +143,6 @@ class AppDatabase extends _$AppDatabase {
               displayName: Value('Estudiante'),
               degreeName: Value(''),
               academicPeriod: Value(''),
-              semester: Value(''),
             ),
           );
         }
@@ -136,7 +160,6 @@ class AppDatabase extends _$AppDatabase {
           displayName: Value('Estudiante'),
           degreeName: Value(''),
           academicPeriod: Value(''),
-          semester: Value(''),
           avatarPath: Value(null),
         ),
       );
@@ -160,6 +183,9 @@ class AppDatabase extends _$AppDatabase {
           usePercentageStats: Value(false),
           enableSubjectWeeklyGoal: Value(false),
         ),
+      );
+      await customStatement(
+        'UPDATE pomodoro_settings_entries SET weekly_goal_days = 5 WHERE id = 1',
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
         const PomodoroStateEntriesCompanion(

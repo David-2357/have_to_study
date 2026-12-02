@@ -4109,18 +4109,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
     requiredDuringInsert: false,
     defaultValue: const Constant('2024-II'),
   );
-  static const VerificationMeta _semesterMeta = const VerificationMeta(
-    'semester',
-  );
-  @override
-  late final GeneratedColumn<String> semester = GeneratedColumn<String>(
-    'semester',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('4° Semestre'),
-  );
   static const VerificationMeta _avatarPathMeta = const VerificationMeta(
     'avatarPath',
   );
@@ -4150,7 +4138,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
     displayName,
     degreeName,
     academicPeriod,
-    semester,
     avatarPath,
     updatedAt,
   ];
@@ -4193,12 +4180,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
         ),
       );
     }
-    if (data.containsKey('semester')) {
-      context.handle(
-        _semesterMeta,
-        semester.isAcceptableOrUnknown(data['semester']!, _semesterMeta),
-      );
-    }
     if (data.containsKey('avatar_path')) {
       context.handle(
         _avatarPathMeta,
@@ -4236,10 +4217,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
         DriftSqlType.string,
         data['${effectivePrefix}academic_period'],
       )!,
-      semester: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}semester'],
-      )!,
       avatarPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}avatar_path'],
@@ -4263,7 +4240,6 @@ class StudentProfileEntry extends DataClass
   final String displayName;
   final String degreeName;
   final String academicPeriod;
-  final String semester;
   final String? avatarPath;
   final DateTime updatedAt;
   const StudentProfileEntry({
@@ -4271,7 +4247,6 @@ class StudentProfileEntry extends DataClass
     required this.displayName,
     required this.degreeName,
     required this.academicPeriod,
-    required this.semester,
     this.avatarPath,
     required this.updatedAt,
   });
@@ -4282,7 +4257,6 @@ class StudentProfileEntry extends DataClass
     map['display_name'] = Variable<String>(displayName);
     map['degree_name'] = Variable<String>(degreeName);
     map['academic_period'] = Variable<String>(academicPeriod);
-    map['semester'] = Variable<String>(semester);
     if (!nullToAbsent || avatarPath != null) {
       map['avatar_path'] = Variable<String>(avatarPath);
     }
@@ -4296,7 +4270,6 @@ class StudentProfileEntry extends DataClass
       displayName: Value(displayName),
       degreeName: Value(degreeName),
       academicPeriod: Value(academicPeriod),
-      semester: Value(semester),
       avatarPath: avatarPath == null && nullToAbsent
           ? const Value.absent()
           : Value(avatarPath),
@@ -4314,7 +4287,6 @@ class StudentProfileEntry extends DataClass
       displayName: serializer.fromJson<String>(json['displayName']),
       degreeName: serializer.fromJson<String>(json['degreeName']),
       academicPeriod: serializer.fromJson<String>(json['academicPeriod']),
-      semester: serializer.fromJson<String>(json['semester']),
       avatarPath: serializer.fromJson<String?>(json['avatarPath']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4327,7 +4299,6 @@ class StudentProfileEntry extends DataClass
       'displayName': serializer.toJson<String>(displayName),
       'degreeName': serializer.toJson<String>(degreeName),
       'academicPeriod': serializer.toJson<String>(academicPeriod),
-      'semester': serializer.toJson<String>(semester),
       'avatarPath': serializer.toJson<String?>(avatarPath),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -4338,7 +4309,6 @@ class StudentProfileEntry extends DataClass
     String? displayName,
     String? degreeName,
     String? academicPeriod,
-    String? semester,
     Value<String?> avatarPath = const Value.absent(),
     DateTime? updatedAt,
   }) => StudentProfileEntry(
@@ -4346,7 +4316,6 @@ class StudentProfileEntry extends DataClass
     displayName: displayName ?? this.displayName,
     degreeName: degreeName ?? this.degreeName,
     academicPeriod: academicPeriod ?? this.academicPeriod,
-    semester: semester ?? this.semester,
     avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4362,7 +4331,6 @@ class StudentProfileEntry extends DataClass
       academicPeriod: data.academicPeriod.present
           ? data.academicPeriod.value
           : this.academicPeriod,
-      semester: data.semester.present ? data.semester.value : this.semester,
       avatarPath: data.avatarPath.present
           ? data.avatarPath.value
           : this.avatarPath,
@@ -4377,7 +4345,6 @@ class StudentProfileEntry extends DataClass
           ..write('displayName: $displayName, ')
           ..write('degreeName: $degreeName, ')
           ..write('academicPeriod: $academicPeriod, ')
-          ..write('semester: $semester, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4390,7 +4357,6 @@ class StudentProfileEntry extends DataClass
     displayName,
     degreeName,
     academicPeriod,
-    semester,
     avatarPath,
     updatedAt,
   );
@@ -4402,7 +4368,6 @@ class StudentProfileEntry extends DataClass
           other.displayName == this.displayName &&
           other.degreeName == this.degreeName &&
           other.academicPeriod == this.academicPeriod &&
-          other.semester == this.semester &&
           other.avatarPath == this.avatarPath &&
           other.updatedAt == this.updatedAt);
 }
@@ -4413,7 +4378,6 @@ class StudentProfileEntriesCompanion
   final Value<String> displayName;
   final Value<String> degreeName;
   final Value<String> academicPeriod;
-  final Value<String> semester;
   final Value<String?> avatarPath;
   final Value<DateTime> updatedAt;
   const StudentProfileEntriesCompanion({
@@ -4421,7 +4385,6 @@ class StudentProfileEntriesCompanion
     this.displayName = const Value.absent(),
     this.degreeName = const Value.absent(),
     this.academicPeriod = const Value.absent(),
-    this.semester = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -4430,7 +4393,6 @@ class StudentProfileEntriesCompanion
     this.displayName = const Value.absent(),
     this.degreeName = const Value.absent(),
     this.academicPeriod = const Value.absent(),
-    this.semester = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -4439,7 +4401,6 @@ class StudentProfileEntriesCompanion
     Expression<String>? displayName,
     Expression<String>? degreeName,
     Expression<String>? academicPeriod,
-    Expression<String>? semester,
     Expression<String>? avatarPath,
     Expression<DateTime>? updatedAt,
   }) {
@@ -4448,7 +4409,6 @@ class StudentProfileEntriesCompanion
       if (displayName != null) 'display_name': displayName,
       if (degreeName != null) 'degree_name': degreeName,
       if (academicPeriod != null) 'academic_period': academicPeriod,
-      if (semester != null) 'semester': semester,
       if (avatarPath != null) 'avatar_path': avatarPath,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -4459,7 +4419,6 @@ class StudentProfileEntriesCompanion
     Value<String>? displayName,
     Value<String>? degreeName,
     Value<String>? academicPeriod,
-    Value<String>? semester,
     Value<String?>? avatarPath,
     Value<DateTime>? updatedAt,
   }) {
@@ -4468,7 +4427,6 @@ class StudentProfileEntriesCompanion
       displayName: displayName ?? this.displayName,
       degreeName: degreeName ?? this.degreeName,
       academicPeriod: academicPeriod ?? this.academicPeriod,
-      semester: semester ?? this.semester,
       avatarPath: avatarPath ?? this.avatarPath,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -4489,9 +4447,6 @@ class StudentProfileEntriesCompanion
     if (academicPeriod.present) {
       map['academic_period'] = Variable<String>(academicPeriod.value);
     }
-    if (semester.present) {
-      map['semester'] = Variable<String>(semester.value);
-    }
     if (avatarPath.present) {
       map['avatar_path'] = Variable<String>(avatarPath.value);
     }
@@ -4508,7 +4463,6 @@ class StudentProfileEntriesCompanion
           ..write('displayName: $displayName, ')
           ..write('degreeName: $degreeName, ')
           ..write('academicPeriod: $academicPeriod, ')
-          ..write('semester: $semester, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -7126,7 +7080,6 @@ typedef $$StudentProfileEntriesTableCreateCompanionBuilder =
       Value<String> displayName,
       Value<String> degreeName,
       Value<String> academicPeriod,
-      Value<String> semester,
       Value<String?> avatarPath,
       Value<DateTime> updatedAt,
     });
@@ -7136,7 +7089,6 @@ typedef $$StudentProfileEntriesTableUpdateCompanionBuilder =
       Value<String> displayName,
       Value<String> degreeName,
       Value<String> academicPeriod,
-      Value<String> semester,
       Value<String?> avatarPath,
       Value<DateTime> updatedAt,
     });
@@ -7167,11 +7119,6 @@ class $$StudentProfileEntriesTableFilterComposer
 
   ColumnFilters<String> get academicPeriod => $composableBuilder(
     column: $table.academicPeriod,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get semester => $composableBuilder(
-    column: $table.semester,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7215,11 +7162,6 @@ class $$StudentProfileEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get semester => $composableBuilder(
-    column: $table.semester,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get avatarPath => $composableBuilder(
     column: $table.avatarPath,
     builder: (column) => ColumnOrderings(column),
@@ -7257,9 +7199,6 @@ class $$StudentProfileEntriesTableAnnotationComposer
     column: $table.academicPeriod,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get semester =>
-      $composableBuilder(column: $table.semester, builder: (column) => column);
 
   GeneratedColumn<String> get avatarPath => $composableBuilder(
     column: $table.avatarPath,
@@ -7320,7 +7259,6 @@ class $$StudentProfileEntriesTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String> degreeName = const Value.absent(),
                 Value<String> academicPeriod = const Value.absent(),
-                Value<String> semester = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => StudentProfileEntriesCompanion(
@@ -7328,7 +7266,6 @@ class $$StudentProfileEntriesTableTableManager
                 displayName: displayName,
                 degreeName: degreeName,
                 academicPeriod: academicPeriod,
-                semester: semester,
                 avatarPath: avatarPath,
                 updatedAt: updatedAt,
               ),
@@ -7338,7 +7275,6 @@ class $$StudentProfileEntriesTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String> degreeName = const Value.absent(),
                 Value<String> academicPeriod = const Value.absent(),
-                Value<String> semester = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => StudentProfileEntriesCompanion.insert(
@@ -7346,7 +7282,6 @@ class $$StudentProfileEntriesTableTableManager
                 displayName: displayName,
                 degreeName: degreeName,
                 academicPeriod: academicPeriod,
-                semester: semester,
                 avatarPath: avatarPath,
                 updatedAt: updatedAt,
               ),

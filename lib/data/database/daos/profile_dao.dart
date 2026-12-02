@@ -16,7 +16,6 @@ class ProfileDao {
       displayName: row.displayName,
       degreeName: row.degreeName,
       academicPeriod: row.academicPeriod,
-      semester: row.semester,
       avatarPath: row.avatarPath,
     );
   }
@@ -28,7 +27,6 @@ class ProfileDao {
         displayName: Value(profile.displayName),
         degreeName: Value(profile.degreeName),
         academicPeriod: Value(profile.academicPeriod),
-        semester: Value(profile.semester),
         avatarPath: Value(profile.avatarPath),
         updatedAt: Value(DateTime.now()),
       ),

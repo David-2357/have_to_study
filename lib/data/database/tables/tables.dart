@@ -108,7 +108,6 @@ class StudentProfileEntries extends Table {
   TextColumn get displayName => text().withDefault(const Constant('Alejandro Gómez'))();
   TextColumn get degreeName => text().withDefault(const Constant('Grado en Ing. Informática'))();
   TextColumn get academicPeriod => text().withDefault(const Constant('2024-II'))();
-  TextColumn get semester => text().withDefault(const Constant('4° Semestre'))();
   TextColumn get avatarPath => text().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
