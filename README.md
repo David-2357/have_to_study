@@ -12,9 +12,9 @@ HaveToStudy helps students organize their academic schedule, track study time, a
   - **Pomodoro Mode**: Configurable study blocks (25 min default), short breaks (5 min), and long breaks (15 min) with audio alerts and notification support.
   - **Unbounded Session Mode**: Continuous stopwatch mode for open-ended study sessions, converting accumulated focus time into Pomodoro units using the configured focus duration.
 - **Subject & Course Management**:
-  - Support for annual and semestral subjects with smart start/end date defaults (September–January / February–June / September–June), upcoming subject scheduling, and minute-based weekly goals.
+  - Support for annual and semestral subjects with smart start/end date defaults (September–January / February–June / September–June), upcoming subject scheduling, and optional per-subject weekly goals (disabled by default, toggleable in settings).
   - Year-end course closure flow to classify continuing vs. passed/archived subjects, triggered manually from settings or automatically upon opening the app when subject deadlines expire.
-  - Track study hours, target goals, passed courses, and associated assignments.
+  - Track study hours, target goals, passed/paused read-only history views, and associated assignments.
 - **Academic Events & Deliverables**:
   - Track assignments, projects, and exams with due dates, minute-based study targets, priority notifications, and completion status.
   - Mark deliverables completed directly from active sessions or task cards.
@@ -23,9 +23,10 @@ HaveToStudy helps students organize their academic schedule, track study time, a
   - Dynamic indicator dots reflecting pending work for each day.
 - **Statistics & Insights**:
   - Total study hours, daily goal efficiency, and Pomodoros completed across weekly, monthly, and historical views.
+  - Optional percentage-only relative mode for Inicio and Estadísticas: compares relative pace against previous periods, shows proximity to the daily goal, and renders 100% stacked distributions across days of the week and subjects without displaying accumulated study time.
   - Time distribution across subjects and peak study hour analysis.
 - **Data & Backups**:
-  - Local SQLite persistence powered by Drift (schema v2 with automatic migration).
+  - Local SQLite persistence powered by Drift (schema v3 with automatic migration).
   - Automated periodic local backups (configurable interval).
   - Transactional JSON export/import with system share dialog integration.
 
