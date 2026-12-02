@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,24 @@ class StatisticsScreen extends ConsumerStatefulWidget {
 
 class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   AppColorTheme get colors => context.colors;
-  int _selectedPeriod = 0; // 0: Esta semana, 1: Este mes (últ. 30 días), 2: Global
+  int _selectedPeriod = 0; // 0: Esta semana, 1: Este mes, 2: Global
+  int _weekOffset = 0; // 0 = semana actual, -1 = anterior, etc.
+  int _monthOffset = 0; // 0 = mes actual, -1 = anterior, etc.
+
+  static const List<String> _monthFullNames = [
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre',
+  ];
 
   static const List<String> _monthShortNames = [
     'Ene',
@@ -54,21 +72,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     'N',
     'D',
   ];
-
-  List<Color> _bucketPalette(bool isDark) {
-    return [
-      AppColors.primaryAdaptive(isDark),
-      isDark ? AppColors.indigoOnDark : AppColors.indigo,
-      isDark ? AppColors.infoOnDark : AppColors.info,
-      isDark ? AppColors.tealOnDark : AppColors.teal,
-      isDark ? AppColors.purpleOnDark : AppColors.purple,
-      isDark ? AppColors.warningOnDark : AppColors.warning,
-      isDark ? AppColors.successOnDark : AppColors.success,
-      AppColors.exam,
-      AppColors.assignment,
-      AppColors.activity,
-    ];
-  }
 
   /// Normalizes exact integer percentages so non-zero items sum to 100%.
   List<int> _computeNormalizedPercentages(List<int> values) {
@@ -112,26 +115,52 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final thisWeekStart =
         TimeUtils.startOfWeek(now, weekStartDay: settings.weekStartDay);
-    final nextWeekStart = DateTime(
-      thisWeekStart.year,
-      thisWeekStart.month,
-      thisWeekStart.day + 7,
-    );
-    final lastWeekStart = DateTime(
-      thisWeekStart.year,
-      thisWeekStart.month,
-      thisWeekStart.day - 7,
-    );
     final daysElapsedInWeek =
         (TimeUtils.calendarDaysBetween(thisWeekStart, today) + 1).clamp(1, 7);
     final todayIndexInWeek =
         TimeUtils.calendarDaysBetween(thisWeekStart, today).clamp(0, 6);
 
-    // "Este mes" = últimos 30 días naturales (hoy incluido: [today - 29 .. tomorrow))
-    final rolling30Start = DateTime(today.year, today.month, today.day - 29);
+    final isCurrentWeek = _weekOffset == 0;
+    final selectedWeekStart = DateTime(
+      thisWeekStart.year,
+      thisWeekStart.month,
+      thisWeekStart.day + (_weekOffset * 7),
+    );
+    final selectedWeekEnd = DateTime(
+      selectedWeekStart.year,
+      selectedWeekStart.month,
+      selectedWeekStart.day + 7,
+    );
+    final prevToSelectedWeekStart = DateTime(
+      selectedWeekStart.year,
+      selectedWeekStart.month,
+      selectedWeekStart.day - 7,
+    );
+    final daysElapsedInSelectedWeek = isCurrentWeek ? daysElapsedInWeek : 7;
 
-    // Comparación justa para últimos 30 días: si el usuario empezó hace menos de 30 días,
-    // o dentro del tramo disponible, tomamos el mismo número de días equivalentes previos
+    // "Este mes" = mes natural seleccionado (por defecto el mes actual)
+    final isCurrentMonth = _monthOffset == 0;
+    final selectedMonthStart = DateTime(now.year, now.month + _monthOffset, 1);
+    final selectedMonthEnd =
+        DateTime(now.year, now.month + _monthOffset + 1, 1);
+    final daysInSelectedMonth =
+        DateTime(selectedMonthStart.year, selectedMonthStart.month + 1, 0).day;
+    final daysElapsedInSelectedMonth = isCurrentMonth
+        ? today.day.clamp(1, daysInSelectedMonth)
+        : daysInSelectedMonth;
+
+    final prevToSelectedMonthStart =
+        DateTime(selectedMonthStart.year, selectedMonthStart.month - 1, 1);
+    final daysInPrevSelectedMonth =
+        DateTime(selectedMonthStart.year, selectedMonthStart.month, 0).day;
+    final prevComparableDays =
+        daysElapsedInSelectedMonth.clamp(1, daysInPrevSelectedMonth);
+    final prevMonthComparableEnd = DateTime(
+      prevToSelectedMonthStart.year,
+      prevToSelectedMonthStart.month,
+      prevComparableDays + 1,
+    );
+
     final DateTime? earliestSessionDay = sessions.isNotEmpty
         ? (() {
             final earliest = sessions
@@ -141,28 +170,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           })()
         : null;
 
-    final int comparableMonthDays = earliestSessionDay != null &&
-            earliestSessionDay.isAfter(rolling30Start)
-        ? (TimeUtils.calendarDaysBetween(earliestSessionDay, today) + 1)
-            .clamp(1, 30)
-        : 30;
-
-    final prevRolling30Start =
-        DateTime(today.year, today.month, today.day - 59);
-    final prevRolling30ComparableEnd = DateTime(
-      prevRolling30Start.year,
-      prevRolling30Start.month,
-      prevRolling30Start.day + comparableMonthDays,
-    );
-
     final filteredSessions = sessions.where((s) {
       final completed = s.completedAt.toLocal();
       if (_selectedPeriod == 0) {
-        return !completed.isBefore(thisWeekStart) &&
-            completed.isBefore(nextWeekStart);
+        return !completed.isBefore(selectedWeekStart) &&
+            completed.isBefore(selectedWeekEnd);
       } else if (_selectedPeriod == 1) {
-        return !completed.isBefore(rolling30Start) &&
-            completed.isBefore(tomorrow);
+        return !completed.isBefore(selectedMonthStart) &&
+            completed.isBefore(selectedMonthEnd);
       }
       return true;
     }).toList();
@@ -191,20 +206,20 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     int previousPeriodSeconds = 0;
     if (_selectedPeriod == 0) {
       final lastWeekComparableEnd = DateTime(
-        lastWeekStart.year,
-        lastWeekStart.month,
-        lastWeekStart.day + daysElapsedInWeek,
+        prevToSelectedWeekStart.year,
+        prevToSelectedWeekStart.month,
+        prevToSelectedWeekStart.day + daysElapsedInSelectedWeek,
       );
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
-        return !completed.isBefore(lastWeekStart) &&
+        return !completed.isBefore(prevToSelectedWeekStart) &&
             completed.isBefore(lastWeekComparableEnd);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     } else if (_selectedPeriod == 1) {
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
-        return !completed.isBefore(prevRolling30Start) &&
-            completed.isBefore(prevRolling30ComparableEnd);
+        return !completed.isBefore(prevToSelectedMonthStart) &&
+            completed.isBefore(prevMonthComparableEnd);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     }
 
@@ -214,12 +229,21 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     Color timeSubColor;
     final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
 
-    final weekCompareSuffix = daysElapsedInWeek < 7
+    final selectedMonthShortLower =
+        _monthShortNames[(selectedMonthStart.month - 1).clamp(0, 11)]
+            .toLowerCase();
+    final selectedMonthFullName =
+        _monthFullNames[(selectedMonthStart.month - 1).clamp(0, 11)];
+    final prevMonthShortLower =
+        _monthShortNames[(prevToSelectedMonthStart.month - 1).clamp(0, 11)]
+            .toLowerCase();
+
+    final weekCompareSuffix = daysElapsedInSelectedWeek < 7
         ? 'hasta $currentDayShortName ant.'
         : 'sem. ant.';
-    final monthCompareSuffix = comparableMonthDays < 30
-        ? 'mismos ${comparableMonthDays}d ant.'
-        : '30d ant.';
+    final monthCompareSuffix = daysElapsedInSelectedMonth < daysInSelectedMonth
+        ? 'hasta $prevComparableDays $prevMonthShortLower'
+        : '$prevMonthShortLower ant.';
 
     if (_selectedPeriod == 0) {
       if (totalSeconds == 0 && previousPeriodSeconds == 0) {
@@ -237,10 +261,15 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
+        final isMinorDrop = ((-diffSeconds) / previousPeriodSeconds) <= 0.05;
         timeSubText =
             '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs $weekCompareSuffix';
-        timeSubIcon = Icons.trending_down_rounded;
-        timeSubColor = AppColors.primaryAdaptive(colors.isDark);
+        timeSubIcon = isMinorDrop
+            ? Icons.trending_flat_rounded
+            : Icons.trending_down_rounded;
+        timeSubColor = isMinorDrop
+            ? colors.textSecondary
+            : AppColors.primaryAdaptive(colors.isDark);
       } else {
         timeSubText = 'Igual ($weekCompareSuffix)';
         timeSubIcon = Icons.trending_flat_rounded;
@@ -248,7 +277,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       }
     } else if (_selectedPeriod == 1) {
       if (totalSeconds == 0 && previousPeriodSeconds == 0) {
-        timeSubText = 'Sin tiempo en últ. 30 días';
+        timeSubText = 'Sin tiempo este mes';
         timeSubIcon = null;
         timeSubColor = colors.textSecondary;
       } else if (previousPeriodSeconds == 0) {
@@ -262,10 +291,15 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
+        final isMinorDrop = ((-diffSeconds) / previousPeriodSeconds) <= 0.05;
         timeSubText =
             '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs $monthCompareSuffix';
-        timeSubIcon = Icons.trending_down_rounded;
-        timeSubColor = AppColors.primaryAdaptive(colors.isDark);
+        timeSubIcon = isMinorDrop
+            ? Icons.trending_flat_rounded
+            : Icons.trending_down_rounded;
+        timeSubColor = isMinorDrop
+            ? colors.textSecondary
+            : AppColors.primaryAdaptive(colors.isDark);
       } else {
         timeSubText = 'Igual ($monthCompareSuffix)';
         timeSubIcon = Icons.trending_flat_rounded;
@@ -278,9 +312,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     }
 
     final int daysElapsedInPeriod = _selectedPeriod == 0
-        ? daysElapsedInWeek
+        ? daysElapsedInSelectedWeek
         : (_selectedPeriod == 1
-            ? comparableMonthDays
+            ? daysElapsedInSelectedMonth
             : (earliestSessionDay != null
                 ? (TimeUtils.calendarDaysBetween(earliestSessionDay, today) + 1)
                     .clamp(1, 99999)
@@ -288,15 +322,20 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final dailyAvgSeconds =
         daysElapsedInPeriod > 0 ? (totalSeconds ~/ daysElapsedInPeriod) : 0;
 
+    final weeklyGoalDays = settings.weeklyGoalDays;
     final focusMins = settings.focusMinutes > 0 ? settings.focusMinutes : 25;
     String cyclesSubText;
     if (_selectedPeriod == 0) {
-      final weeklyGoalCycles = (settings.dailyGoalHours * 7 * 60) ~/ focusMins;
+      final weeklyGoalCycles =
+          (settings.dailyGoalHours * weeklyGoalDays * 60) ~/ focusMins;
       cyclesSubText = 'Meta semanal: $weeklyGoalCycles ciclos';
     } else if (_selectedPeriod == 1) {
+      final targetStudyDaysInMonth = ((daysInSelectedMonth * weeklyGoalDays) / 7)
+          .round()
+          .clamp(1, daysInSelectedMonth);
       final monthlyGoalCycles =
-          (settings.dailyGoalHours * 30 * 60) ~/ focusMins;
-      cyclesSubText = 'Meta 30 días: $monthlyGoalCycles ciclos';
+          (settings.dailyGoalHours * targetStudyDaysInMonth * 60) ~/ focusMins;
+      cyclesSubText = 'Meta mensual: $monthlyGoalCycles ciclos';
     } else {
       cyclesSubText = totalCycles > 0
           ? 'Promedio: ${((totalSeconds / 60) / totalCycles).round()} min / ciclo'
@@ -315,14 +354,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
 
     for (int i = 0; i < 7; i++) {
       final targetDay = DateTime(
-        thisWeekStart.year,
-        thisWeekStart.month,
-        thisWeekStart.day + i,
+        selectedWeekStart.year,
+        selectedWeekStart.month,
+        selectedWeekStart.day + i,
       );
       final nextDay = DateTime(
-        thisWeekStart.year,
-        thisWeekStart.month,
-        thisWeekStart.day + i + 1,
+        selectedWeekStart.year,
+        selectedWeekStart.month,
+        selectedWeekStart.day + i + 1,
       );
       final daySecs = sessions.where((s) {
         final local = s.completedAt.toLocal();
@@ -333,34 +372,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         weeklyCompletedDaysCount++;
       }
     }
-    final weekTotalSeconds =
-        dailySecsList.fold<int>(0, (sum, sec) => sum + sec);
 
-    // Tramos semanales dentro de los últimos 30 días ([today-29 .. tomorrow)): 8d + 8d + 7d + 7d = 30d
-    const weekSpanLengths = [8, 8, 7, 7];
+    // Tramos semanales dentro del mes seleccionado (días 1-7, 8-14, 15-21, 22-fin de mes)
     final monthWeekSecs = List<int>.filled(4, 0);
     final monthWeekShortLabels = <String>[];
     final monthWeekTooltipLabels = <String>[];
-    int offsetCursor = 0;
     int completedWeeksInMonth = 0;
     for (int w = 0; w < 4; w++) {
-      final len = weekSpanLengths[w];
+      final startDay = w * 7 + 1;
+      final endDay = w == 3 ? daysInSelectedMonth : (w + 1) * 7;
+      final len = (endDay - startDay + 1).clamp(1, 10);
       final bucketStart = DateTime(
-        rolling30Start.year,
-        rolling30Start.month,
-        rolling30Start.day + offsetCursor,
+        selectedMonthStart.year,
+        selectedMonthStart.month,
+        startDay,
       );
       final bucketEndExclusive = DateTime(
-        rolling30Start.year,
-        rolling30Start.month,
-        rolling30Start.day + offsetCursor + len,
+        selectedMonthStart.year,
+        selectedMonthStart.month,
+        endDay + 1,
       );
       final bucketLastDay = DateTime(
-        bucketEndExclusive.year,
-        bucketEndExclusive.month,
-        bucketEndExclusive.day - 1,
+        selectedMonthStart.year,
+        selectedMonthStart.month,
+        endDay,
       );
-      offsetCursor += len;
 
       final secs = sessions.where((s) {
         final local = s.completedAt.toLocal();
@@ -373,10 +409,48 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       monthWeekTooltipLabels.add(
         'Sem ${w + 1} (${_formatDayMonth(bucketStart)}–${_formatDayMonth(bucketLastDay)})',
       );
-      if (dailyGoalSeconds > 0 && secs >= dailyGoalSeconds * len) {
+      final bucketGoalSecs =
+          ((dailyGoalSeconds * weeklyGoalDays * len) / 7).round();
+      if (dailyGoalSeconds > 0 && secs >= bucketGoalSecs) {
         completedWeeksInMonth++;
       }
     }
+
+    // Media semanal histórica comparable hasta el mismo día de la semana (para Global relativo)
+    final thisWeekUpToTodaySeconds = sessions.where((s) {
+      final local = s.completedAt.toLocal();
+      return !local.isBefore(thisWeekStart) && local.isBefore(tomorrow);
+    }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
+
+    int prevWeeksCount = 0;
+    int prevWeeksComparableSum = 0;
+    if (earliestSessionDay != null) {
+      var cursorWeek = TimeUtils.startOfWeek(
+        earliestSessionDay,
+        weekStartDay: settings.weekStartDay,
+      );
+      while (cursorWeek.isBefore(thisWeekStart)) {
+        final sliceEnd = DateTime(
+          cursorWeek.year,
+          cursorWeek.month,
+          cursorWeek.day + daysElapsedInWeek,
+        );
+        final sliceSecs = sessions.where((s) {
+          final local = s.completedAt.toLocal();
+          return !local.isBefore(cursorWeek) && local.isBefore(sliceEnd);
+        }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
+        prevWeeksComparableSum += sliceSecs;
+        prevWeeksCount++;
+        cursorWeek = DateTime(
+          cursorWeek.year,
+          cursorWeek.month,
+          cursorWeek.day + 7,
+        );
+      }
+    }
+    final hasPriorWeeks = prevWeeksCount > 0;
+    final globalComparableWeeklyBaseline =
+        hasPriorWeeks ? (prevWeeksComparableSum / prevWeeksCount).round() : 0;
 
     // Últimos 10 meses (del más antiguo i=0 al mes actual i=9)
     final globalMonthSecs = List<int>.filled(10, 0);
@@ -413,8 +487,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             .where((secs) => secs >= dailyGoalSeconds)
             .length
         : 0;
-    final efficiencyPercent = (totalCycles > 0 && daysElapsedInPeriod > 0)
-        ? ((periodCompletedDaysCount / daysElapsedInPeriod) * 100)
+    final int targetDaysInPeriod = _selectedPeriod == 0
+        ? daysElapsedInSelectedWeek.clamp(1, weeklyGoalDays)
+        : ((daysElapsedInPeriod * weeklyGoalDays) / 7)
+            .ceil()
+            .clamp(1, daysElapsedInPeriod);
+    final efficiencyPercent = (totalCycles > 0 && targetDaysInPeriod > 0)
+        ? ((periodCompletedDaysCount / targetDaysInPeriod) * 100)
             .clamp(0, 100)
             .round()
         : 0;
@@ -500,10 +579,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       selectedPeriod: _selectedPeriod,
       totalSeconds: totalSeconds,
       previousPeriodSeconds: previousPeriodSeconds,
-      weekTotalSeconds: weekTotalSeconds,
-      dailyAvgSeconds: dailyAvgSeconds,
-      daysElapsedInWeek: daysElapsedInWeek,
-      comparableMonthDays: comparableMonthDays,
+      thisWeekUpToTodaySeconds: thisWeekUpToTodaySeconds,
+      globalComparableWeeklyBaseline: globalComparableWeeklyBaseline,
+      hasPriorWeeks: hasPriorWeeks,
+      daysElapsedInWeek: daysElapsedInSelectedWeek,
+      daysElapsedInMonth: daysElapsedInSelectedMonth,
+      daysInThisMonth: daysInSelectedMonth,
+      prevComparableDays: prevComparableDays,
+      prevMonthShortLower: prevMonthShortLower,
       currentDayShortName: currentDayShortName,
       tealAdaptive: tealAdaptive,
     );
@@ -528,14 +611,15 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       activeAxisLabels = dayLetters;
       activeRowLabels = dayShortNames;
       activeTooltipLabels = dayShortNames;
-      highlightedIndex = todayIndexInWeek;
+      highlightedIndex = isCurrentWeek ? todayIndexInWeek : -1;
       goalLineHours = dailyGoal > 0 ? dailyGoal : null;
       goalLineCaption =
           dailyGoal > 0 ? 'LÍNEA DE META DIARIA: ${settings.dailyGoalHours}H' : null;
-      normalChartTitle = 'Ritmo de esta semana';
+      normalChartTitle =
+          isCurrentWeek ? 'Ritmo de esta semana' : 'Ritmo de esa semana';
       normalChartSubtitle = 'Meta diaria fijada en ${settings.dailyGoalHours}h';
-      normalChartChip = 'Meta $weeklyCompletedDaysCount/7';
-      pctChartTitle = 'Análisis diario (100% semanal)';
+      normalChartChip = 'Meta $weeklyCompletedDaysCount/$weeklyGoalDays';
+      pctChartTitle = 'Análisis diario';
       pctChartSubtitle = 'Cómo se reparte el 100% de tu semana entre cada día';
       pctChartChip = '100% sem.';
     } else if (_selectedPeriod == 1) {
@@ -543,19 +627,24 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       activeAxisLabels = monthWeekShortLabels;
       activeRowLabels = monthWeekTooltipLabels;
       activeTooltipLabels = monthWeekTooltipLabels;
-      highlightedIndex = 3;
-      final weeklyTargetH = dailyGoal * 7;
+      highlightedIndex =
+          isCurrentMonth ? ((today.day - 1) ~/ 7).clamp(0, 3) : -1;
+      final weeklyTargetH = dailyGoal * weeklyGoalDays;
       goalLineHours = weeklyTargetH > 0 ? weeklyTargetH : null;
       goalLineCaption = weeklyTargetH > 0
-          ? 'META SEMANAL REF.: ${(settings.dailyGoalHours * 7)}H'
+          ? 'META SEMANAL (${weeklyGoalDays}D): ${(settings.dailyGoalHours * weeklyGoalDays)}H'
           : null;
-      normalChartTitle = 'Ritmo de los últimos 30 días';
-      normalChartSubtitle = 'Evolución semanal en los últimos 30 días';
+      normalChartTitle = isCurrentMonth
+          ? 'Ritmo de este mes'
+          : 'Ritmo de ${selectedMonthFullName.toLowerCase()}';
+      normalChartSubtitle =
+          'Evolución semanal en $selectedMonthShortLower ${selectedMonthStart.year}';
       normalChartChip = 'Meta $completedWeeksInMonth/4 sem.';
-      pctChartTitle = 'Análisis por semanas (últ. 30 días)';
-      pctChartSubtitle =
-          'Cómo se reparte el 100% de los últimos 30 días por semana';
-      pctChartChip = '100% (30d)';
+      pctChartTitle = 'Análisis por semanas';
+      pctChartSubtitle = isCurrentMonth
+          ? 'Cómo se reparte el 100% de este mes por semana'
+          : 'Cómo se reparte el 100% de ${selectedMonthFullName.toLowerCase()} por semana';
+      pctChartChip = '100% mes';
     } else {
       final isCompactAxis = MediaQuery.sizeOf(context).width < 390;
       activeBucketSeconds = globalMonthSecs;
@@ -595,17 +684,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       : 'Rendimiento y constancia',
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    4,
+                    20,
+                    _selectedPeriod == 2 ? 16 : 10,
+                  ),
                   child: AppSegmentedControl<int>(
                     selected: _selectedPeriod,
                     onChanged: (val) => setState(() => _selectedPeriod = val),
                     segments: const [
-                      AppSegment(value: 0, label: 'Esta semana'),
-                      AppSegment(value: 1, label: 'Este mes'),
+                      AppSegment(value: 0, label: 'Semana'),
+                      AppSegment(value: 1, label: 'Mes'),
                       AppSegment(value: 2, label: 'Global'),
                     ],
                   ),
                 ),
+
+                if (_selectedPeriod == 0 || _selectedPeriod == 1)
+                  _buildPeriodNavigator(
+                    isWeekly: _selectedPeriod == 0,
+                    selectedWeekStart: selectedWeekStart,
+                    selectedMonthStart: selectedMonthStart,
+                    selectedMonthFullName: selectedMonthFullName,
+                    currentYear: now.year,
+                  ),
 
                 if (usePercentageStats)
                   _buildPercentageStatsOverview(
@@ -669,7 +772,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 title: 'EFICIENCIA',
                                 value: '$efficiencyPercent%',
                                 subtitle: totalCycles > 0
-                                    ? '$periodCompletedDaysCount de $daysElapsedInPeriod días en meta'
+                                    ? '$periodCompletedDaysCount de $targetDaysInPeriod días en meta'
                                     : 'Sin sesiones aún',
                                 icon: Icons.bolt_rounded,
                                 iconColor: AppColors.purple,
@@ -768,6 +871,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             builder: (context) {
                               final hasActiveSubjects =
                                   subjects.any((s) => s.isActive);
+                              final isCurrentSelectedPeriod =
+                                  _selectedPeriod == 2 ||
+                                      (_selectedPeriod == 0 && isCurrentWeek) ||
+                                      (_selectedPeriod == 1 && isCurrentMonth);
+                              final showAction =
+                                  isCurrentSelectedPeriod || !hasActiveSubjects;
                               return AppEmptyState(
                                 compact: true,
                                 icon: Icons.pie_chart_outline_rounded,
@@ -775,20 +884,28 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 title: usePercentageStats
                                     ? 'Sin actividad en este periodo'
                                     : 'Sin tiempo registrado',
-                                description: hasActiveSubjects
-                                    ? 'Completa sesiones de estudio para visualizar el reparto por asignatura.'
-                                    : 'Crea o activa una asignatura para empezar a registrar tus sesiones de estudio.',
-                                actionLabel: hasActiveSubjects
-                                    ? 'Iniciar sesión de estudio'
-                                    : 'Crear asignatura',
-                                actionIcon: hasActiveSubjects
-                                    ? Icons.play_arrow_rounded
-                                    : Icons.add_rounded,
-                                onAction: () => context.push(
-                                  hasActiveSubjects
-                                      ? '/session'
-                                      : '/create-subject',
-                                ),
+                                description: !isCurrentSelectedPeriod
+                                    ? 'No hubo sesiones de estudio registradas en este periodo.'
+                                    : (hasActiveSubjects
+                                        ? 'Completa sesiones de estudio para visualizar el reparto por asignatura.'
+                                        : 'Crea o activa una asignatura para empezar a registrar tus sesiones de estudio.'),
+                                actionLabel: showAction
+                                    ? (hasActiveSubjects
+                                        ? 'Iniciar sesión de estudio'
+                                        : 'Crear asignatura')
+                                    : null,
+                                actionIcon: showAction
+                                    ? (hasActiveSubjects
+                                        ? Icons.play_arrow_rounded
+                                        : Icons.add_rounded)
+                                    : null,
+                                onAction: showAction
+                                    ? () => context.push(
+                                          hasActiveSubjects
+                                              ? '/session'
+                                              : '/create-subject',
+                                        )
+                                    : null,
                               );
                             },
                           )
@@ -986,6 +1103,193 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     );
   }
 
+  Widget _buildPeriodNavigator({
+    required bool isWeekly,
+    required DateTime selectedWeekStart,
+    required DateTime selectedMonthStart,
+    required String selectedMonthFullName,
+    required int currentYear,
+  }) {
+    final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final offset = isWeekly ? _weekOffset : _monthOffset;
+    final canGoForward = offset < 0;
+    final accent = AppColors.primaryAdaptive(colors.isDark);
+
+    final String primaryLabel;
+    final String? rangeSubtitle;
+    if (isWeekly) {
+      final weekEndDay = DateTime(
+        selectedWeekStart.year,
+        selectedWeekStart.month,
+        selectedWeekStart.day + 6,
+      );
+      final sameMonth = selectedWeekStart.month == weekEndDay.month &&
+          selectedWeekStart.year == weekEndDay.year;
+      final rangeText = sameMonth
+          ? '${selectedWeekStart.day.toString().padLeft(2, '0')}–${_formatDayMonth(weekEndDay)}'
+          : '${_formatDayMonth(selectedWeekStart)} – ${_formatDayMonth(weekEndDay)}';
+      if (offset == 0) {
+        primaryLabel = 'Esta semana';
+      } else if (offset == -1) {
+        primaryLabel = 'Semana pasada';
+      } else {
+        primaryLabel = selectedWeekStart.year == currentYear
+            ? 'Semana del $rangeText'
+            : 'Sem. $rangeText ${selectedWeekStart.year}';
+      }
+      rangeSubtitle = (offset == 0 || offset == -1) ? rangeText : null;
+    } else {
+      primaryLabel = '$selectedMonthFullName ${selectedMonthStart.year}';
+      rangeSubtitle = offset == 0 ? 'Mes actual' : null;
+    }
+
+    void step(int delta) {
+      HapticFeedback.selectionClick();
+      setState(() {
+        if (isWeekly) {
+          _weekOffset = (_weekOffset + delta).clamp(-520, 0);
+        } else {
+          _monthOffset = (_monthOffset + delta).clamp(-120, 0);
+        }
+      });
+    }
+
+    void resetToCurrent() {
+      HapticFeedback.selectionClick();
+      setState(() {
+        if (isWeekly) {
+          _weekOffset = 0;
+        } else {
+          _monthOffset = 0;
+        }
+      });
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                _PeriodNavButton(
+                  icon: Icons.chevron_left_rounded,
+                  semanticLabel: isWeekly ? 'Semana anterior' : 'Mes anterior',
+                  onTap: () => step(-1),
+                  colors: colors,
+                ),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: disableMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: Column(
+                      key: ValueKey('${isWeekly ? 'w' : 'm'}_$offset'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          primaryLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                        if (rangeSubtitle != null)
+                          Text(
+                            rangeSubtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                _PeriodNavButton(
+                  icon: Icons.chevron_right_rounded,
+                  semanticLabel:
+                      isWeekly ? 'Semana siguiente' : 'Mes siguiente',
+                  onTap: canGoForward ? () => step(1) : null,
+                  colors: colors,
+                ),
+              ],
+            ),
+          ),
+          if (canGoForward) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              button: true,
+              label: isWeekly ? 'Volver a esta semana' : 'Volver a este mes',
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: resetToCurrent,
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(
+                        alpha: colors.isDark ? 0.16 : 0.09,
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.today_rounded,
+                          size: 14,
+                          color: accent,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          isWeekly
+                              ? 'Volver a esta semana'
+                              : 'Volver a este mes',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: accent,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   ({
     String badgeValue,
     String headline,
@@ -996,15 +1300,18 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     required int selectedPeriod,
     required int totalSeconds,
     required int previousPeriodSeconds,
-    required int weekTotalSeconds,
-    required int dailyAvgSeconds,
+    required int thisWeekUpToTodaySeconds,
+    required int globalComparableWeeklyBaseline,
+    required bool hasPriorWeeks,
     required int daysElapsedInWeek,
-    required int comparableMonthDays,
+    required int daysElapsedInMonth,
+    required int daysInThisMonth,
+    required int prevComparableDays,
+    required String prevMonthShortLower,
     required String currentDayShortName,
     required Color tealAdaptive,
   }) {
     if (selectedPeriod == 2) {
-      final expectedWeeklyBaseline = dailyAvgSeconds * daysElapsedInWeek;
       if (totalSeconds == 0) {
         return (
           badgeValue: '0%',
@@ -1014,35 +1321,56 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           color: colors.textSecondary,
         );
       }
-      if (expectedWeeklyBaseline <= 0) {
+      if (!hasPriorWeeks) {
         return (
-          badgeValue: '+100%',
-          headline: 'Has iniciado tu ritmo de estudio constante.',
-          shortSubtitle: 'Ritmo activo',
+          badgeValue: '1ª sem.',
+          headline:
+              'Es tu primera semana registrada; sigue construyendo tu media semanal.',
+          shortSubtitle: 'Construyendo media',
           icon: Icons.trending_up_rounded,
           color: tealAdaptive,
         );
       }
-      final diffPct =
-          (((weekTotalSeconds - expectedWeeklyBaseline) /
-                      expectedWeeklyBaseline) *
-                  100)
-              .round();
+      if (globalComparableWeeklyBaseline <= 0) {
+        if (thisWeekUpToTodaySeconds > 0) {
+          return (
+            badgeValue: '+100%',
+            headline:
+                'Esta semana (hasta $currentDayShortName) superas tu media semanal anterior.',
+            shortSubtitle: 'Superando media ($currentDayShortName)',
+            icon: Icons.trending_up_rounded,
+            color: tealAdaptive,
+          );
+        }
+        return (
+          badgeValue: '0%',
+          headline:
+              'Sin actividad en semanas anteriores hasta $currentDayShortName.',
+          shortSubtitle: 'Sin referencia previa',
+          icon: Icons.trending_flat_rounded,
+          color: colors.textSecondary,
+        );
+      }
+      final diffPct = (((thisWeekUpToTodaySeconds -
+                  globalComparableWeeklyBaseline) /
+              globalComparableWeeklyBaseline) *
+          100)
+          .round();
       if (diffPct.abs() <= 10) {
         return (
           badgeValue: '≈ Igual',
           headline:
-              'Esta semana has estudiado casi lo mismo que tu media habitual.',
-          shortSubtitle: 'Ritmo muy estable',
+              'Esta semana (hasta $currentDayShortName) llevas casi lo mismo que tu media semanal.',
+          shortSubtitle: 'Ritmo estable (hasta $currentDayShortName)',
           icon: Icons.trending_flat_rounded,
-          color: tealAdaptive,
+          color: diffPct < 0 ? colors.textSecondary : tealAdaptive,
         );
       } else if (diffPct > 10) {
         return (
           badgeValue: '+$diffPct%',
           headline:
-              'Esta semana has estudiado un $diffPct% más que tu media habitual.',
-          shortSubtitle: '+$diffPct% vs media',
+              'Esta semana (hasta $currentDayShortName) llevas un $diffPct% más que tu media semanal.',
+          shortSubtitle: '+$diffPct% vs media (hasta $currentDayShortName)',
           icon: Icons.trending_up_rounded,
           color: tealAdaptive,
         );
@@ -1050,24 +1378,23 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         return (
           badgeValue: '$diffPct%',
           headline:
-              'Esta semana llevas un ${-diffPct}% menos que tu media habitual.',
-          shortSubtitle: '$diffPct% vs media',
+              'Esta semana (hasta $currentDayShortName) llevas un ${-diffPct}% menos que tu media semanal.',
+          shortSubtitle: '$diffPct% vs media (hasta $currentDayShortName)',
           icon: Icons.trending_down_rounded,
           color: AppColors.primaryAdaptive(colors.isDark),
         );
       }
     }
 
-    final periodLabel = selectedPeriod == 0
-        ? 'la semana anterior'
-        : 'los 30 días anteriores';
+    final periodLabel =
+        selectedPeriod == 0 ? 'la semana anterior' : 'el mes anterior';
     final shortLabel = selectedPeriod == 0
         ? (daysElapsedInWeek < 7
             ? 'hasta $currentDayShortName ant.'
             : 'sem. ant.')
-        : (comparableMonthDays < 30
-            ? 'mismos ${comparableMonthDays}d ant.'
-            : '30d ant.');
+        : (daysElapsedInMonth < daysInThisMonth
+            ? 'hasta $prevComparableDays $prevMonthShortLower'
+            : '$prevMonthShortLower ant.');
 
     if (totalSeconds == 0 && previousPeriodSeconds == 0) {
       return (
@@ -1108,7 +1435,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         headline: 'Has estudiado casi lo mismo que $periodLabel.',
         shortSubtitle: 'Similar ($shortLabel)',
         icon: Icons.trending_flat_rounded,
-        color: tealAdaptive,
+        color: pctChange < 0 ? colors.textSecondary : tealAdaptive,
       );
     } else if (pctChange > 10) {
       return (
@@ -1503,7 +1830,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     required bool hasData,
     required int highlightedIndex,
   }) {
-    final palette = _bucketPalette(colors.isDark);
+    final barColor = AppColors.primaryAdaptive(colors.isDark);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1554,16 +1881,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            _buildFullStackedBar(
-              segments: List.generate(
-                percentages.length,
-                (i) => (
-                  percent: percentages[i],
-                  color: palette[i % palette.length],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             if (!hasData)
               Text(
                 'Completa sesiones en este periodo para ver cómo se reparte el 100%.',
@@ -1575,7 +1892,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             else
               ...List.generate(percentages.length, (i) {
                 final pct = percentages[i];
-                final itemColor = palette[i % palette.length];
                 final isCurrent = i == highlightedIndex;
                 final isWideLabel = rowLabels[i].length > 5;
                 return Padding(
@@ -1588,7 +1904,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: pct > 0 ? itemColor : colors.border,
+                          color: pct > 0 ? barColor : colors.border,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -1606,9 +1922,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             fontSize: 12,
                             fontWeight:
                                 isCurrent ? FontWeight.w900 : FontWeight.w700,
-                            color: isCurrent
-                                ? AppColors.primaryAdaptive(colors.isDark)
-                                : colors.textPrimary,
+                            color: isCurrent ? barColor : colors.textPrimary,
                           ),
                         ),
                       ),
@@ -1621,7 +1935,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             minHeight: 6,
                             backgroundColor: colors.surfaceVariant,
                             valueColor:
-                                AlwaysStoppedAnimation<Color>(itemColor),
+                                AlwaysStoppedAnimation<Color>(barColor),
                           ),
                         ),
                       ),
@@ -1678,6 +1992,49 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PeriodNavButton extends StatelessWidget {
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onTap;
+  final AppColorTheme colors;
+
+  const _PeriodNavButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onTap,
+    required this.colors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel,
+      child: Tooltip(
+        message: semanticLabel,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 44,
+              height: 40,
+              child: Icon(
+                icon,
+                size: 22,
+                color: enabled ? colors.textPrimary : colors.textMuted,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -24,6 +24,7 @@ class PomodoroSettingsModel {
   final bool autoStartFocus;
   final bool preventScreenLock;
   final int dailyGoalHours;
+  final int weeklyGoalDays;
   final String completionSound;
   final AppThemePreference themePreference;
   final bool use24HourFormat;
@@ -43,6 +44,7 @@ class PomodoroSettingsModel {
     this.autoStartFocus = false,
     this.preventScreenLock = true,
     int dailyGoalHours = 3,
+    int weeklyGoalDays = 5,
     this.completionSound = 'Campana zen',
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
@@ -57,6 +59,7 @@ class PomodoroSettingsModel {
         longBreakMinutes = longBreakMinutes.clamp(5, 120),
         cyclesBeforeLongBreak = cyclesBeforeLongBreak.clamp(1, 16),
         dailyGoalHours = dailyGoalHours.clamp(1, 24),
+        weeklyGoalDays = weeklyGoalDays.clamp(1, 7),
         unattendedDaysThreshold = unattendedDaysThreshold.clamp(1, 30),
         priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14);
 
@@ -69,6 +72,7 @@ class PomodoroSettingsModel {
     bool? autoStartFocus,
     bool? preventScreenLock,
     int? dailyGoalHours,
+    int? weeklyGoalDays,
     String? completionSound,
     AppThemePreference? themePreference,
     bool? use24HourFormat,
@@ -89,6 +93,7 @@ class PomodoroSettingsModel {
       autoStartFocus: autoStartFocus ?? this.autoStartFocus,
       preventScreenLock: preventScreenLock ?? this.preventScreenLock,
       dailyGoalHours: (dailyGoalHours ?? this.dailyGoalHours).clamp(1, 24),
+      weeklyGoalDays: (weeklyGoalDays ?? this.weeklyGoalDays).clamp(1, 7),
       completionSound: completionSound ?? this.completionSound,
       themePreference: themePreference ?? this.themePreference,
       use24HourFormat: use24HourFormat ?? this.use24HourFormat,
@@ -113,6 +118,7 @@ class PomodoroSettingsModel {
     'autoStartFocus': autoStartFocus,
     'preventScreenLock': preventScreenLock,
     'dailyGoalHours': dailyGoalHours,
+    'weeklyGoalDays': weeklyGoalDays,
     'completionSound': completionSound,
     'themePreference': themePreference.name,
     'use24HourFormat': use24HourFormat,
@@ -134,6 +140,7 @@ class PomodoroSettingsModel {
         autoStartFocus: json['autoStartFocus'] as bool? ?? false,
         preventScreenLock: json['preventScreenLock'] as bool? ?? true,
         dailyGoalHours: json['dailyGoalHours'] as int? ?? 3,
+        weeklyGoalDays: json['weeklyGoalDays'] as int? ?? 5,
         completionSound: json['completionSound'] as String? ?? 'Campana zen',
         themePreference: AppThemePreference.values.firstWhere(
           (t) => t.name == json['themePreference'],

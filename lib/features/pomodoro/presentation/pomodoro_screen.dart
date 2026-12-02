@@ -972,7 +972,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           relativeValue = '≈ Igual';
           relativeSub = 'Casi lo mismo que ayer';
           relativeIcon = Icons.trending_flat_rounded;
-          relativeColor = tealAdaptive;
+          relativeColor = diffPct < 0 ? colors.textSecondary : tealAdaptive;
         } else if (diffPct > 10) {
           relativeValue = '+$diffPct%';
           relativeSub = 'Un $diffPct% más que ayer';

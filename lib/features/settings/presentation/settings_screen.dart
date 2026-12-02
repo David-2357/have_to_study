@@ -417,6 +417,108 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Días de estudio por semana',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Multiplica tu meta diaria para calcular las metas globales de Estadísticas',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        _buildStepper(
+                          value:
+                              '${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'}',
+                          onDecrement: () {
+                            if (settings.weeklyGoalDays > 1) {
+                              notifier.updateSettings(
+                                settings.copyWith(
+                                  weeklyGoalDays: settings.weeklyGoalDays - 1,
+                                ),
+                              );
+                            }
+                          },
+                          onIncrement: () {
+                            if (settings.weeklyGoalDays < 7) {
+                              notifier.updateSettings(
+                                settings.copyWith(
+                                  weeklyGoalDays: settings.weeklyGoalDays + 1,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.insights_rounded,
+                            size: 16,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: colors.textSecondary,
+                                  height: 1.3,
+                                ),
+                                children: [
+                                  const TextSpan(
+                                    text: 'Referencia semanal en Estadísticas: ',
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        '${settings.dailyGoalHours * settings.weeklyGoalDays} h/sem.',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        ' (${settings.dailyGoalHours} h × ${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'})',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     const Divider(height: 24),
                     _buildSettingSwitchRow(
                       title: 'Meta semanal por asignatura',
