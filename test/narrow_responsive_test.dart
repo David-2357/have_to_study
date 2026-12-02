@@ -226,6 +226,30 @@ void main() {
         failures: failures,
       );
 
+      // Verificar modo estadísticas en porcentajes y meta semanal activada en 320dp
+      await container.read(settingsProvider.notifier).updateSettings(
+            container.read(settingsProvider).copyWith(
+                  usePercentageStats: true,
+                  enableSubjectWeeklyGoal: true,
+                ),
+          );
+      await pumpAndScrollWithoutOverflow(
+        tester,
+        container,
+        const PomodoroScreen(),
+        size: const Size(320, 640),
+        textScale: 1.15,
+        failures: failures,
+      );
+      await pumpAndScrollWithoutOverflow(
+        tester,
+        container,
+        const StatisticsScreen(),
+        size: const Size(320, 640),
+        textScale: 1.15,
+        failures: failures,
+      );
+
       expect(failures, isEmpty, reason: failures.join('\n---\n'));
     },
   );
