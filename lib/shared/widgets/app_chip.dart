@@ -138,6 +138,8 @@ class AppChip extends StatelessWidget {
     } else {
       effectiveChild = Text(
         label!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: effectiveTextStyle,
       );
     }

@@ -8,6 +8,7 @@ import '../../../shared/utils/time_utils.dart';
 import '../../../core/providers.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
+import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/pomodoro_models.dart';
 import '../../subjects/domain/subject_model.dart';
@@ -78,6 +79,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             : null;
 
     final isFocus = pomodoro.phase == PomodoroPhase.focus;
+    final timerDialSize =
+        (MediaQuery.sizeOf(context).width - 64).clamp(210.0, 256.0);
 
     final String cycleSubtitle;
     if (pomodoro.phase == PomodoroPhase.longBreak) {
@@ -134,34 +137,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                 tooltip: currentEvent.isCompleted
                     ? 'Desmarcar actividad'
                     : 'Completar actividad',
-                onPressed: () async {
-                  HapticFeedback.lightImpact();
-                  final wasCompleted = currentEvent.isCompleted;
-                  await ref
-                      .read(academicEventsProvider.notifier)
-                      .toggleComplete(currentEvent.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          wasCompleted
-                              ? 'Actividad reabierta'
-                              : 'Actividad "${currentEvent.title}" completada',
-                        ),
-                        duration: const Duration(seconds: 4),
-                        action: SnackBarAction(
-                          label: 'Deshacer',
-                          onPressed: () {
-                            ref
-                                .read(academicEventsProvider.notifier)
-                                .toggleComplete(currentEvent.id);
-                          },
-                        ),
-                      ),
-                    );
-                  }
-                },
+                onPressed: () => toggleEventCompletionWithUndo(
+                  context: context,
+                  ref: ref,
+                  event: currentEvent,
+                ),
               ),
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),
@@ -224,20 +204,24 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            pomodoro.isRunning
-                                ? (isFocus
-                                    ? 'EN CONCENTRACIÓN ACTIVA'
-                                    : pomodoro.phase.label.toUpperCase())
-                                : (pomodoro.isPaused
-                                    ? 'TEMPORIZADOR EN PAUSA'
-                                    : pomodoro.phase.label.toUpperCase()),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: pomodoro.phase
-                                  .displayForegroundColor(colors.isDark),
-                              letterSpacing: 0.5,
+                          Flexible(
+                            child: Text(
+                              pomodoro.isRunning
+                                  ? (isFocus
+                                      ? 'EN CONCENTRACIÓN ACTIVA'
+                                      : pomodoro.phase.label.toUpperCase())
+                                  : (pomodoro.isPaused
+                                      ? 'TEMPORIZADOR EN PAUSA'
+                                      : pomodoro.phase.label.toUpperCase()),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: pomodoro.phase
+                                    .displayForegroundColor(colors.isDark),
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ],
@@ -249,7 +233,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                       totalSeconds: pomodoro.totalSeconds,
                       phase: pomodoro.phase,
                       centerSubtitle: cycleSubtitle,
-                      size: 256,
+                      size: timerDialSize,
                     ),
                     const SizedBox(height: 18),
                     Semantics(
@@ -344,15 +328,23 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               ref.read(pomodoroProvider.notifier).reset();
                             },
                             icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Reiniciar'),
+                            label: const Text(
+                              'Reiniciar',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: colors.textPrimary,
                               side: BorderSide(color: colors.border),
                               backgroundColor: colors.surface,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 12,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () {
@@ -372,6 +364,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             ),
                             label: Text(
                               isFocus ? 'Ir a descanso' : 'Ir a enfoque',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: isFocus
                                     ? (colors.isDark
@@ -383,6 +377,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(color: colors.border),
                               backgroundColor: colors.surface,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 12,
+                              ),
                             ),
                           ),
                         ),
@@ -494,15 +492,19 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    unbounded.isRunning
-                                        ? 'CRONÓMETRO EN MARCHA'
-                                        : 'SESIÓN SIN LÍMITES',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: unboundedFg,
-                                      letterSpacing: 0.5,
+                                  Flexible(
+                                    child: Text(
+                                      unbounded.isRunning
+                                          ? 'CRONÓMETRO EN MARCHA'
+                                          : 'SESIÓN SIN LÍMITES',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: unboundedFg,
+                                        letterSpacing: 0.5,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -519,7 +521,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               customColor: AppColors.info,
                               centerSubtitle:
                                   '$pomosEarned pomodoros (~${settings.focusMinutes}m c/u)',
-                              size: 256,
+                              size: timerDialSize,
                             ),
                             const SizedBox(height: 24),
                             SizedBox(
@@ -583,15 +585,23 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                       Icons.refresh_rounded,
                                       size: 18,
                                     ),
-                                    label: const Text('Reiniciar'),
+                                    label: const Text(
+                                      'Reiniciar',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: colors.textPrimary,
                                       side: BorderSide(color: colors.border),
                                       backgroundColor: colors.surface,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 12,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: OutlinedButton.icon(
                                     onPressed: () async {
@@ -637,6 +647,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     ),
                                     label: Text(
                                       'Guardar sesión',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: colors.isDark
                                             ? AppColors.successOnDark
@@ -646,6 +658,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     style: OutlinedButton.styleFrom(
                                       side: BorderSide(color: colors.border),
                                       backgroundColor: colors.surface,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 12,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -735,8 +751,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         const Divider(height: 1),
                         const SizedBox(height: 12),
                         if (currentEvent != null) ...[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               AppChip(
                                 label: currentEvent.type.displayName,
@@ -805,14 +824,18 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 color: colors.textSecondary,
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                'Fecha límite: ${TimeUtils.formatEventDate(currentEvent.dueAt, includeTime: currentEvent.hasDueTime, use24Hour: settings.use24HourFormat)}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textSecondary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                              Expanded(
+                                child: Text(
+                                  'Fecha límite: ${TimeUtils.formatEventDate(currentEvent.dueAt, includeTime: currentEvent.hasDueTime, use24Hour: settings.use24HourFormat)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textSecondary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],

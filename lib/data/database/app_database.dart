@@ -20,7 +20,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -46,6 +46,16 @@ class AppDatabase extends _$AppDatabase {
             pomodoroStateEntries.currentSegmentStartRemainingSeconds,
           );
         }
+        if (from < 3) {
+          await m.addColumn(
+            pomodoroSettingsEntries,
+            pomodoroSettingsEntries.usePercentageStats,
+          );
+          await m.addColumn(
+            pomodoroSettingsEntries,
+            pomodoroSettingsEntries.enableSubjectWeeklyGoal,
+          );
+        }
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
@@ -66,6 +76,31 @@ class AppDatabase extends _$AppDatabase {
           'ON focus_sessions (academic_event_id, completed_at DESC)',
         );
 
+        final settingsCols = await customSelect(
+          "PRAGMA table_info('pomodoro_settings_entries')",
+        ).get();
+        final hasWeeklyGoalDays = settingsCols.any(
+          (r) => r.read<String>('name') == 'weekly_goal_days',
+        );
+        if (!hasWeeklyGoalDays) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN weekly_goal_days INTEGER NOT NULL DEFAULT 5',
+          );
+        }
+
+        final profileCols = await customSelect(
+          "PRAGMA table_info('student_profile_entries')",
+        ).get();
+        final hasSemesterCol = profileCols.any(
+          (r) => r.read<String>('name') == 'semester',
+        );
+        if (hasSemesterCol) {
+          await customStatement(
+            'ALTER TABLE student_profile_entries DROP COLUMN semester',
+          );
+        }
+
         if (details.wasCreated) {
           await into(pomodoroSettingsEntries).insert(
             const PomodoroSettingsEntriesCompanion(
@@ -85,6 +120,8 @@ class AppDatabase extends _$AppDatabase {
               notifyUnattendedSubjects: Value(true),
               unattendedDaysThreshold: Value(3),
               priorityEventNoticeDays: Value(2),
+              usePercentageStats: Value(false),
+              enableSubjectWeeklyGoal: Value(false),
             ),
           );
 
@@ -106,7 +143,6 @@ class AppDatabase extends _$AppDatabase {
               displayName: Value('Estudiante'),
               degreeName: Value(''),
               academicPeriod: Value(''),
-              semester: Value(''),
             ),
           );
         }
@@ -124,7 +160,6 @@ class AppDatabase extends _$AppDatabase {
           displayName: Value('Estudiante'),
           degreeName: Value(''),
           academicPeriod: Value(''),
-          semester: Value(''),
           avatarPath: Value(null),
         ),
       );
@@ -145,7 +180,12 @@ class AppDatabase extends _$AppDatabase {
           notifyUnattendedSubjects: Value(true),
           unattendedDaysThreshold: Value(3),
           priorityEventNoticeDays: Value(2),
+          usePercentageStats: Value(false),
+          enableSubjectWeeklyGoal: Value(false),
         ),
+      );
+      await customStatement(
+        'UPDATE pomodoro_settings_entries SET weekly_goal_days = 5 WHERE id = 1',
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
         const PomodoroStateEntriesCompanion(

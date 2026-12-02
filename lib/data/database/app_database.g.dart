@@ -2370,6 +2370,35 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         requiredDuringInsert: false,
         defaultValue: const Constant(2),
       );
+  static const VerificationMeta _usePercentageStatsMeta =
+      const VerificationMeta('usePercentageStats');
+  @override
+  late final GeneratedColumn<bool> usePercentageStats = GeneratedColumn<bool>(
+    'use_percentage_stats',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("use_percentage_stats" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _enableSubjectWeeklyGoalMeta =
+      const VerificationMeta('enableSubjectWeeklyGoal');
+  @override
+  late final GeneratedColumn<bool> enableSubjectWeeklyGoal =
+      GeneratedColumn<bool>(
+        'enable_subject_weekly_goal',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("enable_subject_weekly_goal" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2400,6 +2429,8 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
     notifyUnattendedSubjects,
     unattendedDaysThreshold,
     priorityEventNoticeDays,
+    usePercentageStats,
+    enableSubjectWeeklyGoal,
     updatedAt,
   ];
   @override
@@ -2552,6 +2583,24 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         ),
       );
     }
+    if (data.containsKey('use_percentage_stats')) {
+      context.handle(
+        _usePercentageStatsMeta,
+        usePercentageStats.isAcceptableOrUnknown(
+          data['use_percentage_stats']!,
+          _usePercentageStatsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('enable_subject_weekly_goal')) {
+      context.handle(
+        _enableSubjectWeeklyGoalMeta,
+        enableSubjectWeeklyGoal.isAcceptableOrUnknown(
+          data['enable_subject_weekly_goal']!,
+          _enableSubjectWeeklyGoalMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2631,6 +2680,14 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
         DriftSqlType.int,
         data['${effectivePrefix}priority_event_notice_days'],
       )!,
+      usePercentageStats: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}use_percentage_stats'],
+      )!,
+      enableSubjectWeeklyGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enable_subject_weekly_goal'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2662,6 +2719,8 @@ class PomodoroSettingsEntry extends DataClass
   final bool notifyUnattendedSubjects;
   final int unattendedDaysThreshold;
   final int priorityEventNoticeDays;
+  final bool usePercentageStats;
+  final bool enableSubjectWeeklyGoal;
   final DateTime updatedAt;
   const PomodoroSettingsEntry({
     required this.id,
@@ -2680,6 +2739,8 @@ class PomodoroSettingsEntry extends DataClass
     required this.notifyUnattendedSubjects,
     required this.unattendedDaysThreshold,
     required this.priorityEventNoticeDays,
+    required this.usePercentageStats,
+    required this.enableSubjectWeeklyGoal,
     required this.updatedAt,
   });
   @override
@@ -2703,6 +2764,8 @@ class PomodoroSettingsEntry extends DataClass
     );
     map['unattended_days_threshold'] = Variable<int>(unattendedDaysThreshold);
     map['priority_event_notice_days'] = Variable<int>(priorityEventNoticeDays);
+    map['use_percentage_stats'] = Variable<bool>(usePercentageStats);
+    map['enable_subject_weekly_goal'] = Variable<bool>(enableSubjectWeeklyGoal);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -2725,6 +2788,8 @@ class PomodoroSettingsEntry extends DataClass
       notifyUnattendedSubjects: Value(notifyUnattendedSubjects),
       unattendedDaysThreshold: Value(unattendedDaysThreshold),
       priorityEventNoticeDays: Value(priorityEventNoticeDays),
+      usePercentageStats: Value(usePercentageStats),
+      enableSubjectWeeklyGoal: Value(enableSubjectWeeklyGoal),
       updatedAt: Value(updatedAt),
     );
   }
@@ -2759,6 +2824,10 @@ class PomodoroSettingsEntry extends DataClass
       priorityEventNoticeDays: serializer.fromJson<int>(
         json['priorityEventNoticeDays'],
       ),
+      usePercentageStats: serializer.fromJson<bool>(json['usePercentageStats']),
+      enableSubjectWeeklyGoal: serializer.fromJson<bool>(
+        json['enableSubjectWeeklyGoal'],
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -2788,6 +2857,10 @@ class PomodoroSettingsEntry extends DataClass
       'priorityEventNoticeDays': serializer.toJson<int>(
         priorityEventNoticeDays,
       ),
+      'usePercentageStats': serializer.toJson<bool>(usePercentageStats),
+      'enableSubjectWeeklyGoal': serializer.toJson<bool>(
+        enableSubjectWeeklyGoal,
+      ),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -2809,6 +2882,8 @@ class PomodoroSettingsEntry extends DataClass
     bool? notifyUnattendedSubjects,
     int? unattendedDaysThreshold,
     int? priorityEventNoticeDays,
+    bool? usePercentageStats,
+    bool? enableSubjectWeeklyGoal,
     DateTime? updatedAt,
   }) => PomodoroSettingsEntry(
     id: id ?? this.id,
@@ -2830,6 +2905,9 @@ class PomodoroSettingsEntry extends DataClass
         unattendedDaysThreshold ?? this.unattendedDaysThreshold,
     priorityEventNoticeDays:
         priorityEventNoticeDays ?? this.priorityEventNoticeDays,
+    usePercentageStats: usePercentageStats ?? this.usePercentageStats,
+    enableSubjectWeeklyGoal:
+        enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   PomodoroSettingsEntry copyWithCompanion(
@@ -2882,6 +2960,12 @@ class PomodoroSettingsEntry extends DataClass
       priorityEventNoticeDays: data.priorityEventNoticeDays.present
           ? data.priorityEventNoticeDays.value
           : this.priorityEventNoticeDays,
+      usePercentageStats: data.usePercentageStats.present
+          ? data.usePercentageStats.value
+          : this.usePercentageStats,
+      enableSubjectWeeklyGoal: data.enableSubjectWeeklyGoal.present
+          ? data.enableSubjectWeeklyGoal.value
+          : this.enableSubjectWeeklyGoal,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -2905,6 +2989,8 @@ class PomodoroSettingsEntry extends DataClass
           ..write('notifyUnattendedSubjects: $notifyUnattendedSubjects, ')
           ..write('unattendedDaysThreshold: $unattendedDaysThreshold, ')
           ..write('priorityEventNoticeDays: $priorityEventNoticeDays, ')
+          ..write('usePercentageStats: $usePercentageStats, ')
+          ..write('enableSubjectWeeklyGoal: $enableSubjectWeeklyGoal, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -2928,6 +3014,8 @@ class PomodoroSettingsEntry extends DataClass
     notifyUnattendedSubjects,
     unattendedDaysThreshold,
     priorityEventNoticeDays,
+    usePercentageStats,
+    enableSubjectWeeklyGoal,
     updatedAt,
   );
   @override
@@ -2950,6 +3038,8 @@ class PomodoroSettingsEntry extends DataClass
           other.notifyUnattendedSubjects == this.notifyUnattendedSubjects &&
           other.unattendedDaysThreshold == this.unattendedDaysThreshold &&
           other.priorityEventNoticeDays == this.priorityEventNoticeDays &&
+          other.usePercentageStats == this.usePercentageStats &&
+          other.enableSubjectWeeklyGoal == this.enableSubjectWeeklyGoal &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -2971,6 +3061,8 @@ class PomodoroSettingsEntriesCompanion
   final Value<bool> notifyUnattendedSubjects;
   final Value<int> unattendedDaysThreshold;
   final Value<int> priorityEventNoticeDays;
+  final Value<bool> usePercentageStats;
+  final Value<bool> enableSubjectWeeklyGoal;
   final Value<DateTime> updatedAt;
   const PomodoroSettingsEntriesCompanion({
     this.id = const Value.absent(),
@@ -2989,6 +3081,8 @@ class PomodoroSettingsEntriesCompanion
     this.notifyUnattendedSubjects = const Value.absent(),
     this.unattendedDaysThreshold = const Value.absent(),
     this.priorityEventNoticeDays = const Value.absent(),
+    this.usePercentageStats = const Value.absent(),
+    this.enableSubjectWeeklyGoal = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   PomodoroSettingsEntriesCompanion.insert({
@@ -3008,6 +3102,8 @@ class PomodoroSettingsEntriesCompanion
     this.notifyUnattendedSubjects = const Value.absent(),
     this.unattendedDaysThreshold = const Value.absent(),
     this.priorityEventNoticeDays = const Value.absent(),
+    this.usePercentageStats = const Value.absent(),
+    this.enableSubjectWeeklyGoal = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   static Insertable<PomodoroSettingsEntry> custom({
@@ -3027,6 +3123,8 @@ class PomodoroSettingsEntriesCompanion
     Expression<bool>? notifyUnattendedSubjects,
     Expression<int>? unattendedDaysThreshold,
     Expression<int>? priorityEventNoticeDays,
+    Expression<bool>? usePercentageStats,
+    Expression<bool>? enableSubjectWeeklyGoal,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -3050,6 +3148,10 @@ class PomodoroSettingsEntriesCompanion
         'unattended_days_threshold': unattendedDaysThreshold,
       if (priorityEventNoticeDays != null)
         'priority_event_notice_days': priorityEventNoticeDays,
+      if (usePercentageStats != null)
+        'use_percentage_stats': usePercentageStats,
+      if (enableSubjectWeeklyGoal != null)
+        'enable_subject_weekly_goal': enableSubjectWeeklyGoal,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -3071,6 +3173,8 @@ class PomodoroSettingsEntriesCompanion
     Value<bool>? notifyUnattendedSubjects,
     Value<int>? unattendedDaysThreshold,
     Value<int>? priorityEventNoticeDays,
+    Value<bool>? usePercentageStats,
+    Value<bool>? enableSubjectWeeklyGoal,
     Value<DateTime>? updatedAt,
   }) {
     return PomodoroSettingsEntriesCompanion(
@@ -3094,6 +3198,9 @@ class PomodoroSettingsEntriesCompanion
           unattendedDaysThreshold ?? this.unattendedDaysThreshold,
       priorityEventNoticeDays:
           priorityEventNoticeDays ?? this.priorityEventNoticeDays,
+      usePercentageStats: usePercentageStats ?? this.usePercentageStats,
+      enableSubjectWeeklyGoal:
+          enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -3157,6 +3264,14 @@ class PomodoroSettingsEntriesCompanion
         priorityEventNoticeDays.value,
       );
     }
+    if (usePercentageStats.present) {
+      map['use_percentage_stats'] = Variable<bool>(usePercentageStats.value);
+    }
+    if (enableSubjectWeeklyGoal.present) {
+      map['enable_subject_weekly_goal'] = Variable<bool>(
+        enableSubjectWeeklyGoal.value,
+      );
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3182,6 +3297,8 @@ class PomodoroSettingsEntriesCompanion
           ..write('notifyUnattendedSubjects: $notifyUnattendedSubjects, ')
           ..write('unattendedDaysThreshold: $unattendedDaysThreshold, ')
           ..write('priorityEventNoticeDays: $priorityEventNoticeDays, ')
+          ..write('usePercentageStats: $usePercentageStats, ')
+          ..write('enableSubjectWeeklyGoal: $enableSubjectWeeklyGoal, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3992,18 +4109,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
     requiredDuringInsert: false,
     defaultValue: const Constant('2024-II'),
   );
-  static const VerificationMeta _semesterMeta = const VerificationMeta(
-    'semester',
-  );
-  @override
-  late final GeneratedColumn<String> semester = GeneratedColumn<String>(
-    'semester',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('4° Semestre'),
-  );
   static const VerificationMeta _avatarPathMeta = const VerificationMeta(
     'avatarPath',
   );
@@ -4033,7 +4138,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
     displayName,
     degreeName,
     academicPeriod,
-    semester,
     avatarPath,
     updatedAt,
   ];
@@ -4076,12 +4180,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
         ),
       );
     }
-    if (data.containsKey('semester')) {
-      context.handle(
-        _semesterMeta,
-        semester.isAcceptableOrUnknown(data['semester']!, _semesterMeta),
-      );
-    }
     if (data.containsKey('avatar_path')) {
       context.handle(
         _avatarPathMeta,
@@ -4119,10 +4217,6 @@ class $StudentProfileEntriesTable extends StudentProfileEntries
         DriftSqlType.string,
         data['${effectivePrefix}academic_period'],
       )!,
-      semester: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}semester'],
-      )!,
       avatarPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}avatar_path'],
@@ -4146,7 +4240,6 @@ class StudentProfileEntry extends DataClass
   final String displayName;
   final String degreeName;
   final String academicPeriod;
-  final String semester;
   final String? avatarPath;
   final DateTime updatedAt;
   const StudentProfileEntry({
@@ -4154,7 +4247,6 @@ class StudentProfileEntry extends DataClass
     required this.displayName,
     required this.degreeName,
     required this.academicPeriod,
-    required this.semester,
     this.avatarPath,
     required this.updatedAt,
   });
@@ -4165,7 +4257,6 @@ class StudentProfileEntry extends DataClass
     map['display_name'] = Variable<String>(displayName);
     map['degree_name'] = Variable<String>(degreeName);
     map['academic_period'] = Variable<String>(academicPeriod);
-    map['semester'] = Variable<String>(semester);
     if (!nullToAbsent || avatarPath != null) {
       map['avatar_path'] = Variable<String>(avatarPath);
     }
@@ -4179,7 +4270,6 @@ class StudentProfileEntry extends DataClass
       displayName: Value(displayName),
       degreeName: Value(degreeName),
       academicPeriod: Value(academicPeriod),
-      semester: Value(semester),
       avatarPath: avatarPath == null && nullToAbsent
           ? const Value.absent()
           : Value(avatarPath),
@@ -4197,7 +4287,6 @@ class StudentProfileEntry extends DataClass
       displayName: serializer.fromJson<String>(json['displayName']),
       degreeName: serializer.fromJson<String>(json['degreeName']),
       academicPeriod: serializer.fromJson<String>(json['academicPeriod']),
-      semester: serializer.fromJson<String>(json['semester']),
       avatarPath: serializer.fromJson<String?>(json['avatarPath']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -4210,7 +4299,6 @@ class StudentProfileEntry extends DataClass
       'displayName': serializer.toJson<String>(displayName),
       'degreeName': serializer.toJson<String>(degreeName),
       'academicPeriod': serializer.toJson<String>(academicPeriod),
-      'semester': serializer.toJson<String>(semester),
       'avatarPath': serializer.toJson<String?>(avatarPath),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -4221,7 +4309,6 @@ class StudentProfileEntry extends DataClass
     String? displayName,
     String? degreeName,
     String? academicPeriod,
-    String? semester,
     Value<String?> avatarPath = const Value.absent(),
     DateTime? updatedAt,
   }) => StudentProfileEntry(
@@ -4229,7 +4316,6 @@ class StudentProfileEntry extends DataClass
     displayName: displayName ?? this.displayName,
     degreeName: degreeName ?? this.degreeName,
     academicPeriod: academicPeriod ?? this.academicPeriod,
-    semester: semester ?? this.semester,
     avatarPath: avatarPath.present ? avatarPath.value : this.avatarPath,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4245,7 +4331,6 @@ class StudentProfileEntry extends DataClass
       academicPeriod: data.academicPeriod.present
           ? data.academicPeriod.value
           : this.academicPeriod,
-      semester: data.semester.present ? data.semester.value : this.semester,
       avatarPath: data.avatarPath.present
           ? data.avatarPath.value
           : this.avatarPath,
@@ -4260,7 +4345,6 @@ class StudentProfileEntry extends DataClass
           ..write('displayName: $displayName, ')
           ..write('degreeName: $degreeName, ')
           ..write('academicPeriod: $academicPeriod, ')
-          ..write('semester: $semester, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4273,7 +4357,6 @@ class StudentProfileEntry extends DataClass
     displayName,
     degreeName,
     academicPeriod,
-    semester,
     avatarPath,
     updatedAt,
   );
@@ -4285,7 +4368,6 @@ class StudentProfileEntry extends DataClass
           other.displayName == this.displayName &&
           other.degreeName == this.degreeName &&
           other.academicPeriod == this.academicPeriod &&
-          other.semester == this.semester &&
           other.avatarPath == this.avatarPath &&
           other.updatedAt == this.updatedAt);
 }
@@ -4296,7 +4378,6 @@ class StudentProfileEntriesCompanion
   final Value<String> displayName;
   final Value<String> degreeName;
   final Value<String> academicPeriod;
-  final Value<String> semester;
   final Value<String?> avatarPath;
   final Value<DateTime> updatedAt;
   const StudentProfileEntriesCompanion({
@@ -4304,7 +4385,6 @@ class StudentProfileEntriesCompanion
     this.displayName = const Value.absent(),
     this.degreeName = const Value.absent(),
     this.academicPeriod = const Value.absent(),
-    this.semester = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -4313,7 +4393,6 @@ class StudentProfileEntriesCompanion
     this.displayName = const Value.absent(),
     this.degreeName = const Value.absent(),
     this.academicPeriod = const Value.absent(),
-    this.semester = const Value.absent(),
     this.avatarPath = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -4322,7 +4401,6 @@ class StudentProfileEntriesCompanion
     Expression<String>? displayName,
     Expression<String>? degreeName,
     Expression<String>? academicPeriod,
-    Expression<String>? semester,
     Expression<String>? avatarPath,
     Expression<DateTime>? updatedAt,
   }) {
@@ -4331,7 +4409,6 @@ class StudentProfileEntriesCompanion
       if (displayName != null) 'display_name': displayName,
       if (degreeName != null) 'degree_name': degreeName,
       if (academicPeriod != null) 'academic_period': academicPeriod,
-      if (semester != null) 'semester': semester,
       if (avatarPath != null) 'avatar_path': avatarPath,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -4342,7 +4419,6 @@ class StudentProfileEntriesCompanion
     Value<String>? displayName,
     Value<String>? degreeName,
     Value<String>? academicPeriod,
-    Value<String>? semester,
     Value<String?>? avatarPath,
     Value<DateTime>? updatedAt,
   }) {
@@ -4351,7 +4427,6 @@ class StudentProfileEntriesCompanion
       displayName: displayName ?? this.displayName,
       degreeName: degreeName ?? this.degreeName,
       academicPeriod: academicPeriod ?? this.academicPeriod,
-      semester: semester ?? this.semester,
       avatarPath: avatarPath ?? this.avatarPath,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -4372,9 +4447,6 @@ class StudentProfileEntriesCompanion
     if (academicPeriod.present) {
       map['academic_period'] = Variable<String>(academicPeriod.value);
     }
-    if (semester.present) {
-      map['semester'] = Variable<String>(semester.value);
-    }
     if (avatarPath.present) {
       map['avatar_path'] = Variable<String>(avatarPath.value);
     }
@@ -4391,7 +4463,6 @@ class StudentProfileEntriesCompanion
           ..write('displayName: $displayName, ')
           ..write('degreeName: $degreeName, ')
           ..write('academicPeriod: $academicPeriod, ')
-          ..write('semester: $semester, ')
           ..write('avatarPath: $avatarPath, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6142,6 +6213,8 @@ typedef $$PomodoroSettingsEntriesTableCreateCompanionBuilder =
       Value<bool> notifyUnattendedSubjects,
       Value<int> unattendedDaysThreshold,
       Value<int> priorityEventNoticeDays,
+      Value<bool> usePercentageStats,
+      Value<bool> enableSubjectWeeklyGoal,
       Value<DateTime> updatedAt,
     });
 typedef $$PomodoroSettingsEntriesTableUpdateCompanionBuilder =
@@ -6162,6 +6235,8 @@ typedef $$PomodoroSettingsEntriesTableUpdateCompanionBuilder =
       Value<bool> notifyUnattendedSubjects,
       Value<int> unattendedDaysThreshold,
       Value<int> priorityEventNoticeDays,
+      Value<bool> usePercentageStats,
+      Value<bool> enableSubjectWeeklyGoal,
       Value<DateTime> updatedAt,
     });
 
@@ -6251,6 +6326,16 @@ class $$PomodoroSettingsEntriesTableFilterComposer
 
   ColumnFilters<int> get priorityEventNoticeDays => $composableBuilder(
     column: $table.priorityEventNoticeDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usePercentageStats => $composableBuilder(
+    column: $table.usePercentageStats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enableSubjectWeeklyGoal => $composableBuilder(
+    column: $table.enableSubjectWeeklyGoal,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6349,6 +6434,16 @@ class $$PomodoroSettingsEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get usePercentageStats => $composableBuilder(
+    column: $table.usePercentageStats,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enableSubjectWeeklyGoal => $composableBuilder(
+    column: $table.enableSubjectWeeklyGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -6442,6 +6537,16 @@ class $$PomodoroSettingsEntriesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get usePercentageStats => $composableBuilder(
+    column: $table.usePercentageStats,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enableSubjectWeeklyGoal => $composableBuilder(
+    column: $table.enableSubjectWeeklyGoal,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -6508,6 +6613,8 @@ class $$PomodoroSettingsEntriesTableTableManager
                 Value<bool> notifyUnattendedSubjects = const Value.absent(),
                 Value<int> unattendedDaysThreshold = const Value.absent(),
                 Value<int> priorityEventNoticeDays = const Value.absent(),
+                Value<bool> usePercentageStats = const Value.absent(),
+                Value<bool> enableSubjectWeeklyGoal = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroSettingsEntriesCompanion(
                 id: id,
@@ -6526,6 +6633,8 @@ class $$PomodoroSettingsEntriesTableTableManager
                 notifyUnattendedSubjects: notifyUnattendedSubjects,
                 unattendedDaysThreshold: unattendedDaysThreshold,
                 priorityEventNoticeDays: priorityEventNoticeDays,
+                usePercentageStats: usePercentageStats,
+                enableSubjectWeeklyGoal: enableSubjectWeeklyGoal,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -6546,6 +6655,8 @@ class $$PomodoroSettingsEntriesTableTableManager
                 Value<bool> notifyUnattendedSubjects = const Value.absent(),
                 Value<int> unattendedDaysThreshold = const Value.absent(),
                 Value<int> priorityEventNoticeDays = const Value.absent(),
+                Value<bool> usePercentageStats = const Value.absent(),
+                Value<bool> enableSubjectWeeklyGoal = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => PomodoroSettingsEntriesCompanion.insert(
                 id: id,
@@ -6564,6 +6675,8 @@ class $$PomodoroSettingsEntriesTableTableManager
                 notifyUnattendedSubjects: notifyUnattendedSubjects,
                 unattendedDaysThreshold: unattendedDaysThreshold,
                 priorityEventNoticeDays: priorityEventNoticeDays,
+                usePercentageStats: usePercentageStats,
+                enableSubjectWeeklyGoal: enableSubjectWeeklyGoal,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -6967,7 +7080,6 @@ typedef $$StudentProfileEntriesTableCreateCompanionBuilder =
       Value<String> displayName,
       Value<String> degreeName,
       Value<String> academicPeriod,
-      Value<String> semester,
       Value<String?> avatarPath,
       Value<DateTime> updatedAt,
     });
@@ -6977,7 +7089,6 @@ typedef $$StudentProfileEntriesTableUpdateCompanionBuilder =
       Value<String> displayName,
       Value<String> degreeName,
       Value<String> academicPeriod,
-      Value<String> semester,
       Value<String?> avatarPath,
       Value<DateTime> updatedAt,
     });
@@ -7008,11 +7119,6 @@ class $$StudentProfileEntriesTableFilterComposer
 
   ColumnFilters<String> get academicPeriod => $composableBuilder(
     column: $table.academicPeriod,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get semester => $composableBuilder(
-    column: $table.semester,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7056,11 +7162,6 @@ class $$StudentProfileEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get semester => $composableBuilder(
-    column: $table.semester,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get avatarPath => $composableBuilder(
     column: $table.avatarPath,
     builder: (column) => ColumnOrderings(column),
@@ -7098,9 +7199,6 @@ class $$StudentProfileEntriesTableAnnotationComposer
     column: $table.academicPeriod,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get semester =>
-      $composableBuilder(column: $table.semester, builder: (column) => column);
 
   GeneratedColumn<String> get avatarPath => $composableBuilder(
     column: $table.avatarPath,
@@ -7161,7 +7259,6 @@ class $$StudentProfileEntriesTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String> degreeName = const Value.absent(),
                 Value<String> academicPeriod = const Value.absent(),
-                Value<String> semester = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => StudentProfileEntriesCompanion(
@@ -7169,7 +7266,6 @@ class $$StudentProfileEntriesTableTableManager
                 displayName: displayName,
                 degreeName: degreeName,
                 academicPeriod: academicPeriod,
-                semester: semester,
                 avatarPath: avatarPath,
                 updatedAt: updatedAt,
               ),
@@ -7179,7 +7275,6 @@ class $$StudentProfileEntriesTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String> degreeName = const Value.absent(),
                 Value<String> academicPeriod = const Value.absent(),
-                Value<String> semester = const Value.absent(),
                 Value<String?> avatarPath = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => StudentProfileEntriesCompanion.insert(
@@ -7187,7 +7282,6 @@ class $$StudentProfileEntriesTableTableManager
                 displayName: displayName,
                 degreeName: degreeName,
                 academicPeriod: academicPeriod,
-                semester: semester,
                 avatarPath: avatarPath,
                 updatedAt: updatedAt,
               ),

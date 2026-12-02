@@ -20,6 +20,10 @@ class NotificationService {
 
   static const int pomodoroNotificationId = 888;
   static const int pomodoroCompletionNotificationId = 889;
+  static const int _debugPomodoroTestId = 9901;
+  static const int _debugUnattendedTestId = 9902;
+  static const int _debugPriorityEventTestId = 9903;
+
   static const String pomodoroChannelId = 'pomodoro_timer_channel';
   static const String pomodoroChannelName = 'Temporizador Pomodoro';
   static const String pomodoroChannelDesc =
@@ -36,6 +40,67 @@ class NotificationService {
       'Asignaturas Desatendidas';
   static const String unattendedSubjectsChannelDesc =
       'Alertas para asignaturas activas que llevan días sin sesiones de estudio';
+
+  static const NotificationDetails _pomodoroDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      pomodoroChannelId,
+      pomodoroChannelName,
+      channelDescription: pomodoroChannelDesc,
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.public,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
+
+  static const NotificationDetails _priorityEventDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      priorityEventsChannelId,
+      priorityEventsChannelName,
+      channelDescription: priorityEventsChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.public,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
+
+  static const NotificationDetails _unattendedSubjectDetails =
+      NotificationDetails(
+    android: AndroidNotificationDetails(
+      unattendedSubjectsChannelId,
+      unattendedSubjectsChannelName,
+      channelDescription: unattendedSubjectsChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.public,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
 
   bool _isInitialized = false;
   bool _timeZonesInitialized = false;
@@ -220,37 +285,13 @@ class NotificationService {
     final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
     final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
-    const androidDetails = AndroidNotificationDetails(
-      pomodoroChannelId,
-      pomodoroChannelName,
-      channelDescription: pomodoroChannelDesc,
-      importance: Importance.max,
-      priority: Priority.high,
-      playSound: true,
-      enableVibration: true,
-      category: AndroidNotificationCategory.alarm,
-      visibility: NotificationVisibility.public,
-    );
-
-    const darwinDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      interruptionLevel: InterruptionLevel.timeSensitive,
-    );
-
-    const notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
-    );
-
     try {
       await _zonedScheduleWithFallback(
         id: pomodoroNotificationId,
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
-        notificationDetails: notificationDetails,
+        notificationDetails: _pomodoroDetails,
       );
     } catch (e) {
       debugPrint('[NotificationService] Error al programar notificación: $e');
@@ -324,42 +365,52 @@ class NotificationService {
     await cancelPomodoroNotification();
     final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
-    const androidDetails = AndroidNotificationDetails(
-      pomodoroChannelId,
-      pomodoroChannelName,
-      channelDescription: pomodoroChannelDesc,
-      importance: Importance.max,
-      priority: Priority.high,
-      playSound: true,
-      enableVibration: true,
-      category: AndroidNotificationCategory.alarm,
-      visibility: NotificationVisibility.public,
-    );
-
-    const darwinDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      interruptionLevel: InterruptionLevel.timeSensitive,
-    );
-
-    const notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
-    );
-
     try {
       await _notificationsPlugin.show(
         id: pomodoroCompletionNotificationId,
         title: title,
         body: body,
-        notificationDetails: notificationDetails,
+        notificationDetails: _pomodoroDetails,
       );
     } catch (e) {
       debugPrint(
         '[NotificationService] Error mostrando notificación inmediata: $e',
       );
     }
+  }
+
+  ({String title, String body}) _buildPriorityEventCopy({
+    required AcademicEventModel event,
+    required String subjectName,
+    required int noticeDays,
+    required bool use24HourFormat,
+  }) {
+    final localDue = event.dueAt.toLocal();
+    final dayWord = noticeDays == 1 ? '1 día' : '$noticeDays días';
+    final formattedDate = TimeUtils.formatEventDate(
+      localDue,
+      includeTime: event.hasDueTime,
+      use24Hour: use24HourFormat,
+    );
+    return (
+      title: 'Actividad prioritaria: ${event.title}',
+      body:
+          'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!',
+    );
+  }
+
+  ({String title, String body}) _buildUnattendedSubjectCopy({
+    required String subjectName,
+    required int thresholdDays,
+    required bool hasPreviousSessions,
+  }) {
+    final dayWord = thresholdDays == 1 ? '1 día' : '$thresholdDays días';
+    return (
+      title: '¡No descuides $subjectName!',
+      body: !hasPreviousSessions
+          ? 'Aún no has registrado sesiones en $subjectName. ¡Dedícale un pomodoro hoy!'
+          : 'Llevas más de $dayWord sin estudiar $subjectName. ¡Mantén el ritmo con una sesión!',
+    );
   }
 
   int _eventNotificationId(String eventId) {
@@ -408,39 +459,11 @@ class NotificationService {
     }
 
     final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
-
-    final String dayWord = noticeDays == 1 ? '1 día' : '$noticeDays días';
-    final String title = 'Actividad prioritaria: ${event.title}';
-    final String formattedDate = TimeUtils.formatEventDate(
-      localDue,
-      includeTime: event.hasDueTime,
-      use24Hour: use24HourFormat,
-    );
-    final String body =
-        'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!';
-
-    const androidDetails = AndroidNotificationDetails(
-      priorityEventsChannelId,
-      priorityEventsChannelName,
-      channelDescription: priorityEventsChannelDesc,
-      importance: Importance.high,
-      priority: Priority.high,
-      playSound: true,
-      enableVibration: true,
-      category: AndroidNotificationCategory.reminder,
-      visibility: NotificationVisibility.public,
-    );
-
-    const darwinDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      interruptionLevel: InterruptionLevel.timeSensitive,
-    );
-
-    const notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
+    final (:title, :body) = _buildPriorityEventCopy(
+      event: event,
+      subjectName: subjectName,
+      noticeDays: noticeDays,
+      use24HourFormat: use24HourFormat,
     );
 
     try {
@@ -449,7 +472,7 @@ class NotificationService {
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
-        notificationDetails: notificationDetails,
+        notificationDetails: _priorityEventDetails,
       );
     } catch (e) {
       debugPrint(
@@ -512,35 +535,10 @@ class NotificationService {
     }
 
     final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
-
-    final String dayWord = thresholdDays == 1 ? '1 día' : '$thresholdDays días';
-    final String title = '¡No descuides ${subject.name}!';
-    final String body = subject.lastStudiedAt == null
-        ? 'Aún no has registrado sesiones en ${subject.name}. ¡Dedícale un pomodoro hoy!'
-        : 'Llevas más de $dayWord sin estudiar ${subject.name}. ¡Mantén el ritmo con una sesión!';
-
-    const androidDetails = AndroidNotificationDetails(
-      unattendedSubjectsChannelId,
-      unattendedSubjectsChannelName,
-      channelDescription: unattendedSubjectsChannelDesc,
-      importance: Importance.high,
-      priority: Priority.high,
-      playSound: true,
-      enableVibration: true,
-      category: AndroidNotificationCategory.reminder,
-      visibility: NotificationVisibility.public,
-    );
-
-    const darwinDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-      interruptionLevel: InterruptionLevel.timeSensitive,
-    );
-
-    const notificationDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
+    final (:title, :body) = _buildUnattendedSubjectCopy(
+      subjectName: subject.name,
+      thresholdDays: thresholdDays,
+      hasPreviousSessions: subject.lastStudiedAt != null,
     );
 
     try {
@@ -549,7 +547,7 @@ class NotificationService {
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
-        notificationDetails: notificationDetails,
+        notificationDetails: _unattendedSubjectDetails,
       );
     } catch (e) {
       debugPrint(
@@ -568,5 +566,106 @@ class NotificationService {
         '[NotificationService] Error al cancelar notificación de asignatura: $e',
       );
     }
+  }
+
+  Future<void> _debugDispatch({
+    required int id,
+    required String title,
+    required String body,
+    required NotificationDetails details,
+    Duration? delay,
+    bool isUnlocked = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) return;
+    if (!await _ensurePluginReady()) return;
+    await requestPermissions(requestExactAlarms: delay != null);
+    try {
+      await _notificationsPlugin.cancel(id: id);
+      if (delay == null || delay <= Duration.zero) {
+        await _notificationsPlugin.show(
+          id: id,
+          title: title,
+          body: body,
+          notificationDetails: details,
+        );
+      } else {
+        final target = tz.TZDateTime.from(DateTime.now().add(delay), tz.local);
+        await _zonedScheduleWithFallback(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: target,
+          notificationDetails: details,
+        );
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] Error en prueba debug ($id): $e');
+    }
+  }
+
+  Future<void> debugTriggerPomodoroAlert({
+    required PomodoroPhase phase,
+    String? subjectName,
+    Duration? delay,
+    bool isUnlocked = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) return;
+    final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
+    await _debugDispatch(
+      id: _debugPomodoroTestId + phase.index,
+      title: title,
+      body: body,
+      details: _pomodoroDetails,
+      delay: delay,
+      isUnlocked: isUnlocked,
+    );
+  }
+
+  Future<void> debugTriggerUnattendedSubjectAlert({
+    required String subjectName,
+    required int thresholdDays,
+    required bool hasPreviousSessions,
+    Duration? delay,
+    bool isUnlocked = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) return;
+    final (:title, :body) = _buildUnattendedSubjectCopy(
+      subjectName: subjectName,
+      thresholdDays: thresholdDays,
+      hasPreviousSessions: hasPreviousSessions,
+    );
+    await _debugDispatch(
+      id: _debugUnattendedTestId + (hasPreviousSessions ? 0 : 1),
+      title: title,
+      body: body,
+      details: _unattendedSubjectDetails,
+      delay: delay,
+      isUnlocked: isUnlocked,
+    );
+  }
+
+  Future<void> debugTriggerPriorityEventAlert({
+    required AcademicEventModel event,
+    required String subjectName,
+    required int noticeDays,
+    bool use24HourFormat = true,
+    Duration? delay,
+    bool isUnlocked = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) return;
+    final (:title, :body) = _buildPriorityEventCopy(
+      event: event,
+      subjectName: subjectName,
+      noticeDays: noticeDays,
+      use24HourFormat: use24HourFormat,
+    );
+    await _debugDispatch(
+      id: _debugPriorityEventTestId,
+      title: title,
+      body: body,
+      details: _priorityEventDetails,
+      delay: delay,
+      isUnlocked: isUnlocked,
+    );
   }
 }

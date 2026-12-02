@@ -11,11 +11,13 @@ import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../../features/academic_events/presentation/create_event_sheet.dart';
 import 'app_chip.dart';
+import 'event_completion_snackbar.dart';
 
 class AcademicEventCard extends ConsumerStatefulWidget {
   final AcademicEventModel event;
   final SubjectModel subject;
   final bool initialExpanded;
+  final bool showSubject;
   final VoidCallback? onToggleExpand;
 
   const AcademicEventCard({
@@ -23,6 +25,7 @@ class AcademicEventCard extends ConsumerStatefulWidget {
     required this.event,
     required this.subject,
     this.initialExpanded = false,
+    this.showSubject = true,
     this.onToggleExpand,
   });
 
@@ -57,26 +60,40 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
   }
 
   void _handleToggleComplete() {
-    HapticFeedback.lightImpact();
-    final wasCompleted = widget.event.isCompleted;
-    ref.read(academicEventsProvider.notifier).toggleComplete(widget.event.id);
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          wasCompleted ? 'Actividad reabierta' : 'Actividad completada',
-        ),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: 'Deshacer',
-          onPressed: () {
-            ref
-                .read(academicEventsProvider.notifier)
-                .toggleComplete(widget.event.id);
-          },
-        ),
-      ),
+    toggleEventCompletionWithUndo(
+      context: context,
+      ref: ref,
+      event: widget.event,
     );
+  }
+
+  String _formatCollapsedDueLabel({
+    required AcademicEventModel event,
+    required int daysUntil,
+    required bool isOverdue,
+    required bool isUrgent,
+    required bool use24HourFormat,
+  }) {
+    final relative = TimeUtils.formatRelativeDate(event.dueAt);
+    final exactDate = TimeUtils.formatEventDate(
+      event.dueAt,
+      includeTime: event.hasDueTime,
+      use24Hour: use24HourFormat,
+    );
+
+    if (isUrgent) {
+      final base = (isOverdue && daysUntil == 0) ? 'Vencida hoy' : relative;
+      if (event.hasDueTime) {
+        return '$base · ${TimeUtils.formatTime(event.dueAt, use24Hour: use24HourFormat)}';
+      }
+      return base;
+    }
+
+    if (!event.isCompleted && daysUntil >= 3 && daysUntil <= 7) {
+      return '$relative · $exactDate';
+    }
+
+    return exactDate;
   }
 
   @override
@@ -86,8 +103,10 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final event = widget.event;
     final subject = widget.subject;
     final subColor = subject.displayColor(colors.isDark);
+    final typeColor = event.type.displayForegroundColor(colors.isDark);
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
+    final usePercentageStats = settings.usePercentageStats;
 
     final focusMinutes = settings.focusMinutes > 0 ? settings.focusMinutes : 25;
     final pomodoroSeconds = focusMinutes * 60;
@@ -131,18 +150,47 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
         ? (dedicatedSeconds / targetSeconds).clamp(0.0, 1.0)
         : (event.isCompleted ? 1.0 : 0.0);
     final progressPercent = (progress * 100).round();
-    final isGoalReached = targetSeconds > 0 && dedicatedSeconds >= targetSeconds;
+    final isGoalReached =
+        targetSeconds > 0 && dedicatedSeconds >= targetSeconds;
 
     final now = DateTime.now();
     final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
     final isOverdue = !event.isCompleted && event.dueAt.isBefore(now);
-    final isDueSoon = !event.isCompleted && daysUntil >= 0 && daysUntil <= 2;
+    final isDueSoon =
+        !event.isCompleted && !isOverdue && daysUntil >= 0 && daysUntil <= 2;
+    final isUrgent = isOverdue || isDueSoon;
 
-    final AppChipVariant dueChipVariant = event.isCompleted
-        ? AppChipVariant.neutral
-        : (isOverdue
-            ? AppChipVariant.error
-            : (isDueSoon ? AppChipVariant.warning : AppChipVariant.neutral));
+    final dueLabel = _formatCollapsedDueLabel(
+      event: event,
+      daysUntil: daysUntil,
+      isOverdue: isOverdue,
+      isUrgent: isUrgent,
+      use24HourFormat: settings.use24HourFormat,
+    );
+
+    final successAdaptive =
+        colors.isDark ? AppColors.successOnDark : AppColors.success;
+    final warningAdaptive =
+        colors.isDark ? AppColors.warningOnDark : AppColors.warning;
+
+    final String prepSummaryLabel;
+    if (usePercentageStats) {
+      prepSummaryLabel =
+          isGoalReached ? '100% preparado' : '$progressPercent% prep.';
+    } else if (isGoalReached) {
+      prepSummaryLabel =
+          '${TimeUtils.formatDurationHoursMinutes(targetSeconds)} logrados';
+    } else if (dedicatedSeconds > 0) {
+      prepSummaryLabel =
+          '${TimeUtils.formatDurationHoursMinutes(dedicatedSeconds)} / ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
+    } else {
+      prepSummaryLabel =
+          'Meta ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
+    }
+
+    final hasExtraDetails = event.isPriority ||
+        event.academicWeight > 0 ||
+        (widget.showSubject && subject.code.isNotEmpty);
 
     return Material(
       color: colors.surface,
@@ -154,7 +202,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       child: InkWell(
         onTap: _toggleExpand,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 12, 14),
+          padding: const EdgeInsets.fromLTRB(8, 12, 10, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -182,9 +230,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 ? Icons.check_circle_rounded
                                 : Icons.radio_button_unchecked_rounded,
                             color: event.isCompleted
-                                ? (colors.isDark
-                                    ? AppColors.successOnDark
-                                    : AppColors.success)
+                                ? successAdaptive
                                 : colors.textSecondary,
                             size: 22,
                           ),
@@ -194,188 +240,230 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            AppChip(
-                              label: event.type.shortTag,
-                              variant: AppChipVariant.custom,
-                              customBackgroundColor:
-                                  event.type.displayBackgroundColor(colors.isDark),
-                              customForegroundColor:
-                                  event.type.displayForegroundColor(colors.isDark),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            AppChip(
-                              label: TimeUtils.formatRelativeDate(event.dueAt),
-                              icon: isOverdue
-                                  ? Icons.error_outline_rounded
-                                  : Icons.schedule_rounded,
-                              variant: dueChipVariant,
-                              iconSize: 11,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            if (event.isPriority)
-                              AppChip(
-                                label: 'PRIORITARIO',
-                                icon: Icons.star_rounded,
-                                variant: AppChipVariant.warning,
-                                iconSize: 12,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 3,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                                textStyle: const TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            if (event.academicWeight > 0)
-                              AppChip(
-                                label: '${event.academicWeight}% nota',
-                                variant: AppChipVariant.teal,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 3,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                                textStyle: const TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          event.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: event.isCompleted
-                                ? colors.textSecondary
-                                : colors.textPrimary,
-                            decoration: event.isCompleted
-                                ? TextDecoration.lineThrough
-                                : null,
-                            decorationColor: colors.textSecondary,
-                            decorationThickness: 2,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: subColor.withValues(
-                                  alpha: colors.isDark ? 0.22 : 0.14,
-                                ),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Icon(
-                                subject.iconData,
-                                size: 11,
-                                color: subColor,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                subject.code.isNotEmpty
-                                    ? '${subject.name} · ${subject.code}'
-                                    : subject.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.event_outlined,
-                                  size: 14,
-                                  color: colors.textSecondary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  TimeUtils.formatEventDate(
-                                    event.dueAt,
-                                    includeTime: event.hasDueTime,
-                                    use24Hour: settings.use24HourFormat,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  event.title,
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.25,
+                                    color: event.isCompleted
+                                        ? colors.textSecondary
+                                        : colors.textPrimary,
+                                    decoration: event.isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    decorationColor: colors.textSecondary,
+                                    decorationThickness: 2,
                                   ),
+                                ),
+                              ),
+                              if (event.isPriority) ...[
+                                const SizedBox(width: 6),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Tooltip(
+                                    message: 'Actividad prioritaria',
+                                    child: Icon(
+                                      Icons.star_rounded,
+                                      size: 16,
+                                      color: warningAdaptive,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 3,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (widget.showSubject) ...[
+                                Container(
+                                  width: 16,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: subColor.withValues(
+                                      alpha: colors.isDark ? 0.22 : 0.14,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Icon(
+                                    subject.iconData,
+                                    size: 10,
+                                    color: subColor,
+                                  ),
+                                ),
+                                Text(
+                                  subject.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 12,
+                                    color: colors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                              ] else
+                                Icon(
+                                  event.type.iconData,
+                                  size: 13,
+                                  color: typeColor,
+                                ),
+                              Text(
+                                event.type.displayName,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: typeColor,
+                                ),
+                              ),
+                              if (event.academicWeight > 0)
+                                Text(
+                                  '· ${event.academicWeight}%',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                     color: colors.textSecondary,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
-                            AppChip(
-                              label: isGoalReached
-                                  ? '${TimeUtils.formatDurationHoursMinutes(targetSeconds)} logrados'
-                                  : (dedicatedSeconds > 0
-                                      ? '${TimeUtils.formatDurationHoursMinutes(dedicatedSeconds)} / ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}'
-                                      : 'Meta: ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}'),
-                              icon: isGoalReached
-                                  ? Icons.check_circle_rounded
-                                  : Icons.timer_outlined,
-                              variant: isGoalReached
-                                  ? AppChipVariant.success
-                                  : AppChipVariant.neutral,
-                              iconSize: 12,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
+                            ],
+                          ),
+                          const SizedBox(height: 9),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 10,
+                            runSpacing: 6,
+                            children: [
+                              if (isUrgent)
+                                AppChip(
+                                  label: dueLabel,
+                                  icon: isOverdue
+                                      ? Icons.error_outline_rounded
+                                      : Icons.schedule_rounded,
+                                  variant: isOverdue
+                                      ? AppChipVariant.error
+                                      : AppChipVariant.warning,
+                                  iconSize: 12,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  borderRadius: BorderRadius.circular(7),
+                                )
+                              else
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.event_outlined,
+                                      size: 13.5,
+                                      color: colors.textSecondary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        dueLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: colors.textSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isGoalReached
+                                        ? Icons.check_circle_rounded
+                                        : Icons.timer_outlined,
+                                    size: 13,
+                                    color: isGoalReached
+                                        ? successAdaptive
+                                        : colors.textMuted,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      prepSummaryLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: isGoalReached
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
+                                        color: isGoalReached
+                                            ? successAdaptive
+                                            : colors.textSecondary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              borderRadius: BorderRadius.circular(8),
-                              textStyle: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                            ],
+                          ),
+                          if (!_isExpanded &&
+                              !event.isCompleted &&
+                              progress > 0) ...[
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: progress,
+                                minHeight: 3,
+                                backgroundColor: colors.surfaceVariant,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isGoalReached
+                                      ? AppColors.success
+                                      : AppColors.primaryAdaptive(
+                                          colors.isDark,
+                                        ),
+                                ),
                               ),
                             ),
                           ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   IconButton(
-                    tooltip: _isExpanded ? 'Contraer detalles' : 'Ver detalles',
-                    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                    tooltip:
+                        _isExpanded ? 'Contraer detalles' : 'Ver detalles',
+                    constraints:
+                        const BoxConstraints(minWidth: 38, minHeight: 38),
                     icon: Icon(
                       _isExpanded
                           ? Icons.keyboard_arrow_up_rounded
@@ -400,12 +488,51 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                           children: [
                             const Divider(height: 1),
                             const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 6,
+                              children: [
+                                _buildExpandedFact(
+                                  icon: Icons.calendar_today_rounded,
+                                  iconColor: colors.textSecondary,
+                                  text: TimeUtils.formatEventDate(
+                                    event.dueAt,
+                                    includeTime: event.hasDueTime,
+                                    use24Hour: settings.use24HourFormat,
+                                  ),
+                                ),
+                                if (event.isPriority)
+                                  _buildExpandedFact(
+                                    icon: Icons.star_rounded,
+                                    iconColor: warningAdaptive,
+                                    text: 'Prioritaria',
+                                  ),
+                                if (event.academicWeight > 0)
+                                  _buildExpandedFact(
+                                    icon: Icons.percent_rounded,
+                                    iconColor: colors.isDark
+                                        ? AppColors.tealOnDark
+                                        : AppColors.teal,
+                                    text: '${event.academicWeight}% de la nota',
+                                  ),
+                                if (hasExtraDetails &&
+                                    widget.showSubject &&
+                                    subject.code.isNotEmpty)
+                                  _buildExpandedFact(
+                                    icon: Icons.tag_rounded,
+                                    iconColor: colors.textSecondary,
+                                    text: subject.code,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             if (event.description.trim().isNotEmpty) ...[
                               Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: colors.surfaceVariant.withValues(alpha: 0.65),
+                                  color: colors.surfaceVariant
+                                      .withValues(alpha: 0.65),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -451,10 +578,10 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: isGoalReached
-                                        ? (colors.isDark
-                                            ? AppColors.successOnDark
-                                            : AppColors.success)
-                                        : AppColors.primaryAdaptive(colors.isDark),
+                                        ? successAdaptive
+                                        : AppColors.primaryAdaptive(
+                                            colors.isDark,
+                                          ),
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -471,7 +598,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   isGoalReached
                                       ? AppColors.success
-                                      : AppColors.primaryAdaptive(colors.isDark),
+                                      : AppColors.primaryAdaptive(
+                                          colors.isDark,
+                                        ),
                                 ),
                                 minHeight: 6,
                               ),
@@ -487,134 +616,140 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 const SizedBox(width: 8),
                                 _buildMetricPill(
                                   title: 'Restante',
-                                  val: TimeUtils.formatDurationHoursMinutes(
-                                    (targetSeconds - dedicatedSeconds)
-                                        .clamp(0, 999999),
-                                  ),
+                                  val: usePercentageStats
+                                      ? '${(100 - progressPercent).clamp(0, 100)}%'
+                                      : TimeUtils.formatDurationHoursMinutes(
+                                          (targetSeconds - dedicatedSeconds)
+                                              .clamp(0, 999999),
+                                        ),
                                   sub: isGoalReached
                                       ? 'Meta lograda'
-                                      : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos',
+                                      : (usePercentageStats
+                                          ? 'Por completar'
+                                          : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos'),
                                 ),
                                 const SizedBox(width: 8),
                                 _buildMetricPill(
-                                  title: 'Meta',
-                                  val: TimeUtils.formatDurationHoursMinutes(
-                                    targetSeconds,
-                                  ),
-                                  sub:
-                                      '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
+                                  title: usePercentageStats ? 'Avance' : 'Meta',
+                                  val: usePercentageStats
+                                      ? '$progressPercent%'
+                                      : TimeUtils.formatDurationHoursMinutes(
+                                          targetSeconds,
+                                        ),
+                                  sub: usePercentageStats
+                                      ? '${eventSessions.length} sesiones'
+                                      : '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Eliminar actividad',
-                                  onPressed: () async {
-                                    final confirm = await showDialog<bool>(
-                                      context: context,
-                                      builder: (ctx) => AlertDialog(
-                                        title: const Text('¿Eliminar actividad?'),
-                                        content: Text(
-                                          'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                            if (subject.isActive) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Eliminar actividad',
+                                    onPressed: () async {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: const Text(
+                                            '¿Eliminar actividad?',
+                                          ),
+                                          content: Text(
+                                            'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.of(ctx).pop(false),
+                                              child: const Text('Cancelar'),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.of(ctx).pop(true),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppColors.danger,
+                                                foregroundColor: Colors.white,
+                                              ),
+                                              child: const Text('Eliminar'),
+                                            ),
+                                          ],
                                         ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.of(ctx).pop(false),
-                                            child: const Text('Cancelar'),
-                                          ),
-                                          ElevatedButton(
-                                            onPressed: () =>
-                                                Navigator.of(ctx).pop(true),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.danger,
-                                              foregroundColor: Colors.white,
-                                            ),
-                                            child: const Text('Eliminar'),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirm == true && context.mounted) {
-                                      await ref
-                                          .read(academicEventsProvider.notifier)
-                                          .deleteEvent(event.id);
-                                    }
-                                  },
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: colors.isDark
-                                        ? AppColors.dangerOnDark
-                                        : AppColors.danger,
-                                    size: 20,
-                                  ),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: subject.isActive
-                                      ? () {
-                                          showModalBottomSheet(
-                                            context: context,
-                                            isScrollControlled: true,
-                                            useSafeArea: true,
-                                            backgroundColor: Colors.transparent,
-                                            builder: (context) =>
-                                                CreateEventSheet(
-                                              eventToEdit: event,
-                                            ),
-                                          );
-                                        }
-                                      : null,
-                                  icon: const Icon(Icons.edit_outlined, size: 16),
-                                  label: const Text('Editar'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: colors.textPrimary,
-                                    side: BorderSide(color: colors.border),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 10,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: ElevatedButton.icon(
-                                    onPressed: subject.isActive
-                                        ? () {
-                                            ref
-                                                .read(pomodoroProvider.notifier)
-                                                .selectSubjectAndEvent(
-                                                  subject.id,
-                                                  event.id,
-                                                );
-                                            ref
-                                                .read(pomodoroProvider.notifier)
-                                                .startFocus();
-                                            context.push('/session');
-                                          }
-                                        : null,
-                                    icon: const Icon(
-                                      Icons.play_arrow_rounded,
+                                      );
+                                      if (confirm == true && context.mounted) {
+                                        await ref
+                                            .read(
+                                              academicEventsProvider.notifier,
+                                            )
+                                            .deleteEvent(event.id);
+                                      }
+                                    },
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: colors.isDark
+                                          ? AppColors.dangerOnDark
+                                          : AppColors.danger,
                                       size: 20,
                                     ),
-                                    label: Text(
-                                      subject.isPassed
-                                          ? 'Aprobada'
-                                          : (!subject.isActive
-                                              ? 'No disponible'
-                                              : 'Estudiar'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        isScrollControlled: true,
+                                        useSafeArea: true,
+                                        backgroundColor: Colors.transparent,
+                                        builder: (context) => CreateEventSheet(
+                                          eventToEdit: event,
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 16,
                                     ),
-                                    style: ElevatedButton.styleFrom(
+                                    label: const Text('Editar'),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: colors.textPrimary,
+                                      side: BorderSide(color: colors.border),
                                       padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
                                         horizontal: 14,
+                                        vertical: 10,
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: ElevatedButton.icon(
+                                      onPressed: () {
+                                        ref
+                                            .read(pomodoroProvider.notifier)
+                                            .selectSubjectAndEvent(
+                                              subject.id,
+                                              event.id,
+                                            );
+                                        ref
+                                            .read(pomodoroProvider.notifier)
+                                            .startFocus();
+                                        context.push('/session');
+                                      },
+                                      icon: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        size: 20,
+                                      ),
+                                      label: const Text('Estudiar'),
+                                      style: ElevatedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 10,
+                                          horizontal: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       )
@@ -624,6 +759,29 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildExpandedFact({
+    required IconData icon,
+    required Color iconColor,
+    required String text,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13.5, color: iconColor),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: colors.textSecondary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 

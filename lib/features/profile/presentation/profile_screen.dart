@@ -11,7 +11,6 @@ import '../../../core/errors/app_error_models.dart';
 import '../../../core/providers.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/student_avatar.dart';
-import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/responsive_content.dart';
@@ -151,23 +150,6 @@ class ProfileScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 12, color: colors.textSecondary),
                             ),
-                            if (profile.semester.trim().isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  AppChip(
-                                    label: profile.semester.toUpperCase(),
-                                    variant: AppChipVariant.primary,
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                    borderRadius: BorderRadius.circular(6),
-                                    textStyle: const TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -187,14 +169,17 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Desempeño Académico',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: colors.textPrimary,
+                  Expanded(
+                    child: Text(
+                      'Desempeño Académico',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     'HISTÓRICO',
                     style: TextStyle(
@@ -268,23 +253,25 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Asignaturas Activas',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: colors.textPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Asignaturas Activas',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: colors.textPrimary,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Distribución del tiempo por materia',
-                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          'Distribución del tiempo por materia',
+                          style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: () {
@@ -416,17 +403,6 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   );
                 }),
-              if (subjects.isEmpty)
-                AppEmptyState(
-                  compact: true,
-                  icon: Icons.school_outlined,
-                  iconColor: AppColors.primary,
-                  title: 'Sin asignaturas activas',
-                  description:
-                      'Añade tus materias en Estudios para ver aquí tu inversión de tiempo.',
-                  actionLabel: 'Ir a Estudios',
-                  onAction: () => context.go('/studies'),
-                ),
             ],
           ),
         ),
@@ -756,21 +732,18 @@ class _EditProfileDialog extends StatefulWidget {
 class _EditProfileDialogState extends State<_EditProfileDialog> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _degreeCtrl;
-  late final TextEditingController _semesterCtrl;
 
   @override
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: widget.profile.displayName);
     _degreeCtrl = TextEditingController(text: widget.profile.degreeName);
-    _semesterCtrl = TextEditingController(text: widget.profile.semester);
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
     _degreeCtrl.dispose();
-    _semesterCtrl.dispose();
     super.dispose();
   }
 
@@ -806,20 +779,15 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
             TextField(
               controller: _nameCtrl,
               decoration: const InputDecoration(labelText: 'Nombre Completo'),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             TextField(
               controller: _degreeCtrl,
               decoration: const InputDecoration(labelText: 'Carrera o Titulación'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _semesterCtrl,
-              decoration: const InputDecoration(labelText: 'Semestre (ej. 4° Semestre)'),
             ),
           ],
         ),
@@ -836,7 +804,6 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
             final updated = widget.profile.copyWith(
               displayName: name,
               degreeName: _degreeCtrl.text.trim(),
-              semester: _semesterCtrl.text.trim(),
               academicPeriod: '',
             );
             if (context.mounted) Navigator.of(context).pop();

@@ -219,12 +219,14 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    _isEditing ? 'Editar actividad' : 'Nueva actividad',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: colors.textPrimary,
+                  Expanded(
+                    child: Text(
+                      _isEditing ? 'Editar actividad' : 'Nueva actividad',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -497,12 +499,16 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Hora límite',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: colors.textSecondary,
+                            Flexible(
+                              child: Text(
+                                'Hora límite',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textSecondary,
+                                ),
                               ),
                             ),
                             SizedBox(
@@ -567,22 +573,26 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                           : colors.textMuted,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      _includeTime
-                                          ? TimeUtils.formatTime(
-                                              selectedDateTimePreview,
-                                              use24Hour: use24Hour,
-                                            )
-                                          : 'Todo el día',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: _includeTime
-                                            ? colors.textPrimary
-                                            : colors.textSecondary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
+                                    Expanded(
+                                      child: Text(
+                                        _includeTime
+                                            ? TimeUtils.formatTime(
+                                                selectedDateTimePreview,
+                                                use24Hour: use24Hour,
+                                              )
+                                            : 'Todo el día',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: _includeTime
+                                              ? colors.textPrimary
+                                              : colors.textSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -817,6 +827,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         (int.tryParse(_weightController.text) ?? 0)
                             .clamp(0, 100);
 
+                    final AcademicEventModel savedEvent;
                     if (_isEditing && widget.eventToEdit != null) {
                       final updated = widget.eventToEdit!.copyWith(
                         subjectId: _selectedSubjectId,
@@ -832,8 +843,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       await ref
                           .read(academicEventsProvider.notifier)
                           .updateEvent(updated);
+                      savedEvent = updated;
                     } else {
-                      await ref
+                      savedEvent = await ref
                           .read(academicEventsProvider.notifier)
                           .createEvent(
                             subjectId: _selectedSubjectId,
@@ -849,7 +861,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     }
 
                     if (context.mounted) {
-                      Navigator.pop(context);
+                      Navigator.pop(context, savedEvent);
                     }
                   },
                   icon: const Icon(Icons.check_rounded, size: 20),

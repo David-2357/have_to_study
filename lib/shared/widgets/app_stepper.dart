@@ -47,14 +47,14 @@ class AppStepper extends StatelessWidget {
             disabledColor: colors.textMuted.withValues(alpha: 0.45),
           ),
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 56),
+            constraints: const BoxConstraints(minWidth: 46),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 valueLabel,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w800,
                   color: colors.textPrimary,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -101,7 +101,10 @@ class _StepButton extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       icon: Icon(
         icon,
         size: 18,

@@ -24,6 +24,7 @@ class PomodoroSettingsModel {
   final bool autoStartFocus;
   final bool preventScreenLock;
   final int dailyGoalHours;
+  final int weeklyGoalDays;
   final String completionSound;
   final AppThemePreference themePreference;
   final bool use24HourFormat;
@@ -31,6 +32,8 @@ class PomodoroSettingsModel {
   final bool notifyUnattendedSubjects;
   final int unattendedDaysThreshold;
   final int priorityEventNoticeDays;
+  final bool usePercentageStats;
+  final bool enableSubjectWeeklyGoal;
 
   PomodoroSettingsModel({
     int focusMinutes = 25,
@@ -41,6 +44,7 @@ class PomodoroSettingsModel {
     this.autoStartFocus = false,
     this.preventScreenLock = true,
     int dailyGoalHours = 3,
+    int weeklyGoalDays = 5,
     this.completionSound = 'Campana zen',
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
@@ -48,11 +52,14 @@ class PomodoroSettingsModel {
     this.notifyUnattendedSubjects = true,
     int unattendedDaysThreshold = 3,
     int priorityEventNoticeDays = 2,
+    this.usePercentageStats = false,
+    this.enableSubjectWeeklyGoal = false,
   })  : focusMinutes = focusMinutes.clamp(5, 180),
         shortBreakMinutes = shortBreakMinutes.clamp(1, 60),
         longBreakMinutes = longBreakMinutes.clamp(5, 120),
         cyclesBeforeLongBreak = cyclesBeforeLongBreak.clamp(1, 16),
         dailyGoalHours = dailyGoalHours.clamp(1, 24),
+        weeklyGoalDays = weeklyGoalDays.clamp(1, 7),
         unattendedDaysThreshold = unattendedDaysThreshold.clamp(1, 30),
         priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14);
 
@@ -65,6 +72,7 @@ class PomodoroSettingsModel {
     bool? autoStartFocus,
     bool? preventScreenLock,
     int? dailyGoalHours,
+    int? weeklyGoalDays,
     String? completionSound,
     AppThemePreference? themePreference,
     bool? use24HourFormat,
@@ -72,6 +80,8 @@ class PomodoroSettingsModel {
     bool? notifyUnattendedSubjects,
     int? unattendedDaysThreshold,
     int? priorityEventNoticeDays,
+    bool? usePercentageStats,
+    bool? enableSubjectWeeklyGoal,
   }) {
     return PomodoroSettingsModel(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -83,6 +93,7 @@ class PomodoroSettingsModel {
       autoStartFocus: autoStartFocus ?? this.autoStartFocus,
       preventScreenLock: preventScreenLock ?? this.preventScreenLock,
       dailyGoalHours: (dailyGoalHours ?? this.dailyGoalHours).clamp(1, 24),
+      weeklyGoalDays: (weeklyGoalDays ?? this.weeklyGoalDays).clamp(1, 7),
       completionSound: completionSound ?? this.completionSound,
       themePreference: themePreference ?? this.themePreference,
       use24HourFormat: use24HourFormat ?? this.use24HourFormat,
@@ -92,6 +103,9 @@ class PomodoroSettingsModel {
       unattendedDaysThreshold:
           unattendedDaysThreshold ?? this.unattendedDaysThreshold,
       priorityEventNoticeDays: (priorityEventNoticeDays ?? this.priorityEventNoticeDays).clamp(1, 14),
+      usePercentageStats: usePercentageStats ?? this.usePercentageStats,
+      enableSubjectWeeklyGoal:
+          enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
     );
   }
 
@@ -104,6 +118,7 @@ class PomodoroSettingsModel {
     'autoStartFocus': autoStartFocus,
     'preventScreenLock': preventScreenLock,
     'dailyGoalHours': dailyGoalHours,
+    'weeklyGoalDays': weeklyGoalDays,
     'completionSound': completionSound,
     'themePreference': themePreference.name,
     'use24HourFormat': use24HourFormat,
@@ -111,6 +126,8 @@ class PomodoroSettingsModel {
     'notifyUnattendedSubjects': notifyUnattendedSubjects,
     'unattendedDaysThreshold': unattendedDaysThreshold,
     'priorityEventNoticeDays': priorityEventNoticeDays,
+    'usePercentageStats': usePercentageStats,
+    'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
   };
 
   factory PomodoroSettingsModel.fromJson(Map<String, dynamic> json) =>
@@ -123,6 +140,7 @@ class PomodoroSettingsModel {
         autoStartFocus: json['autoStartFocus'] as bool? ?? false,
         preventScreenLock: json['preventScreenLock'] as bool? ?? true,
         dailyGoalHours: json['dailyGoalHours'] as int? ?? 3,
+        weeklyGoalDays: json['weeklyGoalDays'] as int? ?? 5,
         completionSound: json['completionSound'] as String? ?? 'Campana zen',
         themePreference: AppThemePreference.values.firstWhere(
           (t) => t.name == json['themePreference'],
@@ -136,5 +154,8 @@ class PomodoroSettingsModel {
             json['unattendedDaysThreshold'] as int? ?? 3,
         priorityEventNoticeDays:
             json['priorityEventNoticeDays'] as int? ?? 2,
+        usePercentageStats: json['usePercentageStats'] as bool? ?? false,
+        enableSubjectWeeklyGoal:
+            json['enableSubjectWeeklyGoal'] as bool? ?? false,
       );
 }

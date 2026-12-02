@@ -75,6 +75,8 @@ class PomodoroSettingsEntries extends Table {
   BoolColumn get notifyUnattendedSubjects => boolean().withDefault(const Constant(true))();
   IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(3))();
   IntColumn get priorityEventNoticeDays => integer().withDefault(const Constant(2))();
+  BoolColumn get usePercentageStats => boolean().withDefault(const Constant(false))();
+  BoolColumn get enableSubjectWeeklyGoal => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -106,7 +108,6 @@ class StudentProfileEntries extends Table {
   TextColumn get displayName => text().withDefault(const Constant('Alejandro Gómez'))();
   TextColumn get degreeName => text().withDefault(const Constant('Grado en Ing. Informática'))();
   TextColumn get academicPeriod => text().withDefault(const Constant('2024-II'))();
-  TextColumn get semester => text().withDefault(const Constant('4° Semestre'))();
   TextColumn get avatarPath => text().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

@@ -62,7 +62,9 @@ Foundational services, error classification, state notifiers, and design system 
   - `app_theme.dart`: ThemeData configurations registering extensions for light and dark modes.
 
 ### 3. `lib/data/`
-Local data persistence using Drift and SQLite.
+Local data persistence using Drift and SQLite, plus debug-only development fixtures.
+- `demo/`:
+  - `demo_data_seeder.dart`: Curated demo dataset seeder available in debug builds (`kDebugMode`) or when unlocked via the `[DEBUG]` profile token.
 - `database/`:
   - `app_database.dart`: Database configuration, schema v2 migration, SQLite index creation, and transactional reset logic.
   - `app_database.g.dart`: Generated Drift query code and table data classes.
@@ -93,6 +95,7 @@ Reusable components, widgets, and utilities shared across multiple features. Fea
   - `app_header.dart`: Common header displaying screen title, logo, optional quick action, settings shortcut, and user avatar.
   - `app_segmented_control.dart`: Accessible, reduce-motion aware segmented control shared across multi-view screens.
   - `app_stepper.dart`: Accessible numeric stepper with 40dp touch targets, disabled bounds, and tabular numerals.
+  - `event_completion_snackbar.dart`: Shared undoable completion SnackBar helper (`persist: false`) safe across widget disposal.
   - `responsive_content.dart`: Viewport-aware container constraining readable width on tablets, landscape, and desktop.
   - `stat_card.dart`: Reusable KPI metric card used across Pomodoro, Statistics, and Profile screens.
   - `student_avatar.dart`: Reusable avatar widget rendering custom presets, local user images, or initials.

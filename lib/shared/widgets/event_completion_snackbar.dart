@@ -1,0 +1,52 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/providers.dart';
+import '../../features/academic_events/domain/academic_event_model.dart';
+
+/// Alterna el estado completado de una actividad académica mostrando un
+/// [SnackBar] con opción «Deshacer» que se oculta automáticamente.
+///
+/// Captura el [ScaffoldMessengerState], el notificador y el identificador de la
+/// actividad antes de mutar el estado para evitar errores `StateError` cuando
+/// la tarjeta se desmonta de la lista y garantiza `persist: false` (en Material 3
+/// un [SnackBar] con `action` persiste indefinidamente salvo que se indique `false`).
+Future<void> toggleEventCompletionWithUndo({
+  required BuildContext context,
+  required WidgetRef ref,
+  required AcademicEventModel event,
+}) async {
+  HapticFeedback.lightImpact();
+  final String eventId = event.id;
+  final String eventTitle = event.title;
+  final bool previousCompleted = event.isCompleted;
+  final bool nextCompleted = !previousCompleted;
+  final notifier = ref.read(academicEventsProvider.notifier);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+
+  await notifier.setCompleted(eventId, nextCompleted);
+
+  if (messenger == null || !messenger.mounted) return;
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        persist: false,
+        duration: const Duration(seconds: 4),
+        dismissDirection: DismissDirection.horizontal,
+        content: Text(
+          previousCompleted
+              ? 'Actividad "$eventTitle" reabierta'
+              : 'Actividad "$eventTitle" completada',
+        ),
+        action: SnackBarAction(
+          label: 'Deshacer',
+          onPressed: () {
+            unawaited(notifier.setCompleted(eventId, previousCompleted));
+          },
+        ),
+      ),
+    );
+}

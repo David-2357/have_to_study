@@ -1,19 +1,22 @@
 class StudentProfileModel {
+  static const String debugUnlockToken = '[DEBUG]';
+
   final String displayName;
   final String degreeName;
   final String academicPeriod;
-  final String semester;
   final String? avatarPath;
 
   StudentProfileModel({
     this.displayName = 'Estudiante',
     this.degreeName = '',
     this.academicPeriod = '',
-    this.semester = '',
     this.avatarPath,
   });
 
+  bool get hasDebugUnlockName => displayName.trim() == debugUnlockToken;
+
   String get initials {
+    if (hasDebugUnlockName) return 'DB';
     final parts = displayName
         .trim()
         .split(RegExp(r'\s+'))
@@ -31,7 +34,6 @@ class StudentProfileModel {
     String? displayName,
     String? degreeName,
     String? academicPeriod,
-    String? semester,
     String? avatarPath,
     bool clearAvatar = false,
   }) {
@@ -39,7 +41,6 @@ class StudentProfileModel {
       displayName: displayName ?? this.displayName,
       degreeName: degreeName ?? this.degreeName,
       academicPeriod: academicPeriod ?? this.academicPeriod,
-      semester: semester ?? this.semester,
       avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
     );
   }
@@ -48,7 +49,6 @@ class StudentProfileModel {
     'displayName': displayName,
     'degreeName': degreeName,
     'academicPeriod': academicPeriod,
-    'semester': semester,
     'avatarPath': avatarPath,
   };
 
@@ -57,7 +57,6 @@ class StudentProfileModel {
         displayName: json['displayName'] as String? ?? 'Estudiante',
         degreeName: json['degreeName'] as String? ?? '',
         academicPeriod: json['academicPeriod'] as String? ?? '',
-        semester: json['semester'] as String? ?? '',
         avatarPath: json['avatarPath'] as String?,
       );
 }

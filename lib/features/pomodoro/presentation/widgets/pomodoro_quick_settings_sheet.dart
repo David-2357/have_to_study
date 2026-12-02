@@ -61,45 +61,49 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: colors.isDark
-                              ? AppColors.primary.withValues(alpha: 0.22)
-                              : AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.tune_rounded,
-                          color: AppColors.primaryAdaptive(colors.isDark),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Ajustes de Pomodoro',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
-                            ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: colors.isDark
+                                ? AppColors.primary.withValues(alpha: 0.22)
+                                : AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          Text(
-                            'Duración de bloques, descansos y ciclos',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                            ),
+                          child: Icon(
+                            Icons.tune_rounded,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                            size: 20,
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Ajustes de Pomodoro',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                'Duración de bloques, descansos y ciclos',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: Icon(Icons.close_rounded, color: colors.textSecondary),
@@ -318,47 +322,54 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
   }) {
     final colors = context.colors;
 
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: iconColor.withValues(alpha: colors.isDark ? 0.2 : 0.12),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: iconColor, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final hideIcon = constraints.maxWidth < 280;
+        return Row(
+          children: [
+            if (!hideIcon) ...[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: colors.isDark ? 0.2 : 0.12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: Icon(icon, color: iconColor, size: 18),
               ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: colors.textSecondary,
-                ),
-              ),
+              const SizedBox(width: 12),
             ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        AppStepper(
-          valueLabel: value,
-          onDecrement: onDecrement,
-          onIncrement: onIncrement,
-        ),
-      ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            AppStepper(
+              valueLabel: value,
+              onDecrement: onDecrement,
+              onIncrement: onIncrement,
+            ),
+          ],
+        );
+      },
     );
   }
 

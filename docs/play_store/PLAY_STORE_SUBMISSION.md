@@ -99,6 +99,7 @@ CALENDARIO Y ESTADÍSTICAS CLARAS
 ### Activos ya generados y listos para subir (`docs/play_store/assets/`)
 1. **Icono de alta resolución (`hi_res_icon_512x512.png`):** `512 × 512 px`, PNG de 24 bits sin canal alfa transparente, cumpliendo la especificación exacta de Google Play.
 2. **Gráfico de funciones (`feature_graphic_1024x500.png`):** `1024 × 500 px`, PNG de 24 bits sin transparencia, diseñado con la identidad visual de la aplicación.
+3. **Capturas de pantalla de teléfono (`phone_screenshots/01_panel_principal.png` .. `08_perfil_estudiante.png`):** 8 capturas reales tomadas desde dispositivo físico a `1080 × 1920 px` (relación exacta `9:16`, PNG de ~135–221 KB c/u, muy por debajo del límite de 8 MB) usando los datos de demostración de `DemoDataSeeder`.
 
 ### Especificaciones de capturas de pantalla requeridas
 Google Play exige un mínimo de **2 capturas** por factor de forma (se recomiendan **6 capturas** en teléfono y **4 capturas** en tablet de 7" y 10"):
@@ -190,12 +191,12 @@ Por seguridad, el repositorio **nunca incluye claves privadas** (protegidas en `
 - [x] Regeneración de iconos adaptativos con zona segura (`66dp`), icono monocromo Material You (Android 13–16), icono redondo, icono monocromo de barra de estado (`@drawable/ic_notification`) y Splash Screen nativo de Android 12–16 (`values-v31`).
 - [x] Manejadores globales de errores en producción (`FlutterError.onError`, `PlatformDispatcher.instance.onError`, `ErrorWidget.builder`) y solicitud no intrusiva de permisos tras el asistente inicial.
 - [x] Corrección de aserciones `Material`/`ListTile` detectadas en tiempo de ejecución.
-- [x] Generación del icono de tienda `512×512` sin canal alfa, `feature_graphic_1024x500.png` y Política de Privacidad en Markdown y HTML.
+- [x] Generación del icono de tienda `512×512` sin canal alfa, `feature_graphic_1024x500.png`, 8 capturas de teléfono `9:16` (`1080×1920 px` en `docs/play_store/assets/phone_screenshots/`) y Política de Privacidad en Markdown y HTML.
 
 ### Acciones Manuales Requeridas por el Desarrollador (Fuera del Código)
 - [ ] Generar tu keystore personal `android/app/upload-keystore.jks`, crear `android/key.properties` y ejecutar `flutter build appbundle --release` para firmar el `.aab` con tu clave privada definitiva.
 - [ ] Publicar `docs/play_store/privacy_policy.html` (ya actualizado con `david2357.support@gmail.com`) en una URL HTTPS pública (p. ej. GitHub Pages).
-- [ ] Tomar de 4 a 6 capturas reales en móvil y tablet (7" y 10") siguiendo la sección 3.
+- [ ] *(Opcional)* Tomar capturas adicionales en tablet (7" y 10") siguiendo la sección 3 (las 8 capturas de teléfono `9:16` ya están listas en `docs/play_store/assets/phone_screenshots/`).
 - [ ] Crear la aplicación en **Google Play Console** (`Have to Study`, Español `es-ES`, App, Gratuita).
 - [ ] Completar la sección **Contenido de la aplicación** usando las respuestas exactas de la sección 4 (Política de privacidad, Seguridad de datos, Acceso a la app, Anuncios, Clasificación IARC, Audiencia objetivo).
 - [ ] Rellenar la **Ficha de Play Store principal** con los textos de la sección 2 y subir `hi_res_icon_512x512.png`, `feature_graphic_1024x500.png` y las capturas de pantalla.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -420,20 +421,19 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     _syncNotificationForEvent(updated);
   }
 
+  Future<void> setCompleted(String id, bool isCompleted) async {
+    final existing = state.where((e) => e.id == id).firstOrNull;
+    if (existing == null || existing.isCompleted == isCompleted) return;
+    final updated = existing.copyWith(isCompleted: isCompleted);
+    state = state.map((e) => e.id == id ? updated : e).toList();
+    await _dao.updateEvent(updated);
+    _syncNotificationForEvent(updated);
+  }
+
   Future<void> toggleComplete(String id) async {
-    AcademicEventModel? toggled;
-    state = state.map((e) {
-      if (e.id == id) {
-        final updated = e.copyWith(isCompleted: !e.isCompleted);
-        toggled = updated;
-        return updated;
-      }
-      return e;
-    }).toList();
-    await _dao.toggleComplete(id);
-    if (toggled != null) {
-      _syncNotificationForEvent(toggled!);
-    }
+    final existing = state.where((e) => e.id == id).firstOrNull;
+    if (existing == null) return;
+    await setCompleted(id, !existing.isCompleted);
   }
 
   Future<void> deleteEvent(String id) async {
@@ -1003,6 +1003,41 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _bootstrapInitialState();
   }
 
+  /// Solo desarrollo (`kDebugMode` o usuario `[DEBUG]`): inicia la fase indicada
+  /// a pocos segundos de terminar para probar en vivo sonido y notificación real.
+  Future<void> debugStartCountdownAtSeconds({
+    int seconds = 5,
+    PomodoroPhase? phase,
+  }) async {
+    if (!_ref.read(isDebugModeUnlockedProvider)) return;
+    _timer?.cancel();
+    await _notifications.cancelAllPomodoroNotifications();
+    final settings = _ref.read(settingsProvider);
+    final targetPhase = phase ?? state.phase;
+    final clampedSeconds = seconds < 2 ? 2 : seconds;
+    final fullDuration = _getPhaseDuration(targetPhase, settings);
+    final total = fullDuration >= clampedSeconds ? fullDuration : clampedSeconds;
+    final now = DateTime.now();
+
+    if (settings.preventScreenLock) {
+      _setWakelockSafe(true, hasBinding: _observerAttached);
+    }
+
+    state = state.copyWith(
+      phase: targetPhase,
+      status: PomodoroStatus.running,
+      remainingSeconds: clampedSeconds,
+      totalSeconds: total,
+      currentSegmentStartRemainingSeconds:
+          targetPhase == PomodoroPhase.focus ? clampedSeconds : null,
+      clearCurrentSegment: targetPhase != PomodoroPhase.focus,
+    );
+    _lastResumedAt = now;
+    await _dao.persistState(state: state, lastResumedAt: now);
+    _startTicker();
+    _scheduleNotificationForCurrentPhase();
+  }
+
   @override
   void dispose() {
     if (_observerAttached) {
@@ -1123,6 +1158,11 @@ final profileProvider =
     StateNotifierProvider<ProfileNotifier, StudentProfileModel>((ref) {
   final dao = ref.watch(profileDaoProvider);
   return ProfileNotifier(dao, StudentProfileModel());
+});
+
+final isDebugModeUnlockedProvider = Provider<bool>((ref) {
+  final profile = ref.watch(profileProvider);
+  return kDebugMode || profile.hasDebugUnlockName;
 });
 
 // ==========================================

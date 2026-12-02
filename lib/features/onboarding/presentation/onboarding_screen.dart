@@ -410,7 +410,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Continuar con mis asignaturas'),
+                  Flexible(
+                    child: Text(
+                      'Continuar con mis asignaturas',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   SizedBox(width: 8),
                   Icon(Icons.arrow_forward_rounded, size: 18),
                 ],

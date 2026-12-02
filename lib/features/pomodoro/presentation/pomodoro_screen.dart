@@ -8,6 +8,7 @@ import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_empty_state.dart';
+import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
@@ -50,12 +51,18 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     }
 
     final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final yesterdayStart = DateTime(now.year, now.month, now.day - 1);
     final todaySessions = sessions.where((s) {
       final local = s.completedAt.toLocal();
       return local.year == now.year &&
           local.month == now.month &&
           local.day == now.day;
     }).toList();
+    final yesterdaySeconds = sessions.where((s) {
+      final local = s.completedAt.toLocal();
+      return !local.isBefore(yesterdayStart) && local.isBefore(todayStart);
+    }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
 
     final todayBlocks = todaySessions.length;
     final todaySeconds =
@@ -97,7 +104,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 _buildDailyStatsSection(
                   todayBlocks: todayBlocks,
                   todaySeconds: todaySeconds,
+                  yesterdaySeconds: yesterdaySeconds,
                   goalPercent: goalPercent,
+                  usePercentageStats: settings.usePercentageStats,
                 ),
 
                 const SizedBox(height: 24),
@@ -107,6 +116,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   ref: ref,
                   pendingEvents: pendingEvents,
                   subjects: subjects,
+                  sessions: sessions,
+                  usePercentageStats: settings.usePercentageStats,
                 ),
               ],
             ),
@@ -182,6 +193,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             ),
                             const SizedBox(width: 6),
                             Flexible(
+                              flex: 3,
                               child: Text(
                                 statusLabel,
                                 maxLines: 1,
@@ -195,22 +207,29 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              pomodoro.phase == PomodoroPhase.longBreak
-                                  ? '· Descanso largo'
-                                  : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: pomodoro.phase
-                                    .displayForegroundColor(colors.isDark)
-                                    .withValues(alpha: 0.85),
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                            if (MediaQuery.sizeOf(context).width >= 350) ...[
+                              const SizedBox(width: 4),
+                              Flexible(
+                                flex: 2,
+                                child: Text(
+                                  pomodoro.phase == PomodoroPhase.longBreak
+                                      ? '· Descanso largo'
+                                      : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: pomodoro.phase
+                                        .displayForegroundColor(colors.isDark)
+                                        .withValues(alpha: 0.85),
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
@@ -511,6 +530,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required WidgetRef ref,
     required List<AcademicEventModel> pendingEvents,
     required List<SubjectModel> subjects,
+    required List<FocusSessionModel> sessions,
+    required bool usePercentageStats,
   }) {
     final visibleEvents = pendingEvents.take(_visibleEventsCount).toList();
     final accent = AppColors.primaryAdaptive(colors.isDark);
@@ -599,6 +620,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   ref: ref,
                   event: event,
                   subject: subject,
+                  sessions: sessions,
+                  usePercentageStats: usePercentageStats,
                 );
               },
             ),
@@ -645,6 +668,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required WidgetRef ref,
     required AcademicEventModel event,
     required SubjectModel? subject,
+    required List<FocusSessionModel> sessions,
+    required bool usePercentageStats,
   }) {
     final now = DateTime.now();
     final use24Hour = ref.watch(settingsProvider).use24HourFormat;
@@ -655,6 +680,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final accent = AppColors.primaryAdaptive(colors.isDark);
 
     return Material(
+      key: ValueKey(event.id),
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -682,34 +708,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 child: Tooltip(
                   message: 'Completar actividad',
                   child: InkResponse(
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final wasCompleted = event.isCompleted;
-                      await ref
-                          .read(academicEventsProvider.notifier)
-                          .toggleComplete(event.id);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              wasCompleted
-                                  ? 'Actividad reabierta'
-                                  : '"${event.title}" completada',
-                            ),
-                            duration: const Duration(seconds: 4),
-                            action: SnackBarAction(
-                              label: 'Deshacer',
-                              onPressed: () {
-                                ref
-                                    .read(academicEventsProvider.notifier)
-                                    .toggleComplete(event.id);
-                              },
-                            ),
-                          ),
-                        );
-                      }
-                    },
+                    onTap: () => toggleEventCompletionWithUndo(
+                      context: context,
+                      ref: ref,
+                      event: event,
+                    ),
                     radius: 22,
                     child: SizedBox(
                       width: 42,
@@ -736,58 +739,75 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                    Row(
                       children: [
-                        AppChip(
-                          label: event.type.shortTag,
-                          variant: AppChipVariant.custom,
-                          customBackgroundColor: event.type
-                              .displayBackgroundColor(colors.isDark),
-                          customForegroundColor: event.type
-                              .displayForegroundColor(colors.isDark),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(6),
-                          textStyle: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: Text(
+                            event.title,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (subject != null)
-                          AppChip(
-                            label: subject.name,
-                            variant: AppChipVariant.custom,
-                            customBackgroundColor: subject
-                                .displayColor(colors.isDark)
-                                .withValues(alpha: colors.isDark ? 0.22 : 0.12),
-                            customForegroundColor:
-                                subject.displayColor(colors.isDark),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                            textStyle: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        if (event.isPriority) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: colors.isDark
+                                ? AppColors.warningOnDark
+                                : AppColors.warning,
                           ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      event.title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 3),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (subject != null) ...[
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: subject.displayColor(colors.isDark),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Text(
+                            subject.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                        Text(
+                          event.type.displayName,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                event.type.displayForegroundColor(colors.isDark),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Wrap(
@@ -810,44 +830,76 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                       : colors.textSecondary),
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              TimeUtils.formatRelativeDate(event.dueAt),
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: isDueSoon || isOverdue
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isOverdue
-                                    ? accent
-                                    : (isDueSoon
-                                        ? (colors.isDark
-                                            ? AppColors.warningOnDark
-                                            : AppColors.warning)
-                                        : colors.textSecondary),
-                              ),
-                            ),
-                            if (event.hasDueTime) ...[
-                              const SizedBox(width: 4),
-                              Text(
-                                '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
+                            Flexible(
+                              child: Text(
+                                TimeUtils.formatRelativeDate(event.dueAt),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: colors.textSecondary,
+                                  fontWeight: isDueSoon || isOverdue
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isOverdue
+                                      ? accent
+                                      : (isDueSoon
+                                          ? (colors.isDark
+                                              ? AppColors.warningOnDark
+                                              : AppColors.warning)
+                                          : colors.textSecondary),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (event.hasDueTime)
+                          Text(
+                            '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        Builder(
+                          builder: (context) {
+                            if (usePercentageStats) {
+                              final eventSecs = sessions
+                                  .where((s) => s.academicEventId == event.id)
+                                  .fold<int>(
+                                    0,
+                                    (sum, s) => sum + s.durationSeconds,
+                                  );
+                              final targetSecs = event.targetMinutes * 60;
+                              final pct = targetSecs > 0
+                                  ? ((eventSecs / targetSecs) * 100)
+                                      .clamp(0, 100)
+                                      .round()
+                                  : event.progressPercent;
+                              return Text(
+                                '· Preparación: $pct%',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.textMuted,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
                                 ),
+                              );
+                            }
+                            return Text(
+                              '· Meta: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.textMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                            ],
-                          ],
-                        ),
-                        Text(
-                          '· Meta: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: colors.textMuted,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -890,8 +942,115 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   Widget _buildDailyStatsSection({
     required int todayBlocks,
     required int todaySeconds,
+    required int yesterdaySeconds,
     required int goalPercent,
+    required bool usePercentageStats,
   }) {
+    final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
+
+    if (usePercentageStats) {
+      final remainingPct = (100 - goalPercent).clamp(0, 100);
+      final String dailyGoalSub;
+      if (todaySeconds == 0) {
+        dailyGoalSub = 'Aún sin avance hoy';
+      } else if (goalPercent >= 100) {
+        dailyGoalSub = '¡Meta diaria completada!';
+      } else if (goalPercent >= 75) {
+        dailyGoalSub = 'Muy cerca · Falta un $remainingPct%';
+      } else {
+        dailyGoalSub = 'Te falta un $remainingPct% para hoy';
+      }
+
+      final String relativeValue;
+      final String relativeSub;
+      final IconData? relativeIcon;
+      final Color relativeColor;
+
+      if (todaySeconds == 0 && yesterdaySeconds == 0) {
+        relativeValue = '0%';
+        relativeSub = 'Sin actividad hoy ni ayer';
+        relativeIcon = null;
+        relativeColor = colors.textSecondary;
+      } else if (yesterdaySeconds == 0) {
+        relativeValue = '+100%';
+        relativeSub = 'Más activo que ayer';
+        relativeIcon = Icons.trending_up_rounded;
+        relativeColor = tealAdaptive;
+      } else if (todaySeconds == 0) {
+        relativeValue = '0%';
+        relativeSub = 'Listo para igualar a ayer';
+        relativeIcon = Icons.trending_flat_rounded;
+        relativeColor = colors.textSecondary;
+      } else {
+        final diffPct =
+            (((todaySeconds - yesterdaySeconds) / yesterdaySeconds) * 100)
+                .round();
+        if (diffPct.abs() <= 10) {
+          relativeValue = '≈ Igual';
+          relativeSub = 'Casi lo mismo que ayer';
+          relativeIcon = Icons.trending_flat_rounded;
+          relativeColor = diffPct < 0 ? colors.textSecondary : tealAdaptive;
+        } else if (diffPct > 10) {
+          relativeValue = '+$diffPct%';
+          relativeSub = 'Un $diffPct% más que ayer';
+          relativeIcon = Icons.trending_up_rounded;
+          relativeColor = tealAdaptive;
+        } else {
+          relativeValue = '$diffPct%';
+          relativeSub = 'Un ${-diffPct}% menos que ayer';
+          relativeIcon = Icons.trending_down_rounded;
+          relativeColor = AppColors.primaryAdaptive(colors.isDark);
+        }
+      }
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Avance de hoy',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  StatCard(
+                    isExpanded: true,
+                    title: 'META DIARIA',
+                    value: '$goalPercent%',
+                    icon: Icons.flag_rounded,
+                    iconColor: AppColors.primary,
+                    progress: (goalPercent / 100.0).clamp(0.0, 1.0),
+                    subtitle: dailyGoalSub,
+                    subtitleColor:
+                        todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
+                  ),
+                  const SizedBox(width: 12),
+                  StatCard(
+                    isExpanded: true,
+                    title: 'RITMO RELATIVO',
+                    value: relativeValue,
+                    icon: Icons.insights_rounded,
+                    iconColor: AppColors.teal,
+                    subtitle: relativeSub,
+                    subtitleIcon: relativeIcon,
+                    subtitleColor: relativeColor,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -939,8 +1098,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   iconColor: AppColors.primary,
                   progress: goalPercent / 100.0,
                   subtitle: '$goalPercent% de tu meta diaria',
-                  subtitleColor:
-                      colors.isDark ? AppColors.tealOnDark : AppColors.teal,
+                  subtitleColor: tealAdaptive,
                 ),
                 const SizedBox(width: 12),
                 StatCard(
@@ -951,10 +1109,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   iconColor: AppColors.info,
                   progress: goalPercent / 100.0,
                   progressColor: AppColors.info,
-                  subtitle: todaySeconds > 0 ? 'Tiempo concentrado' : 'Sin sesiones hoy',
-                  subtitleColor: todaySeconds > 0
-                      ? (colors.isDark ? AppColors.tealOnDark : AppColors.teal)
-                      : colors.textSecondary,
+                  subtitle:
+                      todaySeconds > 0 ? 'Tiempo concentrado' : 'Sin sesiones hoy',
+                  subtitleColor:
+                      todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
                 ),
               ],
             ),

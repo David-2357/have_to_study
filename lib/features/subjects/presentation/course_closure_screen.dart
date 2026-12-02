@@ -437,7 +437,10 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         AppChip(
                           label: subject.isAnnual ? 'Anual' : 'Semestral',
@@ -449,29 +452,36 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        if (subject.endDate != null) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            isExpired ? Icons.warning_amber_rounded : Icons.event_rounded,
-                            size: 13,
-                            color: isExpired
-                                ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
-                                : colors.textSecondary,
+                        if (subject.endDate != null)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isExpired ? Icons.warning_amber_rounded : Icons.event_rounded,
+                                size: 13,
+                                color: isExpired
+                                    ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
+                                    : colors.textSecondary,
+                              ),
+                              const SizedBox(width: 3),
+                              Flexible(
+                                child: Text(
+                                  isExpired
+                                      ? 'Finalizó: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}'
+                                      : 'Finaliza: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
+                                    color: isExpired
+                                        ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
+                                        : colors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 3),
-                          Text(
-                            isExpired
-                                ? 'Finalizó: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}'
-                                : 'Finaliza: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
-                              color: isExpired
-                                  ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
-                                  : colors.textSecondary,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ],
@@ -618,7 +628,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
             color: selected ? activeColor : colors.surfaceVariant,
             borderRadius: BorderRadius.circular(12),
@@ -635,13 +645,17 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                 size: 15,
                 color: selected ? Colors.white : colors.textSecondary,
               ),
-              const SizedBox(width: 5),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: selected ? Colors.white : colors.textPrimary,
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: selected ? Colors.white : colors.textPrimary,
+                  ),
                 ),
               ),
             ],

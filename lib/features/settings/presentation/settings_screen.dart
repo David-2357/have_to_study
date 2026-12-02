@@ -13,10 +13,15 @@ import '../../../core/providers.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../data/demo/demo_data_seeder.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
+import '../../academic_events/domain/academic_event_model.dart';
+import '../../pomodoro/domain/pomodoro_models.dart';
 import '../domain/settings_models.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -32,6 +37,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _autoBackupDays = 20;
   DateTime? _lastAutoBackupDate;
   File? _localBackupFile;
+  bool _debugDelayedAlert = false;
 
   @override
   void initState() {
@@ -264,6 +270,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final colors = context.colors;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final isDebugUnlocked = ref.watch(isDebugModeUnlockedProvider);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -309,25 +316,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.shield_rounded,
-                              color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
-                              size: 24,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Privacidad\nSoberana',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF134E4A),
-                                height: 1.15,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.shield_rounded,
+                                color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
+                                size: 24,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Privacidad Soberana',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                    color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF134E4A),
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         const AppChip(
                           label: 'OFFLINE',
                           variant: AppChipVariant.teal,
@@ -358,8 +370,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: 24),
 
-              // Sección: Meta Diaria
-              _buildSectionHeader(Icons.flag_rounded, 'Meta Diaria', AppColors.primary),
+              // Sección: Metas y Estadísticas
+              _buildSectionHeader(Icons.flag_rounded, 'Metas y Estadísticas', AppColors.primary),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -368,34 +380,165 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: colors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Meta diaria de estudio',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Meta diaria de estudio',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Objetivo diario para medir tu avance de hoy',
+                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                              ),
+                            ],
+                          ),
                         ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Objetivo de horas de estudio para\nestadísticas y ritmo semanal',
-                          style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                        const SizedBox(width: 10),
+                        _buildStepper(
+                          value: '${settings.dailyGoalHours} h',
+                          onDecrement: () {
+                            if (settings.dailyGoalHours > 1) {
+                              notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours - 1));
+                            }
+                          },
+                          onIncrement: () {
+                            if (settings.dailyGoalHours < 24) {
+                              notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours + 1));
+                            }
+                          },
                         ),
                       ],
                     ),
-                    _buildStepper(
-                      value: '${settings.dailyGoalHours} h',
-                      onDecrement: () {
-                        if (settings.dailyGoalHours > 1) {
-                          notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours - 1));
-                        }
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Días de estudio por semana',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Multiplica tu meta diaria para calcular las metas globales de Estadísticas',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        _buildStepper(
+                          value:
+                              '${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'}',
+                          onDecrement: () {
+                            if (settings.weeklyGoalDays > 1) {
+                              notifier.updateSettings(
+                                settings.copyWith(
+                                  weeklyGoalDays: settings.weeklyGoalDays - 1,
+                                ),
+                              );
+                            }
+                          },
+                          onIncrement: () {
+                            if (settings.weeklyGoalDays < 7) {
+                              notifier.updateSettings(
+                                settings.copyWith(
+                                  weeklyGoalDays: settings.weeklyGoalDays + 1,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.insights_rounded,
+                            size: 16,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: colors.textSecondary,
+                                  height: 1.3,
+                                ),
+                                children: [
+                                  const TextSpan(
+                                    text: 'Referencia semanal en Estadísticas: ',
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        '${settings.dailyGoalHours * settings.weeklyGoalDays} h/sem.',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        ' (${settings.dailyGoalHours} h × ${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'})',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 24),
+                    _buildSettingSwitchRow(
+                      title: 'Meta semanal por asignatura',
+                      subtitle: 'Muestra y permite configurar un objetivo semanal en cada materia',
+                      value: settings.enableSubjectWeeklyGoal,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(enableSubjectWeeklyGoal: val),
+                        );
                       },
-                      onIncrement: () {
-                        if (settings.dailyGoalHours < 24) {
-                          notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours + 1));
-                        }
+                    ),
+                    const Divider(height: 24),
+                    _buildSettingSwitchRow(
+                      title: 'Estadísticas en porcentajes',
+                      subtitle: 'Usa comparativas relativas y porcentajes en Inicio y Estadísticas sin mostrar tiempos acumulados',
+                      value: settings.usePercentageStats,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(usePercentageStats: val),
+                        );
                       },
                     ),
                   ],
@@ -528,10 +671,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Alarma de finalización',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                        Flexible(
+                          child: Text(
+                            'Alarma de finalización',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         AppChip(
                           label: 'Probar sonido',
                           icon: Icons.play_circle_fill_rounded,
@@ -566,12 +712,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isSelected ? AppColors.primary : colors.surfaceVariant,
                                 foregroundColor: isSelected ? Colors.white : colors.textPrimary,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                minimumSize: const Size(0, 40),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
-                              child: Text(sound, textAlign: TextAlign.center, maxLines: 1),
+                              child: Text(
+                                sound,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                         );
@@ -581,20 +733,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Aviso de asignatura desatendida',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Alerta si pasan días sin sesiones en una materia activa',
-                              style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                            ),
-                          ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Aviso de asignatura desatendida',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Alerta si pasan días sin sesiones en una materia activa',
+                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Switch.adaptive(
                           value: settings.notifyUnattendedSubjects,
                           activeThumbColor: AppColors.primary,
@@ -623,12 +778,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   foregroundColor: isSelected
                                       ? Colors.white
                                       : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  minimumSize: const Size(0, 38),
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
-                                child: Text('$days días', textAlign: TextAlign.center),
+                                child: Text(
+                                  '$days días',
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           );
@@ -655,6 +816,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         _buildStepper(
                           value: '${settings.priorityEventNoticeDays} d',
                           onDecrement: () {
@@ -680,7 +842,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         final isSelected = settings.priorityEventNoticeDays == days;
                         return Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: ElevatedButton(
                               onPressed: () {
                                 notifier.updateSettings(settings.copyWith(priorityEventNoticeDays: days));
@@ -692,12 +854,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 foregroundColor: isSelected
                                     ? Colors.white
                                     : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
-                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
-                              child: Text('$days ${days == 1 ? "día" : "días"}', textAlign: TextAlign.center),
+                              child: Text(
+                                '$days ${days == 1 ? "día" : "días"}',
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                         );
@@ -776,40 +944,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: colors.isDark
-                                          ? const Color(0xFF0D9488).withValues(alpha: 0.22)
-                                          : const Color(0xFFE6FFFA),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Icon(
-                                      Icons.sync_rounded,
-                                      color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Copia automática periódica',
-                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: colors.isDark
+                                            ? const Color(0xFF0D9488).withValues(alpha: 0.22)
+                                            : const Color(0xFFE6FFFA),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
-                                      Text(
-                                        _autoBackupEnabled
-                                            ? 'Cada $_autoBackupDays días se creará una copia interna'
-                                            : 'Copia automática desactivada',
-                                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                      child: Icon(
+                                        Icons.sync_rounded,
+                                        color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488),
+                                        size: 20,
                                       ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Copia automática periódica',
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                          ),
+                                          Text(
+                                            _autoBackupEnabled
+                                                ? 'Cada $_autoBackupDays días se creará una copia interna'
+                                                : 'Copia automática desactivada',
+                                            style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              const SizedBox(width: 8),
                               Switch(
                                 value: _autoBackupEnabled,
                                 activeThumbColor: Colors.white,
@@ -832,21 +1005,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Frecuencia de respaldo',
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                                      ),
-                                      Text(
-                                        _lastAutoBackupDate != null
-                                            ? 'Última: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastAutoBackupDate!)}'
-                                            : 'Pendiente de realizar la primera copia',
-                                        style: TextStyle(fontSize: 10, color: colors.textSecondary),
-                                      ),
-                                    ],
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Frecuencia de respaldo',
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                        ),
+                                        Text(
+                                          _lastAutoBackupDate != null
+                                              ? 'Última: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastAutoBackupDate!)}'
+                                              : 'Pendiente de realizar la primera copia',
+                                          style: TextStyle(fontSize: 10, color: colors.textSecondary),
+                                        ),
+                                      ],
+                                    ),
                                   ),
+                                  const SizedBox(width: 8),
                                   _buildStepper(
                                     value: '$_autoBackupDays d',
                                     onDecrement: () async {
@@ -1017,107 +1193,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Aspecto visual', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                            SizedBox(height: 2),
-                            Text('Diseñado con calma y alto contraste', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(12),
+                    _buildAdaptiveChoiceRow(
+                      title: 'Aspecto visual',
+                      subtitle: 'Diseñado con calma y alto contraste',
+                      stackBelowWidth: 400,
+                      usePrimarySelectedStyle: true,
+                      options: AppThemePreference.values
+                          .map(
+                            (pref) => (
+                              label: pref.displayName,
+                              isSelected: settings.themePreference == pref,
+                              onTap: () => notifier.updateSettings(
+                                settings.copyWith(themePreference: pref),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const Divider(height: 24),
+                    _buildAdaptiveChoiceRow(
+                      title: 'Formato de hora',
+                      subtitle: 'Estilo de registro horario',
+                      stackBelowWidth: 300,
+                      options: [
+                        (
+                          label: '24 h',
+                          isSelected: settings.use24HourFormat,
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(use24HourFormat: true),
                           ),
-                          child: Row(
-                            children: AppThemePreference.values.map((pref) {
-                              final isSelected = settings.themePreference == pref;
-                              return GestureDetector(
-                                onTap: () => notifier.updateSettings(settings.copyWith(themePreference: pref)),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: isSelected ? AppColors.primary : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    pref.displayName,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                      color: isSelected ? Colors.white : colors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                        ),
+                        (
+                          label: '12 h',
+                          isSelected: !settings.use24HourFormat,
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(use24HourFormat: false),
                           ),
                         ),
                       ],
                     ),
                     const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Formato de hora', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-                            SizedBox(height: 2),
-                            Text('Estilo de registro horario', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildChoicePill('24 h', settings.use24HourFormat, () {
-                                notifier.updateSettings(settings.copyWith(use24HourFormat: true));
-                              }),
-                                _buildChoicePill('12 h', !settings.use24HourFormat, () {
-                                notifier.updateSettings(settings.copyWith(use24HourFormat: false));
-                              }),
-                            ],
+                    _buildAdaptiveChoiceRow(
+                      title: 'Inicio de semana',
+                      subtitle: 'Calendario y métricas semanales',
+                      stackBelowWidth: 340,
+                      options: [
+                        (
+                          label: 'Lunes',
+                          isSelected:
+                              settings.weekStartDay.toLowerCase() != 'domingo',
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(weekStartDay: 'Lunes'),
                           ),
                         ),
-                      ],
-                    ),
-                    const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Inicio de semana', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary)),
-                            const SizedBox(height: 2),
-                            Text('Calendario y métricas semanales', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
-                          ],
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              _buildChoicePill('Lunes', settings.weekStartDay.toLowerCase() != 'domingo', () {
-                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Lunes'));
-                              }),
-                              _buildChoicePill('Domingo', settings.weekStartDay.toLowerCase() == 'domingo', () {
-                                notifier.updateSettings(settings.copyWith(weekStartDay: 'Domingo'));
-                              }),
-                            ],
+                        (
+                          label: 'Domingo',
+                          isSelected:
+                              settings.weekStartDay.toLowerCase() == 'domingo',
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(weekStartDay: 'Domingo'),
                           ),
                         ),
                       ],
@@ -1154,6 +1288,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Sección: Diagnóstico y Soporte (Códigos de error para Testers)
               _buildDiagnosticSupportSection(context, ref),
 
+              if (isDebugUnlocked) ...[
+                const SizedBox(height: 24),
+                _buildDebugDemoSection(context, ref, isDebugUnlocked),
+              ],
+
               const SizedBox(height: 28),
 
               // Footer con Versión
@@ -1171,13 +1310,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         children: [
                           const Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
                           const SizedBox(width: 6),
-                          Text(
-                            'HAVE TO STUDY · v1.0.0',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-                              letterSpacing: 0.5,
+                          Flexible(
+                            child: Text(
+                              'HAVE TO STUDY · v1.1.0',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ],
@@ -1198,9 +1341,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         Icon(Icons.shield_outlined, size: 14, color: AppColors.teal),
                         SizedBox(width: 4),
-                        Text(
-                          'Almacenamiento 100% local en este dispositivo',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                        Flexible(
+                          child: Text(
+                            'Almacenamiento 100% local en este dispositivo',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                          ),
                         ),
                       ],
                     ),
@@ -1214,6 +1360,446 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     ),
   );
+  }
+
+  Widget _buildDebugDemoSection(
+    BuildContext context,
+    WidgetRef ref,
+    bool isDebugUnlocked,
+  ) {
+    if (!isDebugUnlocked) return const SizedBox.shrink();
+    final purpleAccent =
+        colors.isDark ? AppColors.purpleOnDark : AppColors.purple;
+    final tealAccent = AppColors.tealAdaptive(colors.isDark);
+    final warningAccent = AppColors.warningAdaptive(colors.isDark);
+    final primaryAccent = AppColors.primaryAdaptive(colors.isDark);
+    final indigoAccent =
+        colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
+
+    final settings = ref.watch(settingsProvider);
+    final subjects = ref.watch(subjectsProvider);
+    final events = ref.watch(academicEventsProvider);
+    final activeSubjects = subjects.where((s) => s.isActive).toList();
+    final sampleSubjectName = activeSubjects.isNotEmpty
+        ? activeSubjects.first.name
+        : 'Estructura de Datos';
+    final delay = _debugDelayedAlert ? const Duration(seconds: 5) : null;
+
+    void notifyTriggered(String label) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              _debugDelayedAlert
+                  ? '$label programado en 5 s (puedes bloquear la pantalla).'
+                  : 'Aviso disparado: $label',
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.auto_fix_high_rounded,
+          'Herramientas de Desarrollo (Debug)',
+          purpleAccent,
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.border),
+          ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 6,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: colors.isDark
+                    ? AppColors.purple.withValues(alpha: 0.22)
+                    : AppColors.purpleLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.science_outlined,
+                color: purpleAccent,
+                size: 20,
+              ),
+            ),
+            title: const Text(
+              'Cargar datos de demostración',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text(
+              'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).',
+              style: TextStyle(fontSize: 11, color: colors.textSecondary),
+            ),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              color: colors.textSecondary,
+            ),
+            onTap: () async {
+              HapticFeedback.lightImpact();
+              await DemoDataSeeder.seedAndReload(ref);
+              await _loadBackupSettings();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Datos de demostración cargados.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: colors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Probar avisos y notificaciones',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _debugDelayedAlert
+                          ? 'Programa la alarma real a 5 segundos vista para probar pantalla bloqueada o segundo plano.'
+                          : 'Dispara al instante la notificación del sistema (y sonido en avisos de temporizador).',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.textSecondary,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AppSegmentedControl<bool>(
+                      selected: _debugDelayedAlert,
+                      onChanged: (val) =>
+                          setState(() => _debugDelayedAlert = val),
+                      segments: const [
+                        AppSegment(
+                          value: false,
+                          label: 'Al instante',
+                          icon: Icons.bolt_rounded,
+                        ),
+                        AppSegment(
+                          value: true,
+                          label: 'En 5 s (2º plano)',
+                          icon: Icons.schedule_send_rounded,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.check_circle_outline_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: 'Fin de Pomodoro (concentración)',
+                subtitle:
+                    'Notificación y alarma "${settings.completionSound}" en $sampleSubjectName',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.focus,
+                    subjectName: sampleSubjectName,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Fin de Pomodoro');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.coffee_outlined,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: 'Fin de descanso corto',
+                subtitle: 'Aviso de fin de pausa breve y vuelta al estudio',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.shortBreak,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Fin de descanso corto');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.self_improvement_rounded,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: 'Fin de descanso largo',
+                subtitle: 'Aviso tras completar una ronda entera de ciclos',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  if (!_debugDelayedAlert) {
+                    await AudioFeedbackService()
+                        .playCompletionAlert(settings.completionSound);
+                  }
+                  await NotificationService().debugTriggerPomodoroAlert(
+                    phase: PomodoroPhase.longBreak,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Fin de descanso largo');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.timelapse_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: 'Cuenta atrás real a 5 s del final',
+                subtitle:
+                    'Abre la sesión activa en 00:05 para probar transición real sin sumar horas falsas',
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.focus,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.notifications_paused_outlined,
+                accent: warningAccent,
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: 'Asignatura desatendida (con días sin estudio)',
+                subtitle:
+                    'Simula más de ${settings.unattendedDaysThreshold} días sin estudiar $sampleSubjectName',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await NotificationService()
+                      .debugTriggerUnattendedSubjectAlert(
+                    subjectName: sampleSubjectName,
+                    thresholdDays: settings.unattendedDaysThreshold,
+                    hasPreviousSessions: true,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Asignatura desatendida');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.bookmark_added_outlined,
+                accent: warningAccent,
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: 'Asignatura desatendida (sin primera sesión)',
+                subtitle:
+                    'Variante cuando $sampleSubjectName aún no registra ningún pomodoro',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await NotificationService()
+                      .debugTriggerUnattendedSubjectAlert(
+                    subjectName: sampleSubjectName,
+                    thresholdDays: settings.unattendedDaysThreshold,
+                    hasPreviousSessions: false,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Asignatura sin sesiones');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.priority_high_rounded,
+                accent: indigoAccent,
+                tint: colors.isDark
+                    ? AppColors.indigo.withValues(alpha: 0.22)
+                    : AppColors.indigoLight,
+                title: 'Actividad prioritaria próxima',
+                subtitle:
+                    'Recordatorio con ${settings.priorityEventNoticeDays} ${settings.priorityEventNoticeDays == 1 ? "día" : "días"} de antelación',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final realPriority = events
+                      .where((e) => e.isPriority && !e.isCompleted)
+                      .firstOrNull;
+                  final sampleEvent = realPriority ??
+                      AcademicEventModel(
+                        id: 'debug-priority-preview',
+                        subjectId: activeSubjects.firstOrNull?.id ?? 'debug-sub',
+                        title: 'Examen Parcial: Grafos y Árboles',
+                        type: EventType.exam,
+                        dueAt: DateTime.now().add(
+                          Duration(days: settings.priorityEventNoticeDays),
+                        ),
+                        hasDueTime: true,
+                        isPriority: true,
+                      );
+                  final eventSubjectName = subjects
+                          .where((s) => s.id == sampleEvent.subjectId)
+                          .firstOrNull
+                          ?.name ??
+                      sampleSubjectName;
+                  await NotificationService().debugTriggerPriorityEventAlert(
+                    event: sampleEvent,
+                    subjectName: eventSubjectName,
+                    noticeDays: settings.priorityEventNoticeDays,
+                    use24HourFormat: settings.use24HourFormat,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered('Actividad prioritaria');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.history_edu_rounded,
+                accent: indigoAccent,
+                tint: colors.isDark
+                    ? AppColors.indigo.withValues(alpha: 0.22)
+                    : AppColors.indigoLight,
+                title: 'Aviso de Fin de Curso (asignatura vencida)',
+                subtitle:
+                    'Abre la pantalla de resolución de periodo vencido',
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final hasExpired = subjects.any(
+                    (s) => !s.isArchived && !s.isPassed && s.isExpired,
+                  );
+                  if (!hasExpired) {
+                    final now = DateTime.now();
+                    await ref.read(subjectsProvider.notifier).createSubject(
+                          name: 'Asignatura Demo Vencida',
+                          code: 'DBG-01',
+                          iconKey: 'school',
+                          colorValue: AppColors.indigo.toARGB32(),
+                          startDate: now.subtract(const Duration(days: 120)),
+                          endDate: now.subtract(const Duration(days: 2)),
+                        );
+                  }
+                  if (!context.mounted) return;
+                  context.push('/course-closure?onlyExpired=true');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.error_outline_rounded,
+                accent: AppColors.dangerAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.danger.withValues(alpha: 0.22)
+                    : AppColors.dangerLight,
+                title: 'Modal de aviso de diagnóstico (HTS-*)',
+                subtitle:
+                    'Previsualiza el diálogo de soporte sin guardar errores en el historial',
+                trailingIcon: Icons.visibility_outlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  final previewReport = AppErrorReport(
+                    errorCode: AppErrorCode.ntf403,
+                    origin: AppErrorOrigin.settings,
+                    signature: 'DBG0',
+                    exceptionType: 'DebugPreviewException',
+                    location: 'settings_screen.dart:debug',
+                    occurredAt: DateTime.now(),
+                    route: '/settings',
+                  );
+                  AppErrorModal.show(context, previewReport);
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDebugAlertTile({
+    required IconData icon,
+    required Color accent,
+    required Color tint,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    IconData trailingIcon = Icons.play_arrow_rounded,
+  }) {
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: accent, size: 19),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: colors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+      ),
+      trailing: Icon(trailingIcon, size: 19, color: accent),
+      onTap: onTap,
+    );
   }
 
   Widget _buildDiagnosticSupportSection(BuildContext context, WidgetRef ref) {
@@ -1389,12 +1975,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Icon(icon, color: color, size: 18),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: colors.textPrimary,
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: colors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -1470,26 +2058,112 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildChoicePill(String label, bool isSelected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+  Widget _buildAdaptiveChoiceRow({
+    required String title,
+    required String subtitle,
+    required List<({String label, bool isSelected, VoidCallback onTap})> options,
+    required double stackBelowWidth,
+    bool usePrimarySelectedStyle = false,
+  }) {
+    Widget buildSelector({required bool expandItems}) {
+      return Container(
+        padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: isSelected ? colors.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          color: usePrimarySelectedStyle
+              ? colors.surfaceVariant
+              : (colors.isDark ? colors.surfaceVariant : AppColors.indigoLight),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5))
-                : colors.textSecondary,
-          ),
+        child: Row(
+          mainAxisSize: expandItems ? MainAxisSize.max : MainAxisSize.min,
+          children: options.map((opt) {
+            final pill = GestureDetector(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                opt.onTap();
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: opt.isSelected
+                      ? (usePrimarySelectedStyle
+                          ? AppColors.primary
+                          : colors.surface)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  opt.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight:
+                        opt.isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: opt.isSelected
+                        ? (usePrimarySelectedStyle
+                            ? Colors.white
+                            : (colors.isDark
+                                ? AppColors.indigoOnDark
+                                : AppColors.indigo))
+                        : colors.textSecondary,
+                  ),
+                ),
+              ),
+            );
+            return expandItems ? Expanded(child: pill) : pill;
+          }).toList(),
         ),
-      ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertically = constraints.maxWidth < stackBelowWidth;
+        final labelBlock = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: TextStyle(fontSize: 11, color: colors.textSecondary),
+            ),
+          ],
+        );
+
+        if (stackVertically) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              labelBlock,
+              const SizedBox(height: 10),
+              buildSelector(expandItems: true),
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(child: labelBlock),
+            const SizedBox(width: 12),
+            buildSelector(expandItems: false),
+          ],
+        );
+      },
     );
   }
 

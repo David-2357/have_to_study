@@ -17,6 +17,13 @@ class PomodoroDao {
     if (row == null) {
       return PomodoroSettingsModel();
     }
+    final extraRow = await _db
+        .customSelect(
+          'SELECT weekly_goal_days FROM pomodoro_settings_entries WHERE id = 1',
+        )
+        .getSingleOrNull();
+    final weeklyGoalDays = extraRow?.read<int>('weekly_goal_days') ?? 5;
+
     return PomodoroSettingsModel(
       focusMinutes: row.focusMinutes,
       shortBreakMinutes: row.shortBreakMinutes,
@@ -26,6 +33,7 @@ class PomodoroDao {
       autoStartFocus: row.autoStartFocus,
       preventScreenLock: row.preventScreenLock,
       dailyGoalHours: row.dailyGoalHours,
+      weeklyGoalDays: weeklyGoalDays,
       completionSound: row.completionSound,
       themePreference: AppThemePreference.values.firstWhere(
         (t) => t.name == row.themePreference,
@@ -36,6 +44,8 @@ class PomodoroDao {
       notifyUnattendedSubjects: row.notifyUnattendedSubjects,
       unattendedDaysThreshold: row.unattendedDaysThreshold,
       priorityEventNoticeDays: row.priorityEventNoticeDays,
+      usePercentageStats: row.usePercentageStats,
+      enableSubjectWeeklyGoal: row.enableSubjectWeeklyGoal,
     );
   }
 
@@ -58,8 +68,14 @@ class PomodoroDao {
         notifyUnattendedSubjects: Value(settings.notifyUnattendedSubjects),
         unattendedDaysThreshold: Value(settings.unattendedDaysThreshold),
         priorityEventNoticeDays: Value(settings.priorityEventNoticeDays),
+        usePercentageStats: Value(settings.usePercentageStats),
+        enableSubjectWeeklyGoal: Value(settings.enableSubjectWeeklyGoal),
         updatedAt: Value(DateTime.now()),
       ),
+    );
+    await _db.customStatement(
+      'UPDATE pomodoro_settings_entries SET weekly_goal_days = ? WHERE id = 1',
+      [settings.weeklyGoalDays],
     );
   }
 

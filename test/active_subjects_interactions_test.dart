@@ -17,9 +17,11 @@ import 'package:have_to_study/data/database/daos/subjects_dao.dart';
 import 'package:have_to_study/features/academic_events/domain/academic_event_model.dart';
 import 'package:have_to_study/features/academic_events/presentation/create_event_sheet.dart';
 import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
+import 'package:have_to_study/features/pomodoro/presentation/pomodoro_screen.dart';
 import 'package:have_to_study/features/profile/domain/profile_model.dart';
 import 'package:have_to_study/features/settings/domain/settings_models.dart';
 import 'package:have_to_study/features/subjects/presentation/studies_screen.dart';
+import 'package:have_to_study/features/subjects/presentation/subject_detail_screen.dart';
 
 void main() {
   setUpAll(() async {
@@ -211,17 +213,149 @@ void main() {
     expect(find.text('No tienes asignaturas activas'), findsOneWidget);
     expect(find.text('Crear asignatura'), findsOneWidget);
 
-    // Al cambiar a Actividades, el botón superior "Nueva" queda deshabilitado
+    // Al cambiar a Actividades sin materias activas, se oculta el FAB de crear actividad
     await tester.tap(find.text('Actividades'));
     await tester.pumpAndSettle();
 
     expect(find.text('No tienes asignaturas activas'), findsOneWidget);
-    final nuevaBtn = tester.widget<ButtonStyleButton>(
-      find.ancestor(
-        of: find.text('Nueva'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    expect(find.text('Nueva actividad'), findsNothing);
+
+    // Al añadir una asignatura activa sin actividades, se muestra una única CTA "Nueva actividad"
+    final activeSub = await container.read(subjectsProvider.notifier).createSubject(
+          name: 'Álgebra Activa',
+          code: 'ALG',
+          iconKey: 'math',
+          colorValue: 0xFF4F46E5,
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('Nueva actividad'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    // Al existir al menos una actividad pendiente, aparece el FAB contextual "Nueva actividad"
+    await container.read(academicEventsProvider.notifier).createEvent(
+          subjectId: activeSub.id,
+          title: 'Parcial Álgebra',
+          type: EventType.exam,
+          dueAt: now.add(const Duration(days: 7)),
+        );
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.text('Nueva actividad'), findsOneWidget);
+  });
+
+  testWidgets('SelectActivitySheet allows creating and auto-linking a new activity from Pomodoro', (tester) async {
+    final (db, container) = await createTestEnv();
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
+
+    final subject = await container.read(subjectsProvider.notifier).createSubject(
+          name: 'Redes',
+          code: 'RED',
+          iconKey: 'code',
+          colorValue: 0xFF2563EB,
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('es', 'ES'),
+          supportedLocales: const [Locale('es', 'ES')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.lightTheme,
+          home: const PomodoroScreen(),
+        ),
       ),
     );
-    expect(nuevaBtn.onPressed, isNull);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cambiar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nueva actividad'), findsOneWidget);
+    await tester.tap(find.text('Nueva actividad'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Práctica TCP/IP');
+    await tester.ensureVisible(find.text('Guardar actividad'));
+    await tester.tap(find.text('Guardar actividad'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(pomodoroProvider).activeSubjectId, subject.id);
+    expect(container.read(pomodoroProvider).activeEventId, isNotNull);
+    expect(container.read(unboundedSessionProvider).activeEventId, isNotNull);
+  });
+
+  testWidgets('Passed and paused subjects open SubjectDetailScreen in read-only mode with stats, completed events, and history', (tester) async {
+    final (db, container) = await createTestEnv();
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
+
+    final subject = await container.read(subjectsProvider.notifier).createSubject(
+          name: 'Sistemas Operativos',
+          code: 'SSO',
+          iconKey: 'code',
+          colorValue: 0xFF0D9488,
+        );
+    final createdEvent = await container.read(academicEventsProvider.notifier).createEvent(
+          subjectId: subject.id,
+          title: 'Proyecto Kernel',
+          type: EventType.assignment,
+          dueAt: DateTime.now().add(const Duration(days: 2)),
+        );
+    await container
+        .read(academicEventsProvider.notifier)
+        .setCompleted(createdEvent.id, true);
+    await FocusSessionsDao(db).insertSession(
+      FocusSessionModel(
+        id: 'sess-sso-1',
+        subjectId: subject.id,
+        academicEventId: createdEvent.id,
+        startedAt: DateTime.now().subtract(const Duration(minutes: 25)),
+        completedAt: DateTime.now(),
+        durationSeconds: 1500,
+      ),
+    );
+    await container.read(focusSessionsProvider.notifier).reload();
+    await container.read(subjectsProvider.notifier).addStudyTime(subject.id, 1500, 1);
+
+    // Marcar como aprobada (!isActive)
+    await container.read(subjectsProvider.notifier).togglePassed(subject.id);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('es', 'ES'),
+          supportedLocales: const [Locale('es', 'ES')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.lightTheme,
+          home: SubjectDetailScreen(subjectId: subject.id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asignatura aprobada · Modo consulta'), findsOneWidget);
+    expect(find.text('COMPLETADAS'), findsOneWidget);
+    expect(find.text('Proyecto Kernel'), findsOneWidget);
+    expect(find.text('Añadir actividad'), findsNothing);
+    expect(find.textContaining('Estudiar Sistemas Operativos'), findsNothing);
+
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sesión de estudio completada'), findsOneWidget);
   });
 }
