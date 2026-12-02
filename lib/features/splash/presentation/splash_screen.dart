@@ -162,7 +162,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
             const SizedBox(height: 14),
             Text(
-              'v1.0.0',
+              'v1.1.0',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
