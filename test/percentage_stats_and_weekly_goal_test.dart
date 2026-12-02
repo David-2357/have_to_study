@@ -275,20 +275,38 @@ void main() {
 
     final now = DateTime.now();
     final weekStart = TimeUtils.startOfWeek(now, weekStartDay: 'Lunes');
-    final lastWeekDay = DateTime(weekStart.year, weekStart.month, weekStart.day - 3, 10);
+    // Primer día (lunes) de la semana anterior: siempre dentro del corte equivalente hasta hoy
+    final lastWeekMonday = DateTime(weekStart.year, weekStart.month, weekStart.day - 7, 10);
     final thisWeekDay = DateTime(now.year, now.month, now.day, 9);
 
-    // Semana anterior: 60 min (3600s). Esta semana (hoy): 90 min (5400s) -> +50% más que la semana anterior!
+    // Semana anterior (lunes): 60 min (3600s). Esta semana (hoy): 90 min (5400s) -> +50% más que la semana anterior
     final sessionsDao = FocusSessionsDao(db);
     await sessionsDao.insertSession(
       FocusSessionModel(
         id: 'prev-week-1',
         subjectId: subA.id,
-        startedAt: lastWeekDay.subtract(const Duration(minutes: 60)),
-        completedAt: lastWeekDay,
+        startedAt: lastWeekMonday.subtract(const Duration(minutes: 60)),
+        completedAt: lastWeekMonday,
         durationSeconds: 3600,
       ),
     );
+    // Si hoy no es domingo, una sesión del domingo pasado NO debe penalizar la variación parcial de esta semana
+    final todayOffset = TimeUtils.calendarDaysBetween(
+      weekStart,
+      DateTime(now.year, now.month, now.day),
+    ).clamp(0, 6);
+    if (todayOffset < 6) {
+      final lastWeekSunday = DateTime(weekStart.year, weekStart.month, weekStart.day - 1, 18);
+      await sessionsDao.insertSession(
+        FocusSessionModel(
+          id: 'prev-week-late-sunday',
+          subjectId: subB.id,
+          startedAt: lastWeekSunday.subtract(const Duration(hours: 3)),
+          completedAt: lastWeekSunday,
+          durationSeconds: 10800,
+        ),
+      );
+    }
     await sessionsDao.insertSession(
       FocusSessionModel(
         id: 'this-week-1',
@@ -338,6 +356,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('+50%'), findsOneWidget);
+    expect(find.text('DÍAS EN META'), findsNothing);
+    expect(find.text('DÍAS ACTIVOS'), findsNothing);
     expect(find.text('Análisis diario (100% semanal)'), findsOneWidget);
     expect(
       find.text('Proporción del 100% dividida por asignatura'),
@@ -348,5 +368,14 @@ void main() {
     expect(find.text('TIEMPO TOTAL'), findsNothing);
     expect(find.text('1h 30m'), findsNothing);
     expect(find.text('1h 0m'), findsNothing);
+
+    // 3. Al cambiar a "Este mes" (últimos 30 días) y "Global" (últimos 10 meses), el gráfico cambia dinámicamente
+    await tester.tap(find.text('Este mes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Análisis por semanas (últ. 30 días)'), findsOneWidget);
+
+    await tester.tap(find.text('Global'));
+    await tester.pumpAndSettle();
+    expect(find.text('Análisis mensual (últ. 10 meses)'), findsOneWidget);
   });
 }
