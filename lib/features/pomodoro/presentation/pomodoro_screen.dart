@@ -739,58 +739,75 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                    Row(
                       children: [
-                        AppChip(
-                          label: event.type.shortTag,
-                          variant: AppChipVariant.custom,
-                          customBackgroundColor: event.type
-                              .displayBackgroundColor(colors.isDark),
-                          customForegroundColor: event.type
-                              .displayForegroundColor(colors.isDark),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(6),
-                          textStyle: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: Text(
+                            event.title,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (subject != null)
-                          AppChip(
-                            label: subject.name,
-                            variant: AppChipVariant.custom,
-                            customBackgroundColor: subject
-                                .displayColor(colors.isDark)
-                                .withValues(alpha: colors.isDark ? 0.22 : 0.12),
-                            customForegroundColor:
-                                subject.displayColor(colors.isDark),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(6),
-                            textStyle: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        if (event.isPriority) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: colors.isDark
+                                ? AppColors.warningOnDark
+                                : AppColors.warning,
                           ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      event.title,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 3),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (subject != null) ...[
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: subject.displayColor(colors.isDark),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Text(
+                            subject.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                        Text(
+                          event.type.displayName,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                event.type.displayForegroundColor(colors.isDark),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Wrap(
