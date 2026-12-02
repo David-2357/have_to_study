@@ -358,7 +358,7 @@ void main() {
     expect(find.text('+50%'), findsOneWidget);
     expect(find.text('DÍAS EN META'), findsNothing);
     expect(find.text('DÍAS ACTIVOS'), findsNothing);
-    expect(find.text('Análisis diario (100% semanal)'), findsOneWidget);
+    expect(find.text('Análisis diario'), findsOneWidget);
     expect(
       find.text('Proporción del 100% dividida por asignatura'),
       findsOneWidget,
@@ -369,10 +369,10 @@ void main() {
     expect(find.text('1h 30m'), findsNothing);
     expect(find.text('1h 0m'), findsNothing);
 
-    // 3. Al cambiar a "Este mes" (últimos 30 días) y "Global" (últimos 10 meses), el gráfico cambia dinámicamente
-    await tester.tap(find.text('Este mes'));
+    // 3. Al cambiar a "Mes" (mes natural actual) y "Global" (últimos 10 meses), el gráfico cambia dinámicamente
+    await tester.tap(find.text('Mes'));
     await tester.pumpAndSettle();
-    expect(find.text('Análisis por semanas (últ. 30 días)'), findsOneWidget);
+    expect(find.text('Análisis por semanas'), findsOneWidget);
 
     await tester.tap(find.text('Global'));
     await tester.pumpAndSettle();
