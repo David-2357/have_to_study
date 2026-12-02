@@ -31,6 +31,8 @@ class PomodoroSettingsModel {
   final bool notifyUnattendedSubjects;
   final int unattendedDaysThreshold;
   final int priorityEventNoticeDays;
+  final bool usePercentageStats;
+  final bool enableSubjectWeeklyGoal;
 
   PomodoroSettingsModel({
     int focusMinutes = 25,
@@ -48,6 +50,8 @@ class PomodoroSettingsModel {
     this.notifyUnattendedSubjects = true,
     int unattendedDaysThreshold = 3,
     int priorityEventNoticeDays = 2,
+    this.usePercentageStats = false,
+    this.enableSubjectWeeklyGoal = false,
   })  : focusMinutes = focusMinutes.clamp(5, 180),
         shortBreakMinutes = shortBreakMinutes.clamp(1, 60),
         longBreakMinutes = longBreakMinutes.clamp(5, 120),
@@ -72,6 +76,8 @@ class PomodoroSettingsModel {
     bool? notifyUnattendedSubjects,
     int? unattendedDaysThreshold,
     int? priorityEventNoticeDays,
+    bool? usePercentageStats,
+    bool? enableSubjectWeeklyGoal,
   }) {
     return PomodoroSettingsModel(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -92,6 +98,9 @@ class PomodoroSettingsModel {
       unattendedDaysThreshold:
           unattendedDaysThreshold ?? this.unattendedDaysThreshold,
       priorityEventNoticeDays: (priorityEventNoticeDays ?? this.priorityEventNoticeDays).clamp(1, 14),
+      usePercentageStats: usePercentageStats ?? this.usePercentageStats,
+      enableSubjectWeeklyGoal:
+          enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
     );
   }
 
@@ -111,6 +120,8 @@ class PomodoroSettingsModel {
     'notifyUnattendedSubjects': notifyUnattendedSubjects,
     'unattendedDaysThreshold': unattendedDaysThreshold,
     'priorityEventNoticeDays': priorityEventNoticeDays,
+    'usePercentageStats': usePercentageStats,
+    'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
   };
 
   factory PomodoroSettingsModel.fromJson(Map<String, dynamic> json) =>
@@ -136,5 +147,8 @@ class PomodoroSettingsModel {
             json['unattendedDaysThreshold'] as int? ?? 3,
         priorityEventNoticeDays:
             json['priorityEventNoticeDays'] as int? ?? 2,
+        usePercentageStats: json['usePercentageStats'] as bool? ?? false,
+        enableSubjectWeeklyGoal:
+            json['enableSubjectWeeklyGoal'] as bool? ?? false,
       );
 }

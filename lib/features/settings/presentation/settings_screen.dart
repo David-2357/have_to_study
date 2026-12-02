@@ -370,8 +370,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               const SizedBox(height: 24),
 
-              // Sección: Meta Diaria
-              _buildSectionHeader(Icons.flag_rounded, 'Meta Diaria', AppColors.primary),
+              // Sección: Metas y Estadísticas
+              _buildSectionHeader(Icons.flag_rounded, 'Metas y Estadísticas', AppColors.primary),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -380,37 +380,63 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: colors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Meta diaria de estudio',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Meta diaria de estudio',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Objetivo diario para medir tu avance de hoy',
+                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Objetivo de horas de estudio para estadísticas y ritmo semanal',
-                            style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 10),
+                        _buildStepper(
+                          value: '${settings.dailyGoalHours} h',
+                          onDecrement: () {
+                            if (settings.dailyGoalHours > 1) {
+                              notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours - 1));
+                            }
+                          },
+                          onIncrement: () {
+                            if (settings.dailyGoalHours < 24) {
+                              notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours + 1));
+                            }
+                          },
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    _buildStepper(
-                      value: '${settings.dailyGoalHours} h',
-                      onDecrement: () {
-                        if (settings.dailyGoalHours > 1) {
-                          notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours - 1));
-                        }
+                    const Divider(height: 24),
+                    _buildSettingSwitchRow(
+                      title: 'Meta semanal por asignatura',
+                      subtitle: 'Muestra y permite configurar un objetivo semanal en cada materia',
+                      value: settings.enableSubjectWeeklyGoal,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(enableSubjectWeeklyGoal: val),
+                        );
                       },
-                      onIncrement: () {
-                        if (settings.dailyGoalHours < 24) {
-                          notifier.updateSettings(settings.copyWith(dailyGoalHours: settings.dailyGoalHours + 1));
-                        }
+                    ),
+                    const Divider(height: 24),
+                    _buildSettingSwitchRow(
+                      title: 'Estadísticas en porcentajes',
+                      subtitle: 'Usa comparativas relativas y porcentajes en Inicio y Estadísticas sin mostrar tiempos acumulados',
+                      value: settings.usePercentageStats,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(usePercentageStats: val),
+                        );
                       },
                     ),
                   ],

@@ -36,6 +36,8 @@ class PomodoroDao {
       notifyUnattendedSubjects: row.notifyUnattendedSubjects,
       unattendedDaysThreshold: row.unattendedDaysThreshold,
       priorityEventNoticeDays: row.priorityEventNoticeDays,
+      usePercentageStats: row.usePercentageStats,
+      enableSubjectWeeklyGoal: row.enableSubjectWeeklyGoal,
     );
   }
 
@@ -58,6 +60,8 @@ class PomodoroDao {
         notifyUnattendedSubjects: Value(settings.notifyUnattendedSubjects),
         unattendedDaysThreshold: Value(settings.unattendedDaysThreshold),
         priorityEventNoticeDays: Value(settings.priorityEventNoticeDays),
+        usePercentageStats: Value(settings.usePercentageStats),
+        enableSubjectWeeklyGoal: Value(settings.enableSubjectWeeklyGoal),
         updatedAt: Value(DateTime.now()),
       ),
     );

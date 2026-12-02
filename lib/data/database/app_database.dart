@@ -20,7 +20,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -44,6 +44,16 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(
             pomodoroStateEntries,
             pomodoroStateEntries.currentSegmentStartRemainingSeconds,
+          );
+        }
+        if (from < 3) {
+          await m.addColumn(
+            pomodoroSettingsEntries,
+            pomodoroSettingsEntries.usePercentageStats,
+          );
+          await m.addColumn(
+            pomodoroSettingsEntries,
+            pomodoroSettingsEntries.enableSubjectWeeklyGoal,
           );
         }
       },
@@ -85,6 +95,8 @@ class AppDatabase extends _$AppDatabase {
               notifyUnattendedSubjects: Value(true),
               unattendedDaysThreshold: Value(3),
               priorityEventNoticeDays: Value(2),
+              usePercentageStats: Value(false),
+              enableSubjectWeeklyGoal: Value(false),
             ),
           );
 
@@ -145,6 +157,8 @@ class AppDatabase extends _$AppDatabase {
           notifyUnattendedSubjects: Value(true),
           unattendedDaysThreshold: Value(3),
           priorityEventNoticeDays: Value(2),
+          usePercentageStats: Value(false),
+          enableSubjectWeeklyGoal: Value(false),
         ),
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
