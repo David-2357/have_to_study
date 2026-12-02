@@ -1016,6 +1016,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         relatedEvents.where((e) => e.type != EventType.exam).length;
 
     final allSessions = ref.watch(focusSessionsProvider);
+    final enableWeeklyGoal =
+        ref.watch(settingsProvider).enableSubjectWeeklyGoal;
     final weekSecs = allSessions
         .where(
           (s) =>
@@ -1183,7 +1185,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         ),
                       ],
                     ),
-                  ] else if (subject.isActive && weeklyTargetSecs > 0) ...[
+                  ] else if (enableWeeklyGoal &&
+                      subject.isActive &&
+                      weeklyTargetSecs > 0) ...[
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

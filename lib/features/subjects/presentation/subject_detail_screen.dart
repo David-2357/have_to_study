@@ -129,10 +129,12 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
       0,
       (sum, s) => sum + s.durationSeconds,
     );
+    final enableWeeklyGoal = settings.enableSubjectWeeklyGoal;
     final weeklyGoalSeconds = subject.weeklyGoalMinutes * 60;
-    final double? weeklyGoalProgress = weeklyGoalSeconds > 0
-        ? (weekStudySeconds / weeklyGoalSeconds).clamp(0.0, 1.0)
-        : null;
+    final double? weeklyGoalProgress =
+        (enableWeeklyGoal && weeklyGoalSeconds > 0)
+            ? (weekStudySeconds / weeklyGoalSeconds).clamp(0.0, 1.0)
+            : null;
 
     final totalTargetPomos =
         subjectEvents.fold<int>(0, (sum, e) => sum + e.targetPomodoros);
@@ -148,8 +150,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
       showPomoProgress = true;
     } else {
       pomoProgress = 0.0;
-      pomoSub =
-          'Meta sem: ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)}';
+      pomoSub = enableWeeklyGoal
+          ? 'Meta sem: ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)}'
+          : 'Bloques completados';
       showPomoProgress = false;
     }
 
@@ -465,12 +468,14 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                         value: TimeUtils.formatDurationHoursMinutes(
                           subject.totalStudySeconds,
                         ),
-                        subtitle: subject.isActive
+                        subtitle: (subject.isActive && enableWeeklyGoal)
                             ? '${TimeUtils.formatDurationHoursMinutes(weekStudySeconds)} / ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)} sem.'
                             : '${subjectSessions.length} ${subjectSessions.length == 1 ? 'sesión total' : 'sesiones totales'}',
                         icon: Icons.access_time_rounded,
                         iconColor: AppColors.info,
-                        progress: subject.isActive ? weeklyGoalProgress : null,
+                        progress: (subject.isActive && enableWeeklyGoal)
+                            ? weeklyGoalProgress
+                            : null,
                         progressColor: AppColors.info,
                       ),
                       const SizedBox(width: 10),

@@ -191,6 +191,8 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final enableWeeklyGoal =
+        ref.watch(settingsProvider).enableSubjectWeeklyGoal;
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
@@ -263,7 +265,11 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${_formatWeeklyMinutes(_weeklyMinutes)}/sem (~$_estimatedPomos pomos) · ${_isAnnual ? 'Anual' : 'Semestral'}',
+                              enableWeeklyGoal
+                                  ? '${_formatWeeklyMinutes(_weeklyMinutes)}/sem (~$_estimatedPomos pomos) · ${_isAnnual ? 'Anual' : 'Semestral'}'
+                                  : (_isAnnual
+                                      ? 'Modalidad anual'
+                                      : 'Modalidad semestral'),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colors.textSecondary,
@@ -455,7 +461,9 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Planificación y metas',
+                        enableWeeklyGoal
+                            ? 'Planificación y metas'
+                            : 'Periodo lectivo',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -463,53 +471,58 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceVariant.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Meta semanal',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: colors.textPrimary,
+                      if (enableWeeklyGoal) ...[
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color:
+                                colors.surfaceVariant.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Meta semanal',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '~$_estimatedPomos ${_estimatedPomos == 1 ? 'pomodoro estimado' : 'pomodoros estimados'}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: colors.textSecondary,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '~$_estimatedPomos ${_estimatedPomos == 1 ? 'pomodoro estimado' : 'pomodoros estimados'}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colors.textSecondary,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            AppStepper(
-                              valueLabel: _formatWeeklyMinutes(_weeklyMinutes),
-                              onDecrement: _weeklyMinutes > 5
-                                  ? () => setState(() => _weeklyMinutes -= 5)
-                                  : null,
-                              onIncrement: _weeklyMinutes < 3600
-                                  ? () => setState(() => _weeklyMinutes += 5)
-                                  : null,
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              AppStepper(
+                                valueLabel:
+                                    _formatWeeklyMinutes(_weeklyMinutes),
+                                onDecrement: _weeklyMinutes > 5
+                                    ? () => setState(() => _weeklyMinutes -= 5)
+                                    : null,
+                                onIncrement: _weeklyMinutes < 3600
+                                    ? () => setState(() => _weeklyMinutes += 5)
+                                    : null,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
+                      ],
                       Text(
                         'Duración del periodo',
                         style: TextStyle(
@@ -756,43 +769,44 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 16),
-
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: colors.isDark
-                        ? AppColors.teal.withValues(alpha: 0.14)
-                        : AppColors.tealLight,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.teal
-                          .withValues(alpha: colors.isDark ? 0.35 : 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline_rounded,
-                        size: 20,
-                        color: colors.isDark
-                            ? AppColors.tealOnDark
-                            : AppColors.teal,
+                if (enableWeeklyGoal) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: colors.isDark
+                          ? AppColors.teal.withValues(alpha: 0.14)
+                          : AppColors.tealLight,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.teal
+                            .withValues(alpha: colors.isDark ? 0.35 : 0.25),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Tu progreso semanal se reinicia cada semana para ayudarte a mantener un ritmo constante.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                            height: 1.35,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 20,
+                          color: colors.isDark
+                              ? AppColors.tealOnDark
+                              : AppColors.teal,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Tu progreso semanal se reinicia cada semana para ayudarte a mantener un ritmo constante.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              height: 1.35,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
 
                 const SizedBox(height: 24),
 
