@@ -23,9 +23,39 @@ class StatisticsScreen extends ConsumerStatefulWidget {
 
 class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   AppColorTheme get colors => context.colors;
-  int _selectedPeriod = 0; // 0: Esta Semana, 1: Este Mes, 2: Global
+  int _selectedPeriod = 0; // 0: Esta semana, 1: Este mes (últ. 30 días), 2: Global
 
-  List<Color> _dayPalette(bool isDark) {
+  static const List<String> _monthShortNames = [
+    'Ene',
+    'Feb',
+    'Mar',
+    'Abr',
+    'May',
+    'Jun',
+    'Jul',
+    'Ago',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dic',
+  ];
+
+  static const List<String> _monthInitials = [
+    'E',
+    'F',
+    'M',
+    'A',
+    'M',
+    'J',
+    'J',
+    'A',
+    'S',
+    'O',
+    'N',
+    'D',
+  ];
+
+  List<Color> _bucketPalette(bool isDark) {
     return [
       AppColors.primaryAdaptive(isDark),
       isDark ? AppColors.indigoOnDark : AppColors.indigo,
@@ -34,6 +64,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       isDark ? AppColors.purpleOnDark : AppColors.purple,
       isDark ? AppColors.warningOnDark : AppColors.warning,
       isDark ? AppColors.successOnDark : AppColors.success,
+      AppColors.exam,
+      AppColors.assignment,
+      AppColors.activity,
     ];
   }
 
@@ -58,6 +91,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       }
     }
     return floored;
+  }
+
+  String _formatDayMonth(DateTime d) {
+    final day = d.day.toString().padLeft(2, '0');
+    final mon = _monthShortNames[(d.month - 1).clamp(0, 11)].toLowerCase();
+    return '$day $mon';
   }
 
   @override
@@ -88,9 +127,33 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final todayIndexInWeek =
         TimeUtils.calendarDaysBetween(thisWeekStart, today).clamp(0, 6);
 
-    final currentMonthStart = DateTime(now.year, now.month, 1);
-    final nextMonthStart = DateTime(now.year, now.month + 1, 1);
-    final previousMonthStart = DateTime(now.year, now.month - 1, 1);
+    // "Este mes" = últimos 30 días naturales (hoy incluido: [today - 29 .. tomorrow))
+    final rolling30Start = DateTime(today.year, today.month, today.day - 29);
+
+    // Comparación justa para últimos 30 días: si el usuario empezó hace menos de 30 días,
+    // o dentro del tramo disponible, tomamos el mismo número de días equivalentes previos
+    final DateTime? earliestSessionDay = sessions.isNotEmpty
+        ? (() {
+            final earliest = sessions
+                .map((s) => s.completedAt.toLocal())
+                .reduce((a, b) => a.isBefore(b) ? a : b);
+            return DateTime(earliest.year, earliest.month, earliest.day);
+          })()
+        : null;
+
+    final int comparableMonthDays = earliestSessionDay != null &&
+            earliestSessionDay.isAfter(rolling30Start)
+        ? (TimeUtils.calendarDaysBetween(earliestSessionDay, today) + 1)
+            .clamp(1, 30)
+        : 30;
+
+    final prevRolling30Start =
+        DateTime(today.year, today.month, today.day - 59);
+    final prevRolling30ComparableEnd = DateTime(
+      prevRolling30Start.year,
+      prevRolling30Start.month,
+      prevRolling30Start.day + comparableMonthDays,
+    );
 
     final filteredSessions = sessions.where((s) {
       final completed = s.completedAt.toLocal();
@@ -98,8 +161,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         return !completed.isBefore(thisWeekStart) &&
             completed.isBefore(nextWeekStart);
       } else if (_selectedPeriod == 1) {
-        return !completed.isBefore(currentMonthStart) &&
-            completed.isBefore(nextMonthStart);
+        return !completed.isBefore(rolling30Start) &&
+            completed.isBefore(tomorrow);
       }
       return true;
     }).toList();
@@ -117,18 +180,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         ? ((todaySeconds / dailyGoalSeconds) * 100).clamp(0, 100).round()
         : 100;
 
+    final dayShortNames = settings.weekStartDay.toLowerCase() == 'domingo'
+        ? const ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+        : const ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    final dayLetters = settings.weekStartDay.toLowerCase() == 'domingo'
+        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
+        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    final currentDayShortName = dayShortNames[todayIndexInWeek];
+
     int previousPeriodSeconds = 0;
     if (_selectedPeriod == 0) {
+      final lastWeekComparableEnd = DateTime(
+        lastWeekStart.year,
+        lastWeekStart.month,
+        lastWeekStart.day + daysElapsedInWeek,
+      );
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
         return !completed.isBefore(lastWeekStart) &&
-            completed.isBefore(thisWeekStart);
+            completed.isBefore(lastWeekComparableEnd);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     } else if (_selectedPeriod == 1) {
       previousPeriodSeconds = sessions.where((s) {
         final completed = s.completedAt.toLocal();
-        return !completed.isBefore(previousMonthStart) &&
-            completed.isBefore(currentMonthStart);
+        return !completed.isBefore(prevRolling30Start) &&
+            completed.isBefore(prevRolling30ComparableEnd);
       }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     }
 
@@ -138,6 +214,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     Color timeSubColor;
     final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
 
+    final weekCompareSuffix = daysElapsedInWeek < 7
+        ? 'hasta $currentDayShortName ant.'
+        : 'sem. ant.';
+    final monthCompareSuffix = comparableMonthDays < 30
+        ? 'mismos ${comparableMonthDays}d ant.'
+        : '30d ant.';
+
     if (_selectedPeriod == 0) {
       if (totalSeconds == 0 && previousPeriodSeconds == 0) {
         timeSubText = 'Sin tiempo registrado';
@@ -145,46 +228,46 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         timeSubColor = colors.textSecondary;
       } else if (previousPeriodSeconds == 0) {
         timeSubText =
-            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs sem. ant.';
+            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs $weekCompareSuffix';
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds > 0) {
         timeSubText =
-            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs sem. ant.';
+            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs $weekCompareSuffix';
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
         timeSubText =
-            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs sem. ant.';
+            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs $weekCompareSuffix';
         timeSubIcon = Icons.trending_down_rounded;
         timeSubColor = AppColors.primaryAdaptive(colors.isDark);
       } else {
-        timeSubText = 'Igual que sem. anterior';
+        timeSubText = 'Igual ($weekCompareSuffix)';
         timeSubIcon = Icons.trending_flat_rounded;
         timeSubColor = colors.textSecondary;
       }
     } else if (_selectedPeriod == 1) {
       if (totalSeconds == 0 && previousPeriodSeconds == 0) {
-        timeSubText = 'Sin tiempo registrado';
+        timeSubText = 'Sin tiempo en últ. 30 días';
         timeSubIcon = null;
         timeSubColor = colors.textSecondary;
       } else if (previousPeriodSeconds == 0) {
         timeSubText =
-            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs mes ant.';
+            '+${TimeUtils.formatDurationHoursMinutes(totalSeconds)} vs $monthCompareSuffix';
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds > 0) {
         timeSubText =
-            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs mes ant.';
+            '+${TimeUtils.formatDurationHoursMinutes(diffSeconds)} vs $monthCompareSuffix';
         timeSubIcon = Icons.trending_up_rounded;
         timeSubColor = tealAdaptive;
       } else if (diffSeconds < 0) {
         timeSubText =
-            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs mes ant.';
+            '-${TimeUtils.formatDurationHoursMinutes(-diffSeconds)} vs $monthCompareSuffix';
         timeSubIcon = Icons.trending_down_rounded;
         timeSubColor = AppColors.primaryAdaptive(colors.isDark);
       } else {
-        timeSubText = 'Igual que mes anterior';
+        timeSubText = 'Igual ($monthCompareSuffix)';
         timeSubIcon = Icons.trending_flat_rounded;
         timeSubColor = colors.textSecondary;
       }
@@ -197,15 +280,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final int daysElapsedInPeriod = _selectedPeriod == 0
         ? daysElapsedInWeek
         : (_selectedPeriod == 1
-            ? now.day.clamp(1, 31)
-            : (sessions.isNotEmpty
-                ? (TimeUtils.calendarDaysBetween(
-                          sessions
-                              .map((s) => s.completedAt)
-                              .reduce((a, b) => a.isBefore(b) ? a : b),
-                          now,
-                        ) +
-                        1)
+            ? comparableMonthDays
+            : (earliestSessionDay != null
+                ? (TimeUtils.calendarDaysBetween(earliestSessionDay, today) + 1)
                     .clamp(1, 99999)
                 : 1));
     final dailyAvgSeconds =
@@ -217,17 +294,21 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       final weeklyGoalCycles = (settings.dailyGoalHours * 7 * 60) ~/ focusMins;
       cyclesSubText = 'Meta semanal: $weeklyGoalCycles ciclos';
     } else if (_selectedPeriod == 1) {
-      final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
       final monthlyGoalCycles =
-          (settings.dailyGoalHours * daysInMonth * 60) ~/ focusMins;
-      cyclesSubText = 'Meta mensual: $monthlyGoalCycles ciclos';
+          (settings.dailyGoalHours * 30 * 60) ~/ focusMins;
+      cyclesSubText = 'Meta 30 días: $monthlyGoalCycles ciclos';
     } else {
       cyclesSubText = totalCycles > 0
           ? 'Promedio: ${((totalSeconds / 60) / totalCycles).round()} min / ciclo'
           : 'Sin ciclos completados';
     }
 
-    final dailyHours = List<double>.filled(7, 0.0);
+    // ==========================================
+    // SERIES TEMPORALES DINÁMICAS SEGÚN PERIODO
+    // 0: 7 días de esta semana
+    // 1: 4 tramos semanales de los últimos 30 días
+    // 2: Últimos 10 meses (por mes)
+    // ==========================================
     final dailySecsList = List<int>.filled(7, 0);
     int weeklyCompletedDaysCount = 0;
     final dailyGoal = settings.dailyGoalHours.toDouble();
@@ -243,30 +324,82 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         thisWeekStart.month,
         thisWeekStart.day + i + 1,
       );
-      final daySessions = sessions.where((s) {
+      final daySecs = sessions.where((s) {
         final local = s.completedAt.toLocal();
         return !local.isBefore(targetDay) && local.isBefore(nextDay);
-      });
-      final daySecs =
-          daySessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+      }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
       dailySecsList[i] = daySecs;
-      final hours = daySecs / 3600.0;
-      dailyHours[i] = double.parse(hours.toStringAsFixed(2));
       if (daySecs >= dailyGoalSeconds && dailyGoalSeconds > 0) {
         weeklyCompletedDaysCount++;
       }
     }
-
     final weekTotalSeconds =
         dailySecsList.fold<int>(0, (sum, sec) => sum + sec);
-    final dailyWeekPercentages = _computeNormalizedPercentages(dailySecsList);
 
-    final maxDailyHour =
-        dailyHours.fold<double>(0.0, (max, h) => h > max ? h : max);
-    final chartMaxY = (maxDailyHour > dailyGoal
-            ? maxDailyHour + 1.0
-            : (dailyGoal > 0 ? dailyGoal + 1.5 : 4.0))
-        .clamp(4.0, 24.0);
+    // Tramos semanales dentro de los últimos 30 días ([today-29 .. tomorrow)): 8d + 8d + 7d + 7d = 30d
+    const weekSpanLengths = [8, 8, 7, 7];
+    final monthWeekSecs = List<int>.filled(4, 0);
+    final monthWeekShortLabels = <String>[];
+    final monthWeekTooltipLabels = <String>[];
+    int offsetCursor = 0;
+    int completedWeeksInMonth = 0;
+    for (int w = 0; w < 4; w++) {
+      final len = weekSpanLengths[w];
+      final bucketStart = DateTime(
+        rolling30Start.year,
+        rolling30Start.month,
+        rolling30Start.day + offsetCursor,
+      );
+      final bucketEndExclusive = DateTime(
+        rolling30Start.year,
+        rolling30Start.month,
+        rolling30Start.day + offsetCursor + len,
+      );
+      final bucketLastDay = DateTime(
+        bucketEndExclusive.year,
+        bucketEndExclusive.month,
+        bucketEndExclusive.day - 1,
+      );
+      offsetCursor += len;
+
+      final secs = sessions.where((s) {
+        final local = s.completedAt.toLocal();
+        return !local.isBefore(bucketStart) &&
+            local.isBefore(bucketEndExclusive);
+      }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
+
+      monthWeekSecs[w] = secs;
+      monthWeekShortLabels.add('Sem ${w + 1}');
+      monthWeekTooltipLabels.add(
+        'Sem ${w + 1} (${_formatDayMonth(bucketStart)}–${_formatDayMonth(bucketLastDay)})',
+      );
+      if (dailyGoalSeconds > 0 && secs >= dailyGoalSeconds * len) {
+        completedWeeksInMonth++;
+      }
+    }
+
+    // Últimos 10 meses (del más antiguo i=0 al mes actual i=9)
+    final globalMonthSecs = List<int>.filled(10, 0);
+    final globalMonthAxisLabels = <String>[];
+    final globalMonthCompactLabels = <String>[];
+    final globalMonthFullLabels = <String>[];
+    int activeMonthsCount = 0;
+    for (int i = 0; i < 10; i++) {
+      final monthsBack = 9 - i;
+      final mStart = DateTime(now.year, now.month - monthsBack, 1);
+      final mEnd = DateTime(now.year, now.month - monthsBack + 1, 1);
+      final secs = sessions.where((s) {
+        final local = s.completedAt.toLocal();
+        return !local.isBefore(mStart) && local.isBefore(mEnd);
+      }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
+
+      globalMonthSecs[i] = secs;
+      final mIdx = (mStart.month - 1).clamp(0, 11);
+      globalMonthAxisLabels.add(_monthShortNames[mIdx]);
+      globalMonthCompactLabels.add(_monthInitials[mIdx]);
+      globalMonthFullLabels.add('${_monthShortNames[mIdx]} ${mStart.year}');
+      if (secs > 0) activeMonthsCount++;
+    }
 
     final Map<(int, int, int), int> secondsByDayInPeriod = {};
     for (final s in filteredSessions) {
@@ -282,11 +415,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         : 0;
     final efficiencyPercent = (totalCycles > 0 && daysElapsedInPeriod > 0)
         ? ((periodCompletedDaysCount / daysElapsedInPeriod) * 100)
-            .clamp(0, 100)
-            .round()
-        : 0;
-    final activeDaysPercent = daysElapsedInPeriod > 0
-        ? ((secondsByDayInPeriod.length / daysElapsedInPeriod) * 100)
             .clamp(0, 100)
             .round()
         : 0;
@@ -368,21 +496,89 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       subjectDistribution[i]['percent'] = normalizedSubjectPercents[i];
     }
 
-    final dayShortNames = settings.weekStartDay.toLowerCase() == 'domingo'
-        ? const ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
-        : const ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-    final dayLetters = settings.weekStartDay.toLowerCase() == 'domingo'
-        ? const ['D', 'L', 'M', 'X', 'J', 'V', 'S']
-        : const ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
     final relativeComparison = _buildRelativeComparison(
       selectedPeriod: _selectedPeriod,
       totalSeconds: totalSeconds,
       previousPeriodSeconds: previousPeriodSeconds,
       weekTotalSeconds: weekTotalSeconds,
       dailyAvgSeconds: dailyAvgSeconds,
+      daysElapsedInWeek: daysElapsedInWeek,
+      comparableMonthDays: comparableMonthDays,
+      currentDayShortName: currentDayShortName,
       tealAdaptive: tealAdaptive,
     );
+
+    // Configurar datos activos del gráfico según _selectedPeriod
+    final List<int> activeBucketSeconds;
+    final List<String> activeAxisLabels;
+    final List<String> activeRowLabels;
+    final List<String> activeTooltipLabels;
+    final int highlightedIndex;
+    final double? goalLineHours;
+    final String? goalLineCaption;
+    final String normalChartTitle;
+    final String normalChartSubtitle;
+    final String normalChartChip;
+    final String pctChartTitle;
+    final String pctChartSubtitle;
+    final String pctChartChip;
+
+    if (_selectedPeriod == 0) {
+      activeBucketSeconds = dailySecsList;
+      activeAxisLabels = dayLetters;
+      activeRowLabels = dayShortNames;
+      activeTooltipLabels = dayShortNames;
+      highlightedIndex = todayIndexInWeek;
+      goalLineHours = dailyGoal > 0 ? dailyGoal : null;
+      goalLineCaption =
+          dailyGoal > 0 ? 'LÍNEA DE META DIARIA: ${settings.dailyGoalHours}H' : null;
+      normalChartTitle = 'Ritmo de esta semana';
+      normalChartSubtitle = 'Meta diaria fijada en ${settings.dailyGoalHours}h';
+      normalChartChip = 'Meta $weeklyCompletedDaysCount/7';
+      pctChartTitle = 'Análisis diario (100% semanal)';
+      pctChartSubtitle = 'Cómo se reparte el 100% de tu semana entre cada día';
+      pctChartChip = '100% sem.';
+    } else if (_selectedPeriod == 1) {
+      activeBucketSeconds = monthWeekSecs;
+      activeAxisLabels = monthWeekShortLabels;
+      activeRowLabels = monthWeekTooltipLabels;
+      activeTooltipLabels = monthWeekTooltipLabels;
+      highlightedIndex = 3;
+      final weeklyTargetH = dailyGoal * 7;
+      goalLineHours = weeklyTargetH > 0 ? weeklyTargetH : null;
+      goalLineCaption = weeklyTargetH > 0
+          ? 'META SEMANAL REF.: ${(settings.dailyGoalHours * 7)}H'
+          : null;
+      normalChartTitle = 'Ritmo de los últimos 30 días';
+      normalChartSubtitle = 'Evolución semanal en los últimos 30 días';
+      normalChartChip = 'Meta $completedWeeksInMonth/4 sem.';
+      pctChartTitle = 'Análisis por semanas (últ. 30 días)';
+      pctChartSubtitle =
+          'Cómo se reparte el 100% de los últimos 30 días por semana';
+      pctChartChip = '100% (30d)';
+    } else {
+      final isCompactAxis = MediaQuery.sizeOf(context).width < 390;
+      activeBucketSeconds = globalMonthSecs;
+      activeAxisLabels =
+          isCompactAxis ? globalMonthCompactLabels : globalMonthAxisLabels;
+      activeRowLabels = globalMonthFullLabels;
+      activeTooltipLabels = globalMonthFullLabels;
+      highlightedIndex = 9;
+      goalLineHours = null;
+      goalLineCaption = null;
+      normalChartTitle = 'Evolución mensual (últ. 10 meses)';
+      normalChartSubtitle = 'Tiempo dedicado en cada uno de los últimos 10 meses';
+      normalChartChip = '$activeMonthsCount/10 activos';
+      pctChartTitle = 'Análisis mensual (últ. 10 meses)';
+      pctChartSubtitle =
+          'Cómo se reparte el 100% entre los últimos 10 meses';
+      pctChartChip = '100% (10m)';
+    }
+
+    final activeBucketPercentages =
+        _computeNormalizedPercentages(activeBucketSeconds);
+    final activeChartHasData =
+        activeBucketSeconds.any((seconds) => seconds > 0);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -416,9 +612,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     relativeComparison: relativeComparison,
                     todayGoalPercent: todayGoalPercent,
                     todayHasActivity: todaySeconds > 0,
-                    efficiencyPercent: efficiencyPercent,
-                    activeDaysPercent: activeDaysPercent,
-                    hasAnyActivity: totalCycles > 0,
                     tealAdaptive: tealAdaptive,
                   )
                 else
@@ -494,191 +687,26 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 const SizedBox(height: 20),
 
                 if (usePercentageStats)
-                  _buildPercentageWeeklyDaysCard(
-                    dayShortNames: dayShortNames,
-                    dailyWeekPercentages: dailyWeekPercentages,
-                    weekHasData: weekTotalSeconds > 0,
-                    todayIndexInWeek: todayIndexInWeek,
+                  _buildPercentagePeriodBreakdownCard(
+                    title: pctChartTitle,
+                    subtitle: pctChartSubtitle,
+                    chipLabel: pctChartChip,
+                    rowLabels: activeRowLabels,
+                    percentages: activeBucketPercentages,
+                    hasData: activeChartHasData,
+                    highlightedIndex: highlightedIndex,
                   )
                 else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Ritmo de esta semana',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Meta diaria fijada en ${settings.dailyGoalHours}h',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              AppChip(
-                                label: 'Meta $weeklyCompletedDaysCount/7',
-                                variant: AppChipVariant.teal,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 22),
-                          SizedBox(
-                            height: 176,
-                            child: BarChart(
-                              BarChartData(
-                                alignment: BarChartAlignment.spaceAround,
-                                maxY: chartMaxY,
-                                barTouchData: BarTouchData(
-                                  enabled: true,
-                                  touchTooltipData: BarTouchTooltipData(
-                                    getTooltipColor: (_) => colors.isDark
-                                        ? colors.surfaceVariant
-                                        : colors.textPrimary,
-                                    tooltipRoundedRadius: 10,
-                                    tooltipPadding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 6,
-                                    ),
-                                    getTooltipItem:
-                                        (group, groupIndex, rod, rodIndex) {
-                                      final idx = group.x.clamp(0, 6);
-                                      final dur =
-                                          TimeUtils.formatDurationHoursMinutes(
-                                        dailySecsList[idx],
-                                      );
-                                      return BarTooltipItem(
-                                        '${dayShortNames[idx]} · $dur',
-                                        const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                titlesData: FlTitlesData(
-                                  show: true,
-                                  bottomTitles: AxisTitles(
-                                    sideTitles: SideTitles(
-                                      showTitles: true,
-                                      reservedSize: 28,
-                                      getTitlesWidget: (value, meta) {
-                                        final index = value.toInt();
-                                        if (index >= 0 &&
-                                            index < dayLetters.length) {
-                                          final isToday =
-                                              index == todayIndexInWeek;
-                                          return Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 8),
-                                            child: Text(
-                                              dayLetters[index],
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: isToday
-                                                    ? FontWeight.w900
-                                                    : FontWeight.w600,
-                                                color: isToday
-                                                    ? AppColors.primaryAdaptive(
-                                                        colors.isDark)
-                                                    : colors.textSecondary,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                        return const SizedBox.shrink();
-                                      },
-                                    ),
-                                  ),
-                                  leftTitles: const AxisTitles(
-                                    sideTitles: SideTitles(showTitles: false),
-                                  ),
-                                  topTitles: const AxisTitles(
-                                    sideTitles: SideTitles(showTitles: false),
-                                  ),
-                                  rightTitles: const AxisTitles(
-                                    sideTitles: SideTitles(showTitles: false),
-                                  ),
-                                ),
-                                gridData: FlGridData(
-                                  show: true,
-                                  drawVerticalLine: false,
-                                  horizontalInterval:
-                                      dailyGoal > 0 ? dailyGoal : 3,
-                                  getDrawingHorizontalLine: (value) {
-                                    if (dailyGoal > 0 &&
-                                        (value - dailyGoal).abs() < 0.05) {
-                                      return FlLine(
-                                        color: colors.border,
-                                        strokeWidth: 1.5,
-                                        dashArray: [5, 5],
-                                      );
-                                    }
-                                    return const FlLine(
-                                      color: Colors.transparent,
-                                    );
-                                  },
-                                ),
-                                borderData: FlBorderData(show: false),
-                                barGroups: List.generate(7, (i) {
-                                  final hours = dailyHours[i];
-                                  final isMet =
-                                      dailyGoal > 0 && hours >= dailyGoal;
-                                  return _makeBarGroup(
-                                    i,
-                                    hours,
-                                    isMet,
-                                    chartMaxY,
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              'LÍNEA DE META: ${settings.dailyGoalHours}H',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: colors.textSecondary,
-                                letterSpacing: 0.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  _buildHoursPeriodChartCard(
+                    title: normalChartTitle,
+                    subtitle: normalChartSubtitle,
+                    chipLabel: normalChartChip,
+                    bucketSeconds: activeBucketSeconds,
+                    axisLabels: activeAxisLabels,
+                    tooltipLabels: activeTooltipLabels,
+                    highlightedIndex: highlightedIndex,
+                    goalLineHours: goalLineHours,
+                    goalLineCaption: goalLineCaption,
                   ),
 
                 const SizedBox(height: 20),
@@ -748,7 +776,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                     ? 'Sin actividad en este periodo'
                                     : 'Sin tiempo registrado',
                                 description: hasActiveSubjects
-                                    ? 'Completa sesiones de estudio para visualizar el reparto porcentual por asignatura.'
+                                    ? 'Completa sesiones de estudio para visualizar el reparto por asignatura.'
                                     : 'Crea o activa una asignatura para empezar a registrar tus sesiones de estudio.',
                                 actionLabel: hasActiveSubjects
                                     ? 'Iniciar sesión de estudio'
@@ -765,19 +793,17 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             },
                           )
                         else ...[
-                          if (usePercentageStats) ...[
-                            _buildFullStackedBar(
-                              segments: subjectDistribution
-                                  .map(
-                                    (item) => (
-                                      percent: item['percent'] as int,
-                                      color: item['color'] as Color,
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
+                          _buildFullStackedBar(
+                            segments: subjectDistribution
+                                .map(
+                                  (item) => (
+                                    percent: item['percent'] as int,
+                                    color: item['color'] as Color,
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                          const SizedBox(height: 16),
                           ...subjectDistribution.take(6).map((item) {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 14),
@@ -972,10 +998,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     required int previousPeriodSeconds,
     required int weekTotalSeconds,
     required int dailyAvgSeconds,
+    required int daysElapsedInWeek,
+    required int comparableMonthDays,
+    required String currentDayShortName,
     required Color tealAdaptive,
   }) {
     if (selectedPeriod == 2) {
-      final expectedWeeklyBaseline = dailyAvgSeconds * 7;
+      final expectedWeeklyBaseline = dailyAvgSeconds * daysElapsedInWeek;
       if (totalSeconds == 0) {
         return (
           badgeValue: '0%',
@@ -1029,14 +1058,22 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       }
     }
 
-    final periodLabel =
-        selectedPeriod == 0 ? 'la semana anterior' : 'el mes anterior';
-    final shortLabel = selectedPeriod == 0 ? 'sem. ant.' : 'mes ant.';
+    final periodLabel = selectedPeriod == 0
+        ? 'la semana anterior'
+        : 'los 30 días anteriores';
+    final shortLabel = selectedPeriod == 0
+        ? (daysElapsedInWeek < 7
+            ? 'hasta $currentDayShortName ant.'
+            : 'sem. ant.')
+        : (comparableMonthDays < 30
+            ? 'mismos ${comparableMonthDays}d ant.'
+            : '30d ant.');
 
     if (totalSeconds == 0 && previousPeriodSeconds == 0) {
       return (
         badgeValue: '0%',
-        headline: 'Sin actividad registrada todavía para comparar con $periodLabel.',
+        headline:
+            'Sin actividad registrada todavía para comparar con $periodLabel.',
         shortSubtitle: 'Sin datos previos',
         icon: Icons.trending_flat_rounded,
         color: colors.textSecondary,
@@ -1045,7 +1082,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     if (previousPeriodSeconds == 0) {
       return (
         badgeValue: '+100%',
-        headline: 'Has estudiado más que $periodLabel, marcando un nuevo ritmo.',
+        headline:
+            'Has estudiado más que $periodLabel, marcando un nuevo ritmo.',
         shortSubtitle: 'Superando $shortLabel',
         icon: Icons.trending_up_rounded,
         color: tealAdaptive,
@@ -1068,7 +1106,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       return (
         badgeValue: '≈ Igual',
         headline: 'Has estudiado casi lo mismo que $periodLabel.',
-        shortSubtitle: 'Ritmo similar a $shortLabel',
+        shortSubtitle: 'Similar ($shortLabel)',
         icon: Icons.trending_flat_rounded,
         color: tealAdaptive,
       );
@@ -1076,7 +1114,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       return (
         badgeValue: '+$pctChange%',
         headline: 'Has estudiado un $pctChange% más que $periodLabel.',
-        shortSubtitle: '+$pctChange% vs $shortLabel',
+        shortSubtitle: '+$pctChange% ($shortLabel)',
         icon: Icons.trending_up_rounded,
         color: tealAdaptive,
       );
@@ -1084,7 +1122,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       return (
         badgeValue: '$pctChange%',
         headline: 'Has estudiado un ${-pctChange}% menos que $periodLabel.',
-        shortSubtitle: '$pctChange% vs $shortLabel',
+        shortSubtitle: '$pctChange% ($shortLabel)',
         icon: Icons.trending_down_rounded,
         color: AppColors.primaryAdaptive(colors.isDark),
       );
@@ -1101,9 +1139,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     }) relativeComparison,
     required int todayGoalPercent,
     required bool todayHasActivity,
-    required int efficiencyPercent,
-    required int activeDaysPercent,
-    required bool hasAnyActivity,
     required Color tealAdaptive,
   }) {
     final remainingToday = (100 - todayGoalPercent).clamp(0, 100);
@@ -1202,36 +1237,6 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                StatCard(
-                  isExpanded: true,
-                  title: 'DÍAS EN META',
-                  value: '$efficiencyPercent%',
-                  subtitle: hasAnyActivity
-                      ? 'Del periodo con meta lograda'
-                      : 'Sin actividad aún',
-                  icon: Icons.bolt_rounded,
-                  iconColor: AppColors.purple,
-                  subtitleColor: efficiencyPercent > 0
-                      ? tealAdaptive
-                      : colors.textSecondary,
-                ),
-                const SizedBox(width: 12),
-                StatCard(
-                  isExpanded: true,
-                  title: 'DÍAS ACTIVOS',
-                  value: '$activeDaysPercent%',
-                  subtitle: 'Regularidad en el periodo',
-                  icon: Icons.calendar_today_rounded,
-                  iconColor: AppColors.indigo,
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -1272,13 +1277,38 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     );
   }
 
-  Widget _buildPercentageWeeklyDaysCard({
-    required List<String> dayShortNames,
-    required List<int> dailyWeekPercentages,
-    required bool weekHasData,
-    required int todayIndexInWeek,
+  Widget _buildHoursPeriodChartCard({
+    required String title,
+    required String subtitle,
+    required String chipLabel,
+    required List<int> bucketSeconds,
+    required List<String> axisLabels,
+    required List<String> tooltipLabels,
+    required int highlightedIndex,
+    required double? goalLineHours,
+    required String? goalLineCaption,
   }) {
-    final palette = _dayPalette(colors.isDark);
+    final bucketHours = bucketSeconds
+        .map((secs) => double.parse((secs / 3600.0).toStringAsFixed(2)))
+        .toList();
+    final maxHour =
+        bucketHours.fold<double>(0.0, (max, h) => h > max ? h : max);
+    final refGoal = goalLineHours ?? 0.0;
+    final chartMaxY = (maxHour > refGoal
+            ? maxHour * 1.18 + 0.5
+            : (refGoal > 0 ? refGoal * 1.2 + 0.5 : 4.0))
+        .clamp(4.0, 400.0);
+
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final count = bucketSeconds.length;
+    final double rodWidth;
+    if (count >= 10) {
+      rodWidth = screenWidth < 360 ? 11.0 : 15.0;
+    } else if (count <= 4) {
+      rodWidth = screenWidth < 360 ? 26.0 : 34.0;
+    } else {
+      rodWidth = screenWidth < 360 ? 14.0 : 20.0;
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1300,7 +1330,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Análisis diario (100% semanal)',
+                        title,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -1309,7 +1339,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Cómo se reparte el 100% de tu semana entre cada día',
+                        subtitle,
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.textSecondary,
@@ -1319,62 +1349,264 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const AppChip(
-                  label: '100% sem.',
+                AppChip(
+                  label: chipLabel,
                   variant: AppChipVariant.teal,
-                  padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              height: 176,
+              child: BarChart(
+                BarChartData(
+                  alignment: BarChartAlignment.spaceAround,
+                  maxY: chartMaxY,
+                  barTouchData: BarTouchData(
+                    enabled: true,
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => colors.isDark
+                          ? colors.surfaceVariant
+                          : colors.textPrimary,
+                      tooltipRoundedRadius: 10,
+                      tooltipPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                        final idx = group.x.clamp(0, bucketSeconds.length - 1);
+                        final dur = TimeUtils.formatDurationHoursMinutes(
+                          bucketSeconds[idx],
+                        );
+                        return BarTooltipItem(
+                          '${tooltipLabels[idx]} · $dur',
+                          const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  titlesData: FlTitlesData(
+                    show: true,
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 28,
+                        getTitlesWidget: (value, meta) {
+                          final index = value.toInt();
+                          if (index >= 0 && index < axisLabels.length) {
+                            final isCurrent = index == highlightedIndex;
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                axisLabels[index],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: count >= 10 ? 11 : 12,
+                                  fontWeight: isCurrent
+                                      ? FontWeight.w900
+                                      : FontWeight.w600,
+                                  color: isCurrent
+                                      ? AppColors.primaryAdaptive(colors.isDark)
+                                      : colors.textSecondary,
+                                ),
+                              ),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ),
+                    leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                  ),
+                  gridData: FlGridData(
+                    show: goalLineHours != null && goalLineHours > 0,
+                    drawVerticalLine: false,
+                    horizontalInterval:
+                        (goalLineHours != null && goalLineHours > 0)
+                            ? goalLineHours
+                            : 3,
+                    getDrawingHorizontalLine: (value) {
+                      if (goalLineHours != null &&
+                          goalLineHours > 0 &&
+                          (value - goalLineHours).abs() < 0.05) {
+                        return FlLine(
+                          color: colors.border,
+                          strokeWidth: 1.5,
+                          dashArray: [5, 5],
+                        );
+                      }
+                      return const FlLine(color: Colors.transparent);
+                    },
+                  ),
+                  borderData: FlBorderData(show: false),
+                  barGroups: List.generate(count, (i) {
+                    final hours = bucketHours[i];
+                    final isHighlighted = goalLineHours != null
+                        ? (goalLineHours > 0 && hours >= goalLineHours)
+                        : (i == highlightedIndex && hours > 0);
+                    return _makeBarGroup(
+                      i,
+                      hours,
+                      isHighlighted,
+                      chartMaxY,
+                      rodWidth,
+                    );
+                  }),
+                ),
+              ),
+            ),
+            if (goalLineCaption != null) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  goalLineCaption,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textSecondary,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPercentagePeriodBreakdownCard({
+    required String title,
+    required String subtitle,
+    required String chipLabel,
+    required List<String> rowLabels,
+    required List<int> percentages,
+    required bool hasData,
+    required int highlightedIndex,
+  }) {
+    final palette = _bucketPalette(colors.isDark);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AppChip(
+                  label: chipLabel,
+                  variant: AppChipVariant.teal,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _buildFullStackedBar(
               segments: List.generate(
-                7,
+                percentages.length,
                 (i) => (
-                  percent: dailyWeekPercentages[i],
+                  percent: percentages[i],
                   color: palette[i % palette.length],
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            if (!weekHasData)
+            if (!hasData)
               Text(
-                'Completa sesiones esta semana para ver qué porcentaje aporta cada día.',
+                'Completa sesiones en este periodo para ver cómo se reparte el 100%.',
                 style: TextStyle(
                   fontSize: 12,
                   color: colors.textSecondary,
                 ),
               )
             else
-              ...List.generate(7, (i) {
-                final pct = dailyWeekPercentages[i];
-                final dayColor = palette[i % palette.length];
-                final isToday = i == todayIndexInWeek;
+              ...List.generate(percentages.length, (i) {
+                final pct = percentages[i];
+                final itemColor = palette[i % palette.length];
+                final isCurrent = i == highlightedIndex;
+                final isWideLabel = rowLabels[i].length > 5;
                 return Padding(
-                  padding: EdgeInsets.only(bottom: i == 6 ? 0 : 10),
+                  padding: EdgeInsets.only(
+                    bottom: i == percentages.length - 1 ? 0 : 10,
+                  ),
                   child: Row(
                     children: [
                       Container(
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: pct > 0 ? dayColor : colors.border,
+                          color: pct > 0 ? itemColor : colors.border,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      SizedBox(
-                        width: 44,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: isWideLabel ? 84 : 44,
+                          maxWidth: isWideLabel ? 140 : 54,
+                        ),
                         child: Text(
-                          dayShortNames[i],
+                          rowLabels[i],
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight:
-                                isToday ? FontWeight.w900 : FontWeight.w700,
-                            color: isToday
+                                isCurrent ? FontWeight.w900 : FontWeight.w700,
+                            color: isCurrent
                                 ? AppColors.primaryAdaptive(colors.isDark)
                                 : colors.textPrimary,
                           ),
@@ -1388,7 +1620,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                             value: pct / 100.0,
                             minHeight: 6,
                             backgroundColor: colors.surfaceVariant,
-                            valueColor: AlwaysStoppedAnimation<Color>(dayColor),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(itemColor),
                           ),
                         ),
                       ),
@@ -1424,8 +1657,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     double y,
     bool isHighlighted,
     double maxY,
+    double rodWidth,
   ) {
-    final rodWidth = MediaQuery.sizeOf(context).width < 360 ? 14.0 : 20.0;
     return BarChartGroupData(
       x: x,
       barRods: [
