@@ -20,10 +20,17 @@ Future<void> toggleEventCompletionWithUndo({
 }) async {
   HapticFeedback.lightImpact();
   final String eventId = event.id;
+  final String subjectId = event.subjectId;
   final String eventTitle = event.title;
   final bool previousCompleted = event.isCompleted;
   final bool nextCompleted = !previousCompleted;
+  final bool wasActiveInPomodoro =
+      nextCompleted && ref.read(pomodoroProvider).activeEventId == eventId;
+  final bool wasActiveInUnbounded = nextCompleted &&
+      ref.read(unboundedSessionProvider).activeEventId == eventId;
   final notifier = ref.read(academicEventsProvider.notifier);
+  final pomoNotifier = ref.read(pomodoroProvider.notifier);
+  final unboundedNotifier = ref.read(unboundedSessionProvider.notifier);
   final messenger = ScaffoldMessenger.maybeOf(context);
 
   await notifier.setCompleted(eventId, nextCompleted);
@@ -44,7 +51,18 @@ Future<void> toggleEventCompletionWithUndo({
         action: SnackBarAction(
           label: 'Deshacer',
           onPressed: () {
-            unawaited(notifier.setCompleted(eventId, previousCompleted));
+            unawaited(() async {
+              await notifier.setCompleted(eventId, previousCompleted);
+              if (wasActiveInPomodoro) {
+                await pomoNotifier.selectSubjectAndEvent(subjectId, eventId);
+              }
+              if (wasActiveInUnbounded) {
+                await unboundedNotifier.selectSubjectAndEvent(
+                  subjectId,
+                  eventId,
+                );
+              }
+            }());
           },
         ),
       ),

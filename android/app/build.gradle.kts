@@ -37,6 +37,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Have to Study"
     }
 
     signingConfigs {
@@ -51,6 +52,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Allows installing the debug build side by side with the Play Store release
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "HTS Debug"
+        }
         release {
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")

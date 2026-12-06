@@ -151,4 +151,65 @@ class PomodoroDao {
       ),
     );
   }
+
+  // ==========================================
+  // UNBOUNDED SESSION STATE & MODE RECOVERY (Singleton ID = 1)
+  // ==========================================
+  Future<UnboundedSessionState> getUnboundedStateWithRecovery() async {
+    final row = await _db
+        .customSelect(
+          'SELECT * FROM unbounded_session_entries WHERE id = 1',
+        )
+        .getSingleOrNull();
+    if (row == null) {
+      return const UnboundedSessionState();
+    }
+
+    final modeStr = row.readNullable<String>('selected_mode') ?? 'pomodoro';
+    final selectedMode = modeStr == 'unbounded'
+        ? ActiveSessionMode.unbounded
+        : ActiveSessionMode.pomodoro;
+    final isRunning = (row.readNullable<int>('is_running') ?? 0) != 0;
+    final baseElapsed = row.readNullable<int>('elapsed_seconds') ?? 0;
+    final activeSubjectId = row.readNullable<String>('active_subject_id');
+    final activeEventId = row.readNullable<String>('active_event_id');
+    final lastResumedAtMs = row.readNullable<int>('last_resumed_at_ms');
+
+    int computedElapsed = baseElapsed < 0 ? 0 : baseElapsed;
+    if (isRunning && lastResumedAtMs != null) {
+      final resumedAt =
+          DateTime.fromMillisecondsSinceEpoch(lastResumedAtMs);
+      final delta = DateTime.now().difference(resumedAt).inSeconds;
+      if (delta > 0) {
+        computedElapsed += delta;
+      }
+    }
+
+    return UnboundedSessionState(
+      elapsedSeconds: computedElapsed,
+      isRunning: isRunning,
+      activeSubjectId: activeSubjectId,
+      activeEventId: activeEventId,
+      selectedMode: selectedMode,
+    );
+  }
+
+  Future<void> persistUnboundedState({
+    required UnboundedSessionState state,
+    DateTime? lastResumedAt,
+  }) async {
+    await _db.customStatement(
+      'INSERT OR REPLACE INTO unbounded_session_entries '
+      '(id, selected_mode, is_running, elapsed_seconds, active_subject_id, active_event_id, last_resumed_at_ms) '
+      'VALUES (1, ?, ?, ?, ?, ?, ?)',
+      [
+        state.selectedMode.name,
+        state.isRunning ? 1 : 0,
+        state.elapsedSeconds,
+        state.activeSubjectId,
+        state.activeEventId,
+        lastResumedAt?.millisecondsSinceEpoch,
+      ],
+    );
+  }
 }

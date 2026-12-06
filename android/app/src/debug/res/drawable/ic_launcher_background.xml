@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only launcher background (blue) to tell it apart from the Play Store build -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#2563EB"
+        android:endColor="#1E3A8A"
+        android:type="linear" />
+</shape>

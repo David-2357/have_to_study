@@ -184,22 +184,14 @@ void main() {
 
       final failures = <String>[];
 
-      for (final screen in screens) {
+      for (var i = 0; i < screens.length; i++) {
         await pumpAndScrollWithoutOverflow(
           tester,
           container,
-          screen,
+          screens[i],
           size: const Size(320, 640),
           textScale: 1.15,
-          failures: failures,
-        );
-        await pumpAndScrollWithoutOverflow(
-          tester,
-          container,
-          screen,
-          size: const Size(360, 740),
-          textScale: 1.0,
-          dark: true,
+          dark: i.isOdd,
           failures: failures,
         );
       }

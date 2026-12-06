@@ -101,6 +101,18 @@ class AppDatabase extends _$AppDatabase {
           );
         }
 
+        await customStatement(
+          'CREATE TABLE IF NOT EXISTS unbounded_session_entries ('
+          "id INTEGER NOT NULL PRIMARY KEY, "
+          "selected_mode TEXT NOT NULL DEFAULT 'pomodoro', "
+          'is_running INTEGER NOT NULL DEFAULT 0, '
+          'elapsed_seconds INTEGER NOT NULL DEFAULT 0, '
+          'active_subject_id TEXT NULL, '
+          'active_event_id TEXT NULL, '
+          'last_resumed_at_ms INTEGER NULL'
+          ')',
+        );
+
         if (details.wasCreated) {
           await into(pomodoroSettingsEntries).insert(
             const PomodoroSettingsEntriesCompanion(
@@ -201,6 +213,7 @@ class AppDatabase extends _$AppDatabase {
           lastResumedAt: Value(null),
         ),
       );
+      await customStatement('DELETE FROM unbounded_session_entries');
     });
   }
 
