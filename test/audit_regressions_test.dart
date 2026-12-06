@@ -340,6 +340,40 @@ void main() {
       expect(remainingSessions.length, 1);
       expect(remainingSessions.single.subjectId, isNull);
     });
+
+    test('deactivating a subject clears timer selection and blocks event creation', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await db.close();
+      });
+
+      final sub = await container.read(subjectsProvider.notifier).createSubject(
+        name: 'Cálculo',
+        code: 'CAL',
+        iconKey: 'math',
+        colorValue: 0xFFB74134,
+      );
+      await container.read(pomodoroProvider.notifier).selectSubject(sub.id);
+      await container.read(unboundedSessionProvider.notifier).selectSubjectAndEvent(sub.id, null);
+
+      await container.read(subjectsProvider.notifier).togglePassed(sub.id);
+      expect(container.read(pomodoroProvider).activeSubjectId, isNull);
+      expect(container.read(unboundedSessionProvider).activeSubjectId, isNull);
+
+      await expectLater(
+        container.read(academicEventsProvider.notifier).createEvent(
+          subjectId: sub.id,
+          title: 'Blocked',
+          type: EventType.exam,
+          dueAt: DateTime.now().add(const Duration(days: 5)),
+        ),
+        throwsStateError,
+      );
+    });
   });
 
   group('[C-05], [C-06], [C-07], [M-01], [M-02] Domain & utility edge cases', () {
