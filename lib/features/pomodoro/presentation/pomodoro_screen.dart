@@ -349,44 +349,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if ((currentSubject?.code.isNotEmpty ?? false) ||
-                              currentEvent != null) ...[
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: [
-                                if (currentSubject?.code.isNotEmpty ?? false)
-                                  AppChip(
-                                    label: currentSubject!.code,
-                                    variant: AppChipVariant.info,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                if (currentEvent != null)
-                                  AppChip(
-                                    label: currentEvent.type.shortTag,
-                                    variant: AppChipVariant.custom,
-                                    customBackgroundColor: currentEvent.type
-                                        .displayBackgroundColor(colors.isDark),
-                                    customForegroundColor: currentEvent.type
-                                        .displayForegroundColor(colors.isDark),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    textStyle: const TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                          ],
                           Text(
                             currentEvent?.title ??
                                 currentSubject?.name ??
@@ -401,13 +363,51 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           ),
                           if (currentEvent != null &&
                               currentSubject != null) ...[
+                            const SizedBox(height: 3),
+                            Wrap(
+                              spacing: 4,
+                              runSpacing: 2,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  currentSubject.code.isNotEmpty
+                                      ? '${currentSubject.name} · ${currentSubject.code}'
+                                      : currentSubject.name,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textSecondary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                                Text(
+                                  currentEvent.type.displayName,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: currentEvent.type
+                                        .displayForegroundColor(colors.isDark),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ] else if (currentSubject?.code.isNotEmpty ??
+                              false) ...[
                             const SizedBox(height: 2),
                             Text(
-                              currentSubject.name,
+                              currentSubject!.code,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: colors.textSecondary,
+                                color: colors.textMuted,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

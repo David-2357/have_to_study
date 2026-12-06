@@ -325,24 +325,10 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Wrap(
-                                  spacing: 6,
+                                  spacing: 5,
                                   runSpacing: 2,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    if (subjectCode.isNotEmpty)
-                                      AppChip(
-                                        label: subjectCode,
-                                        variant: AppChipVariant.info,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 5,
-                                          vertical: 1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(4),
-                                        textStyle: const TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
                                     Text(
                                       subjectName,
                                       maxLines: 1,
@@ -353,6 +339,25 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                                         color: colors.textPrimary,
                                       ),
                                     ),
+                                    if (subjectCode.isNotEmpty) ...[
+                                      Text(
+                                        '·',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                      Text(
+                                        subjectCode,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                                 const SizedBox(height: 3),

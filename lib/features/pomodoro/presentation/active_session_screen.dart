@@ -705,28 +705,31 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (currentSubject?.code.isNotEmpty ??
-                                      false) ...[
-                                    AppChip(
-                                      label: currentSubject!.code,
-                                      variant: AppChipVariant.info,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 7,
-                                        vertical: 2,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    const SizedBox(height: 3),
-                                  ],
                                   Text(
                                     currentSubject?.name ??
                                         'Sesión libre general',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w800,
                                       color: colors.textPrimary,
                                     ),
                                   ),
+                                  if (currentSubject?.code.isNotEmpty ??
+                                      false) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      currentSubject!.code,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: colors.textMuted,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
