@@ -18,8 +18,6 @@ import 'widgets/select_activity_sheet.dart';
 import 'widgets/pomodoro_quick_settings_sheet.dart';
 import 'widgets/session_history_widget.dart';
 
-enum ActiveSessionMode { pomodoro, unbounded }
-
 class ActiveSessionScreen extends ConsumerStatefulWidget {
   const ActiveSessionScreen({super.key});
 
@@ -30,16 +28,6 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   AppColorTheme get colors => context.colors;
-  ActiveSessionMode _activeMode = ActiveSessionMode.pomodoro;
-
-  @override
-  void initState() {
-    super.initState();
-    final unbounded = ref.read(unboundedSessionProvider);
-    if (unbounded.isRunning) {
-      _activeMode = ActiveSessionMode.unbounded;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,16 +35,17 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final pomodoro = ref.watch(pomodoroProvider);
     final unbounded = ref.watch(unboundedSessionProvider);
+    final activeMode = unbounded.selectedMode;
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
 
-    final activeSubjectId = _activeMode == ActiveSessionMode.pomodoro
+    final activeSubjectId = activeMode == ActiveSessionMode.pomodoro
         ? pomodoro.activeSubjectId
         : (unbounded.activeSubjectId ?? pomodoro.activeSubjectId);
 
-    final activeEventId = _activeMode == ActiveSessionMode.pomodoro
+    final activeEventId = activeMode == ActiveSessionMode.pomodoro
         ? pomodoro.activeEventId
         : (unbounded.activeEventId ?? pomodoro.activeEventId);
 
@@ -164,8 +153,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               child: Column(
                 children: [
                   AppSegmentedControl<ActiveSessionMode>(
-                    selected: _activeMode,
-                    onChanged: (mode) => setState(() => _activeMode = mode),
+                    selected: activeMode,
+                    onChanged: (mode) => ref
+                        .read(unboundedSessionProvider.notifier)
+                        .setSelectedMode(mode),
                     segments: const [
                       AppSegment(
                         value: ActiveSessionMode.pomodoro,
@@ -180,7 +171,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  if (_activeMode == ActiveSessionMode.pomodoro) ...[
+                  if (activeMode == ActiveSessionMode.pomodoro) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -292,7 +283,9 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             ref.read(pomodoroProvider.notifier).resume();
                           } else {
                             ref.read(unboundedSessionProvider.notifier).pause();
-                            ref.read(pomodoroProvider.notifier).startFocus();
+                            ref
+                                .read(pomodoroProvider.notifier)
+                                .startCurrentPhase();
                           }
                         },
                         icon: Icon(
@@ -496,7 +489,9 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     child: Text(
                                       unbounded.isRunning
                                           ? 'CRONÓMETRO EN MARCHA'
-                                          : 'SESIÓN SIN LÍMITES',
+                                          : (unbounded.isPaused
+                                              ? 'CRONÓMETRO EN PAUSA'
+                                              : 'SESIÓN SIN LÍMITES'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(

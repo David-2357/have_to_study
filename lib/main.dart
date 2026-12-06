@@ -128,6 +128,7 @@ void main() async {
   final initialEvents = await eventsDao.getAllEvents();
   final initialSessions = await sessionsDao.getAllSessions();
   final initialPomodoroState = await pomodoroDao.getStateWithDeterministicRecovery();
+  final initialUnboundedState = await pomodoroDao.getUnboundedStateWithRecovery();
   final initialSettings = await pomodoroDao.getSettings();
   final initialProfile = await profileDao.getProfile();
 
@@ -143,6 +144,13 @@ void main() async {
         academicEventsProvider.overrideWith((ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref)),
         focusSessionsProvider.overrideWith((ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref)),
         pomodoroProvider.overrideWith((ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState)),
+        unboundedSessionProvider.overrideWith(
+          (ref) => UnboundedSessionNotifier(
+            ref,
+            dao: pomodoroDao,
+            initial: initialUnboundedState,
+          ),
+        ),
         settingsProvider.overrideWith((ref) => SettingsNotifier(pomodoroDao, initialSettings, ref)),
         profileProvider.overrideWith((ref) => ProfileNotifier(profileDao, initialProfile)),
       ],

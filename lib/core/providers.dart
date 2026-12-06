@@ -415,7 +415,104 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     return newEvent;
   }
 
+  Future<void> _advanceTimersIfEventCompleted(
+    String completedEventId, {
+    required bool recordMidSessionSegment,
+  }) async {
+    final ref = _ref;
+    if (ref == null || !mounted) return;
+
+    final pomo = ref.read(pomodoroProvider);
+    final unbounded = ref.read(unboundedSessionProvider);
+    final pomoMatches = pomo.activeEventId == completedEventId;
+    final unboundedMatches = unbounded.activeEventId == completedEventId;
+    if (!pomoMatches && !unboundedMatches) return;
+
+    final activeSubjectIds = ref
+        .read(subjectsProvider)
+        .where((s) => s.isActive)
+        .map((s) => s.id)
+        .toSet();
+
+    AcademicEventModel? pickNextNearest(String? preferredSubjectId) {
+      final pending = state
+          .where(
+            (e) =>
+                !e.isCompleted &&
+                e.id != completedEventId &&
+                activeSubjectIds.contains(e.subjectId),
+          )
+          .toList()
+        ..sort((a, b) {
+          final cmp = a.dueAt.compareTo(b.dueAt);
+          if (cmp != 0) return cmp;
+          final aSame = a.subjectId == preferredSubjectId ? 0 : 1;
+          final bSame = b.subjectId == preferredSubjectId ? 0 : 1;
+          return aSame.compareTo(bSame);
+        });
+      return pending.firstOrNull;
+    }
+
+    if (pomoMatches) {
+      final next = pickNextNearest(pomo.activeSubjectId);
+      final nextSubId = next?.subjectId ?? pomo.activeSubjectId;
+      final nextEvtId = next?.id;
+      if (recordMidSessionSegment) {
+        await ref
+            .read(pomodoroProvider.notifier)
+            .selectSubjectAndEvent(nextSubId, nextEvtId);
+      } else {
+        await ref
+            .read(pomodoroProvider.notifier)
+            .replaceActiveTargetWithoutRecording(nextSubId, nextEvtId);
+      }
+    }
+
+    if (unboundedMatches) {
+      final currentSub = unbounded.activeSubjectId ?? pomo.activeSubjectId;
+      final next = pickNextNearest(currentSub);
+      final nextSubId = next?.subjectId ?? currentSub;
+      final nextEvtId = next?.id;
+      if (recordMidSessionSegment) {
+        await ref
+            .read(unboundedSessionProvider.notifier)
+            .selectSubjectAndEvent(nextSubId, nextEvtId);
+      } else {
+        await ref
+            .read(unboundedSessionProvider.notifier)
+            .replaceActiveTargetWithoutRecording(nextSubId, nextEvtId);
+      }
+    }
+  }
+
+  Future<void> sanitizeCompletedActiveEvents() async {
+    final ref = _ref;
+    if (ref == null || !mounted) return;
+    final pomoEvtId = ref.read(pomodoroProvider).activeEventId;
+    if (pomoEvtId != null &&
+        state.any((e) => e.id == pomoEvtId && e.isCompleted)) {
+      await _advanceTimersIfEventCompleted(
+        pomoEvtId,
+        recordMidSessionSegment: false,
+      );
+    }
+    final unboundedEvtId = ref.read(unboundedSessionProvider).activeEventId;
+    if (unboundedEvtId != null &&
+        state.any((e) => e.id == unboundedEvtId && e.isCompleted)) {
+      await _advanceTimersIfEventCompleted(
+        unboundedEvtId,
+        recordMidSessionSegment: false,
+      );
+    }
+  }
+
   Future<void> updateEvent(AcademicEventModel updated) async {
+    if (updated.isCompleted) {
+      await _advanceTimersIfEventCompleted(
+        updated.id,
+        recordMidSessionSegment: true,
+      );
+    }
     await _dao.updateEvent(updated);
     state = state.map((e) => e.id == updated.id ? updated : e).toList();
     _syncNotificationForEvent(updated);
@@ -424,7 +521,14 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   Future<void> setCompleted(String id, bool isCompleted) async {
     final existing = state.where((e) => e.id == id).firstOrNull;
     if (existing == null || existing.isCompleted == isCompleted) return;
-    final updated = existing.copyWith(isCompleted: isCompleted);
+    if (isCompleted) {
+      await _advanceTimersIfEventCompleted(
+        id,
+        recordMidSessionSegment: true,
+      );
+    }
+    final current = state.where((e) => e.id == id).firstOrNull ?? existing;
+    final updated = current.copyWith(isCompleted: isCompleted);
     state = state.map((e) => e.id == id ? updated : e).toList();
     await _dao.updateEvent(updated);
     _syncNotificationForEvent(updated);
@@ -489,6 +593,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     final isGoalReached =
         targetSeconds > 0 && totalDedicatedSeconds >= targetSeconds;
 
+    final becameCompleted = !event.isCompleted && isGoalReached;
     final updated = event.copyWith(
       completedPomodoros: equivalentPomos.clamp(0, event.targetPomodoros),
       isCompleted: isGoalReached ? true : event.isCompleted,
@@ -497,6 +602,12 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     state = state.map((e) => e.id == eventId ? updated : e).toList();
     await _dao.updateEvent(updated);
     _syncNotificationForEvent(updated);
+    if (becameCompleted) {
+      await _advanceTimersIfEventCompleted(
+        eventId,
+        recordMidSessionSegment: false,
+      );
+    }
   }
 
   Future<void> reload() async {
@@ -545,6 +656,16 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void _bootstrapInitialState() {
+    Future.microtask(() {
+      if (mounted) {
+        unawaited(
+          _ref
+              .read(academicEventsProvider.notifier)
+              .sanitizeCompletedActiveEvents(),
+        );
+      }
+    });
+
     if (state.expiredInBackgroundAt != null) {
       final expiredAt = state.expiredInBackgroundAt;
       Future.microtask(() {
@@ -721,6 +842,26 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     }
   }
 
+  Future<void> replaceActiveTargetWithoutRecording(
+    String? subjectId,
+    String? eventId,
+  ) async {
+    state = state.copyWith(
+      activeSubjectId: subjectId,
+      activeEventId: eventId,
+      clearActiveSubject: subjectId == null,
+      clearActiveEvent: eventId == null,
+      currentSegmentStartRemainingSeconds: state.remainingSeconds,
+    );
+    await _dao.persistState(
+      state: state,
+      lastResumedAt: state.isRunning ? _lastResumedAt : null,
+    );
+    if (state.isRunning) {
+      _scheduleNotificationForCurrentPhase();
+    }
+  }
+
   Future<void> clearDeletedReferences({
     String? deletedSubjectId,
     String? deletedEventId,
@@ -743,6 +884,14 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
   Future<void> selectSubject(String? subjectId) async {
     await selectSubjectAndEvent(subjectId, null);
+  }
+
+  void startCurrentPhase() {
+    if (state.phase == PomodoroPhase.focus) {
+      startFocus();
+    } else {
+      startBreak();
+    }
   }
 
   void startFocus() {
@@ -769,6 +918,40 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     _lastResumedAt = now;
     _dao.persistState(state: state, lastResumedAt: now);
+    _ref
+        .read(unboundedSessionProvider.notifier)
+        .setSelectedMode(ActiveSessionMode.pomodoro);
+    _startTicker();
+    _scheduleNotificationForCurrentPhase();
+  }
+
+  void startBreak() {
+    _notifications.cancelAllPomodoroNotifications();
+    final settings = _ref.read(settingsProvider);
+    final targetPhase = state.phase == PomodoroPhase.longBreak
+        ? PomodoroPhase.longBreak
+        : PomodoroPhase.shortBreak;
+    final breakSeconds = _getPhaseDuration(targetPhase, settings);
+    final now = DateTime.now();
+    final isResuming = state.phase == targetPhase && !state.isIdle;
+
+    if (settings.preventScreenLock) {
+      _setWakelockSafe(true, hasBinding: _observerAttached);
+    }
+
+    state = state.copyWith(
+      phase: targetPhase,
+      status: PomodoroStatus.running,
+      remainingSeconds: isResuming ? state.remainingSeconds : breakSeconds,
+      totalSeconds: breakSeconds,
+      clearCurrentSegment: true,
+    );
+
+    _lastResumedAt = now;
+    _dao.persistState(state: state, lastResumedAt: now);
+    _ref
+        .read(unboundedSessionProvider.notifier)
+        .setSelectedMode(ActiveSessionMode.pomodoro);
     _startTicker();
     _scheduleNotificationForCurrentPhase();
   }
@@ -791,10 +974,17 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     state = state.copyWith(
       status: PomodoroStatus.running,
       currentSegmentStartRemainingSeconds:
-          state.currentSegmentStartRemainingSeconds ?? state.remainingSeconds,
+          state.phase == PomodoroPhase.focus
+              ? (state.currentSegmentStartRemainingSeconds ??
+                  state.remainingSeconds)
+              : null,
+      clearCurrentSegment: state.phase != PomodoroPhase.focus,
     );
     _lastResumedAt = now;
     _dao.persistState(state: state, lastResumedAt: now);
+    _ref
+        .read(unboundedSessionProvider.notifier)
+        .setSelectedMode(ActiveSessionMode.pomodoro);
     _startTicker();
     _scheduleNotificationForCurrentPhase();
   }
@@ -1222,55 +1412,60 @@ final settingsProvider =
 });
 
 // ==========================================
-// SESIÓN SIN LÍMITES (CRONÓMETRO CONTINUO CON RELOJ REAL)
+// SESIÓN SIN LÍMITES (CRONÓMETRO CONTINUO CON RELOJ REAL + PERSISTENCIA)
 // ==========================================
-class UnboundedSessionState {
-  final int elapsedSeconds;
-  final bool isRunning;
-  final String? activeSubjectId;
-  final String? activeEventId;
-
-  const UnboundedSessionState({
-    this.elapsedSeconds = 0,
-    this.isRunning = false,
-    this.activeSubjectId,
-    this.activeEventId,
-  });
-
-  UnboundedSessionState copyWith({
-    int? elapsedSeconds,
-    bool? isRunning,
-    String? activeSubjectId,
-    String? activeEventId,
-    bool clearActiveSubject = false,
-    bool clearActiveEvent = false,
-  }) {
-    return UnboundedSessionState(
-      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
-      isRunning: isRunning ?? this.isRunning,
-      activeSubjectId:
-          clearActiveSubject ? null : (activeSubjectId ?? this.activeSubjectId),
-      activeEventId:
-          clearActiveEvent ? null : (activeEventId ?? this.activeEventId),
-    );
-  }
-}
-
 class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     with WidgetsBindingObserver {
   final Ref _ref;
+  final PomodoroDao? _dao;
   Timer? _timer;
   DateTime? _lastResumedAt;
-  int _baseElapsedSeconds = 0;
+  int _baseElapsedSeconds;
   bool _observerAttached = false;
 
-  UnboundedSessionNotifier(this._ref) : super(const UnboundedSessionState()) {
+  UnboundedSessionNotifier(
+    this._ref, {
+    PomodoroDao? dao,
+    UnboundedSessionState initial = const UnboundedSessionState(),
+  })  : _dao = dao, // ignore: prefer_initializing_formals
+        _baseElapsedSeconds = initial.elapsedSeconds,
+        super(initial) {
     try {
       WidgetsBinding.instance.addObserver(this);
       _observerAttached = true;
     } catch (_) {
       _observerAttached = false;
     }
+    _bootstrapInitialState();
+  }
+
+  void _bootstrapInitialState() {
+    if (state.isRunning) {
+      final now = DateTime.now();
+      _lastResumedAt = now;
+      final settings = _ref.read(settingsProvider);
+      if (settings.preventScreenLock) {
+        _setWakelockSafe(true, hasBinding: _observerAttached);
+      }
+      _dao?.persistUnboundedState(state: state, lastResumedAt: now);
+      _startTicker();
+    }
+  }
+
+  void _startTicker() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      syncWithRealTime();
+    });
+  }
+
+  Future<void> _persist() async {
+    final dao = _dao;
+    if (dao == null) return;
+    await dao.persistUnboundedState(
+      state: state,
+      lastResumedAt: state.isRunning ? _lastResumedAt : null,
+    );
   }
 
   int _computeCurrentElapsed([DateTime? now]) {
@@ -1283,15 +1478,32 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+  // ignore: avoid_renaming_method_parameters
+  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
+    if (lifecycleState == AppLifecycleState.resumed) {
       syncWithRealTime();
+    } else if (lifecycleState == AppLifecycleState.paused ||
+        lifecycleState == AppLifecycleState.inactive ||
+        lifecycleState == AppLifecycleState.detached) {
+      if (state.isRunning) {
+        _baseElapsedSeconds = _computeCurrentElapsed();
+        final now = DateTime.now();
+        _lastResumedAt = now;
+        state = state.copyWith(elapsedSeconds: _baseElapsedSeconds);
+      }
+      unawaited(_persist());
     }
   }
 
   void syncWithRealTime([DateTime? now]) {
     if (!state.isRunning || _lastResumedAt == null) return;
     state = state.copyWith(elapsedSeconds: _computeCurrentElapsed(now));
+  }
+
+  void setSelectedMode(ActiveSessionMode mode) {
+    if (state.selectedMode == mode) return;
+    state = state.copyWith(selectedMode: mode);
+    unawaited(_persist());
   }
 
   Future<void> selectSubjectAndEvent(
@@ -1322,6 +1534,20 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
         clearActiveEvent: eventId == null,
       );
     }
+    await _persist();
+  }
+
+  Future<void> replaceActiveTargetWithoutRecording(
+    String? subjectId,
+    String? eventId,
+  ) async {
+    state = state.copyWith(
+      activeSubjectId: subjectId,
+      activeEventId: eventId,
+      clearActiveSubject: subjectId == null,
+      clearActiveEvent: eventId == null,
+    );
+    await _persist();
   }
 
   void clearDeletedReferences({
@@ -1338,6 +1564,7 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
       clearActiveSubject: clearSub,
       clearActiveEvent: clearEvt,
     );
+    unawaited(_persist());
   }
 
   void start() {
@@ -1347,11 +1574,23 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     if (settings.preventScreenLock) {
       _setWakelockSafe(true, hasBinding: _observerAttached);
     }
-    _lastResumedAt = DateTime.now();
-    state = state.copyWith(isRunning: true);
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      syncWithRealTime();
-    });
+    String? nextSubjectId = state.activeSubjectId;
+    String? nextEventId = state.activeEventId;
+    if (nextSubjectId == null) {
+      final pomo = _ref.read(pomodoroProvider);
+      nextSubjectId = pomo.activeSubjectId;
+      nextEventId = pomo.activeEventId;
+    }
+    final now = DateTime.now();
+    _lastResumedAt = now;
+    state = state.copyWith(
+      isRunning: true,
+      selectedMode: ActiveSessionMode.unbounded,
+      activeSubjectId: nextSubjectId,
+      activeEventId: nextEventId,
+    );
+    unawaited(_persist());
+    _startTicker();
   }
 
   void pause() {
@@ -1364,6 +1603,7 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
       elapsedSeconds: _baseElapsedSeconds,
       isRunning: false,
     );
+    unawaited(_persist());
   }
 
   void resume() {
@@ -1376,6 +1616,23 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     _lastResumedAt = null;
     _setWakelockSafe(false, hasBinding: _observerAttached);
     state = state.copyWith(elapsedSeconds: 0, isRunning: false);
+    unawaited(_persist());
+  }
+
+  Future<void> reload() async {
+    _timer?.cancel();
+    _lastResumedAt = null;
+    _setWakelockSafe(false, hasBinding: _observerAttached);
+    final dao = _dao;
+    if (dao == null) {
+      _baseElapsedSeconds = 0;
+      state = const UnboundedSessionState();
+      return;
+    }
+    final loaded = await dao.getUnboundedStateWithRecovery();
+    _baseElapsedSeconds = loaded.elapsedSeconds;
+    state = loaded;
+    _bootstrapInitialState();
   }
 
   Future<({int pomodorosEarned, int secondsSaved})> finishAndSave() async {
@@ -1463,5 +1720,11 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 final unboundedSessionProvider =
     StateNotifierProvider<UnboundedSessionNotifier, UnboundedSessionState>(
         (ref) {
-  return UnboundedSessionNotifier(ref);
+  PomodoroDao? dao;
+  try {
+    dao = ref.watch(pomodoroDaoProvider);
+  } catch (_) {
+    dao = null;
+  }
+  return UnboundedSessionNotifier(ref, dao: dao);
 });

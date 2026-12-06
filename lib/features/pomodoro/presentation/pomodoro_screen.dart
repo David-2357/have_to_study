@@ -32,22 +32,39 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   @override
   Widget build(BuildContext context) {
     final pomodoro = ref.watch(pomodoroProvider);
+    final unbounded = ref.watch(unboundedSessionProvider);
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
 
+    final isUnboundedCard =
+        unbounded.selectedMode == ActiveSessionMode.unbounded &&
+            pomodoro.isIdle;
+    final effectiveSubjectId = isUnboundedCard
+        ? (unbounded.activeSubjectId ?? pomodoro.activeSubjectId)
+        : pomodoro.activeSubjectId;
+    final effectiveEventId = isUnboundedCard
+        ? (unbounded.activeEventId ?? pomodoro.activeEventId)
+        : pomodoro.activeEventId;
+
     SubjectModel? currentSubject;
-    if (pomodoro.activeSubjectId != null) {
+    if (effectiveSubjectId != null) {
       currentSubject = subjects
-          .where((s) => s.id == pomodoro.activeSubjectId && s.isActive)
+          .where((s) => s.id == effectiveSubjectId && s.isActive)
           .firstOrNull;
     }
 
     AcademicEventModel? currentEvent;
-    if (pomodoro.activeEventId != null) {
-      currentEvent =
-          events.where((e) => e.id == pomodoro.activeEventId).firstOrNull;
+    if (currentSubject != null && effectiveEventId != null) {
+      currentEvent = events
+          .where(
+            (e) =>
+                e.id == effectiveEventId &&
+                e.subjectId == currentSubject!.id &&
+                !e.isCompleted,
+          )
+          .firstOrNull;
     }
 
     final now = DateTime.now();
@@ -95,6 +112,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   context: context,
                   ref: ref,
                   pomodoro: pomodoro,
+                  unbounded: unbounded,
+                  isUnboundedCard: isUnboundedCard,
+                  focusMinutes: settings.focusMinutes,
                   currentSubject: currentSubject,
                   currentEvent: currentEvent,
                 ),
@@ -131,18 +151,61 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required BuildContext context,
     required WidgetRef ref,
     required PomodoroStateModel pomodoro,
+    required UnboundedSessionState unbounded,
+    required bool isUnboundedCard,
+    required int focusMinutes,
     required SubjectModel? currentSubject,
     required AcademicEventModel? currentEvent,
   }) {
     final subjectColor = currentSubject?.displayColor(colors.isDark) ??
         AppColors.primaryAdaptive(colors.isDark);
-    final progress = pomodoro.totalSeconds > 0
-        ? (pomodoro.remainingSeconds / pomodoro.totalSeconds).clamp(0.0, 1.0)
-        : 1.0;
+    final pomoUnitSecs = (focusMinutes > 0 ? focusMinutes : 25) * 60;
+    final elapsed = unbounded.elapsedSeconds;
+    final elapsedHours = elapsed ~/ 3600;
+    final elapsedMins = (elapsed % 3600) ~/ 60;
+    final elapsedSecs = elapsed % 60;
+    final unboundedTimeStr = elapsedHours > 0
+        ? '${elapsedHours.toString().padLeft(2, '0')}:${elapsedMins.toString().padLeft(2, '0')}:${elapsedSecs.toString().padLeft(2, '0')}'
+        : '${elapsedMins.toString().padLeft(2, '0')}:${elapsedSecs.toString().padLeft(2, '0')}';
 
-    final statusLabel = pomodoro.isRunning
-        ? pomodoro.phase.label.toUpperCase()
-        : (pomodoro.isPaused ? 'EN PAUSA' : 'LISTO PARA INICIAR');
+    final isCardRunning =
+        isUnboundedCard ? unbounded.isRunning : pomodoro.isRunning;
+    final isCardPaused =
+        isUnboundedCard ? unbounded.isPaused : pomodoro.isPaused;
+    final cardColor = isUnboundedCard ? AppColors.info : pomodoro.phase.color;
+    final pillBg = isUnboundedCard
+        ? (colors.isDark
+            ? AppColors.info.withValues(alpha: 0.22)
+            : AppColors.infoLight)
+        : pomodoro.phase.displayBackgroundColor(colors.isDark);
+    final pillFg = isUnboundedCard
+        ? (colors.isDark ? AppColors.infoOnDark : AppColors.info)
+        : pomodoro.phase.displayForegroundColor(colors.isDark);
+
+    final progress = isUnboundedCard
+        ? (elapsed > 0 ? (elapsed % pomoUnitSecs) / pomoUnitSecs : 1.0)
+        : (pomodoro.totalSeconds > 0
+            ? (pomodoro.remainingSeconds / pomodoro.totalSeconds)
+                .clamp(0.0, 1.0)
+            : 1.0);
+
+    final statusLabel = isUnboundedCard
+        ? (unbounded.isRunning
+            ? 'CRONÓMETRO EN MARCHA'
+            : (unbounded.isPaused ? 'EN PAUSA · SIN LÍMITES' : 'SIN LÍMITES'))
+        : (pomodoro.isRunning
+            ? pomodoro.phase.label.toUpperCase()
+            : (pomodoro.isPaused
+                ? 'EN PAUSA'
+                : (pomodoro.phase == PomodoroPhase.focus
+                    ? 'LISTO PARA INICIAR'
+                    : pomodoro.phase.label.toUpperCase())));
+
+    final suffixLabel = isUnboundedCard
+        ? '· ${(elapsed / pomoUnitSecs).round()} pomos'
+        : (pomodoro.phase == PomodoroPhase.longBreak
+            ? '· Descanso largo'
+            : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}');
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -151,10 +214,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(
-            color: pomodoro.isRunning
-                ? pomodoro.phase.color.withValues(alpha: 0.65)
+            color: isCardRunning
+                ? cardColor.withValues(alpha: 0.65)
                 : colors.border,
-            width: pomodoro.isRunning ? 1.5 : 1,
+            width: isCardRunning ? 1.5 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -175,8 +238,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: pomodoro.phase
-                              .displayBackgroundColor(colors.isDark),
+                          color: pillBg,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
@@ -186,8 +248,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               width: 7,
                               height: 7,
                               decoration: BoxDecoration(
-                                color: pomodoro.phase
-                                    .displayForegroundColor(colors.isDark),
+                                color: pillFg,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -201,8 +262,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
-                                  color: pomodoro.phase
-                                      .displayForegroundColor(colors.isDark),
+                                  color: pillFg,
                                   letterSpacing: 0.4,
                                 ),
                               ),
@@ -212,17 +272,13 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               Flexible(
                                 flex: 2,
                                 child: Text(
-                                  pomodoro.phase == PomodoroPhase.longBreak
-                                      ? '· Descanso largo'
-                                      : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}',
+                                  suffixLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: pomodoro.phase
-                                        .displayForegroundColor(colors.isDark)
-                                        .withValues(alpha: 0.85),
+                                    color: pillFg.withValues(alpha: 0.85),
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
@@ -383,23 +439,26 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             CircularProgressIndicator(
                               value: progress,
                               strokeWidth: 4,
-                              backgroundColor:
-                                  pomodoro.phase.color.withValues(alpha: 0.16),
+                              backgroundColor: cardColor.withValues(alpha: 0.16),
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                pomodoro.phase.color,
+                                cardColor,
                               ),
                               strokeCap: StrokeCap.round,
                             ),
                             Icon(
-                              pomodoro.isRunning
-                                  ? (pomodoro.phase == PomodoroPhase.focus
-                                      ? Icons.local_fire_department_rounded
-                                      : Icons.self_improvement_rounded)
-                                  : (pomodoro.isPaused
+                              isCardRunning
+                                  ? (isUnboundedCard
+                                      ? Icons.all_inclusive_rounded
+                                      : (pomodoro.phase == PomodoroPhase.focus
+                                          ? Icons.local_fire_department_rounded
+                                          : Icons.self_improvement_rounded))
+                                  : (isCardPaused
                                       ? Icons.pause_rounded
-                                      : Icons.timer_outlined),
+                                      : (isUnboundedCard
+                                          ? Icons.all_inclusive_rounded
+                                          : Icons.timer_outlined)),
                               size: 16,
-                              color: pomodoro.phase.color,
+                              color: cardColor,
                             ),
                           ],
                         ),
@@ -411,9 +470,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              TimeUtils.formatSecondsToMinutesSeconds(
-                                pomodoro.remainingSeconds,
-                              ),
+                              isUnboundedCard
+                                  ? unboundedTimeStr
+                                  : TimeUtils.formatSecondsToMinutesSeconds(
+                                      pomodoro.remainingSeconds,
+                                    ),
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
@@ -425,9 +486,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               ),
                             ),
                             Text(
-                              pomodoro.isRunning
+                              isCardRunning
                                   ? 'En marcha · Toca para abrir'
-                                  : (pomodoro.isPaused
+                                  : (isCardPaused
                                       ? 'En pausa · Toca para abrir'
                                       : 'Toca para pantalla completa'),
                               maxLines: 1,
@@ -435,9 +496,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: pomodoro.isRunning
-                                    ? pomodoro.phase
-                                        .displayForegroundColor(colors.isDark)
+                                color: isCardRunning
+                                    ? pillFg
                                     : colors.textSecondary,
                               ),
                             ),
@@ -447,29 +507,51 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       const SizedBox(width: 8),
                       Semantics(
                         button: true,
-                        label: pomodoro.isRunning
+                        label: isCardRunning
                             ? 'Pausar temporizador'
-                            : (pomodoro.isPaused
+                            : (isCardPaused
                                 ? 'Reanudar temporizador'
-                                : 'Iniciar enfoque'),
+                                : (isUnboundedCard
+                                    ? 'Iniciar cronómetro'
+                                    : (pomodoro.phase == PomodoroPhase.focus
+                                        ? 'Iniciar enfoque'
+                                        : 'Iniciar descanso'))),
                         child: Material(
-                          color: pomodoro.phase.color,
+                          color: cardColor,
                           borderRadius: BorderRadius.circular(12),
                           child: InkWell(
                             onTap: () {
                               HapticFeedback.lightImpact();
-                              if (pomodoro.isRunning) {
-                                ref.read(pomodoroProvider.notifier).pause();
-                              } else if (pomodoro.isPaused) {
-                                ref
-                                    .read(unboundedSessionProvider.notifier)
-                                    .pause();
-                                ref.read(pomodoroProvider.notifier).resume();
+                              if (isUnboundedCard) {
+                                if (unbounded.isRunning) {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .pause();
+                                } else if (unbounded.isPaused) {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .resume();
+                                } else {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .start();
+                                }
                               } else {
-                                ref
-                                    .read(unboundedSessionProvider.notifier)
-                                    .pause();
-                                ref.read(pomodoroProvider.notifier).startFocus();
+                                if (pomodoro.isRunning) {
+                                  ref.read(pomodoroProvider.notifier).pause();
+                                } else if (pomodoro.isPaused) {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .pause();
+                                  ref.read(pomodoroProvider.notifier).resume();
+                                } else {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .pause();
+                                  ref
+                                      .read(pomodoroProvider.notifier)
+                                      .startCurrentPhase();
+                                }
                               }
                             },
                             borderRadius: BorderRadius.circular(12),
@@ -488,7 +570,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(
-                                      pomodoro.isRunning
+                                      isCardRunning
                                           ? Icons.pause_rounded
                                           : Icons.play_arrow_rounded,
                                       color: Colors.white,
@@ -496,11 +578,15 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      pomodoro.isRunning
+                                      isCardRunning
                                           ? 'Pausar'
-                                          : (pomodoro.isPaused
+                                          : (isCardPaused
                                               ? 'Reanudar'
-                                              : 'Iniciar'),
+                                              : (isUnboundedCard ||
+                                                      pomodoro.phase ==
+                                                          PomodoroPhase.focus
+                                                  ? 'Iniciar'
+                                                  : 'Descansar')),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 12,

@@ -196,3 +196,44 @@ class FocusSessionModel {
         durationSeconds: json['durationSeconds'] as int,
       );
 }
+
+enum ActiveSessionMode { pomodoro, unbounded }
+
+class UnboundedSessionState {
+  final int elapsedSeconds;
+  final bool isRunning;
+  final String? activeSubjectId;
+  final String? activeEventId;
+  final ActiveSessionMode selectedMode;
+
+  const UnboundedSessionState({
+    this.elapsedSeconds = 0,
+    this.isRunning = false,
+    this.activeSubjectId,
+    this.activeEventId,
+    this.selectedMode = ActiveSessionMode.pomodoro,
+  });
+
+  bool get isPaused => !isRunning && elapsedSeconds > 0;
+  bool get hasProgress => isRunning || elapsedSeconds > 0;
+
+  UnboundedSessionState copyWith({
+    int? elapsedSeconds,
+    bool? isRunning,
+    String? activeSubjectId,
+    String? activeEventId,
+    ActiveSessionMode? selectedMode,
+    bool clearActiveSubject = false,
+    bool clearActiveEvent = false,
+  }) {
+    return UnboundedSessionState(
+      elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
+      isRunning: isRunning ?? this.isRunning,
+      activeSubjectId:
+          clearActiveSubject ? null : (activeSubjectId ?? this.activeSubjectId),
+      activeEventId:
+          clearActiveEvent ? null : (activeEventId ?? this.activeEventId),
+      selectedMode: selectedMode ?? this.selectedMode,
+    );
+  }
+}
