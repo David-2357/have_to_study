@@ -1312,7 +1312,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              'HAVE TO STUDY · v1.1.0',
+                              'HAVE TO STUDY · v1.1.1',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

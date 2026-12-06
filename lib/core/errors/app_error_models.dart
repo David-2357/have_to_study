@@ -449,7 +449,7 @@ class AppErrorReport {
 
   /// Bloque compacto libre de datos personales, ideal para que el tester lo pegue
   /// junto con la explicación de lo que estaba haciendo.
-  String toSupportSummary({String appVersion = '1.1.0+2'}) {
+  String toSupportSummary({String appVersion = '1.1.1+3'}) {
     final platform = kIsWeb ? 'web' : Platform.operatingSystem;
     final isoLocal = occurredAt.toLocal().toIso8601String().split('.').first;
     return [
