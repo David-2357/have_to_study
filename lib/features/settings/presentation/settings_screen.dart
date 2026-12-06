@@ -290,86 +290,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              // Privacidad Soberana Banner
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: colors.isDark
-                      ? const LinearGradient(
-                          colors: [Color(0xFF0D2924), Color(0xFF133630)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : const LinearGradient(
-                          colors: [Color(0xFFE6FFFA), Color(0xFFF0FDF4)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colors.isDark ? const Color(0xFF115E59) : const Color(0xFFB2F5EA),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.shield_rounded,
-                                color: colors.isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
-                                size: 24,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Privacidad Soberana',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: colors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF134E4A),
-                                    height: 1.15,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const AppChip(
-                          label: 'OFFLINE',
-                          variant: AppChipVariant.teal,
-                          customBackgroundColor: Color(0xFF2DD4BF),
-                          customForegroundColor: Color(0xFF134E4A),
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.all(Radius.circular(20)),
-                          textStyle: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Tus notas, estadísticas y sesiones se guardan únicamente en el almacenamiento interno de este dispositivo. Sin servidores remotos, sin rastreo y sin conexión obligatoria.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.isDark ? const Color(0xFFCCFBF1) : const Color(0xFF115E59),
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
               // Sección: Metas y Estadísticas
               _buildSectionHeader(Icons.flag_rounded, 'Metas y Estadísticas', AppColors.primary),
               const SizedBox(height: 12),
@@ -1293,64 +1213,128 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _buildDebugDemoSection(context, ref, isDebugUnlocked),
               ],
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
 
-              // Footer con Versión
-              Center(
+              // Privacidad y almacenamiento local
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.isDark
+                      ? const Color(0xFF0D2924)
+                      : const Color(0xFFF0FDFA),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: colors.isDark
+                        ? const Color(0xFF115E59)
+                        : const Color(0xFF99F6E4),
+                  ),
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'HAVE TO STUDY · v1.1.1',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24),
-                      child: Text(
-                        'Diseñado para estudiantes autónomos que priorizan concentración profunda, sosiego cognitivo y soberanía total sobre sus datos.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: colors.textSecondary, height: 1.3),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(Icons.shield_outlined, size: 14, color: AppColors.teal),
-                        SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            'Almacenamiento 100% local en este dispositivo',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.shield_outlined,
+                                color: colors.isDark
+                                    ? const Color(0xFF2DD4BF)
+                                    : const Color(0xFF0F766E),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Tus datos se quedan aquí',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.isDark
+                                        ? const Color(0xFF5EEAD4)
+                                        : const Color(0xFF134E4A),
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        AppChip(
+                          label: '100% local',
+                          variant: AppChipVariant.teal,
+                          customBackgroundColor: colors.isDark
+                              ? const Color(0xFF115E59)
+                              : const Color(0xFFCCFBF1),
+                          customForegroundColor: colors.isDark
+                              ? const Color(0xFF5EEAD4)
+                              : const Color(0xFF115E59),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(20),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Tus asignaturas, tareas y sesiones se guardan solo en este dispositivo, sin cuentas ni nube. Si cambias de móvil o desinstalas la app, exporta antes una copia de seguridad.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: colors.isDark
+                            ? const Color(0xFFCCFBF1)
+                            : const Color(0xFF115E59),
+                        height: 1.45,
+                      ),
+                    ),
                   ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Footer con Versión
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: colors.isDark
+                        ? colors.surfaceVariant
+                        : const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'HAVE TO STUDY · v1.1.1',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.isDark
+                                ? const Color(0xFF818CF8)
+                                : const Color(0xFF4F46E5),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
