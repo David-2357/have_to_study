@@ -24,7 +24,7 @@ enum PomodoroPhase {
       case PomodoroPhase.shortBreak:
         return AppColors.teal;
       case PomodoroPhase.longBreak:
-        return AppColors.info;
+        return const Color(0xFF0891B2); // Cyan-teal, distinct from unbounded blue
     }
   }
 
@@ -35,7 +35,7 @@ enum PomodoroPhase {
       case PomodoroPhase.shortBreak:
         return AppColors.tealLight;
       case PomodoroPhase.longBreak:
-        return AppColors.infoLight;
+        return const Color(0xFFECFEFF);
     }
   }
 
@@ -54,7 +54,7 @@ enum PomodoroPhase {
         case PomodoroPhase.shortBreak:
           return const Color(0xFF5EEAD4);
         case PomodoroPhase.longBreak:
-          return const Color(0xFF93C5FD);
+          return const Color(0xFF22D3EE);
       }
     }
     return color;
