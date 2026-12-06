@@ -88,6 +88,15 @@ class AppDatabase extends _$AppDatabase {
             'ADD COLUMN weekly_goal_days INTEGER NOT NULL DEFAULT 5',
           );
         }
+        final hasPersistentPomodoroNotif = settingsCols.any(
+          (r) => r.read<String>('name') == 'persistent_pomodoro_notification',
+        );
+        if (!hasPersistentPomodoroNotif) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN persistent_pomodoro_notification INTEGER NOT NULL DEFAULT 1',
+          );
+        }
 
         final profileCols = await customSelect(
           "PRAGMA table_info('student_profile_entries')",

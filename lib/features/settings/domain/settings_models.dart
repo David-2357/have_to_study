@@ -34,6 +34,7 @@ class PomodoroSettingsModel {
   final int priorityEventNoticeDays;
   final bool usePercentageStats;
   final bool enableSubjectWeeklyGoal;
+  final bool persistentPomodoroNotification;
 
   PomodoroSettingsModel({
     int focusMinutes = 25,
@@ -54,6 +55,7 @@ class PomodoroSettingsModel {
     int priorityEventNoticeDays = 2,
     this.usePercentageStats = false,
     this.enableSubjectWeeklyGoal = false,
+    this.persistentPomodoroNotification = true,
   })  : focusMinutes = focusMinutes.clamp(5, 180),
         shortBreakMinutes = shortBreakMinutes.clamp(1, 60),
         longBreakMinutes = longBreakMinutes.clamp(5, 120),
@@ -82,6 +84,7 @@ class PomodoroSettingsModel {
     int? priorityEventNoticeDays,
     bool? usePercentageStats,
     bool? enableSubjectWeeklyGoal,
+    bool? persistentPomodoroNotification,
   }) {
     return PomodoroSettingsModel(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -106,6 +109,8 @@ class PomodoroSettingsModel {
       usePercentageStats: usePercentageStats ?? this.usePercentageStats,
       enableSubjectWeeklyGoal:
           enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
+      persistentPomodoroNotification: persistentPomodoroNotification ??
+          this.persistentPomodoroNotification,
     );
   }
 
@@ -128,6 +133,7 @@ class PomodoroSettingsModel {
     'priorityEventNoticeDays': priorityEventNoticeDays,
     'usePercentageStats': usePercentageStats,
     'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
+    'persistentPomodoroNotification': persistentPomodoroNotification,
   };
 
   factory PomodoroSettingsModel.fromJson(Map<String, dynamic> json) =>
@@ -157,5 +163,7 @@ class PomodoroSettingsModel {
         usePercentageStats: json['usePercentageStats'] as bool? ?? false,
         enableSubjectWeeklyGoal:
             json['enableSubjectWeeklyGoal'] as bool? ?? false,
+        persistentPomodoroNotification:
+            json['persistentPomodoroNotification'] as bool? ?? true,
       );
 }

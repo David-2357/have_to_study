@@ -2,4 +2,11 @@
 <resources>
     <color name="ic_launcher_background">#B74134</color>
     <color name="splash_background">#F4F7FC</color>
+    <color name="notif_text_primary">#0F172A</color>
+    <color name="notif_text_secondary">#64748B</color>
+    <color name="notif_btn_surface">#120F172A</color>
+    <color name="notif_btn_border">#260F172A</color>
+    <color name="notif_skip_to_break_fg">#0D9488</color>
+    <color name="notif_skip_to_focus_fg">#B74134</color>
+    <color name="notif_save_fg">#16A34A</color>
 </resources>

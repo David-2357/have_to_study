@@ -42,6 +42,9 @@
 
         <receiver
             android:exported="false"
+            android:name=".OngoingSessionActionReceiver" />
+        <receiver
+            android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver
             android:exported="false"

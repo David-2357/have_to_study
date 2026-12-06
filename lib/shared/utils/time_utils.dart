@@ -50,8 +50,16 @@ class TimeUtils {
 
   static String formatTime(DateTime date, {bool use24Hour = true}) {
     final local = date.toLocal();
-    final pattern = use24Hour ? 'HH:mm' : 'h:mm a';
-    return DateFormat(pattern, 'es').format(local);
+    if (use24Hour) {
+      return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    }
+    try {
+      return DateFormat('h:mm a', 'es').format(local);
+    } catch (_) {
+      final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+      final period = local.hour < 12 ? 'a. m.' : 'p. m.';
+      return '$hour12:${local.minute.toString().padLeft(2, '0')} $period';
+    }
   }
 
   static String formatRelativeDate(DateTime date, {DateTime? referenceDate}) {

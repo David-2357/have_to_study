@@ -650,6 +650,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       }).toList(),
                     ),
                     const Divider(height: 28),
+                    _buildSettingSwitchRow(
+                      title: 'Notificación en vivo durante la sesión',
+                      subtitle:
+                          'Muestra la tarea y el tiempo restante fijos en la barra de notificaciones',
+                      value: settings.persistentPomodoroNotification,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(
+                            persistentPomodoroNotification: val,
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
