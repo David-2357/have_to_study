@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -279,5 +280,140 @@ void main() {
 
     // Stop timer cleanly before teardown
     container.read(pomodoroProvider.notifier).pause();
+  });
+
+  testWidgets(
+      '[Bug 4] Home card prioritizes running timer, Sin límites tab over paused Pomodoro, and last selected tab when both paused',
+      (tester) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(() async => db.close());
+
+    final container = await createContainerFromDb(db);
+    addTearDown(container.dispose);
+
+    // 1. Starting Sin límites from ActiveSessionScreen must NOT mark idle Pomodoro as paused,
+    //    and exiting ActiveSessionScreen from the Pomodoro tab syncs selectedMode back to Sin límites.
+    final router = GoRouter(
+      initialLocation: '/pomodoro',
+      routes: [
+        GoRoute(
+          path: '/pomodoro',
+          builder: (_, _) => const PomodoroScreen(),
+        ),
+        GoRoute(
+          path: '/session',
+          builder: (_, _) => const ActiveSessionScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          locale: const Locale('es', 'ES'),
+          supportedLocales: const [Locale('es', 'ES')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.lightTheme,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    router.push('/session');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sin límites'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Iniciar cronómetro'));
+    await tester.pump();
+
+    expect(container.read(pomodoroProvider).status, PomodoroStatus.idle);
+    expect(container.read(unboundedSessionProvider).isRunning, isTrue);
+
+    // Switch to Pomodoro tab while Sin límites is running, then press Back to Home
+    await tester.tap(find.text('Pomodoro'));
+    await tester.pump();
+    expect(
+      container.read(unboundedSessionProvider).selectedMode,
+      ActiveSessionMode.pomodoro,
+    );
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(
+      container.read(unboundedSessionProvider).selectedMode,
+      ActiveSessionMode.unbounded,
+    );
+    expect(find.text('CRONÓMETRO EN MARCHA'), findsOneWidget);
+
+    // Even if selectedMode were out of sync while running, pausing on Home locks Sin límites
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await PomodoroDao(db).persistUnboundedState(
+        state: const UnboundedSessionState(
+          elapsedSeconds: 45,
+          isRunning: true,
+          selectedMode: ActiveSessionMode.pomodoro,
+        ),
+        lastResumedAt: DateTime.now(),
+      );
+      await container.read(unboundedSessionProvider.notifier).reload();
+    });
+    await tester.pump();
+    expect(find.text('CRONÓMETRO EN MARCHA'), findsOneWidget);
+
+    await tester.tap(find.text('Pausar'));
+    await tester.pump();
+    expect(
+      container.read(unboundedSessionProvider).selectedMode,
+      ActiveSessionMode.unbounded,
+    );
+    expect(find.text('EN PAUSA · SIN LÍMITES'), findsOneWidget);
+
+    // 2. Normal Pomodoro is paused and Sin límites is idle, but user selects Sin límites tab -> Home shows SIN LÍMITES
+    container.read(unboundedSessionProvider.notifier).reset();
+    container.read(pomodoroProvider.notifier).startFocus();
+    container.read(pomodoroProvider.notifier).pause();
+    expect(container.read(pomodoroProvider).isPaused, isTrue);
+
+    container
+        .read(unboundedSessionProvider.notifier)
+        .setSelectedMode(ActiveSessionMode.unbounded);
+    await tester.pump();
+    expect(find.text('SIN LÍMITES'), findsOneWidget);
+
+    // 3. Both timers paused -> Home shows whichever tab the user last opened
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await PomodoroDao(db).persistUnboundedState(
+        state: const UnboundedSessionState(
+          elapsedSeconds: 95,
+          isRunning: false,
+          selectedMode: ActiveSessionMode.unbounded,
+        ),
+      );
+      await container.read(unboundedSessionProvider.notifier).reload();
+    });
+    await tester.pump();
+
+    expect(container.read(pomodoroProvider).isPaused, isTrue);
+    expect(container.read(unboundedSessionProvider).isPaused, isTrue);
+    expect(find.text('EN PAUSA · SIN LÍMITES'), findsOneWidget);
+
+    // User switches tab back to Pomodoro while both remain paused -> Home shows normal Pomodoro EN PAUSA
+    container
+        .read(unboundedSessionProvider.notifier)
+        .setSelectedMode(ActiveSessionMode.pomodoro);
+    await tester.pump();
+    expect(find.text('EN PAUSA'), findsOneWidget);
   });
 }
