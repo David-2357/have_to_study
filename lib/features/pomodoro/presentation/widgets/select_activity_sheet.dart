@@ -87,8 +87,18 @@ class _SelectActivitySheetContent extends ConsumerWidget {
       ..sort((a, b) => a.name.compareTo(b.name));
     final events = ref.watch(academicEventsProvider);
     final pomodoro = ref.watch(pomodoroProvider);
-    final activeSubjectId = pomodoro.activeSubjectId;
-    final activeEventId = pomodoro.activeEventId;
+    final unbounded = ref.watch(unboundedSessionProvider);
+    final isUnboundedActive = unbounded.isRunning
+        ? true
+        : (pomodoro.isRunning
+            ? false
+            : unbounded.selectedMode == ActiveSessionMode.unbounded);
+    final activeSubjectId = isUnboundedActive
+        ? (unbounded.activeSubjectId ?? pomodoro.activeSubjectId)
+        : pomodoro.activeSubjectId;
+    final activeEventId = isUnboundedActive
+        ? (unbounded.activeEventId ?? pomodoro.activeEventId)
+        : pomodoro.activeEventId;
     final accent = AppColors.primaryAdaptive(colors.isDark);
 
     return DraggableScrollableSheet(

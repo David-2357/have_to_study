@@ -38,9 +38,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
 
-    final isUnboundedCard =
-        unbounded.selectedMode == ActiveSessionMode.unbounded &&
-            pomodoro.isIdle;
+    final isUnboundedCard = unbounded.isRunning
+        ? true
+        : (pomodoro.isRunning
+            ? false
+            : unbounded.selectedMode == ActiveSessionMode.unbounded);
     final effectiveSubjectId = isUnboundedCard
         ? (unbounded.activeSubjectId ?? pomodoro.activeSubjectId)
         : pomodoro.activeSubjectId;
@@ -222,7 +224,14 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push('/session'),
+          onTap: () {
+            ref.read(unboundedSessionProvider.notifier).setSelectedMode(
+                  isUnboundedCard
+                      ? ActiveSessionMode.unbounded
+                      : ActiveSessionMode.pomodoro,
+                );
+            context.push('/session');
+          },
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -526,6 +535,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 if (unbounded.isRunning) {
                                   ref
                                       .read(unboundedSessionProvider.notifier)
+                                      .setSelectedMode(
+                                        ActiveSessionMode.unbounded,
+                                      );
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
                                       .pause();
                                 } else if (unbounded.isPaused) {
                                   ref
@@ -538,6 +552,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 }
                               } else {
                                 if (pomodoro.isRunning) {
+                                  ref
+                                      .read(unboundedSessionProvider.notifier)
+                                      .setSelectedMode(
+                                        ActiveSessionMode.pomodoro,
+                                      );
                                   ref.read(pomodoroProvider.notifier).pause();
                                 } else if (pomodoro.isPaused) {
                                   ref
@@ -1014,6 +1033,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   HapticFeedback.lightImpact();
                   ref
                       .read(pomodoroProvider.notifier)
+                      .selectSubjectAndEvent(event.subjectId, event.id);
+                  ref
+                      .read(unboundedSessionProvider.notifier)
                       .selectSubjectAndEvent(event.subjectId, event.id);
                   context.push('/session');
                 },

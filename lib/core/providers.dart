@@ -918,6 +918,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     _lastResumedAt = now;
     _dao.persistState(state: state, lastResumedAt: now);
+    _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
         .setSelectedMode(ActiveSessionMode.pomodoro);
@@ -949,6 +950,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     _lastResumedAt = now;
     _dao.persistState(state: state, lastResumedAt: now);
+    _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
         .setSelectedMode(ActiveSessionMode.pomodoro);
@@ -957,6 +959,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void pause() {
+    if (!state.isRunning) return;
     _timer?.cancel();
     _lastResumedAt = null;
     _setWakelockSafe(false, hasBinding: _observerAttached);
@@ -982,6 +985,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     );
     _lastResumedAt = now;
     _dao.persistState(state: state, lastResumedAt: now);
+    _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
         .setSelectedMode(ActiveSessionMode.pomodoro);
@@ -1569,6 +1573,7 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 
   void start() {
     if (state.isRunning) return;
+    _ref.read(pomodoroProvider.notifier).pause();
     _timer?.cancel();
     final settings = _ref.read(settingsProvider);
     if (settings.preventScreenLock) {

@@ -29,6 +29,23 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   AppColorTheme get colors => context.colors;
 
+  void _syncSelectedModeWithRunningTimer() {
+    if (!mounted) return;
+    final unbounded = ref.read(unboundedSessionProvider);
+    final pomodoro = ref.read(pomodoroProvider);
+    if (unbounded.isRunning &&
+        unbounded.selectedMode != ActiveSessionMode.unbounded) {
+      ref
+          .read(unboundedSessionProvider.notifier)
+          .setSelectedMode(ActiveSessionMode.unbounded);
+    } else if (pomodoro.isRunning &&
+        unbounded.selectedMode != ActiveSessionMode.pomodoro) {
+      ref
+          .read(unboundedSessionProvider.notifier)
+          .setSelectedMode(ActiveSessionMode.pomodoro);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -88,27 +105,40 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             ? 'Reanudar'
             : (isFocus ? 'Iniciar concentración' : 'Iniciar descanso'));
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            colors.isDark ? Brightness.light : Brightness.dark,
-        systemStatusBarContrastEnforced: false,
-        systemNavigationBarColor: colors.background,
-        systemNavigationBarIconBrightness:
-            colors.isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarContrastEnforced: false,
-      ),
-      child: Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Volver',
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () =>
-                context.canPop() ? context.pop() : context.go('/pomodoro'),
-          ),
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          _syncSelectedModeWithRunningTimer();
+        }
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness:
+              colors.isDark ? Brightness.light : Brightness.dark,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: colors.background,
+          systemNavigationBarIconBrightness:
+              colors.isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: Scaffold(
+          backgroundColor: colors.background,
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: 'Volver',
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: () {
+                _syncSelectedModeWithRunningTimer();
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/pomodoro');
+                }
+              },
+            ),
           title: const Text('Sesión de enfoque'),
           actions: [
             if (currentEvent != null && currentEvent.type != EventType.exam)
@@ -868,6 +898,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
