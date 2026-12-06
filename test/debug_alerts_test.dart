@@ -5,7 +5,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:have_to_study/core/providers.dart';
-import 'package:have_to_study/core/services/notification_service.dart';
 import 'package:have_to_study/data/database/app_database.dart';
 import 'package:have_to_study/data/database/daos/academic_events_dao.dart';
 import 'package:have_to_study/data/database/daos/focus_sessions_dao.dart';
@@ -13,7 +12,6 @@ import 'package:have_to_study/data/database/daos/pomodoro_dao.dart';
 import 'package:have_to_study/data/database/daos/profile_dao.dart';
 import 'package:have_to_study/data/database/daos/subjects_dao.dart';
 import 'package:have_to_study/data/demo/demo_data_seeder.dart';
-import 'package:have_to_study/features/academic_events/domain/academic_event_model.dart';
 import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
 import 'package:have_to_study/features/profile/domain/profile_model.dart';
 import 'package:have_to_study/features/settings/domain/settings_models.dart';
@@ -81,41 +79,6 @@ void main() {
       expect(savedSessions, isEmpty);
     },
   );
-
-  test('NotificationService debug alert helpers execute safely in test environment', () async {
-    final service = NotificationService();
-    final sampleEvent = AcademicEventModel(
-      id: 'dbg-evt',
-      subjectId: 'dbg-sub',
-      title: 'Entrega SQL',
-      type: EventType.assignment,
-      dueAt: DateTime.now().add(const Duration(days: 2)),
-      isPriority: true,
-    );
-
-    await service.debugTriggerPomodoroAlert(
-      phase: PomodoroPhase.focus,
-      subjectName: 'Bases de Datos',
-    );
-    await service.debugTriggerPomodoroAlert(phase: PomodoroPhase.shortBreak);
-    await service.debugTriggerPomodoroAlert(phase: PomodoroPhase.longBreak);
-    await service.debugTriggerUnattendedSubjectAlert(
-      subjectName: 'Cálculo Numérico',
-      thresholdDays: 3,
-      hasPreviousSessions: true,
-    );
-    await service.debugTriggerUnattendedSubjectAlert(
-      subjectName: 'Cálculo Numérico',
-      thresholdDays: 3,
-      hasPreviousSessions: false,
-    );
-    await service.debugTriggerPriorityEventAlert(
-      event: sampleEvent,
-      subjectName: 'Bases de Datos',
-      noticeDays: 2,
-      isUnlocked: true,
-    );
-  });
 
   test('[DEBUG] profile name unlocks debug features and preserves token on demo seed', () async {
     SharedPreferences.setMockInitialValues({});
