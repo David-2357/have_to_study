@@ -8,7 +8,6 @@ import '../../../shared/utils/time_utils.dart';
 import '../../../core/providers.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
-import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/pomodoro_models.dart';
 import '../../subjects/domain/subject_model.dart';
@@ -91,7 +90,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     final String cycleSubtitle;
     if (pomodoro.phase == PomodoroPhase.longBreak) {
       cycleSubtitle =
-          'Descanso largo · Ronda de ${pomodoro.cyclesBeforeLongBreak} ciclos';
+          'Descanso largo tras ${pomodoro.cyclesBeforeLongBreak} ciclos';
     } else if (pomodoro.phase == PomodoroPhase.shortBreak) {
       cycleSubtitle = 'Descanso corto tras ciclo ${pomodoro.currentCycle}';
     } else {
@@ -141,27 +140,6 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             ),
           title: const Text('Sesión de enfoque'),
           actions: [
-            if (currentEvent != null && currentEvent.type != EventType.exam)
-              IconButton(
-                icon: Icon(
-                  currentEvent.isCompleted
-                      ? Icons.check_circle_rounded
-                      : Icons.check_circle_outline_rounded,
-                  color: currentEvent.isCompleted
-                      ? (colors.isDark
-                          ? AppColors.successOnDark
-                          : AppColors.success)
-                      : colors.textPrimary,
-                ),
-                tooltip: currentEvent.isCompleted
-                    ? 'Desmarcar actividad'
-                    : 'Completar actividad',
-                onPressed: () => toggleEventCompletionWithUndo(
-                  context: context,
-                  ref: ref,
-                  event: currentEvent,
-                ),
-              ),
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),
               tooltip: 'Cambiar actividad',

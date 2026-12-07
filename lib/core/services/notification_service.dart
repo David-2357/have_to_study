@@ -512,7 +512,7 @@ class NotificationService {
       use24Hour: use24HourFormat,
     );
     return (
-      title: 'Actividad prioritaria: ${event.title}',
+      title: event.title,
       body:
           'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!',
     );

@@ -400,6 +400,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
+                FocusScope.of(context).unfocus();
                 _pageController.nextPage(
                   duration: disableMotion
                       ? Duration.zero

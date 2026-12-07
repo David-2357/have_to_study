@@ -664,34 +664,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       },
                     ),
                     const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Aviso de asignatura desatendida',
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Alerta si pasan días sin sesiones en una materia activa',
-                                style: TextStyle(fontSize: 11, color: colors.textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Switch.adaptive(
-                          value: settings.notifyUnattendedSubjects,
-                          activeThumbColor: AppColors.primary,
-                          onChanged: (val) {
-                            notifier.updateSettings(settings.copyWith(notifyUnattendedSubjects: val));
-                          },
-                        ),
-                      ],
+                    _buildSettingSwitchRow(
+                      title: 'Aviso de asignatura desatendida',
+                      subtitle:
+                          'Alerta si pasan días sin sesiones en una materia activa',
+                      value: settings.notifyUnattendedSubjects,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(notifyUnattendedSubjects: val),
+                        );
+                      },
                     ),
                     if (settings.notifyUnattendedSubjects) ...[
                       const SizedBox(height: 10),
@@ -703,15 +685,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 4),
                               child: ElevatedButton(
                                 onPressed: () {
+                                  HapticFeedback.lightImpact();
                                   notifier.updateSettings(settings.copyWith(unattendedDaysThreshold: days));
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isSelected
                                       ? AppColors.primary
-                                      : (colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF)),
+                                      : colors.surfaceVariant,
                                   foregroundColor: isSelected
                                       ? Colors.white
-                                      : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
+                                      : colors.textPrimary,
                                   minimumSize: const Size(0, 38),
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                                   elevation: 0,
@@ -779,15 +762,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: ElevatedButton(
                               onPressed: () {
+                                HapticFeedback.lightImpact();
                                 notifier.updateSettings(settings.copyWith(priorityEventNoticeDays: days));
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isSelected
                                     ? AppColors.primary
-                                    : (colors.isDark ? colors.surfaceVariant : const Color(0xFFEEF2FF)),
+                                    : colors.surfaceVariant,
                                 foregroundColor: isSelected
                                     ? Colors.white
-                                    : (colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5)),
+                                    : colors.textPrimary,
                                 minimumSize: const Size(0, 38),
                                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                                 elevation: 0,
@@ -1131,7 +1115,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: 'Aspecto visual',
                       subtitle: 'Diseñado con calma y alto contraste',
                       stackBelowWidth: 400,
-                      usePrimarySelectedStyle: true,
                       options: AppThemePreference.values
                           .map(
                             (pref) => (
@@ -2061,15 +2044,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String subtitle,
     required List<({String label, bool isSelected, VoidCallback onTap})> options,
     required double stackBelowWidth,
-    bool usePrimarySelectedStyle = false,
   }) {
     Widget buildSelector({required bool expandItems}) {
       return Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: usePrimarySelectedStyle
-              ? colors.surfaceVariant
-              : (colors.isDark ? colors.surfaceVariant : AppColors.indigoLight),
+          color: colors.surfaceVariant,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -2088,11 +2068,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: opt.isSelected
-                      ? (usePrimarySelectedStyle
-                          ? AppColors.primary
-                          : colors.surface)
-                      : Colors.transparent,
+                  color: opt.isSelected ? AppColors.primary : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -2103,13 +2079,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     fontSize: 11.5,
                     fontWeight:
                         opt.isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: opt.isSelected
-                        ? (usePrimarySelectedStyle
-                            ? Colors.white
-                            : (colors.isDark
-                                ? AppColors.indigoOnDark
-                                : AppColors.indigo))
-                        : colors.textSecondary,
+                    color: opt.isSelected ? Colors.white : colors.textPrimary,
                   ),
                 ),
               ),
