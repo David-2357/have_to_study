@@ -185,15 +185,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final totalSeconds =
         filteredSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
     final totalCycles = filteredSessions.length;
-
-    final todaySeconds = sessions.where((s) {
-      final local = s.completedAt.toLocal();
-      return !local.isBefore(today) && local.isBefore(tomorrow);
-    }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
     final dailyGoalSeconds = settings.dailyGoalHours * 3600;
-    final todayGoalPercent = dailyGoalSeconds > 0
-        ? ((todaySeconds / dailyGoalSeconds) * 100).clamp(0, 100).round()
-        : 100;
 
     final dayShortNames = settings.weekStartDay.toLowerCase() == 'domingo'
         ? const ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
@@ -712,9 +704,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
 
                 if (usePercentageStats)
                   _buildPercentageStatsOverview(
+                    isGlobal: _selectedPeriod == 2,
                     relativeComparison: relativeComparison,
-                    todayGoalPercent: todayGoalPercent,
-                    todayHasActivity: todaySeconds > 0,
+                    efficiencyPercent: efficiencyPercent,
+                    completedDaysInPeriod: periodCompletedDaysCount,
+                    targetDaysInPeriod: targetDaysInPeriod,
+                    dailyGoalHours: settings.dailyGoalHours,
+                    hasPeriodActivity: totalCycles > 0,
                     tealAdaptive: tealAdaptive,
                   )
                 else
@@ -769,14 +765,24 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                               const SizedBox(width: 12),
                               StatCard(
                                 isExpanded: true,
-                                title: 'EFICIENCIA',
-                                value: '$efficiencyPercent%',
+                                title: _selectedPeriod == 2
+                                    ? 'DÍAS EN META'
+                                    : 'EFICIENCIA',
+                                value: _selectedPeriod == 2
+                                    ? '$periodCompletedDaysCount ${periodCompletedDaysCount == 1 ? 'día' : 'días'}'
+                                    : '$efficiencyPercent%',
                                 subtitle: totalCycles > 0
-                                    ? '$periodCompletedDaysCount de $targetDaysInPeriod días en meta'
+                                    ? (_selectedPeriod == 2
+                                        ? 'Meta diaria de ${settings.dailyGoalHours}h superada'
+                                        : '$periodCompletedDaysCount de $targetDaysInPeriod días en meta')
                                     : 'Sin sesiones aún',
-                                icon: Icons.bolt_rounded,
+                                icon: _selectedPeriod == 2
+                                    ? Icons.emoji_events_outlined
+                                    : Icons.bolt_rounded,
                                 iconColor: AppColors.purple,
-                                subtitleColor: efficiencyPercent > 0
+                                subtitleColor: (_selectedPeriod == 2
+                                            ? periodCompletedDaysCount > 0
+                                            : efficiencyPercent > 0)
                                     ? tealAdaptive
                                     : colors.textSecondary,
                               ),
@@ -1457,6 +1463,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   }
 
   Widget _buildPercentageStatsOverview({
+    required bool isGlobal,
     required ({
       String badgeValue,
       String headline,
@@ -1464,16 +1471,18 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       IconData icon,
       Color color,
     }) relativeComparison,
-    required int todayGoalPercent,
-    required bool todayHasActivity,
+    required int efficiencyPercent,
+    required int completedDaysInPeriod,
+    required int targetDaysInPeriod,
+    required int dailyGoalHours,
+    required bool hasPeriodActivity,
     required Color tealAdaptive,
   }) {
-    final remainingToday = (100 - todayGoalPercent).clamp(0, 100);
-    final todaySub = !todayHasActivity
-        ? 'Aún sin avance hoy'
-        : (todayGoalPercent >= 100
-            ? '¡Meta diaria completada!'
-            : 'Te falta un $remainingToday% hoy');
+    final complianceSub = hasPeriodActivity
+        ? (isGlobal
+            ? 'Meta diaria de ${dailyGoalHours}h superada'
+            : '$completedDaysInPeriod de $targetDaysInPeriod días en meta')
+        : 'Sin sesiones en este periodo';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1552,14 +1561,24 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 const SizedBox(width: 12),
                 StatCard(
                   isExpanded: true,
-                  title: 'META DE HOY',
-                  value: '$todayGoalPercent%',
-                  subtitle: todaySub,
-                  icon: Icons.flag_rounded,
-                  iconColor: AppColors.primary,
-                  progress: (todayGoalPercent / 100.0).clamp(0.0, 1.0),
-                  subtitleColor:
-                      todayHasActivity ? tealAdaptive : colors.textSecondary,
+                  title: isGlobal ? 'DÍAS EN META' : 'CUMPLIMIENTO',
+                  value: isGlobal
+                      ? '$completedDaysInPeriod ${completedDaysInPeriod == 1 ? 'día' : 'días'}'
+                      : '$efficiencyPercent%',
+                  subtitle: complianceSub,
+                  icon: isGlobal
+                      ? Icons.emoji_events_outlined
+                      : Icons.bolt_rounded,
+                  iconColor: AppColors.purple,
+                  progress: isGlobal
+                      ? null
+                      : (efficiencyPercent / 100.0).clamp(0.0, 1.0),
+                  progressColor: AppColors.purple,
+                  subtitleColor: (isGlobal
+                              ? completedDaysInPeriod > 0
+                              : efficiencyPercent > 0)
+                      ? tealAdaptive
+                      : colors.textSecondary,
                 ),
               ],
             ),

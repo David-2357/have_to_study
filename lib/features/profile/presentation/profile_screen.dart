@@ -31,6 +31,14 @@ class ProfileScreen extends ConsumerWidget {
     final totalSeconds = sessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
     final completedEvents = events.where((e) => e.isCompleted).length;
     final totalEvents = events.length;
+    final DateTime? trackingStartDate = sessions.isEmpty
+        ? null
+        : sessions
+            .map((s) => s.startedAt)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
+    final String trackingSinceLabel = trackingStartDate != null
+        ? 'Desde ${TimeUtils.formatDateDdMmYyyy(trackingStartDate)}'
+        : 'Sin registros aún';
 
     // Calcular racha actual y récord histórico de días consecutivos con sesiones
     int currentStreak = 0;
@@ -203,10 +211,9 @@ class ProfileScreen extends ConsumerWidget {
                       isExpanded: true,
                       title: 'TIEMPO TOTAL',
                       value: '${(totalSeconds ~/ 3600)}h ${(totalSeconds % 3600) ~/ 60}m',
-                      subtitle: '✓ Enfoque concentrado',
+                      subtitle: trackingSinceLabel,
                       icon: Icons.access_time_rounded,
                       iconColor: AppColors.primary,
-                      subtitleColor: colors.isDark ? const Color(0xFF5EEAD4) : AppColors.teal,
                     ),
                     const SizedBox(width: 12),
                     StatCard(
