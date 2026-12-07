@@ -136,25 +136,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             ? (weekStudySeconds / weeklyGoalSeconds).clamp(0.0, 1.0)
             : null;
 
-    final totalTargetPomos =
-        subjectEvents.fold<int>(0, (sum, e) => sum + e.targetPomodoros);
-    final double pomoProgress;
-    final String pomoSub;
-    final bool showPomoProgress;
-
-    if (totalTargetPomos > 0) {
-      pomoProgress =
-          (subject.completedPomodoros / totalTargetPomos).clamp(0.0, 1.0);
-      final pct = (pomoProgress * 100).round();
-      pomoSub = '$pct% del objetivo';
-      showPomoProgress = true;
-    } else {
-      pomoProgress = 0.0;
-      pomoSub = enableWeeklyGoal
-          ? 'Meta sem: ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)}'
-          : 'Bloques completados';
-      showPomoProgress = false;
-    }
+    final String pomoSub = subject.lastStudiedAt != null
+        ? 'Último: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}'
+        : 'Sin sesiones aún';
 
     final nextExam =
         pendingEvents.where((e) => e.type == EventType.exam).firstOrNull;
@@ -486,14 +470,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                         valueFontSize: 16,
                         title: 'POMODOROS',
                         value: '${subject.completedPomodoros}',
-                        subtitle: subject.isActive
-                            ? pomoSub
-                            : (subjectSessions.isNotEmpty
-                                ? 'Media ${TimeUtils.formatDurationHoursMinutes((subject.totalStudySeconds / subjectSessions.length).round())}'
-                                : 'Sin bloques aún'),
+                        subtitle: pomoSub,
                         icon: Icons.hourglass_empty_rounded,
                         iconColor: AppColors.primary,
-                        progress: showPomoProgress ? pomoProgress : null,
                       ),
                       const SizedBox(width: 10),
                       if (subject.isActive)
@@ -780,6 +759,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   _buildHistoryList(
                     context,
                     subjectSessions,
+                    subjectEvents,
                     isSubjectActive: subject.isActive,
                     use24HourFormat: settings.use24HourFormat,
                   ),
@@ -1092,7 +1072,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
 
   Widget _buildHistoryList(
     BuildContext context,
-    List<FocusSessionModel> sessions, {
+    List<FocusSessionModel> sessions,
+    List<AcademicEventModel> events, {
     required bool isSubjectActive,
     required bool use24HourFormat,
   }) {
@@ -1113,6 +1094,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final s = sessions[index];
+        final linkedEvent = s.academicEventId != null
+            ? events.where((e) => e.id == s.academicEventId).firstOrNull
+            : null;
         return Material(
           color: colors.surface,
           shape: RoundedRectangleBorder(
@@ -1139,7 +1123,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sesión de estudio completada',
+                          linkedEvent?.title ?? 'Estudio general',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
