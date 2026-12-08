@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/responsive_content.dart';
@@ -132,9 +133,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _completeOnboarding() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim().isNotEmpty
         ? _nameController.text.trim()
-        : 'Estudiante';
+        : l10n.profileDefaultName;
     final degree = _degreeController.text.trim();
 
     final currentProfile = ref.read(profileProvider);
@@ -179,6 +181,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
@@ -195,7 +198,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: [
                     if (_currentPage > 0)
                       IconButton(
-                        tooltip: 'Paso anterior',
+                        tooltip: l10n.onboardingPreviousStep,
                         icon: Icon(
                           Icons.arrow_back_rounded,
                           color: colors.textPrimary,
@@ -230,8 +233,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: [
                           Text(
                             _currentPage == 0
-                                ? 'Paso 1 de 2 · Tu perfil'
-                                : 'Paso 2 de 2 · Tus asignaturas',
+                                ? l10n.onboardingStep1Title
+                                : l10n.onboardingStep2Title,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -255,7 +258,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     TextButton(
                       onPressed: _completeOnboarding,
                       child: Text(
-                        'Omitir',
+                        l10n.onboardingSkip,
                         style: TextStyle(color: colors.textSecondary),
                       ),
                     ),
@@ -268,8 +271,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   onPageChanged: (page) => setState(() => _currentPage = page),
                   children: [
-                    _buildProfilePage(disableMotion),
-                    _buildSubjectsPage(),
+                    _buildProfilePage(disableMotion, l10n),
+                    _buildSubjectsPage(l10n),
                   ],
                 ),
               ),
@@ -280,7 +283,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildProfilePage(bool disableMotion) {
+  Widget _buildProfilePage(bool disableMotion, AppLocalizations l10n) {
     final enteredName = _nameController.text.trim();
     String initials = 'HS';
     if (enteredName.isNotEmpty) {
@@ -318,7 +321,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 20),
           Text(
-            '¡Te damos la bienvenida!',
+            l10n.onboardingWelcomeTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 24,
@@ -329,7 +332,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Organiza tus asignaturas, entregas y bloques de estudio de forma 100% privada en tu dispositivo.',
+            l10n.onboardingWelcomeSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -349,7 +352,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tu nombre o apodo',
+                  l10n.onboardingNameLabel,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -362,7 +365,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   textCapitalization: TextCapitalization.words,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Ej. Alejandro, Lucía, David...',
+                    hintText: l10n.onboardingNameHint,
                     prefixIcon: Icon(
                       Icons.person_outline_rounded,
                       color: AppColors.primaryAdaptive(colors.isDark),
@@ -372,7 +375,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Carrera o curso (opcional)',
+                  l10n.onboardingDegreeLabel,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -384,7 +387,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   controller: _degreeController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    hintText: 'Ej. Grado en Informática, Bachillerato...',
+                    hintText: l10n.onboardingDegreeHint,
                     prefixIcon: Icon(
                       Icons.school_outlined,
                       color: colors.textSecondary,
@@ -400,6 +403,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
+                FocusScope.of(context).unfocus();
                 _pageController.nextPage(
                   duration: disableMotion
                       ? Duration.zero
@@ -407,18 +411,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   curve: Curves.easeOutCubic,
                 );
               },
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
                     child: Text(
-                      'Continuar con mis asignaturas',
+                      l10n.onboardingContinueSubjects,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, size: 18),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 18),
                 ],
               ),
             ),
@@ -428,14 +432,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildSubjectsPage() {
+  String _localizedPresetName(_OnboardingSubjectPreset preset, AppLocalizations l10n) {
+    switch (preset.iconKey) {
+      case 'math':
+        return l10n.presetMath;
+      case 'rocket':
+        return l10n.presetPhysics;
+      case 'code':
+        return l10n.presetProgramming;
+      case 'book':
+        return l10n.presetHistory;
+      case 'science':
+        return l10n.presetChemistry;
+      case 'translate':
+        return l10n.presetLanguages;
+      case 'chart':
+        return l10n.presetEconomics;
+      case 'balance':
+        return l10n.presetLaw;
+      case 'biotech':
+        return l10n.presetBiology;
+      case 'palette':
+        return l10n.presetDesign;
+      default:
+        return preset.name;
+    }
+  }
+
+  Widget _buildSubjectsPage(AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tus asignaturas',
+            l10n.onboardingSubjectsTitle,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,
@@ -445,7 +476,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Selecciona tus materias actuales con un toque o escribe las tuyas abajo:',
+            l10n.onboardingSubjectsSubtitle,
             style: TextStyle(
               fontSize: 14,
               color: colors.textSecondary,
@@ -457,8 +488,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             spacing: 8,
             runSpacing: 10,
             children: _presets.map((preset) {
+              final presetName = _localizedPresetName(preset, l10n);
+              final localizedPreset = _OnboardingSubjectPreset(
+                name: presetName,
+                code: preset.code,
+                iconKey: preset.iconKey,
+                colorValue: preset.colorValue,
+              );
               final isSelected = _selectedSubjects.any(
-                  (s) => s.name.toLowerCase() == preset.name.toLowerCase());
+                  (s) => s.name.toLowerCase() == presetName.toLowerCase());
               final chipColor = Color(preset.colorValue);
               return FilterChip(
                 selected: isSelected,
@@ -468,7 +506,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   size: 16,
                   color: isSelected ? Colors.white : chipColor,
                 ),
-                label: Text(preset.name),
+                label: Text(presetName),
                 labelStyle: TextStyle(
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
@@ -483,7 +521,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     color: isSelected ? chipColor : colors.border,
                   ),
                 ),
-                onSelected: (_) => _togglePreset(preset),
+                onSelected: (_) => _togglePreset(localizedPreset),
               );
             }).toList(),
           ),
@@ -496,14 +534,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   textCapitalization: TextCapitalization.words,
                   onSubmitted: (_) => _addCustomSubject(),
                   decoration: InputDecoration(
-                    hintText: 'Añadir otra asignatura...',
+                    hintText: l10n.onboardingAddSubjectHint,
                     fillColor: colors.surface,
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               IconButton.filled(
-                tooltip: 'Añadir asignatura',
+                tooltip: l10n.onboardingAddSubjectTooltip,
                 onPressed: _addCustomSubject,
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -523,7 +561,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Seleccionadas',
+                  l10n.onboardingSelectedTitle,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -580,8 +618,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               icon: const Icon(Icons.rocket_launch_rounded, size: 18),
               label: Text(
                 _selectedSubjects.isNotEmpty
-                    ? 'Comenzar con ${_selectedSubjects.length} ${_selectedSubjects.length == 1 ? "asignatura" : "asignaturas"}'
-                    : 'Comenzar a estudiar',
+                    ? l10n.onboardingStartWithCount(_selectedSubjects.length)
+                    : l10n.onboardingStartStudying,
               ),
             ),
           ),
@@ -590,7 +628,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: TextButton(
               onPressed: _completeOnboarding,
               child: Text(
-                'Agregar más asignaturas después',
+                l10n.onboardingAddMoreLater,
                 style: TextStyle(color: colors.textSecondary),
               ),
             ),

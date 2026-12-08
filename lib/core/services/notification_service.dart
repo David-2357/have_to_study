@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show IconData;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -8,6 +10,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/utils/time_utils.dart';
 
 class NotificationService {
@@ -20,6 +23,7 @@ class NotificationService {
 
   static const int pomodoroNotificationId = 888;
   static const int pomodoroCompletionNotificationId = 889;
+  static const int ongoingSessionNotificationId = 890;
   static const int _debugPomodoroTestId = 9901;
   static const int _debugUnattendedTestId = 9902;
   static const int _debugPriorityEventTestId = 9903;
@@ -28,6 +32,38 @@ class NotificationService {
   static const String pomodoroChannelName = 'Temporizador Pomodoro';
   static const String pomodoroChannelDesc =
       'Notificaciones y alertas al finalizar tus sesiones de concentración y descansos';
+
+  static const MethodChannel _ongoingNativeChannel =
+      MethodChannel('com.havetostudy.have_to_study/ongoing_notification');
+
+  static const String ongoingSessionChannelId = 'pomodoro_ongoing_channel';
+  static const String ongoingSessionChannelName = 'Sesión en curso';
+  static const String ongoingSessionChannelDesc =
+      'Notificación permanente con el progreso en tiempo real del temporizador activo';
+
+  String? _languageCode;
+
+  void setLanguageCode(String? code) {
+    _languageCode = code;
+  }
+
+  AppLocalizations get _l10n => appLocalizationsForCode(_languageCode);
+
+  void Function(String action)? _onOngoingAction;
+
+  void bindOngoingActionHandler(void Function(String action) handler) {
+    _onOngoingAction = handler;
+    if (!kIsWeb && Platform.isAndroid) {
+      _ongoingNativeChannel.setMethodCallHandler((call) async {
+        if (call.method == 'onNotificationAction') {
+          final action = call.arguments as String?;
+          if (action != null && action.isNotEmpty) {
+            _onOngoingAction?.call(action);
+          }
+        }
+      });
+    }
+  }
 
   static const String priorityEventsChannelId = 'priority_events_channel';
   static const String priorityEventsChannelName = 'Actividades Prioritarias';
@@ -198,11 +234,22 @@ class NotificationService {
           showBadge: true,
         );
 
+        const ongoingChannel = AndroidNotificationChannel(
+          ongoingSessionChannelId,
+          ongoingSessionChannelName,
+          description: ongoingSessionChannelDesc,
+          importance: Importance.low,
+          playSound: false,
+          enableVibration: false,
+          showBadge: false,
+        );
+
         await androidImplementation?.createNotificationChannel(channel);
         await androidImplementation?.createNotificationChannel(priorityChannel);
         await androidImplementation?.createNotificationChannel(
           unattendedChannel,
         );
+        await androidImplementation?.createNotificationChannel(ongoingChannel);
       }
 
       _isInitialized = true;
@@ -302,26 +349,25 @@ class NotificationService {
     PomodoroPhase phase,
     String? subjectName,
   ) {
+    final l10n = _l10n;
     switch (phase) {
       case PomodoroPhase.focus:
         final hasName = subjectName != null && subjectName.trim().isNotEmpty;
         return (
-          title: '¡Pomodoro completado!',
+          title: l10n.notifPomoFocusTitle,
           body: hasName
-              ? 'Completaste tu sesión de $subjectName. ¡Momento de descansar!'
-              : '¡Excelente trabajo! Has completado tu tiempo de estudio. ¡Tómate un descanso!',
+              ? l10n.notifPomoFocusBodyNamed(subjectName)
+              : l10n.notifPomoFocusBodyGeneric,
         );
       case PomodoroPhase.shortBreak:
         return (
-          title: '¡Descanso terminado!',
-          body:
-              'Tu descanso corto ha concluido. ¿Listo para concentrarte de nuevo?',
+          title: l10n.notifPomoShortBreakTitle,
+          body: l10n.notifPomoShortBreakBody,
         );
       case PomodoroPhase.longBreak:
         return (
-          title: '¡Descanso largo finalizado!',
-          body:
-              'Has recargado energías. ¡Hora de iniciar una nueva ronda de concentración!',
+          title: l10n.notifPomoLongBreakTitle,
+          body: l10n.notifPomoLongBreakBody,
         );
     }
   }
@@ -336,19 +382,107 @@ class NotificationService {
   }
 
   Future<void> cancelAllPomodoroNotifications() async {
-    if (!_isInitialized || !_isSupportedPlatform) return;
+    if (!_isSupportedPlatform) return;
     try {
-      await _notificationsPlugin.cancel(id: pomodoroNotificationId);
-      await _notificationsPlugin.cancel(id: pomodoroCompletionNotificationId);
+      if (_isInitialized) {
+        await _notificationsPlugin.cancel(id: pomodoroNotificationId);
+        await _notificationsPlugin.cancel(id: pomodoroCompletionNotificationId);
+      }
+      await cancelOngoingSessionNotification();
     } catch (e) {
       debugPrint('[NotificationService] Error al cancelar notificaciones: $e');
     }
   }
 
-  Future<void> cancelAllNotifications() async {
-    if (!_isInitialized || !_isSupportedPlatform) return;
+  /// Muestra o actualiza la notificación permanente personalizada mientras hay
+  /// una sesión activa o en pausa.
+  Future<void> showOngoingSessionNotification({
+    required String title,
+    required String subtitle,
+    required String sessionKey,
+    required IconData subjectIcon,
+    required ui.Color subjectColor,
+    required ui.Color accentColor,
+    required int seconds,
+    required String pausedTimeText,
+    required bool countDown,
+    bool isPaused = false,
+  }) async {
+    if (!_isSupportedPlatform) return;
+
+    if (Platform.isAndroid) {
+      final l10n = _l10n;
+      try {
+        await _ongoingNativeChannel.invokeMethod('showOngoing', {
+          'title': title,
+          'subtitle': subtitle,
+          'sessionKey': sessionKey,
+          'accentColor': accentColor.toARGB32(),
+          'subjectColor': subjectColor.toARGB32(),
+          'iconCodePoint': subjectIcon.codePoint,
+          'seconds': seconds,
+          'pausedTimeText': pausedTimeText,
+          'countDown': countDown,
+          'isPaused': isPaused,
+          'btnPauseText': l10n.notifOngoingBtnPause,
+          'btnResumeText': l10n.notifOngoingBtnResume,
+          'btnBreakText': l10n.notifOngoingBtnBreak,
+          'btnFocusText': l10n.notifOngoingBtnFocus,
+          'btnSaveText': l10n.notifOngoingBtnSave,
+          'btnResetText': l10n.notifOngoingBtnReset,
+        });
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error mostrando notificación nativa: $e',
+        );
+      }
+      return;
+    }
+
+    if (!await _ensurePluginReady()) return;
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: false,
+      presentBadge: false,
+      presentSound: false,
+    );
     try {
-      await _notificationsPlugin.cancelAll();
+      await _notificationsPlugin.show(
+        id: ongoingSessionNotificationId,
+        title: title,
+        body: '$subtitle · $pausedTimeText',
+        notificationDetails: const NotificationDetails(iOS: iosDetails),
+        payload: 'active_session',
+      );
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] Error mostrando notificación iOS: $e',
+      );
+    }
+  }
+
+  Future<void> cancelOngoingSessionNotification() async {
+    if (!_isSupportedPlatform) return;
+    try {
+      if (Platform.isAndroid) {
+        await _ongoingNativeChannel.invokeMethod('cancelOngoing');
+      }
+      if (_isInitialized) {
+        await _notificationsPlugin.cancel(id: ongoingSessionNotificationId);
+      }
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] Error cancelando notificación permanente: $e',
+      );
+    }
+  }
+
+  Future<void> cancelAllNotifications() async {
+    if (!_isSupportedPlatform) return;
+    try {
+      await cancelOngoingSessionNotification();
+      if (_isInitialized) {
+        await _notificationsPlugin.cancelAll();
+      }
     } catch (e) {
       debugPrint(
         '[NotificationService] Error al cancelar todas las notificaciones: $e',
@@ -385,17 +519,18 @@ class NotificationService {
     required int noticeDays,
     required bool use24HourFormat,
   }) {
+    final l10n = _l10n;
     final localDue = event.dueAt.toLocal();
-    final dayWord = noticeDays == 1 ? '1 día' : '$noticeDays días';
+    final dayWord = l10n.statsDaysCount(noticeDays);
     final formattedDate = TimeUtils.formatEventDate(
       localDue,
       includeTime: event.hasDueTime,
       use24Hour: use24HourFormat,
+      locale: l10n.localeName,
     );
     return (
-      title: 'Actividad prioritaria: ${event.title}',
-      body:
-          'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!',
+      title: event.title,
+      body: l10n.notifPriorityBody(subjectName, formattedDate, dayWord),
     );
   }
 
@@ -404,12 +539,13 @@ class NotificationService {
     required int thresholdDays,
     required bool hasPreviousSessions,
   }) {
-    final dayWord = thresholdDays == 1 ? '1 día' : '$thresholdDays días';
+    final l10n = _l10n;
+    final dayWord = l10n.statsDaysCount(thresholdDays);
     return (
-      title: '¡No descuides $subjectName!',
+      title: l10n.notifUnattendedTitle(subjectName),
       body: !hasPreviousSessions
-          ? 'Aún no has registrado sesiones en $subjectName. ¡Dedícale un pomodoro hoy!'
-          : 'Llevas más de $dayWord sin estudiar $subjectName. ¡Mantén el ritmo con una sesión!',
+          ? l10n.notifUnattendedNoSessionsBody(subjectName)
+          : l10n.notifUnattendedDaysBody(dayWord, subjectName),
     );
   }
 

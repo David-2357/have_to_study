@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../domain/subject_model.dart';
@@ -66,22 +67,9 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
       initialDateRange: DateTimeRange(start: initialStart, end: initialEnd),
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-      locale: const Locale('es', 'ES'),
-      helpText: 'PERIODO DEL PRÓXIMO CURSO',
-      confirmText: 'ESTABLECER',
-      cancelText: 'CANCELAR',
-      fieldStartHintText: 'dd/mm/aaaa',
-      fieldEndHintText: 'dd/mm/aaaa',
-      fieldStartLabelText: 'Fecha de inicio',
-      fieldEndLabelText: 'Fecha de fin',
-      errorFormatText: 'Formato de fecha no válido (dd/mm/aaaa)',
-      errorInvalidText: 'Fecha fuera del rango permitido',
-      errorInvalidRangeText: 'El rango de fechas no es válido',
+      locale: Localizations.localeOf(context),
       builder: (context, child) {
-        return Localizations.override(
-          context: context,
-          locale: const Locale('es', 'ES'),
-          child: Theme(
+        return Theme(
           data: Theme.of(context).copyWith(
             scaffoldBackgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
             appBarTheme: AppBarTheme(
@@ -150,9 +138,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   ),
           ),
           child: child!,
-        ),
-      );
-    },
+        );
+      },
     );
     if (pickedRange != null) {
       setState(() {
@@ -213,11 +200,16 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
     }
 
     if (!mounted) return;
+    final l10n = context.l10n;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Cierre aplicado: $passedCount aprobadas, $continuesCount continúan, $archivedCount archivadas.',
+          l10n.closureAppliedSnackbar(
+            passedCount,
+            continuesCount,
+            archivedCount,
+          ),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: const Color(0xFF0F766E),
@@ -251,19 +243,22 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
 
     _initDecisions(targetSubjects);
 
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: widget.onlyExpired
             ? null
             : IconButton(
-                tooltip: 'Volver',
+                tooltip: l10n.commonBack,
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: () =>
                     context.canPop() ? context.pop() : context.go('/pomodoro'),
               ),
         title: Text(
-          widget.onlyExpired ? 'Fin de periodo académico' : 'Cierre de fin de curso',
+          widget.onlyExpired
+              ? l10n.closureExpiredTitle
+              : l10n.closureManualTitle,
         ),
         actions: [
           if (widget.onlyExpired)
@@ -275,7 +270,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   context.go('/pomodoro');
                 }
               },
-              child: const Text('Más tarde'),
+              child: Text(l10n.commonLater),
             ),
         ],
       ),
@@ -347,8 +342,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               children: [
                 Text(
                   widget.onlyExpired
-                      ? '$count asignaturas han finalizado su fecha límite'
-                      : 'Clasificación de asignaturas ($count activas)',
+                      ? context.l10n.closureExpiredBannerTitle(count)
+                      : context.l10n.closureManualBannerTitle(count),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -358,8 +353,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                 const SizedBox(height: 4),
                 Text(
                   widget.onlyExpired
-                      ? 'Selecciona cuáles continuarán el próximo ciclo y cuáles has aprobado o finalizado.'
-                      : 'Marca las asignaturas que continúas cursando, las que has aprobado y las que finalizan.',
+                      ? context.l10n.closureExpiredBannerSub
+                      : context.l10n.closureManualBannerSub,
                   style: TextStyle(
                     fontSize: 12,
                     color: subtitleColor,
@@ -443,7 +438,9 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         AppChip(
-                          label: subject.isAnnual ? 'Anual' : 'Semestral',
+                          label: subject.isAnnual
+                              ? context.l10n.studiesModalityAnnual
+                              : context.l10n.studiesModalitySemester,
                           variant: AppChipVariant.neutral,
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           borderRadius: BorderRadius.circular(6),
@@ -467,8 +464,18 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                               Flexible(
                                 child: Text(
                                   isExpired
-                                      ? 'Finalizó: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}'
-                                      : 'Finaliza: ${DateFormat('d MMM yyyy', 'es').format(subject.endDate!)}',
+                                      ? context.l10n.closureEndedLabel(
+                                          DateFormat(
+                                            'd MMM yyyy',
+                                            context.l10n.localeName,
+                                          ).format(subject.endDate!),
+                                        )
+                                      : context.l10n.subjectDetailEndsOn(
+                                          DateFormat(
+                                            'd MMM yyyy',
+                                            context.l10n.localeName,
+                                          ).format(subject.endDate!),
+                                        ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -495,7 +502,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
           Row(
             children: [
               _buildDecisionButton(
-                title: 'Aprobada',
+                title: context.l10n.closureDecisionPassed,
                 icon: Icons.verified_rounded,
                 selected: decision == SubjectClosureDecision.passed,
                 activeColor: isDark ? const Color(0xFF0D9488) : const Color(0xFF0F766E),
@@ -505,7 +512,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               ),
               const SizedBox(width: 8),
               _buildDecisionButton(
-                title: 'Sigue',
+                title: context.l10n.closureDecisionContinues,
                 icon: Icons.autorenew_rounded,
                 selected: decision == SubjectClosureDecision.continues,
                 activeColor: AppColors.primary,
@@ -515,7 +522,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               ),
               const SizedBox(width: 8),
               _buildDecisionButton(
-                title: 'No sigue',
+                title: context.l10n.closureDecisionNoContinues,
                 icon: Icons.archive_outlined,
                 selected: decision == SubjectClosureDecision.archived,
                 activeColor: isDark ? const Color(0xFF475569) : Colors.grey.shade700,
@@ -555,7 +562,16 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Próximo curso: ${DateFormat('d MMM yyyy', 'es').format(nextStartDate)} – ${DateFormat('d MMM yyyy', 'es').format(nextEndDate)}',
+                                context.l10n.closureNextTermRange(
+                                  DateFormat(
+                                    'd MMM yyyy',
+                                    context.l10n.localeName,
+                                  ).format(nextStartDate),
+                                  DateFormat(
+                                    'd MMM yyyy',
+                                    context.l10n.localeName,
+                                  ).format(nextEndDate),
+                                ),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -572,11 +588,14 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                       InkWell(
                         onTap: () => _selectNewDates(context, subject),
                         borderRadius: BorderRadius.circular(6),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           child: Text(
-                            'Cambiar',
-                            style: TextStyle(
+                            context.l10n.commonChange,
+                            style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
@@ -597,7 +616,12 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          'Permanecerá inactiva hasta el ${DateFormat('d \'de\' MMMM \'de\' yyyy', 'es').format(nextStartDate)}',
+                          context.l10n.closureInactiveUntil(
+                            TimeUtils.formatFullDate(
+                              nextStartDate,
+                              locale: context.l10n.localeName,
+                            ),
+                          ),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -688,7 +712,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
             onPressed: () => _applyClosure(subjects),
             icon: const Icon(Icons.check_circle_rounded, size: 20),
             label: Text(
-              'Confirmar Clasificación (${subjects.length})',
+              context.l10n.closureConfirmBtn(subjects.length),
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
             ),
             style: ElevatedButton.styleFrom(
@@ -727,8 +751,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
             const SizedBox(height: 20),
             Text(
               widget.onlyExpired
-                  ? '¡Todo al día!'
-                  : 'Sin asignaturas activas',
+                  ? context.l10n.homeAllCaughtUpTitle
+                  : context.l10n.studiesNoActiveTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -738,8 +762,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
             const SizedBox(height: 8),
             Text(
               widget.onlyExpired
-                  ? 'No hay asignaturas cuya fecha límite haya expirado.'
-                  : 'No tienes asignaturas activas pendientes de cierre.',
+                  ? context.l10n.closureEmptyExpiredDesc
+                  : context.l10n.closureEmptyManualDesc,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -760,7 +784,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('Volver'),
+              child: Text(context.l10n.commonBack),
             ),
           ],
         ),

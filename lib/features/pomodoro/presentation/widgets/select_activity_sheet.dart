@@ -7,6 +7,7 @@ import '../../../../shared/utils/time_utils.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../academic_events/domain/academic_event_model.dart';
 import '../../../academic_events/presentation/create_event_sheet.dart';
 import '../../domain/pomodoro_models.dart';
@@ -62,14 +63,15 @@ class _SelectActivitySheetContent extends ConsumerWidget {
       Navigator.pop(sheetContext);
     }
     if (parentContext.mounted) {
+      final l10n = parentContext.l10n;
       ScaffoldMessenger.of(parentContext)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
             content: Text(
               wasFocusMidSession
-                  ? 'Continuando en: ${created.title}'
-                  : 'Actividad creada y vinculada: ${created.title}',
+                  ? l10n.selectActivityContinuingIn(created.title)
+                  : l10n.selectActivityCreatedLinked(created.title),
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -80,6 +82,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final subjects = ref
         .watch(subjectsProvider)
         .where((s) => s.isActive)
@@ -87,8 +90,18 @@ class _SelectActivitySheetContent extends ConsumerWidget {
       ..sort((a, b) => a.name.compareTo(b.name));
     final events = ref.watch(academicEventsProvider);
     final pomodoro = ref.watch(pomodoroProvider);
-    final activeSubjectId = pomodoro.activeSubjectId;
-    final activeEventId = pomodoro.activeEventId;
+    final unbounded = ref.watch(unboundedSessionProvider);
+    final isUnboundedActive = unbounded.isRunning
+        ? true
+        : (pomodoro.isRunning
+            ? false
+            : unbounded.selectedMode == ActiveSessionMode.unbounded);
+    final activeSubjectId = isUnboundedActive
+        ? (unbounded.activeSubjectId ?? pomodoro.activeSubjectId)
+        : pomodoro.activeSubjectId;
+    final activeEventId = isUnboundedActive
+        ? (unbounded.activeEventId ?? pomodoro.activeEventId)
+        : pomodoro.activeEventId;
     final accent = AppColors.primaryAdaptive(colors.isDark);
 
     return DraggableScrollableSheet(
@@ -120,7 +133,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Seleccionar asignatura o actividad',
+                        l10n.selectActivityTitle,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -129,7 +142,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.pop(sheetContext),
                       icon: Icon(
                         Icons.close_rounded,
@@ -140,8 +153,8 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                 ),
                 Text(
                   pomodoro.phase == PomodoroPhase.focus && !pomodoro.isIdle
-                      ? 'El tiempo acumulado se guardará en la actividad actual y continuarás con los minutos restantes.'
-                      : 'Vincula tu sesión a una entrega concreta o estudia libremente por asignatura.',
+                      ? l10n.selectActivityMidSessionHint
+                      : l10n.selectActivityIdleHint,
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.35,
@@ -167,7 +180,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                       ),
                       icon: Icon(Icons.add_rounded, size: 18, color: accent),
                       label: Text(
-                        'Nueva actividad',
+                        l10n.selectActivityNewActivity,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -233,7 +246,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Sesión libre general (sin asignatura)',
+                              l10n.selectActivityFreeGeneral,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: activeSubjectId == null
@@ -264,10 +277,9 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                         compact: true,
                         icon: Icons.school_outlined,
                         iconColor: AppColors.primary,
-                        title: 'No tienes asignaturas aún',
-                        description:
-                            'Crea una asignatura para organizar tus bloques de estudio por materia.',
-                        actionLabel: 'Crear asignatura',
+                        title: l10n.selectActivityNoSubjectsTitle,
+                        description: l10n.selectActivityNoSubjectsDesc,
+                        actionLabel: l10n.selectActivityCreateSubject,
                         primaryAction: true,
                         onAction: () {
                           Navigator.pop(sheetContext);
@@ -337,10 +349,17 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                               ),
                               subtitle: Text(
                                 subject.isUpcoming
-                                    ? 'Próximo curso · Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}'
+                                    ? l10n.selectActivityUpcomingStarts(
+                                        TimeUtils.formatEventDate(
+                                          subject.startDate!,
+                                          locale: l10n.localeName,
+                                        ),
+                                      )
                                     : (relatedEvents.isNotEmpty
-                                        ? '${relatedEvents.length} ${relatedEvents.length == 1 ? 'actividad pendiente' : 'actividades pendientes'}'
-                                        : 'Sin entregas pendientes'),
+                                        ? l10n.selectActivityPendingCount(
+                                            relatedEvents.length,
+                                          )
+                                        : l10n.selectActivityNoPending),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: colors.textSecondary,
@@ -376,7 +395,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                     ),
                                   ),
                                   title: Text(
-                                    'Sesión libre de ${subject.name}',
+                                    l10n.selectActivityFreeSubject(subject.name),
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: isSubjectActive &&
@@ -390,7 +409,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                     ),
                                   ),
                                   subtitle: Text(
-                                    'Estudio general de la materia',
+                                    l10n.selectActivityGeneralOption,
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: colors.textSecondary,
@@ -431,7 +450,9 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            'Continuando en: ${subject.name}',
+                                            l10n.selectActivityContinuingIn(
+                                              subject.name,
+                                            ),
                                           ),
                                           duration:
                                               const Duration(seconds: 2),
@@ -451,7 +472,8 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                         vertical: 2,
                                       ),
                                       leading: AppChip(
-                                        label: event.type.displayName,
+                                        label: event.type
+                                            .localizedDisplayName(l10n),
                                         variant: AppChipVariant.custom,
                                         customBackgroundColor: event.type
                                             .displayBackgroundColor(
@@ -479,7 +501,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                         ),
                                       ),
                                       subtitle: Text(
-                                        'Meta: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)} · ${TimeUtils.formatEventDate(event.dueAt)}',
+                                        '${l10n.eventCardGoalTitle}: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)} · ${TimeUtils.formatEventDate(event.dueAt, locale: l10n.localeName)}',
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: colors.textSecondary,
@@ -519,7 +541,9 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                               .showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                'Continuando en: ${event.title}',
+                                                l10n.selectActivityContinuingIn(
+                                                  event.title,
+                                                ),
                                               ),
                                               duration:
                                                   const Duration(seconds: 2),
@@ -550,7 +574,7 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                     ),
                                   ),
                                   title: Text(
-                                    'Nueva actividad en ${subject.name}',
+                                    '${l10n.selectActivityNewActivity} · ${subject.name}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(

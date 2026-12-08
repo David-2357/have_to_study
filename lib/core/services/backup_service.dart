@@ -21,6 +21,7 @@ import '../../features/settings/domain/settings_models.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../errors/app_error_models.dart';
 import '../providers.dart';
+import '../../l10n/l10n.dart';
 import 'notification_service.dart';
 
 class BackupService {
@@ -382,11 +383,12 @@ class BackupService {
         mimeType: 'application/json',
       );
 
+      final l10n = appLocalizationsForCode(ref.read(settingsProvider).languageCode);
       await SharePlus.instance.share(
         ShareParams(
           files: [xfile],
-          subject: 'Copia de seguridad Have to Study ($dateStr)',
-          text: 'Exportación completa de datos de Have to Study en formato JSON.',
+          subject: l10n.backupShareSubject(dateStr),
+          text: l10n.backupShareText,
         ),
       );
     } catch (e) {

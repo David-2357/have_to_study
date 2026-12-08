@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 enum PomodoroPhase {
   focus,
@@ -14,6 +15,17 @@ enum PomodoroPhase {
         return 'DESCANSO CORTO';
       case PomodoroPhase.longBreak:
         return 'DESCANSO LARGO';
+    }
+  }
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case PomodoroPhase.focus:
+        return l10n.phaseFocusUpper;
+      case PomodoroPhase.shortBreak:
+        return l10n.phaseShortBreakUpper;
+      case PomodoroPhase.longBreak:
+        return l10n.phaseLongBreakUpper;
     }
   }
 

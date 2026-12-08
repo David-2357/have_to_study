@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_color_theme.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import 'student_avatar.dart';
 
 class AppHeader extends ConsumerWidget {
@@ -65,7 +66,7 @@ class AppHeader extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Have to study',
+                  context.l10n.appTitleLower,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -96,15 +97,15 @@ class AppHeader extends ConsumerWidget {
               children: [
                 ?leadingAction,
                 IconButton(
-                  tooltip: 'Ajustes',
+                  tooltip: context.l10n.commonSettings,
                   icon: Icon(Icons.settings_outlined, color: colors.textPrimary),
                   onPressed: () => context.push('/settings'),
                 ),
                 Semantics(
                   button: true,
-                  label: 'Abrir perfil de estudiante (${profile.displayName})',
+                  label: context.l10n.avatarSemanticOpen(profile.displayName),
                   child: Tooltip(
-                    message: 'Perfil de estudiante',
+                    message: context.l10n.profileTitle,
                     child: InkResponse(
                       onTap: () => context.push('/profile'),
                       radius: 24,

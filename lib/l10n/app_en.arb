@@ -1,0 +1,2321 @@
+{
+  "@@locale": "en",
+  "appTitle": "Have to Study",
+  "appTitleLower": "Have to study",
+  "navPomodoro": "Pomodoro",
+  "navStudies": "Studies",
+  "navCalendar": "Calendar",
+  "navStatistics": "Statistics",
+  "commonBack": "Back",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonSave": "Save",
+  "commonSaveChanges": "Save changes",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "commonGotIt": "Got it",
+  "commonRetry": "Retry",
+  "commonUndo": "Undo",
+  "commonChange": "Change",
+  "commonCreate": "Create",
+  "commonAdd": "Add",
+  "commonSettings": "Settings",
+  "commonLater": "Later",
+  "commonGeneral": "General",
+  "commonGeneralSubject": "General subject",
+  "commonMinutesShort": "{minutes} min",
+  "@commonMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "commonToday": "Today",
+  "commonTomorrow": "Tomorrow",
+  "commonYesterday": "Yesterday",
+  "commonInDays": "In {count} days",
+  "@commonInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDaysAgo": "{count} days ago",
+  "@commonDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonNever": "Never",
+  "commonAllDay": "All day",
+  "commonPriority": "Priority",
+  "commonPriorityActivity": "Priority activity",
+  "pickerSelectDate": "SELECT DATE",
+  "pickerSelectTime": "SELECT TIME",
+  "pickerAccept": "OK",
+  "pickerCancel": "CANCEL",
+  "pickerSet": "SET",
+  "pickerDateHint": "mm/dd/yyyy",
+  "pickerDateLabel": "Date",
+  "pickerStartDateLabel": "Start date",
+  "pickerEndDateLabel": "End date",
+  "pickerStartDateTitle": "START DATE",
+  "pickerEndDateTitle": "END DATE",
+  "pickerNextTermTitle": "NEXT TERM PERIOD",
+  "pickerHourLabel": "Hour",
+  "pickerMinuteLabel": "Minute",
+  "pickerInvalidFormat": "Invalid date format (dd/mm/yyyy)",
+  "pickerOutOfRange": "Date out of allowed range",
+  "pickerInvalidRange": "Date range is not valid",
+  "pickerInvalidTime": "Enter a valid time",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeAuto": "Auto",
+  "langSystem": "System",
+  "langEnglish": "English",
+  "langSpanish": "Español",
+  "phaseFocusUpper": "PHASE: FOCUS",
+  "phaseShortBreakUpper": "SHORT BREAK",
+  "phaseLongBreakUpper": "LONG BREAK",
+  "eventTypeExam": "Exam",
+  "eventTypeAssignment": "Project delivery",
+  "eventTypeActivity": "Homework",
+  "eventTypeExamUpper": "EXAM",
+  "eventTypeAssignmentUpper": "PROJECT DELIVERY",
+  "eventTypeActivityUpper": "HOMEWORK",
+  "splashTagline": "Organize your subjects, deliverables, and focus sessions",
+  "onboardingStep1Title": "Step 1 of 2 · Your profile",
+  "onboardingStep2Title": "Step 2 of 2 · Your subjects",
+  "onboardingPreviousStep": "Previous step",
+  "onboardingSkip": "Skip",
+  "onboardingWelcomeTitle": "Welcome!",
+  "onboardingWelcomeSubtitle": "Organize your subjects, deliverables, and study blocks 100% privately on your device.",
+  "onboardingNameLabel": "Your name or nickname",
+  "onboardingNameHint": "e.g. Alex, Sofia, David...",
+  "onboardingDegreeLabel": "Degree or grade (optional)",
+  "onboardingDegreeHint": "e.g. Computer Science, High School...",
+  "onboardingContinueSubjects": "Continue to my subjects",
+  "onboardingSubjectsTitle": "Your subjects",
+  "onboardingSubjectsSubtitle": "Select your current subjects with a tap or type your own below:",
+  "onboardingAddSubjectHint": "Add another subject...",
+  "onboardingAddSubjectTooltip": "Add subject",
+  "onboardingSelectedTitle": "Selected",
+  "onboardingStartWithCount": "Start with {count} {count, plural, =1{subject} other{subjects}}",
+  "@onboardingStartWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStartStudying": "Start studying",
+  "onboardingAddMoreLater": "Add more subjects later",
+  "presetMath": "Mathematics",
+  "presetPhysics": "Physics",
+  "presetProgramming": "Programming",
+  "presetHistory": "History",
+  "presetChemistry": "Chemistry",
+  "presetLanguages": "Languages",
+  "presetEconomics": "Economics",
+  "presetLaw": "Law",
+  "presetBiology": "Biology",
+  "presetDesign": "Design",
+  "homeSubtitle": "Home dashboard",
+  "homeStopwatchRunning": "STOPWATCH RUNNING",
+  "homePausedUnbounded": "PAUSED · UNBOUNDED",
+  "homeUnboundedLabel": "UNBOUNDED",
+  "homePausedLabel": "PAUSED",
+  "homeReadyToStart": "READY TO START",
+  "homeUnboundedPomosSuffix": "· {count} pomos",
+  "@homeUnboundedPomosSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLongBreakSuffix": "· Long break",
+  "homeCycleSuffix": "· Cycle {current}/{total}",
+  "@homeCycleSuffix": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFreeStudySession": "Free study session",
+  "homeRunningTapToOpen": "Running · Tap to open",
+  "homePausedTapToOpen": "Paused · Tap to open",
+  "homeTapForFullscreen": "Tap for full screen",
+  "homePauseTimer": "Pause timer",
+  "homeResumeTimer": "Resume timer",
+  "homeStartStopwatch": "Start stopwatch",
+  "homeStartFocus": "Start focus",
+  "homeStartBreak": "Start break",
+  "homeActionPause": "Pause",
+  "homeActionResume": "Resume",
+  "homeActionStart": "Start",
+  "homeActionBreak": "Break",
+  "homeUpcomingActivities": "Upcoming activities",
+  "homeAllCaughtUpTitle": "You're all caught up!",
+  "homeAllCaughtUpDesc": "You have no pending deliverables or exams right now.",
+  "homeCreateActivity": "Create activity",
+  "homeShowMoreRemaining": "Show more ({count} left)",
+  "@homeShowMoreRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShowLess": "Show less",
+  "homeMarkCompletedLabel": "Mark \"{title}\" as completed",
+  "@homeMarkCompletedLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCompleteActivityTooltip": "Complete activity",
+  "homePrepPercent": "· Prep: {percent}%",
+  "@homePrepPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGoalDuration": "· Goal: {duration}",
+  "@homeGoalDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStudyWithPomodoroTooltip": "Study \"{title}\" with Pomodoro",
+  "@homeStudyWithPomodoroTooltip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodayProgress": "Today's progress",
+  "homeDailyGoalTitle": "DAILY GOAL",
+  "homeNoProgressToday": "No progress today yet",
+  "homeDailyGoalCompleted": "Daily goal completed!",
+  "homeVeryCloseRemaining": "Almost there · {percent}% left",
+  "@homeVeryCloseRemaining": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRemainingToday": "{percent}% left for today",
+  "@homeRemainingToday": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRelativePaceTitle": "RELATIVE PACE",
+  "homeNoActivityTodayYesterday": "No activity today or yesterday",
+  "homeMoreActiveThanYesterday": "More active than yesterday",
+  "homeReadyToMatchYesterday": "Ready to match yesterday",
+  "homeAboutSameYesterday": "≈ Same",
+  "homeAlmostSameYesterday": "About the same as yesterday",
+  "homeMoreThanYesterday": "{percent}% more than yesterday",
+  "@homeMoreThanYesterday": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLessThanYesterday": "{percent}% less than yesterday",
+  "@homeLessThanYesterday": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayActivity": "Today's activity",
+  "homeBlocksTodayTitle": "BLOCKS TODAY",
+  "homeBlocksValue": "{count} blocks",
+  "@homeBlocksValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBlockSingular": "block",
+  "homeBlockPlural": "blocks",
+  "homePercentOfDailyGoal": "{percent}% of your daily goal",
+  "@homePercentOfDailyGoal": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTimeTodayTitle": "TIME TODAY",
+  "homeFocusedTime": "Focused time",
+  "homeNoSessionsToday": "No sessions today",
+  "homeCompletedToday": "Completed today",
+  "homeCompletedAtTime": "Completed at {time}",
+  "@homeCompletedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionTitle": "Focus session",
+  "sessionLongBreakAfterCycles": "Long break after {cycles} cycles",
+  "@sessionLongBreakAfterCycles": {
+    "placeholders": {
+      "cycles": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionShortBreakAfterCycle": "Short break after cycle {cycle}",
+  "@sessionShortBreakAfterCycle": {
+    "placeholders": {
+      "cycle": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCycleOf": "Cycle {current} of {total}",
+  "@sessionCycleOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionStartFocus": "Start focus",
+  "sessionStartBreak": "Start break",
+  "sessionChangeActivityTooltip": "Change activity",
+  "sessionQuickSettingsTooltip": "Quick timer settings",
+  "sessionModePomodoro": "Pomodoro",
+  "sessionModeUnbounded": "Unbounded",
+  "sessionActiveFocusPill": "IN ACTIVE FOCUS",
+  "sessionTimerPausedPill": "TIMER PAUSED",
+  "sessionReset": "Reset",
+  "sessionGoToBreak": "Go to break",
+  "sessionGoToFocus": "Go to focus",
+  "sessionFinishAndExit": "Finish and exit",
+  "sessionCancelDialogTitle": "Cancel study session?",
+  "sessionCancelDialogBody": "If you have studied for at least 1 minute, the elapsed time will be saved to your statistics before closing.",
+  "sessionContinueSession": "Continue session",
+  "sessionCancelSessionBtn": "Cancel session",
+  "sessionStopwatchRunningPill": "STOPWATCH RUNNING",
+  "sessionStopwatchPausedPill": "STOPWATCH PAUSED",
+  "sessionUnboundedPill": "UNBOUNDED SESSION",
+  "sessionPomosEach": "{count} pomodoros (~{mins}m each)",
+  "@sessionPomosEach": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mins": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionSaveSession": "Save session",
+  "sessionMinOneMinute": "A session must last at least 1 minute to be recorded.",
+  "sessionSavedSummary": "Session saved: {minutes} min ({pomodoros} pomodoros)",
+  "@sessionSavedSummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "pomodoros": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionGeneralFree": "General free session",
+  "sessionDueDatePrefix": "Due date: {date}",
+  "@sessionDueDatePrefix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNoSpecificTask": "General study without a linked deliverable",
+  "timerSemanticLabel": "Timer {phase}: {time}{subtitle}",
+  "@timerSemanticLabel": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "Session history",
+  "historyBlocksSummary": "{count} blocks · {duration}",
+  "@historyBlocksSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFilterToday": "Today ({count})",
+  "@historyFilterToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFilterAll": "All ({count})",
+  "@historyFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyEmptyToday": "No sessions recorded today yet",
+  "historyEmptyAll": "Your session history is empty",
+  "historyEmptySubtitle": "Each completed block will appear here to edit or review.",
+  "historyFreeSubject": "Free session",
+  "historyDeleteDialogTitle": "Delete recorded session?",
+  "historyDeleteDialogBody": "This {duration} block ({subject}) will be deleted and its duration subtracted from your statistics.",
+  "@historyDeleteDialogBody": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeletedSnackbar": "Session removed from history",
+  "historyEditTooltip": "Edit session",
+  "historyDeleteTooltip": "Delete session",
+  "editSessionTitle": "Edit Pomodoro",
+  "editSessionDurationLabel": "BLOCK DURATION",
+  "editSessionMinutesSuffix": "minutes",
+  "editSessionSubjectLabel": "SUBJECT",
+  "editSessionGeneralNone": "General / No subject",
+  "editSessionActivityLabel": "ACTIVITY",
+  "editSessionFreeNoActivity": "Free session (no specific activity)",
+  "editSessionCompletedAtLabel": "COMPLETION DATE & TIME",
+  "editSessionInvalidDuration": "Please enter a valid duration in minutes.",
+  "editSessionSaved": "Pomodoro updated successfully.",
+  "quickSettingsTitle": "Pomodoro settings",
+  "quickSettingsSubtitle": "Block duration, breaks, and cycles",
+  "quickSettingsFocusTitle": "Study session",
+  "quickSettingsFocusSub": "Focus block",
+  "quickSettingsShortBreakTitle": "Short break",
+  "quickSettingsShortBreakSub": "Brief pause between blocks",
+  "quickSettingsLongBreakTitle": "Long break",
+  "quickSettingsLongBreakSub": "Recovery after a round",
+  "quickSettingsCyclesTitle": "Cycles per round",
+  "quickSettingsCyclesSub": "Blocks before long break",
+  "quickSettingsAutoBreaksTitle": "Auto-start breaks",
+  "quickSettingsAutoBreaksSub": "Move to break when block ends",
+  "quickSettingsAutoFocusTitle": "Auto-start study",
+  "quickSettingsAutoFocusSub": "Start next cycle after break",
+  "quickSettingsKeepAwakeTitle": "Keep screen awake",
+  "quickSettingsKeepAwakeSub": "Prevent screen lock while timer runs",
+  "selectActivityTitle": "Select subject or activity",
+  "selectActivityMidSessionHint": "Accumulated time will be saved to the current activity and you will continue with the remaining minutes.",
+  "selectActivityIdleHint": "Link your session to a specific deliverable or study freely by subject.",
+  "selectActivityNewActivity": "New activity",
+  "selectActivityFreeGeneral": "General free session (no subject)",
+  "selectActivityNoSubjectsTitle": "No subjects yet",
+  "selectActivityNoSubjectsDesc": "Create a subject to organize your study blocks by course.",
+  "selectActivityCreateSubject": "Create subject",
+  "selectActivityUpcomingStarts": "Next term · Starts {date}",
+  "@selectActivityUpcomingStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityPendingCount": "{count} {count, plural, =1{pending activity} other{pending activities}}",
+  "@selectActivityPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectActivityNoPending": "No pending deliverables",
+  "selectActivityContinuingIn": "Continuing in: {title}",
+  "@selectActivityContinuingIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityCreatedLinked": "Activity created and linked: {title}",
+  "@selectActivityCreatedLinked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityFreeSubject": "Free study in {subject}",
+  "@selectActivityFreeSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityGeneralOption": "General without specific deliverable",
+  "studiesNewSubject": "New subject",
+  "studiesNewActivity": "New activity",
+  "studiesActiveSubjectsSubtitle": "{count} {count, plural, =1{active subject} other{active subjects}}",
+  "@studiesActiveSubjectsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesPendingActivitiesSubtitle": "{count} {count, plural, =1{pending activity} other{pending activities}}",
+  "@studiesPendingActivitiesSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesTabSubjects": "Subjects",
+  "studiesTabActivities": "Activities",
+  "studiesSearchSubjectsHint": "Search by name or code...",
+  "studiesSearchEventsHint": "Search exam, project, or homework...",
+  "studiesClearSearch": "Clear search",
+  "studiesFilterActive": "Active ({count})",
+  "@studiesFilterActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterWithEvents": "With deliverables ({count})",
+  "@studiesFilterWithEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterUpcoming": "Upcoming ({count})",
+  "@studiesFilterUpcoming": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterExpired": "Ended unresolved ({count})",
+  "@studiesFilterExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterPassed": "Passed ({count})",
+  "@studiesFilterPassed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterArchived": "Archived ({count})",
+  "@studiesFilterArchived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterAllEvents": "All ({count})",
+  "@studiesFilterAllEvents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterExams": "Exams ({count})",
+  "@studiesFilterExams": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterAssignments": "Deliverables ({count})",
+  "@studiesFilterAssignments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesFilterHomework": "Homework ({count})",
+  "@studiesFilterHomework": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesEmptyTitle": "No subjects yet",
+  "studiesEmptyDesc": "Add your term subjects to organize deliverables and track your weekly consistency.",
+  "studiesCreateFirstSubject": "Create first subject",
+  "studiesNoFilterResultsTitle": "No results for this filter",
+  "studiesNoSearchMatchDesc": "We couldn't find subjects matching \"{query}\".",
+  "@studiesNoSearchMatchDesc": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesNoCategoryItemsDesc": "No subjects in this category right now.",
+  "studiesShowAllActive": "Show all active",
+  "studiesNoSearchActiveTitle": "No matches in active",
+  "studiesNoActiveTitle": "No active subjects",
+  "studiesNoSearchActiveDesc": "Try another term or clear the search.",
+  "studiesNoActiveDesc": "Create a new subject for this term or reactivate one from the sections below.",
+  "studiesSectionExpired": "Ended unresolved",
+  "studiesSectionPaused": "Paused / Inactive",
+  "studiesSectionPassed": "Completed / Passed",
+  "studiesSectionUpcoming": "Upcoming",
+  "studiesNoPaused": "No paused subjects.",
+  "studiesNoPassed": "You haven't marked any subjects as passed yet.",
+  "studiesEndedOn": "Ended on {date}",
+  "@studiesEndedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesPeriodEnded": "Period ended",
+  "studiesResolve": "Resolve",
+  "studiesResolveCourse": "Resolve term",
+  "studiesReactivate": "Reactivate",
+  "studiesReactivatedSnackbar": "{name} reactivated",
+  "@studiesReactivatedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesReactivatedActiveSnackbar": "{name} reactivated in active term",
+  "@studiesReactivatedActiveSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesWeeklyGoalLine": "Weekly goal: {done} / {target}",
+  "@studiesWeeklyGoalLine": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesLastStudied": "Last studied: {date}",
+  "@studiesLastStudied": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesStartsOn": "Starts {date}",
+  "@studiesStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesPendingDeliverables": "{count} pending",
+  "@studiesPendingDeliverables": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesExamChip": "Exam: {date}",
+  "@studiesExamChip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studiesAllCaughtUpChip": "All caught up",
+  "studiesModalityAnnual": "Annual",
+  "studiesModalitySemester": "Semester",
+  "studiesStatusPassed": "Passed",
+  "studiesStatusPaused": "Paused",
+  "studiesStatusUpcoming": "Next term",
+  "studiesStatusEnded": "Ended",
+  "studiesPomosShort": "{count} pomos",
+  "@studiesPomosShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesPomosFull": "{count} pomodoros",
+  "@studiesPomosFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesEventsNeedSubjectDesc": "First create or activate a subject to add exams, projects, or homework.",
+  "studiesNoFilteredEventsTitle": "No activities in this filter",
+  "studiesNoPendingEventsTitle": "No pending activities",
+  "studiesNoFilteredEventsDesc": "Clear active filters to see all your deliverables and exams.",
+  "studiesNoPendingEventsDesc": "Add an exam, project, or deliverable to plan your preparation.",
+  "studiesClearFilters": "Clear filters",
+  "subjectDetailDeleteTitle": "Delete subject?",
+  "subjectDetailDeleteBody": "\"{name}\" and its associated activities will be deleted. Completed study sessions will be kept in your general history.",
+  "@subjectDetailDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailFallbackTitle": "Subject",
+  "subjectDetailNotAvailable": "Subject not available",
+  "subjectDetailNoLongerExists": "This subject no longer exists.",
+  "subjectDetailBackToStudies": "Back to Studies",
+  "subjectDetailEditTooltip": "Edit subject",
+  "subjectDetailMoreOptions": "More options",
+  "subjectDetailMarkedPassed": "You marked {name} as passed",
+  "@subjectDetailMarkedPassed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailArchived": "Subject archived",
+  "subjectDetailUnmarkPassed": "Unmark passed",
+  "subjectDetailMarkPassed": "Mark as passed",
+  "subjectDetailUnarchive": "Unarchive",
+  "subjectDetailArchive": "Archive",
+  "subjectDetailDeleteSubject": "Delete subject",
+  "subjectDetailEndsOn": "Ends: {date}",
+  "@subjectDetailEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailStartsOn": "Starts: {date}",
+  "@subjectDetailStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailLastLabel": "Last: {date}",
+  "@subjectDetailLastLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailNoSessionsYet": "No sessions yet",
+  "subjectDetailStatusUpcoming": "Next period",
+  "subjectDetailStatusExpired": "Period ended",
+  "subjectDetailStatusActive": "Active course",
+  "subjectDetailCardDedicated": "DEDICATED",
+  "subjectDetailWeekGoalSub": "{done} / {target} wk.",
+  "@subjectDetailWeekGoalSub": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailTotalSessionsSub": "{count} {count, plural, =1{total session} other{total sessions}}",
+  "@subjectDetailTotalSessionsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailCardPomodoros": "POMODOROS",
+  "subjectDetailCardPending": "PENDING",
+  "subjectDetailActivityCountSub": "{count, plural, =1{activity} other{activities}}",
+  "@subjectDetailActivityCountSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailCardCompleted": "COMPLETED",
+  "subjectDetailNoActivitiesSub": "no activities",
+  "subjectDetailOfDeliverablesSub": "of {count} {count, plural, =1{deliverable} other{deliverables}}",
+  "@subjectDetailOfDeliverablesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailStudyCta": "Study {name} ({minutes} min)",
+  "@subjectDetailStudyCta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailNextExamBadge": "NEXT EXAM",
+  "subjectDetailAcademicWeight": "Weight {weight}%",
+  "@subjectDetailAcademicWeight": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailAccumulatedPrep": "Accumulated preparation",
+  "subjectDetailTabHistory": "History",
+  "subjectDetailReadOnlyPassedTitle": "Passed subject · View-only mode",
+  "subjectDetailReadOnlyPassedSub": "You can review your statistics, completed deliverables, and session history.",
+  "subjectDetailReadOnlyPausedTitle": "Paused subject · View-only mode",
+  "subjectDetailReadOnlyPausedSub": "New activities and Pomodoro sessions are disabled while paused.",
+  "subjectDetailReadOnlyUpcomingTitle": "Pending start · View-only mode",
+  "subjectDetailReadOnlyUpcomingSub": "It will activate automatically when its term begins.",
+  "subjectDetailReadOnlyExpiredTitle": "Period ended · View-only mode",
+  "subjectDetailReadOnlyExpiredSub": "Review your accumulated summary or resolve the course status.",
+  "subjectDetailReactivateActive": "Reactivate in active course",
+  "subjectDetailNoRecordedActivities": "No activities recorded",
+  "subjectDetailCreateActivityHint": "Create an exam, project, or deliverable to track your preparation in {name}.",
+  "@subjectDetailCreateActivityHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectDetailNoActivitiesInSubject": "No activities were recorded in this subject.",
+  "subjectDetailCompletedActivitiesCount": "Completed activities ({count})",
+  "@subjectDetailCompletedActivitiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailUncompletedCount": "Incomplete ({count})",
+  "@subjectDetailUncompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailAddActivityBtn": "Add activity",
+  "subjectDetailCompletedGroupCount": "Completed ({count})",
+  "@subjectDetailCompletedGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subjectDetailNoHistoryTitle": "No sessions yet",
+  "subjectDetailNoHistoryDesc": "Completed study blocks for this subject will appear here.",
+  "subjectDetailGeneralStudy": "General study",
+  "createSubjectEditTitle": "Edit subject",
+  "createSubjectNewTitle": "New subject",
+  "createSubjectPreviewTitle": "Subject preview",
+  "createSubjectPreviewWithGoal": "{duration}/wk (~{pomos} pomos) · {modality}",
+  "@createSubjectPreviewWithGoal": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "pomos": {
+        "type": "int"
+      },
+      "modality": {
+        "type": "String"
+      }
+    }
+  },
+  "createSubjectAnnualModality": "Annual mode",
+  "createSubjectSemesterModality": "Semester mode",
+  "createSubjectIdentitySection": "Academic identity",
+  "createSubjectNameLabel": "Subject name",
+  "createSubjectNameHint": "e.g. Quantum Physics",
+  "createSubjectCodeLabel": "Code or abbreviation (optional)",
+  "createSubjectCodeHint": "e.g. PHY-201",
+  "createSubjectIconLabel": "Representative icon",
+  "createSubjectColorLabel": "Identification color",
+  "createSubjectColorSemantic": "Subject color",
+  "createSubjectPlanningGoalsSection": "Planning and goals",
+  "createSubjectTermSection": "Academic period",
+  "createSubjectWeeklyGoal": "Weekly goal",
+  "createSubjectEstPomos": "~{count} {count, plural, =1{estimated pomodoro} other{estimated pomodoros}}",
+  "@createSubjectEstPomos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createSubjectTermDuration": "Period duration",
+  "createSubjectStartDate": "Start date",
+  "createSubjectEndDate": "End date",
+  "createSubjectWeeklyResetInfo": "Your weekly progress resets every week to help you maintain a steady pace.",
+  "createSubjectNameRequired": "Enter the subject name",
+  "createSubjectDateOrderError": "Start date must be before or equal to end date",
+  "createSubjectSaveBtn": "Save subject",
+  "iconMath": "Mathematics",
+  "iconReading": "Reading",
+  "iconCode": "Programming",
+  "iconChemistry": "Chemistry",
+  "iconWriting": "Writing",
+  "iconPsychology": "Psychology",
+  "iconAcademic": "Academic",
+  "iconCalculus": "Calculus",
+  "iconDesign": "Design",
+  "iconMusic": "Music",
+  "iconLanguages": "Languages",
+  "iconLaw": "Law",
+  "iconHealth": "Health",
+  "iconGeography": "Geography",
+  "iconEconomics": "Economics",
+  "iconBiology": "Biology",
+  "iconComputing": "Computing",
+  "iconPhysics": "Physics",
+  "iconEngineering": "Engineering",
+  "iconSports": "Sports",
+  "iconHistory": "History",
+  "iconAudiovisual": "Audiovisual",
+  "closureAppliedSnackbar": "Closure applied: {passed} passed, {continues} continuing, {archived} archived.",
+  "@closureAppliedSnackbar": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "continues": {
+        "type": "int"
+      },
+      "archived": {
+        "type": "int"
+      }
+    }
+  },
+  "closureExpiredTitle": "End of academic period",
+  "closureManualTitle": "End-of-term closure",
+  "closureExpiredBannerTitle": "{count} subjects have reached their end date",
+  "@closureExpiredBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureManualBannerTitle": "Subject classification ({count} active)",
+  "@closureManualBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureExpiredBannerSub": "Select which ones will continue next term and which ones you passed or finished.",
+  "closureManualBannerSub": "Mark the subjects you are still taking, those you have passed, and those that end.",
+  "closureEndedLabel": "Ended: {date}",
+  "@closureEndedLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "closureDecisionPassed": "Passed",
+  "closureDecisionContinues": "Continues",
+  "closureDecisionNoContinues": "Ends",
+  "closureNextTermRange": "Next term: {start} – {end}",
+  "@closureNextTermRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "closureInactiveUntil": "Will remain inactive until {date}",
+  "@closureInactiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "closureConfirmBtn": "Confirm Classification ({count})",
+  "@closureConfirmBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureEmptyExpiredDesc": "There are no subjects whose end date has expired.",
+  "closureEmptyManualDesc": "You have no active subjects pending closure.",
+  "calendarHeaderSubtitle": "Academic calendar",
+  "calendarAddOnDayTooltip": "Add activity on selected day",
+  "calendarPrevMonth": "Previous month",
+  "calendarNextMonth": "Next month",
+  "calendarTodayChip": "Today ({day})",
+  "@calendarTodayChip": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarPendingBadge": "{count} {count, plural, =1{pending} other{pending}}",
+  "@calendarPendingBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarCompletedBadge": "{count} completed",
+  "@calendarCompletedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarClearDayTitle": "Clear day",
+  "calendarClearDayDesc": "There are no deliverables or exams scheduled for this date.",
+  "calendarNeedSubjectDesc": "Create or activate a subject in Studies to schedule deliverables and exams on the calendar.",
+  "calendarAddOnThisDay": "Add activity on this day",
+  "createEventInactiveTitle": "Subject inactive",
+  "createEventNeedSubjectTitle": "You need an active subject",
+  "createEventInactiveDesc": "You can only edit activities belonging to active subjects.",
+  "createEventNeedSubjectDesc": "Create or reactivate at least one subject in Studies before adding exams, deliverables, or homework.",
+  "createEventEditTitle": "Edit activity",
+  "createEventNewTitle": "New activity",
+  "createEventTypeLabel": "Activity type",
+  "createEventSubjectLabel": "Linked subject",
+  "createEventCreateSubjectFirst": "Create an active subject first to link this activity.",
+  "createEventTitleLabel": "Activity title",
+  "createEventTitleHint": "e.g. Calculus Midterm Exam",
+  "createEventNotesLabel": "Syllabus or key notes (optional)",
+  "createEventNotesHint": "Included topics, room, or allowed materials...",
+  "createEventDueDateLabel": "Due date",
+  "createEventDueTimeLabel": "Due time",
+  "createEventStudyGoal": "Study goal",
+  "createEventEstPomos": "~{count} estimated pomodoros",
+  "@createEventEstPomos": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "createEventWeightLabel": "Final grade weight (optional)",
+  "createEventPriorityActiveSub": "You will receive a reminder before the deadline",
+  "createEventPriorityInactiveSub": "Enable to receive an advance reminder",
+  "createEventTitleRequired": "Enter a title for the activity",
+  "createEventSubjectRequired": "Create a subject before saving an activity.",
+  "createEventSaveBtn": "Save activity",
+  "eventCardDueToday": "Due today",
+  "eventCardNoSessions": "No sessions",
+  "eventCardPercentPrepared": "{percent}% prepared",
+  "@eventCardPercentPrepared": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCardPercentShort": "{percent}% prep.",
+  "@eventCardPercentShort": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCardTargetAchieved": "{duration} achieved",
+  "@eventCardTargetAchieved": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCardReopenLabel": "Reopen activity {title}",
+  "@eventCardReopenLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCardCompleteLabel": "Mark activity {title} as completed",
+  "@eventCardCompleteLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCardMarkPendingTooltip": "Mark as pending",
+  "eventCardMarkCompletedTooltip": "Mark as completed",
+  "eventCardCollapseDetails": "Collapse details",
+  "eventCardViewDetails": "View details",
+  "eventCardGradeWeight": "{weight}% of grade",
+  "@eventCardGradeWeight": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCardPrepProgress": "Preparation progress",
+  "eventCardPercentCompleted": "{percent}% completed",
+  "@eventCardPercentCompleted": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCardCompletedOnDate": "Completed {date}",
+  "@eventCardCompletedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCardLastDay": "Last day",
+  "eventCardRemaining": "Remaining",
+  "eventCardGoalAchieved": "Goal achieved",
+  "eventCardToComplete": "Remaining",
+  "eventCardProgressTitle": "Progress",
+  "eventCardGoalTitle": "Goal",
+  "eventCardSessionsCount": "{count} sessions",
+  "@eventCardSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCardDeleteTooltip": "Delete activity",
+  "eventCardDeleteTitle": "Delete activity?",
+  "eventCardDeleteBody": "\"{title}\" will be deleted. Already completed study sessions will remain in your history.",
+  "@eventCardDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCardStudyBtn": "Study",
+  "eventUndoReopened": "Activity \"{title}\" reopened",
+  "@eventUndoReopened": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventUndoCompleted": "Activity \"{title}\" completed",
+  "@eventUndoCompleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHeaderRelative": "Relative statistics (%)",
+  "statsHeaderDefault": "Performance and consistency",
+  "statsTabWeek": "Week",
+  "statsTabMonth": "Month",
+  "statsTabGlobal": "All-time",
+  "statsThisWeek": "This week",
+  "statsLastWeek": "Last week",
+  "statsWeekOf": "Week of {range}",
+  "@statsWeekOf": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWeekShort": "Wk. {range} {year}",
+  "@statsWeekShort": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCurrentMonth": "Current month",
+  "statsPrevWeekAction": "Previous week",
+  "statsNextWeekAction": "Next week",
+  "statsBackToThisWeek": "Back to this week",
+  "statsBackToThisMonth": "Back to this month",
+  "statsUpToDayPrev": "up to prev {day}",
+  "@statsUpToDayPrev": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPrevWeekAbbr": "prev wk.",
+  "statsUpToMonthDay": "up to {day} {month}",
+  "@statsUpToMonthDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPrevMonthAbbr": "prev {month}",
+  "@statsPrevMonthAbbr": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNoTimeRecorded": "No time recorded",
+  "statsNoTimeThisMonth": "No time this month",
+  "statsEqualPeriod": "Same ({suffix})",
+  "@statsEqualPeriod": {
+    "placeholders": {
+      "suffix": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAccumulatedSessions": "{count} accumulated sessions",
+  "@statsAccumulatedSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWeeklyGoalCycles": "Weekly goal: {count} cycles",
+  "@statsWeeklyGoalCycles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonthlyGoalCycles": "Monthly goal: {count} cycles",
+  "@statsMonthlyGoalCycles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsAvgMinsPerCycle": "Average: {minutes} min / cycle",
+  "@statsAvgMinsPerCycle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNoCompletedCycles": "No completed cycles",
+  "statsDaysInGoal": "{done} of {target} days on goal",
+  "@statsDaysInGoal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNoSessionsInPeriod": "No sessions in this period",
+  "statsDailyGoalMetSubtitle": "Daily {hours}h goal reached",
+  "@statsDailyGoalMetSubtitle": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCardTotalTime": "TOTAL TIME",
+  "statsCardCompletedCycles": "COMPLETED CYCLES",
+  "statsCardDailyAverage": "DAILY AVERAGE",
+  "statsDailyGoalSubtitle": "Daily goal: {hours}h",
+  "@statsDailyGoalSubtitle": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsCardDaysOnGoal": "DAYS ON GOAL",
+  "statsCardEfficiency": "EFFICIENCY",
+  "statsCardCompliance": "COMPLIANCE",
+  "statsCardVariation": "VARIATION",
+  "statsDaysCount": "{count} {count, plural, =1{day} other{days}}",
+  "@statsDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsZoneMorning": "Morning",
+  "statsZoneAfternoon": "Afternoon",
+  "statsZoneEvening": "Evening",
+  "statsProductiveSlotTitle": "Most productive time slot",
+  "statsProductiveSlotPct": "You concentrated {percent}% of your study in the {slot}.",
+  "@statsProductiveSlotPct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "statsProductiveSlotHours": "{hours} · You concentrated {percent}% of your study time in this slot.",
+  "@statsProductiveSlotHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDailyGoalLineCaption": "DAILY GOAL LINE: {hours}H",
+  "@statsDailyGoalLineCaption": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsThisWeekPaceTitle": "This week's pace",
+  "statsThatWeekPaceTitle": "That week's pace",
+  "statsWeeklyGoalCaption": "Daily goal set at {hours}h",
+  "@statsWeeklyGoalCaption": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsGoalFraction": "Goal {done}/{target}",
+  "@statsGoalFraction": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "statsPctDailyTitle": "Daily breakdown",
+  "statsPctDailySub": "How 100% of your week is split across each day",
+  "statsPctWeekChip": "100% wk.",
+  "statsWeeklyTargetCaption": "WEEKLY GOAL ({days}D): {hours}H",
+  "@statsWeeklyTargetCaption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "statsThisMonthPaceTitle": "This month's pace",
+  "statsMonthPaceTitle": "Pace in {month}",
+  "@statsMonthPaceTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMonthWeeklySub": "Weekly evolution in {month} {year}",
+  "@statsMonthWeeklySub": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonthGoalChip": "Goal {done}/4 wks.",
+  "@statsMonthGoalChip": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "statsPctMonthTitle": "Weekly breakdown",
+  "statsPctThisMonthSub": "How 100% of this month is split by week",
+  "statsPctMonthSub": "How 100% of {month} is split by week",
+  "@statsPctMonthSub": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPctMonthChip": "100% mo.",
+  "statsGlobalChartTitle": "Monthly evolution (last 10 mo.)",
+  "statsGlobalChartSub": "Time spent in each of the last 10 months",
+  "statsGlobalActiveChip": "{count}/10 active",
+  "@statsGlobalActiveChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsPctGlobalTitle": "Monthly breakdown (last 10 mo.)",
+  "statsPctGlobalSub": "How 100% is split across the last 10 months",
+  "statsPctGlobalChip": "100% (10m)",
+  "statsDistributionTitle": "Distribution by subject",
+  "statsDistributionPctSub": "Share of 100% divided by subject",
+  "statsDistributionHoursSub": "Accumulated time per subject in the period",
+  "statsEmptyPeriodTitle": "No activity in this period",
+  "statsEmptyPastDesc": "No study sessions were recorded in this period.",
+  "statsEmptyCurrentDesc": "Complete study sessions to view the breakdown by subject.",
+  "statsEmptyNoSubjectsDesc": "Create or activate a subject to start recording study sessions.",
+  "statsStartStudySession": "Start study session",
+  "statsFreeUnassigned": "Free sessions (no subject)",
+  "statsDeletedSubject": "Deleted subject",
+  "statsRelCompTitle": "Relative comparison",
+  "statsRelNoHistory": "No relative history to compare yet.",
+  "statsRelNoGlobal": "No all-time activity",
+  "statsRelFirstWeekBadge": "1st wk.",
+  "statsRelFirstWeekHeadline": "This is your first recorded week; keep building your weekly average.",
+  "statsRelBuildingAvg": "Building average",
+  "statsRelAheadAvgHeadline": "This week (up to {day}) you are ahead of your previous weekly average.",
+  "@statsRelAheadAvgHeadline": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelAheadAvgSub": "Ahead of avg ({day})",
+  "@statsRelAheadAvgSub": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelNoPriorUpToDay": "No activity in previous weeks up to {day}.",
+  "@statsRelNoPriorUpToDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelNoPriorRef": "No prior reference",
+  "statsRelSteadyAvgHeadline": "This week (up to {day}) you are right around your weekly average.",
+  "@statsRelSteadyAvgHeadline": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelSteadyAvgSub": "Steady pace (up to {day})",
+  "@statsRelSteadyAvgSub": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelMoreAvgHeadline": "This week (up to {day}) you have studied {percent}% more than your weekly average.",
+  "@statsRelMoreAvgHeadline": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsRelMoreAvgSub": "+{percent}% vs avg (up to {day})",
+  "@statsRelMoreAvgSub": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelLessAvgHeadline": "This week (up to {day}) you have studied {percent}% less than your weekly average.",
+  "@statsRelLessAvgHeadline": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsRelLessAvgSub": "{percent}% vs avg (up to {day})",
+  "@statsRelLessAvgSub": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelPrevWeekLabel": "the previous week",
+  "statsRelPrevMonthLabel": "the previous month",
+  "statsRelNoDataHeadline": "No activity recorded yet to compare with {period}.",
+  "@statsRelNoDataHeadline": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelNoPriorData": "No prior data",
+  "statsRelNewPaceHeadline": "You have studied more than {period}, setting a new pace.",
+  "@statsRelNewPaceHeadline": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelSurpassingSub": "Ahead of {label}",
+  "@statsRelSurpassingSub": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelNoSessionsVsPeriod": "You haven't recorded any sessions yet compared to {period}.",
+  "@statsRelNoSessionsVsPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelPendingStart": "Pending start",
+  "statsRelSimilarHeadline": "You have studied almost the same as {period}.",
+  "@statsRelSimilarHeadline": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelSimilarSub": "Similar ({label})",
+  "@statsRelSimilarSub": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelMorePeriodHeadline": "You have studied {percent}% more than {period}.",
+  "@statsRelMorePeriodHeadline": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRelLessPeriodHeadline": "You have studied {percent}% less than {period}.",
+  "@statsRelLessPeriodHeadline": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartBarLabel": "{label} · {hours}h",
+  "@statsChartBarLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartWeekTooltip": "Week {week} ({start}–{end})",
+  "@statsChartWeekTooltip": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "statsChartWeekShort": "Wk {week}",
+  "@statsChartWeekShort": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "profileDefaultName": "Student",
+  "profileTitle": "Student profile",
+  "profileEditTooltip": "Edit info",
+  "profileSectionPerformance": "Academic Performance",
+  "profileAllTimeBadge": "ALL-TIME",
+  "profileSinceDate": "Since {date}",
+  "@profileSinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoRecordsYet": "No records yet",
+  "profileFocusCyclesTitle": "FOCUS CYCLES",
+  "profileCompletedSessionsSub": "Sessions completed",
+  "profileEvaluationsTitle": "EVALUATIONS",
+  "profileCompletedPctSub": "{percent}% Completed",
+  "@profileCompletedPctSub": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStreakTitle": "CONSISTENCY",
+  "profileRecordSub": "Record: {count} {count, plural, =1{day} other{days}}",
+  "@profileRecordSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNoActiveStreak": "No active streak",
+  "profileActiveSubjectsSection": "Active Subjects",
+  "profileDistributionSub": "Time distribution by subject",
+  "profileManageBtn": "Manage",
+  "profileNoActiveSubjectsTitle": "No active subjects",
+  "profileNoActiveSubjectsDesc": "Add or activate subjects to view their progress here.",
+  "profileViewSubjectsBtn": "View subjects",
+  "profileAccumulatedHours": "{hours}h accumulated",
+  "@profileAccumulatedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCyclesCount": "{count} cycles",
+  "@profileCyclesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileUpdatedSnackbar": "Profile updated successfully",
+  "profileAvatarPickerTitle": "Choose your student avatar",
+  "profileUseInitialsTitle": "Use my initials",
+  "profileUseInitialsSub": "Show initials \"{initials}\" on terracotta background",
+  "@profileUseInitialsSub": {
+    "placeholders": {
+      "initials": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAcademicAvatarsHeader": "ACADEMIC AVATARS",
+  "profileCustomImageHeader": "CUSTOM IMAGE (LOCAL)",
+  "profilePickDeviceImage": "Select image from device",
+  "profileEditDialogTitle": "Edit Student Profile",
+  "profileChangePhoto": "Change profile photo",
+  "profileFullNameField": "Full Name",
+  "profileDegreeField": "Degree or Program",
+  "avatarSemanticOpen": "Open student profile ({name})",
+  "@avatarSemanticOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarSemanticDefault": "Avatar of {name}",
+  "@avatarSemanticDefault": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarSemanticChange": "Change avatar of {name}",
+  "@avatarSemanticChange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarSemanticProfile": "Profile of {name}",
+  "@avatarSemanticProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarGrad": "Graduate",
+  "avatarCode": "Developer",
+  "avatarZen": "Zen Calm",
+  "avatarBooks": "Reader",
+  "avatarRocket": "Productive",
+  "avatarScience": "Science",
+  "avatarCoffee": "Study Coffee",
+  "avatarMusic": "Lo-Fi Music",
+  "avatarArt": "Creative",
+  "avatarFire": "Active Streak",
+  "avatarLaptop": "Digital Study",
+  "avatarStar": "Top Honors",
+  "settingsGoalsSection": "Goals & Statistics",
+  "settingsDailyGoalTitle": "Daily study goal",
+  "settingsDailyGoalSub": "Daily target to measure your progress today",
+  "settingsWeeklyDaysTitle": "Study days per week",
+  "settingsWeeklyDaysSub": "Multiplies your daily goal to calculate global Statistics targets",
+  "settingsWeeklyRefPrefix": "Weekly reference in Statistics: ",
+  "settingsWeeklyRefValue": "{hours} h/wk.",
+  "@settingsWeeklyRefValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsWeeklyRefFormula": " ({dailyHours} h × {days} {days, plural, =1{day} other{days}})",
+  "@settingsWeeklyRefFormula": {
+    "placeholders": {
+      "dailyHours": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSubjectWeeklyGoalTitle": "Weekly goal per subject",
+  "settingsSubjectWeeklyGoalSub": "Show and configure a weekly target on each subject",
+  "settingsPercentageStatsTitle": "Percentage statistics",
+  "settingsPercentageStatsSub": "Use relative comparisons and percentages in Home and Statistics without showing accumulated hours",
+  "settingsTimerSection": "Focus Timer",
+  "settingsFocusSub": "Deep concentration block",
+  "settingsShortBreakSub": "Pause for hydration or stretching",
+  "settingsLongBreakSub": "Deep recovery from mental fatigue",
+  "settingsCyclesSub": "Sessions before long break",
+  "settingsAutoBreaksSub": "Immediate transition without touching screen",
+  "settingsAutoFocusTitle": "Auto-start next pomodoro",
+  "settingsAutoFocusSub": "Keep a continuous study momentum",
+  "settingsKeepAwakeTitle": "Prevent screen lock",
+  "settingsKeepAwakeSub": "Keeps the timer dial visible during the cycle",
+  "settingsSoundsSection": "Sounds & Notifications",
+  "settingsCompletionAlarm": "Completion alarm",
+  "settingsTestSound": "Test sound",
+  "settingsSoundZen": "Zen bell",
+  "settingsSoundBowl": "Tibetan bowl",
+  "settingsSoundSoft": "Soft tone",
+  "settingsLiveNotifTitle": "Live notification during session",
+  "settingsLiveNotifSub": "Shows the active task and timer pinned in the notification bar",
+  "settingsUnattendedTitle": "Unattended subject alert",
+  "settingsUnattendedSub": "Alert when days pass without sessions in an active subject",
+  "settingsPriorityNoticeTitle": "Priority activity notice",
+  "settingsPriorityNoticeSub": "Days in advance to notify priority activities",
+  "settingsAcademicSection": "Academic & Term Closure",
+  "settingsCourseClosureTitle": "End-of-Term Closure",
+  "settingsCourseClosureSub": "Review and classify your subjects to decide which continue next term and which are passed or finished.",
+  "settingsBackupSection": "Backups & Storage",
+  "settingsAutoBackupTitle": "Periodic automatic backup",
+  "settingsAutoBackupOnSub": "Every {days} days an internal backup will be created",
+  "@settingsAutoBackupOnSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAutoBackupOffSub": "Automatic backup disabled",
+  "settingsBackupFreqTitle": "Backup frequency",
+  "settingsLastBackupDate": "Last: {date}",
+  "@settingsLastBackupDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsFirstBackupPending": "First backup pending",
+  "settingsCreateLocalBackup": "Create local backup",
+  "settingsSnapshotSaved": "Snapshot saved on device",
+  "settingsCreateLocalBackupSub": "Create an internal restore point on your phone",
+  "settingsLocalBackupCreated": "Local backup created ({date}).",
+  "@settingsLocalBackupCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreLocalTitle": "Restore Local Backup",
+  "settingsRestoreLocalBody": "Data will be restored from the latest saved local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?",
+  "@settingsRestoreLocalBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRestoreAction": "Restore",
+  "settingsLocalRestoredSnackbar": "Local backup restored successfully!",
+  "settingsRestoreLocalTile": "Restore local backup",
+  "settingsRestoreLocalSub": "Restore the latest snapshot saved in the app",
+  "settingsExportJsonTile": "Export as JSON file (.json)",
+  "settingsExportJsonSub": "Export subjects, tasks, and sessions in portable JSON format",
+  "settingsImportJsonTile": "Import from JSON file (.json)",
+  "settingsImportJsonSub": "Select a .json file from your explorer to load data",
+  "settingsImportDialogTitle": "Import JSON File",
+  "settingsFileLabel": "File: {name}",
+  "@settingsFileLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDetectedContent": "Detected content:",
+  "settingsImportSubjectsCount": "• {count} subjects",
+  "@settingsImportSubjectsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportEventsCount": "• {count} activities",
+  "@settingsImportEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportSessionsCount": "• {count} study sessions",
+  "@settingsImportSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportConfirmPrompt": "Do you want to restore and import this data into the app?",
+  "settingsImportBtn": "Import",
+  "settingsImportedSnackbar": "Data imported successfully from {file}!",
+  "@settingsImportedSnackbar": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteAllTile": "Delete all local data",
+  "settingsDeleteAllSub": "Irreversible action on internal storage",
+  "settingsDeleteAllDialogTitle": "Delete all local data?",
+  "settingsDeleteAllDialogBody": "This will delete all subjects, tasks, study sessions, and settings from this device, returning the app to its initial welcome state.",
+  "settingsDeleteAllBtn": "Delete All",
+  "settingsSystemPrefsSection": "System Preferences",
+  "settingsThemeTitle": "Visual appearance",
+  "settingsThemeSub": "Designed with calm and high contrast",
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSub": "System language or manual selection",
+  "settingsTimeFormatTitle": "Time format",
+  "settingsTimeFormatSub": "Clock display style",
+  "settingsTime24h": "24 h",
+  "settingsTime12h": "12 h",
+  "settingsWeekStartTitle": "Start of week",
+  "settingsWeekStartSub": "Calendar and weekly metrics",
+  "settingsMonday": "Monday",
+  "settingsSunday": "Sunday",
+  "settingsResetDefaultsBtn": "Reset default settings",
+  "settingsResetDefaultsTitle": "Reset default settings?",
+  "settingsResetDefaultsBody": "This will restore default Pomodoro values (25 min focus, 5 min short break, 15 min long break, 4 cycles per round), daily goal (3 h), sound, and system preferences.\n\nYour subjects, activities, and session history will remain intact.",
+  "settingsResetAction": "Reset",
+  "settingsResetSnackbar": "Settings restored to defaults.",
+  "settingsDiagnosticsSection": "Diagnostics & Support",
+  "settingsNoErrorsTitle": "No recorded errors",
+  "settingsNoErrorsSub": "If an issue occurs, its code will appear here so you can send it to support.",
+  "settingsTapReportHint": "Tap an entry to view or copy its support code",
+  "settingsClearBtn": "Clear",
+  "settingsPrivacyTitle": "Your data stays here",
+  "settingsPrivacyBadge": "100% local",
+  "settingsPrivacyBody": "Your subjects, tasks, and sessions are stored only on this device, with no accounts or cloud. Before switching phones or uninstalling, export a backup first.",
+  "settingsDebugSection": "Developer Tools (Debug)",
+  "settingsLoadDemoTitle": "Load demo data",
+  "settingsLoadDemoSub": "Populates sample subjects, deliverables, and sessions (saves a local backup first).",
+  "settingsDemoLoadedSnackbar": "Demo data loaded.",
+  "settingsDebugAlertsTitle": "Test alerts and notifications",
+  "settingsDebugAlertsDelayedSub": "Schedules the real alarm 5 seconds ahead to test lock screen or background.",
+  "settingsDebugAlertsInstantSub": "Fires the system notification immediately (and sound for timer alerts).",
+  "settingsDebugInstant": "Instant",
+  "settingsDebugIn5s": "In 5s (bg)",
+  "settingsDebugScheduledToast": "{label} scheduled in 5s (you can lock the screen).",
+  "@settingsDebugScheduledToast": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugTriggeredToast": "Alert triggered: {label}",
+  "@settingsDebugTriggeredToast": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugPomoFocusTitle": "Pomodoro end (focus)",
+  "settingsDebugPomoFocusSub": "Notification and \"{sound}\" alarm on {subject}",
+  "@settingsDebugPomoFocusSub": {
+    "placeholders": {
+      "sound": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugShortBreakTitle": "Short break end",
+  "settingsDebugShortBreakSub": "Short pause end alert and return to study",
+  "settingsDebugLongBreakTitle": "Long break end",
+  "settingsDebugLongBreakSub": "Alert after completing a full round of cycles",
+  "settingsDebugCountdownTitle": "Real countdown at 5s from end",
+  "settingsDebugCountdownSub": "Opens active session at 00:05 to test real transition without fake hours",
+  "settingsDebugUnattendedTitle": "Unattended subject (with days without study)",
+  "settingsDebugUnattendedSub": "Simulates more than {days} days without studying {subject}",
+  "@settingsDebugUnattendedSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugNoSessionTitle": "Unattended subject (no first session)",
+  "settingsDebugNoSessionSub": "Variant when {subject} has no recorded pomodoros yet",
+  "@settingsDebugNoSessionSub": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugPriorityTitle": "Upcoming priority activity",
+  "settingsDebugPrioritySub": "Reminder {days} {days, plural, =1{day} other{days}} in advance",
+  "@settingsDebugPrioritySub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDebugClosureTitle": "Term Closure (expired subject)",
+  "settingsDebugClosureSub": "Opens the expired period resolution screen",
+  "settingsDebugErrorModalTitle": "Diagnostic alert modal (HTS-*)",
+  "settingsDebugErrorModalSub": "Previews support dialog without saving errors to history",
+  "notifChannelPomoName": "Pomodoro Timer",
+  "notifChannelPomoDesc": "Notifications and alerts when focus sessions and breaks finish",
+  "notifChannelOngoingName": "Ongoing session",
+  "notifChannelOngoingDesc": "Persistent notification with real-time progress of the active timer",
+  "notifChannelPriorityName": "Priority Activities",
+  "notifChannelPriorityDesc": "Advance alerts for priority activities",
+  "notifChannelUnattendedName": "Unattended Subjects",
+  "notifChannelUnattendedDesc": "Alerts for active subjects with days without study sessions",
+  "notifPomoFocusTitle": "Pomodoro completed!",
+  "notifPomoFocusBodyNamed": "You completed your {subject} session. Time for a break!",
+  "@notifPomoFocusBodyNamed": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPomoFocusBodyGeneric": "Great job! You completed your study block. Take a break!",
+  "notifPomoShortBreakTitle": "Break finished!",
+  "notifPomoShortBreakBody": "Your short break is over. Ready to focus again?",
+  "notifPomoLongBreakTitle": "Long break finished!",
+  "notifPomoLongBreakBody": "You've recharged your energy. Time to start a new focus round!",
+  "notifPriorityBody": "{subject} activity due on {date} ({days} notice). Don't leave it for the last minute!",
+  "@notifPriorityBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUnattendedTitle": "Don't neglect {subject}!",
+  "@notifUnattendedTitle": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUnattendedNoSessionsBody": "You haven't recorded any sessions in {subject} yet. Dedicate a pomodoro today!",
+  "@notifUnattendedNoSessionsBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUnattendedDaysBody": "You've gone over {days} without studying {subject}. Keep the pace with a session!",
+  "@notifUnattendedDaysBody": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notifOngoingStartPrefix": "Started {time}",
+  "@notifOngoingStartPrefix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifOngoingPausedPrefix": "Paused · Started {time}",
+  "@notifOngoingPausedPrefix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifOngoingShortBreak": "Short break",
+  "notifOngoingLongBreak": "Long break",
+  "notifOngoingBtnPause": "Pause",
+  "notifOngoingBtnResume": "Resume",
+  "notifOngoingBtnBreak": "Break",
+  "notifOngoingBtnFocus": "Focus",
+  "notifOngoingBtnSave": "Save",
+  "notifOngoingBtnReset": "Reset",
+  "backupShareSubject": "Have to Study Backup ({date})",
+  "@backupShareSubject": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupShareText": "Full data export from Have to Study in JSON format.",
+  "errorModalCloseTooltip": "Close alert",
+  "errorModalSupportCodeLabel": "Support code (send it along with what you were doing)",
+  "errorModalCopied": "Copied",
+  "errorModalCopy": "Copy",
+  "errorModalHideDetails": "Hide technical details",
+  "errorModalShowDetails": "View technical details",
+  "errorModalModule": "Module",
+  "errorModalException": "Exception",
+  "errorModalOrigin": "Origin",
+  "errorModalTime": "Time",
+  "errorModalReportCopied": "Report copied",
+  "errorModalCopyReport": "Copy report",
+  "errorModalSendSupport": "Send to support",
+  "errorModalSendCode": "Send code",
+  "errorModalShareSubject": "Have to Study Beta Report · {code}",
+  "@errorModalShareSubject": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorModalShareBody": "{summary}\n\nWhat I was doing when it happened:\n[Briefly describe the steps here]",
+  "@errorModalShareBody": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "errOriginApp": "Startup & Core",
+  "errOriginPomodoro": "Pomodoro Timer",
+  "errOriginActiveSession": "Active Session",
+  "errOriginSubjects": "Subjects & Term",
+  "errOriginEvents": "Activities & Deliverables",
+  "errOriginCalendar": "Calendar",
+  "errOriginStatistics": "Statistics",
+  "errOriginProfile": "Profile & Avatar",
+  "errOriginSettings": "Settings & Backups",
+  "errOriginOnboarding": "Welcome",
+  "errOriginDatabase": "Local Database",
+  "errDb101Title": "Could not open your local database",
+  "errDb101Msg": "The app's internal storage did not respond while starting or updating data.",
+  "errDb101Rec": "Close the app completely and reopen it. If it persists, check that your phone has free space.",
+  "errDb102Title": "Could not save changes",
+  "errDb102Msg": "A reference to a subject or activity that no longer exists was detected.",
+  "errDb102Rec": "Go back to the previous screen to refresh the list and try again.",
+  "errDb103Title": "Could not write to device storage",
+  "errDb103Msg": "The system blocked local saving or there is no storage space left.",
+  "errDb103Rec": "Free up storage space on your device and repeat the action.",
+  "errDb104Title": "Could not load your saved data",
+  "errDb104Msg": "A problem occurred while reading your subjects, deliverables, or study history.",
+  "errDb104Rec": "Restart the app. If you have a local backup, you can restore it from Settings.",
+  "errDb105Title": "Data reset did not complete",
+  "errDb105Msg": "An active operation prevented clearing internal storage completely.",
+  "errDb105Rec": "Stop any active study session and try again from Settings.",
+  "errBkp201Title": "The selected file is not valid JSON",
+  "errBkp201Msg": "The file is incomplete or its text format has been altered.",
+  "errBkp201Rec": "Select a .json file generated from \"Export\" in Have to Study without editing it manually.",
+  "errBkp202Title": "This file is not a Have to Study backup",
+  "errBkp202Msg": "The document lacks the expected subject or session sections, or contains corrupted items.",
+  "errBkp202Rec": "Choose a backup file exported from the application.",
+  "errBkp203Title": "This backup requires updating the app",
+  "errBkp203Msg": "The backup was created with a newer version of Have to Study.",
+  "errBkp203Rec": "Update the app from Google Play and import the file again.",
+  "errBkp204Title": "No saved local backup was found",
+  "errBkp204Msg": "An internal backup has not been generated on this device yet or was deleted.",
+  "errBkp204Rec": "Create a local backup in Settings first or use \"Import from JSON file\".",
+  "errBkp205Title": "Could not save the local backup",
+  "errBkp205Msg": "The system prevented writing the backup file in the internal directory.",
+  "errBkp205Rec": "Check your phone's free space and try again.",
+  "errBkp206Title": "Could not export the JSON file",
+  "errBkp206Msg": "Preparing the temporary document or opening the share sheet failed.",
+  "errBkp206Rec": "Tap export again and pick a destination app or folder on your device.",
+  "errBkp207Title": "Restore stopped to protect your data",
+  "errBkp207Msg": "A problem occurred while importing records. Your current data has not been modified.",
+  "errBkp207Rec": "Verify the backup file is intact and try again.",
+  "errFil301Title": "Could not open the file picker",
+  "errFil301Msg": "Android's file explorer or gallery did not respond in time.",
+  "errFil301Rec": "Close other background apps and try again.",
+  "errFil302Title": "Could not read the selected file",
+  "errFil302Msg": "The file may only be in the cloud or Android did not grant access.",
+  "errFil302Rec": "Save a copy of the file in your phone's internal storage and select it again.",
+  "errFil303Title": "Could not update your profile picture",
+  "errFil303Msg": "Saving the selected image in the app's private storage failed.",
+  "errFil303Rec": "Try another JPG or PNG image from your local gallery.",
+  "errNtf401Title": "Could not prepare local alerts",
+  "errNtf401Msg": "The device notification service did not respond during setup.",
+  "errNtf401Rec": "You can keep studying normally; restart the app if you need to enable alerts.",
+  "errNtf402Title": "Notifications are disabled on your phone",
+  "errNtf402Msg": "Android has blocked notifications for Have to Study.",
+  "errNtf402Rec": "Enable them in System Settings → Apps → Have to Study → Notifications.",
+  "errNtf403Title": "Could not schedule the reminder",
+  "errNtf403Msg": "The operating system rejected scheduling the background alert.",
+  "errNtf403Rec": "Your data was saved anyway; edit the activity later if you want to reschedule the alert.",
+  "errTmr501Title": "Could not update timer state",
+  "errTmr501Msg": "An error occurred while saving the active study block's progress.",
+  "errTmr501Rec": "Pause and resume the timer to resynchronize it.",
+  "errTmr502Title": "Could not record the completed session",
+  "errTmr502Msg": "The study block finished, but saving it to your local history failed.",
+  "errTmr502Rec": "Tap Retry to save the session without losing your progress.",
+  "errVal601Title": "Check the entered details",
+  "errVal601Msg": "One of the values or dates is outside the allowed range.",
+  "errVal601Rec": "Check start dates, end dates, and goals before saving again.",
+  "errVal602Title": "This action is no longer available",
+  "errVal602Msg": "The subject or activity status changed before completing the operation.",
+  "errVal602Rec": "Refresh the screen and make sure the subject is still active.",
+  "errUi901Title": "A problem occurred showing this section",
+  "errUi901Msg": "A visual component hit an unexpected state, but your data is intact.",
+  "errUi901Rec": "Close this alert or reopen the screen.",
+  "errSys902Title": "An unexpected error occurred",
+  "errSys902Msg": "An internal operation did not complete properly.",
+  "errSys902Rec": "Your data is safe; if it repeats, copy the code and send it to support.",
+  "errorFallbackWidgetTitle": "Error code: {code}",
+  "@errorFallbackWidgetTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPctEmptyHint": "Complete sessions in this period to see how 100% is split.",
+  "createSubjectPeriodSectionLabel": "Academic period",
+  "createSubjectPeriodPrevTooltip": "Previous period",
+  "createSubjectPeriodNextTooltip": "Next period",
+  "createSubjectPeriodCustom": "Custom",
+  "createSubjectSemCurrent": "Current semester",
+  "createSubjectSemFirstThisYear": "First semester of this academic year",
+  "createSubjectSemSecondThisYear": "Second semester of this academic year",
+  "createSubjectSemFirstNextYear": "First semester of next academic year",
+  "createSubjectSemSecondNextYear": "Second semester of next academic year",
+  "createSubjectSemFirstPrevYear": "First semester of previous academic year",
+  "createSubjectSemSecondPrevYear": "Second semester of previous academic year",
+  "createSubjectSemFirstOfYear": "First semester {year}",
+  "@createSubjectSemFirstOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "createSubjectSemSecondOfYear": "Second semester {year}",
+  "@createSubjectSemSecondOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "createSubjectYearThis": "This academic year",
+  "createSubjectYearNext": "Next academic year",
+  "createSubjectYearPrev": "Previous academic year",
+  "createSubjectYearOfYear": "Academic year {year}",
+  "@createSubjectYearOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
+}

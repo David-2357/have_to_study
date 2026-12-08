@@ -13,6 +13,7 @@ import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
 import 'package:have_to_study/features/profile/domain/profile_model.dart';
 import 'package:have_to_study/features/settings/domain/settings_models.dart';
 import 'package:have_to_study/features/subjects/domain/subject_model.dart';
+import 'package:have_to_study/l10n/generated/app_localizations.dart';
 import 'package:have_to_study/shared/utils/time_utils.dart';
 
 void main() {
@@ -340,6 +341,40 @@ void main() {
       expect(remainingSessions.length, 1);
       expect(remainingSessions.single.subjectId, isNull);
     });
+
+    test('deactivating a subject clears timer selection and blocks event creation', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await db.close();
+      });
+
+      final sub = await container.read(subjectsProvider.notifier).createSubject(
+        name: 'Cálculo',
+        code: 'CAL',
+        iconKey: 'math',
+        colorValue: 0xFFB74134,
+      );
+      await container.read(pomodoroProvider.notifier).selectSubject(sub.id);
+      await container.read(unboundedSessionProvider.notifier).selectSubjectAndEvent(sub.id, null);
+
+      await container.read(subjectsProvider.notifier).togglePassed(sub.id);
+      expect(container.read(pomodoroProvider).activeSubjectId, isNull);
+      expect(container.read(unboundedSessionProvider).activeSubjectId, isNull);
+
+      await expectLater(
+        container.read(academicEventsProvider.notifier).createEvent(
+          subjectId: sub.id,
+          title: 'Blocked',
+          type: EventType.exam,
+          dueAt: DateTime.now().add(const Duration(days: 5)),
+        ),
+        throwsStateError,
+      );
+    });
   });
 
   group('[C-05], [C-06], [C-07], [M-01], [M-02] Domain & utility edge cases', () {
@@ -419,6 +454,219 @@ void main() {
 
       expect(mondayStart, DateTime(2026, 11, 23));
       expect(sundayStart, DateTime(2026, 11, 22));
+    });
+
+    test('Localization preference persists, clears on System Default, and falls back to English', () async {
+      const supported = AppLocalizations.supportedLocales;
+      expect(
+        resolveSupportedAppLocale(const [Locale('es', 'MX')], supported),
+        const Locale('es'),
+      );
+      expect(
+        resolveSupportedAppLocale(const [Locale('fr', 'FR')], supported),
+        const Locale('en'),
+      );
+      expect(
+        resolveSupportedAppLocale(null, supported),
+        const Locale('en'),
+      );
+
+      final db = AppDatabase(NativeDatabase.memory());
+      final dao = PomodoroDao(db);
+      final initial = await dao.getSettings();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(dao, initial, ref),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await db.close();
+      });
+
+      expect(container.read(selectedLocaleProvider), isNull);
+
+      await container
+          .read(settingsProvider.notifier)
+          .setLanguagePreference(AppLanguagePreference.es);
+      expect(container.read(selectedLocaleProvider), const Locale('es'));
+      expect((await dao.getSettings()).languageCode, 'es');
+
+      await container
+          .read(settingsProvider.notifier)
+          .setLanguagePreference(AppLanguagePreference.system);
+      expect(container.read(selectedLocaleProvider), isNull);
+      expect((await dao.getSettings()).languageCode, isNull);
+    });
+
+    test('Academic period selector sequence, tolerance matching, and Custom stepping', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final refDec = DateTime(2026, 12, 8); // 1st semester of 2026-2027
+
+      // Semester sequence from 1st semester
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 0,
+          referenceDate: refDec,
+        ),
+        'Current semester',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 1,
+          referenceDate: refDec,
+        ),
+        'Second semester of this academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 2,
+          referenceDate: refDec,
+        ),
+        'First semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 3,
+          referenceDate: refDec,
+        ),
+        'Second semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 4,
+          referenceDate: refDec,
+        ),
+        'First semester 2028',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 5,
+          referenceDate: refDec,
+        ),
+        'Second semester 2029',
+      );
+
+      // Semester sequence when today is in 2nd semester (March 2027)
+      final refMar = DateTime(2027, 3, 15);
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 0,
+          referenceDate: refMar,
+        ),
+        'Current semester',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 1,
+          referenceDate: refMar,
+        ),
+        'First semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 2,
+          referenceDate: refMar,
+        ),
+        'Second semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 3,
+          referenceDate: refMar,
+        ),
+        'First semester 2028',
+      );
+
+      // Yearly sequence
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 0,
+          referenceDate: refDec,
+        ),
+        'This academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 1,
+          referenceDate: refDec,
+        ),
+        'Next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 2,
+          referenceDate: refDec,
+        ),
+        'Academic year 2028',
+      );
+
+      // Close manual tweak (Sep 15 – Jan 20) still matches offset 0
+      final closeMatch = TimeUtils.matchAcademicPeriod(
+        isAnnual: false,
+        startDate: DateTime(2026, 9, 15),
+        endDate: DateTime(2027, 1, 20),
+        referenceDate: refDec,
+      );
+      expect(closeMatch.matchedOffset, 0);
+
+      // Significantly different range (Nov 15 – Apr 15) shows Custom and navigates cleanly
+      final customMatch = TimeUtils.matchAcademicPeriod(
+        isAnnual: false,
+        startDate: DateTime(2026, 11, 15),
+        endDate: DateTime(2027, 4, 15),
+        referenceDate: refDec,
+      );
+      expect(customMatch.matchedOffset, isNull);
+      expect(
+        TimeUtils.stepAcademicPeriodOffset(
+          isAnnual: false,
+          startDate: DateTime(2026, 11, 15),
+          endDate: DateTime(2027, 4, 15),
+          delta: -1,
+          referenceDate: refDec,
+        ),
+        0, // First semester 2026-2027
+      );
+      expect(
+        TimeUtils.stepAcademicPeriodOffset(
+          isAnnual: false,
+          startDate: DateTime(2026, 11, 15),
+          endDate: DateTime(2027, 4, 15),
+          delta: 1,
+          referenceDate: refDec,
+        ),
+        1, // Second semester 2026-2027
+      );
     });
   });
 }

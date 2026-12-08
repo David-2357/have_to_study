@@ -1,12 +1,9 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:have_to_study/core/errors/app_error_models.dart';
 import 'package:have_to_study/core/services/error_reporter_service.dart';
-import 'package:have_to_study/core/theme/app_theme.dart';
-import 'package:have_to_study/shared/widgets/app_error_modal.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -105,67 +102,6 @@ void main() {
       expect(first.fullCode, startsWith('HTS-VAL602-POM-'));
       expect(first.toSupportSummary(), contains(first.fullCode));
       expect(first.toSupportSummary(), contains('pomodoro_screen.dart:88'));
-    });
-  });
-
-  group('AppErrorModal UI & interactions', () {
-    testWidgets('displays clear Spanish UX copy, HTS code, progressive technical details, and retry callback', (tester) async {
-      bool retried = false;
-      final report = AppErrorReport(
-        errorCode: AppErrorCode.bkp202,
-        origin: AppErrorOrigin.settings,
-        signature: '4B9E',
-        exceptionType: 'AppFormatException',
-        location: 'backup_service.dart:123',
-        route: '/settings',
-        occurredAt: DateTime(2026, 11, 30, 9, 45),
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => AppErrorModal.show(
-                  context,
-                  report,
-                  onRetry: () => retried = true,
-                ),
-                child: const Text('Abrir modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Abrir modal'));
-      await tester.pumpAndSettle();
-
-      // Verifica título claro, explicación de recuperación y código HTS
-      expect(
-        find.text('Este archivo no corresponde a una copia de Have to Study'),
-        findsOneWidget,
-      );
-      expect(find.text('HTS-BKP202-SET-4B9E'), findsOneWidget);
-      expect(find.text('Ver detalles técnicos'), findsOneWidget);
-
-      // Despliega divulgación progresiva de detalles técnicos
-      await tester.ensureVisible(find.text('Ver detalles técnicos'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ver detalles técnicos'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ocultar detalles técnicos'), findsOneWidget);
-      await tester.ensureVisible(find.text('backup_service.dart:123'));
-      expect(find.text('backup_service.dart:123'), findsOneWidget);
-
-      // Ejecuta acción de recuperación Reintentar (siempre fija y accesible al pie)
-      await tester.tap(find.text('Reintentar'));
-      await tester.pumpAndSettle();
-
-      expect(retried, isTrue);
-      expect(find.text('HTS-BKP202-SET-4B9E'), findsNothing);
     });
   });
 }

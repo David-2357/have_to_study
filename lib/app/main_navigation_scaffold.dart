@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../core/theme/app_color_theme.dart';
+import '../l10n/l10n.dart';
 
 class MainNavigationScaffold extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -33,6 +34,7 @@ class MainNavigationScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final isDark = colors.isDark;
     final isExpandedWidth = MediaQuery.sizeOf(context).width >= 640;
 
@@ -67,26 +69,26 @@ class MainNavigationScaffold extends StatelessWidget {
                             _handleDestinationSelected(context, i),
                         labelType: NavigationRailLabelType.all,
                         groupAlignment: -0.85,
-                        destinations: const [
+                        destinations: [
                           NavigationRailDestination(
-                            icon: Icon(Icons.timer_outlined),
-                            selectedIcon: Icon(Icons.timer_rounded),
-                            label: Text('Pomodoro'),
+                            icon: const Icon(Icons.timer_outlined),
+                            selectedIcon: const Icon(Icons.timer_rounded),
+                            label: Text(l10n.navPomodoro),
                           ),
                           NavigationRailDestination(
-                            icon: Icon(Icons.menu_book_outlined),
-                            selectedIcon: Icon(Icons.menu_book_rounded),
-                            label: Text('Estudios'),
+                            icon: const Icon(Icons.menu_book_outlined),
+                            selectedIcon: const Icon(Icons.menu_book_rounded),
+                            label: Text(l10n.navStudies),
                           ),
                           NavigationRailDestination(
-                            icon: Icon(Icons.calendar_today_outlined),
-                            selectedIcon: Icon(Icons.calendar_month_rounded),
-                            label: Text('Calendario'),
+                            icon: const Icon(Icons.calendar_today_outlined),
+                            selectedIcon: const Icon(Icons.calendar_month_rounded),
+                            label: Text(l10n.navCalendar),
                           ),
                           NavigationRailDestination(
-                            icon: Icon(Icons.insert_chart_outlined_rounded),
-                            selectedIcon: Icon(Icons.bar_chart_rounded),
-                            label: Text('Estadísticas'),
+                            icon: const Icon(Icons.insert_chart_outlined_rounded),
+                            selectedIcon: const Icon(Icons.bar_chart_rounded),
+                            label: Text(l10n.navStatistics),
                           ),
                         ],
                       ),
@@ -110,26 +112,26 @@ class MainNavigationScaffold extends StatelessWidget {
                   selectedIndex: navigationShell.currentIndex,
                   onDestinationSelected: (i) =>
                       _handleDestinationSelected(context, i),
-                  destinations: const [
+                  destinations: [
                     NavigationDestination(
-                      icon: Icon(Icons.timer_outlined),
-                      selectedIcon: Icon(Icons.timer_rounded),
-                      label: 'Pomodoro',
+                      icon: const Icon(Icons.timer_outlined),
+                      selectedIcon: const Icon(Icons.timer_rounded),
+                      label: l10n.navPomodoro,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book_rounded),
-                      label: 'Estudios',
+                      icon: const Icon(Icons.menu_book_outlined),
+                      selectedIcon: const Icon(Icons.menu_book_rounded),
+                      label: l10n.navStudies,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.calendar_today_outlined),
-                      selectedIcon: Icon(Icons.calendar_month_rounded),
-                      label: 'Calendario',
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      selectedIcon: const Icon(Icons.calendar_month_rounded),
+                      label: l10n.navCalendar,
                     ),
                     NavigationDestination(
-                      icon: Icon(Icons.insert_chart_outlined_rounded),
-                      selectedIcon: Icon(Icons.bar_chart_rounded),
-                      label: 'Estadísticas',
+                      icon: const Icon(Icons.insert_chart_outlined_rounded),
+                      selectedIcon: const Icon(Icons.bar_chart_rounded),
+                      label: l10n.navStatistics,
                     ),
                   ],
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_color_theme.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_stepper.dart';
 
 void showPomodoroQuickSettingsSheet(BuildContext context) {
@@ -21,6 +22,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
 
@@ -85,7 +87,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Ajustes de Pomodoro',
+                                l10n.quickSettingsTitle,
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
@@ -93,7 +95,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                'Duración de bloques, descansos y ciclos',
+                                l10n.quickSettingsSubtitle,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: colors.textSecondary,
@@ -108,7 +110,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                   IconButton(
                     icon: Icon(Icons.close_rounded, color: colors.textSecondary),
                     onPressed: () => Navigator.pop(context),
-                    tooltip: 'Cerrar',
+                    tooltip: l10n.commonClose,
                   ),
                 ],
               ),
@@ -134,9 +136,9 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             context: context,
                             icon: Icons.timer_rounded,
                             iconColor: AppColors.primary,
-                            title: 'Sesión de estudio',
-                            subtitle: 'Bloque de concentración',
-                            value: '${settings.focusMinutes} min',
+                            title: l10n.quickSettingsFocusTitle,
+                            subtitle: l10n.quickSettingsFocusSub,
+                            value: l10n.commonMinutesShort(settings.focusMinutes),
                             onDecrement: settings.focusMinutes > 5
                                 ? () => notifier.updateSettings(
                                       settings.copyWith(
@@ -160,9 +162,9 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             context: context,
                             icon: Icons.coffee_rounded,
                             iconColor: AppColors.teal,
-                            title: 'Descanso corto',
-                            subtitle: 'Pausa breve entre bloques',
-                            value: '${settings.shortBreakMinutes} min',
+                            title: l10n.quickSettingsShortBreakTitle,
+                            subtitle: l10n.quickSettingsShortBreakSub,
+                            value: l10n.commonMinutesShort(settings.shortBreakMinutes),
                             onDecrement: settings.shortBreakMinutes > 1
                                 ? () => notifier.updateSettings(
                                       settings.copyWith(
@@ -188,9 +190,9 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             context: context,
                             icon: Icons.weekend_rounded,
                             iconColor: AppColors.info,
-                            title: 'Descanso largo',
-                            subtitle: 'Recuperación tras una ronda',
-                            value: '${settings.longBreakMinutes} min',
+                            title: l10n.quickSettingsLongBreakTitle,
+                            subtitle: l10n.quickSettingsLongBreakSub,
+                            value: l10n.commonMinutesShort(settings.longBreakMinutes),
                             onDecrement: settings.longBreakMinutes > 5
                                 ? () => notifier.updateSettings(
                                       settings.copyWith(
@@ -216,8 +218,8 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                             context: context,
                             icon: Icons.repeat_rounded,
                             iconColor: AppColors.purple,
-                            title: 'Ciclos por ronda',
-                            subtitle: 'Bloques antes del descanso largo',
+                            title: l10n.quickSettingsCyclesTitle,
+                            subtitle: l10n.quickSettingsCyclesSub,
                             value: '${settings.cyclesBeforeLongBreak}',
                             onDecrement: settings.cyclesBeforeLongBreak > 1
                                 ? () => notifier.updateSettings(
@@ -254,8 +256,8 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                         children: [
                           _buildSwitchRow(
                             context: context,
-                            title: 'Iniciar descansos automáticamente',
-                            subtitle: 'Pasa a descanso al terminar el bloque',
+                            title: l10n.quickSettingsAutoBreaksTitle,
+                            subtitle: l10n.quickSettingsAutoBreaksSub,
                             value: settings.autoStartBreaks,
                             onChanged: (val) => notifier.updateSettings(
                               settings.copyWith(autoStartBreaks: val),
@@ -264,8 +266,8 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                           const Divider(height: 16),
                           _buildSwitchRow(
                             context: context,
-                            title: 'Iniciar estudio automáticamente',
-                            subtitle: 'Arranca el siguiente ciclo tras el descanso',
+                            title: l10n.quickSettingsAutoFocusTitle,
+                            subtitle: l10n.quickSettingsAutoFocusSub,
                             value: settings.autoStartFocus,
                             onChanged: (val) => notifier.updateSettings(
                               settings.copyWith(autoStartFocus: val),
@@ -274,8 +276,8 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                           const Divider(height: 16),
                           _buildSwitchRow(
                             context: context,
-                            title: 'Mantener pantalla encendida',
-                            subtitle: 'Evita el bloqueo mientras el reloj corre',
+                            title: l10n.quickSettingsKeepAwakeTitle,
+                            subtitle: l10n.quickSettingsKeepAwakeSub,
                             value: settings.preventScreenLock,
                             onChanged: (val) => notifier.updateSettings(
                               settings.copyWith(preventScreenLock: val),
@@ -300,7 +302,7 @@ class PomodoroQuickSettingsSheet extends ConsumerWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Listo'),
+                  child: Text(l10n.commonDone),
                 ),
               ),
             ),

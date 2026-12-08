@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_color_theme.dart';
 import '../utils/time_utils.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../../features/academic_events/presentation/create_event_sheet.dart';
@@ -74,17 +75,20 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     required bool isUrgent,
     required bool use24HourFormat,
   }) {
-    final relative = TimeUtils.formatRelativeDate(event.dueAt);
+    final l10n = context.l10n;
+    final relative = TimeUtils.formatRelativeDate(event.dueAt, l10n: l10n);
     final exactDate = TimeUtils.formatEventDate(
       event.dueAt,
       includeTime: event.hasDueTime,
       use24Hour: use24HourFormat,
+      locale: l10n.localeName,
     );
 
     if (isUrgent) {
-      final base = (isOverdue && daysUntil == 0) ? 'Vencida hoy' : relative;
+      final base =
+          (isOverdue && daysUntil == 0) ? l10n.eventCardDueToday : relative;
       if (event.hasDueTime) {
-        return '$base · ${TimeUtils.formatTime(event.dueAt, use24Hour: use24HourFormat)}';
+        return '$base · ${TimeUtils.formatTime(event.dueAt, use24Hour: use24HourFormat, locale: l10n.localeName)}';
       }
       return base;
     }
@@ -99,6 +103,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final event = widget.event;
     final subject = widget.subject;
@@ -130,20 +135,22 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final String lastSessionDateStr;
     final String lastSessionSubStr;
     if (lastDedicatedDate != null) {
-      lastSessionDateStr = TimeUtils.formatRelativeDate(lastDedicatedDate);
-      final formattedDay =
-          DateFormat('d MMM', 'es').format(lastDedicatedDate.toLocal());
+      lastSessionDateStr =
+          TimeUtils.formatRelativeDate(lastDedicatedDate, l10n: l10n);
+      final formattedDay = DateFormat('d MMM', l10n.localeName)
+          .format(lastDedicatedDate.toLocal());
       if (lastSessionDateStr == formattedDay) {
         lastSessionSubStr = TimeUtils.formatTime(
           lastDedicatedDate,
           use24Hour: settings.use24HourFormat,
+          locale: l10n.localeName,
         );
       } else {
         lastSessionSubStr = formattedDay;
       }
     } else {
-      lastSessionDateStr = 'Nunca';
-      lastSessionSubStr = 'Sin sesiones';
+      lastSessionDateStr = l10n.commonNever;
+      lastSessionSubStr = l10n.eventCardNoSessions;
     }
 
     final progress = targetSeconds > 0
@@ -173,19 +180,36 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final warningAdaptive =
         colors.isDark ? AppColors.warningOnDark : AppColors.warning;
 
+    final String? completedDateLabel;
+    if (event.isCompleted && event.completedAt != null) {
+      final completedLocal = event.completedAt!.toLocal();
+      final formattedDate = completedLocal.year == now.year
+          ? TimeUtils.formatEventDate(
+              completedLocal,
+              includeTime: false,
+              locale: l10n.localeName,
+            )
+          : DateFormat('d MMM y', l10n.localeName).format(completedLocal);
+      completedDateLabel = l10n.eventCardCompletedOnDate(formattedDate);
+    } else {
+      completedDateLabel = null;
+    }
+
     final String prepSummaryLabel;
     if (usePercentageStats) {
-      prepSummaryLabel =
-          isGoalReached ? '100% preparado' : '$progressPercent% prep.';
+      prepSummaryLabel = isGoalReached
+          ? l10n.eventCardPercentPrepared(100)
+          : l10n.eventCardPercentShort(progressPercent);
     } else if (isGoalReached) {
-      prepSummaryLabel =
-          '${TimeUtils.formatDurationHoursMinutes(targetSeconds)} logrados';
+      prepSummaryLabel = l10n.eventCardTargetAchieved(
+        TimeUtils.formatDurationHoursMinutes(targetSeconds),
+      );
     } else if (dedicatedSeconds > 0) {
       prepSummaryLabel =
           '${TimeUtils.formatDurationHoursMinutes(dedicatedSeconds)} / ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
     } else {
       prepSummaryLabel =
-          'Meta ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
+          '${l10n.eventCardGoalTitle} ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
     }
 
     final hasExtraDetails = event.isPriority ||
@@ -213,12 +237,12 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                     checked: event.isCompleted,
                     button: true,
                     label: event.isCompleted
-                        ? 'Reabrir actividad ${event.title}'
-                        : 'Marcar actividad ${event.title} como completada',
+                        ? l10n.eventCardReopenLabel(event.title)
+                        : l10n.eventCardCompleteLabel(event.title),
                     child: Tooltip(
                       message: event.isCompleted
-                          ? 'Marcar como pendiente'
-                          : 'Marcar como completada',
+                          ? l10n.eventCardMarkPendingTooltip
+                          : l10n.eventCardMarkCompletedTooltip,
                       child: InkResponse(
                         onTap: subject.isActive ? _handleToggleComplete : null,
                         radius: 22,
@@ -271,7 +295,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 Padding(
                                   padding: const EdgeInsets.only(top: 2),
                                   child: Tooltip(
-                                    message: 'Actividad prioritaria',
+                                    message: l10n.commonPriorityActivity,
                                     child: Icon(
                                       Icons.star_rounded,
                                       size: 16,
@@ -328,7 +352,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   color: typeColor,
                                 ),
                               Text(
-                                event.type.displayName,
+                                event.type.localizedDisplayName(l10n),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -435,6 +459,35 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               ),
                             ],
                           ),
+                          if (completedDateLabel != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.task_alt_rounded,
+                                  size: 13.5,
+                                  color: successAdaptive,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    completedDateLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: successAdaptive,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           if (!_isExpanded &&
                               !event.isCompleted &&
                               progress > 0) ...[
@@ -460,8 +513,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                     ),
                   ),
                   IconButton(
-                    tooltip:
-                        _isExpanded ? 'Contraer detalles' : 'Ver detalles',
+                    tooltip: _isExpanded
+                        ? l10n.eventCardCollapseDetails
+                        : l10n.eventCardViewDetails,
                     constraints:
                         const BoxConstraints(minWidth: 38, minHeight: 38),
                     icon: Icon(
@@ -499,13 +553,14 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     event.dueAt,
                                     includeTime: event.hasDueTime,
                                     use24Hour: settings.use24HourFormat,
+                                    locale: l10n.localeName,
                                   ),
                                 ),
                                 if (event.isPriority)
                                   _buildExpandedFact(
                                     icon: Icons.star_rounded,
                                     iconColor: warningAdaptive,
-                                    text: 'Prioritaria',
+                                    text: l10n.commonPriority,
                                   ),
                                 if (event.academicWeight > 0)
                                   _buildExpandedFact(
@@ -513,7 +568,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     iconColor: colors.isDark
                                         ? AppColors.tealOnDark
                                         : AppColors.teal,
-                                    text: '${event.academicWeight}% de la nota',
+                                    text: l10n.eventCardGradeWeight(
+                                      event.academicWeight,
+                                    ),
                                   ),
                                 if (hasExtraDetails &&
                                     widget.showSubject &&
@@ -563,7 +620,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Progreso de preparación',
+                                  l10n.eventCardPrepProgress,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -571,9 +628,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   ),
                                 ),
                                 Text(
-                                  isGoalReached
-                                      ? '100% completado'
-                                      : '$progressPercent% completado',
+                                  l10n.eventCardPercentCompleted(
+                                    isGoalReached ? 100 : progressPercent,
+                                  ),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -609,13 +666,13 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                             Row(
                               children: [
                                 _buildMetricPill(
-                                  title: 'Último día',
+                                  title: l10n.eventCardLastDay,
                                   val: lastSessionDateStr,
                                   sub: lastSessionSubStr,
                                 ),
                                 const SizedBox(width: 8),
                                 _buildMetricPill(
-                                  title: 'Restante',
+                                  title: l10n.eventCardRemaining,
                                   val: usePercentageStats
                                       ? '${(100 - progressPercent).clamp(0, 100)}%'
                                       : TimeUtils.formatDurationHoursMinutes(
@@ -623,21 +680,25 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                               .clamp(0, 999999),
                                         ),
                                   sub: isGoalReached
-                                      ? 'Meta lograda'
+                                      ? l10n.eventCardGoalAchieved
                                       : (usePercentageStats
-                                          ? 'Por completar'
+                                          ? l10n.eventCardToComplete
                                           : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos'),
                                 ),
                                 const SizedBox(width: 8),
                                 _buildMetricPill(
-                                  title: usePercentageStats ? 'Avance' : 'Meta',
+                                  title: usePercentageStats
+                                      ? l10n.eventCardProgressTitle
+                                      : l10n.eventCardGoalTitle,
                                   val: usePercentageStats
                                       ? '$progressPercent%'
                                       : TimeUtils.formatDurationHoursMinutes(
                                           targetSeconds,
                                         ),
                                   sub: usePercentageStats
-                                      ? '${eventSessions.length} sesiones'
+                                      ? l10n.eventCardSessionsCount(
+                                          eventSessions.length,
+                                        )
                                       : '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
                                 ),
                               ],
@@ -647,22 +708,24 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               Row(
                                 children: [
                                   IconButton(
-                                    tooltip: 'Eliminar actividad',
+                                    tooltip: l10n.eventCardDeleteTooltip,
                                     onPressed: () async {
                                       final confirm = await showDialog<bool>(
                                         context: context,
                                         builder: (ctx) => AlertDialog(
-                                          title: const Text(
-                                            '¿Eliminar actividad?',
+                                          title: Text(
+                                            l10n.eventCardDeleteTitle,
                                           ),
                                           content: Text(
-                                            'Se eliminará "${event.title}". Las sesiones de estudio ya completadas se conservarán en tu historial.',
+                                            l10n.eventCardDeleteBody(
+                                              event.title,
+                                            ),
                                           ),
                                           actions: [
                                             TextButton(
                                               onPressed: () =>
                                                   Navigator.of(ctx).pop(false),
-                                              child: const Text('Cancelar'),
+                                              child: Text(l10n.commonCancel),
                                             ),
                                             ElevatedButton(
                                               onPressed: () =>
@@ -672,7 +735,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                                     AppColors.danger,
                                                 foregroundColor: Colors.white,
                                               ),
-                                              child: const Text('Eliminar'),
+                                              child: Text(l10n.commonDelete),
                                             ),
                                           ],
                                         ),
@@ -709,7 +772,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                       Icons.edit_outlined,
                                       size: 16,
                                     ),
-                                    label: const Text('Editar'),
+                                    label: Text(l10n.commonEdit),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: colors.textPrimary,
                                       side: BorderSide(color: colors.border),
@@ -738,7 +801,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                         Icons.play_arrow_rounded,
                                         size: 20,
                                       ),
-                                      label: const Text('Estudiar'),
+                                      label: Text(l10n.eventCardStudyBtn),
                                       style: ElevatedButton.styleFrom(
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 10,

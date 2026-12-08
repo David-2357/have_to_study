@@ -7,6 +7,7 @@ import '../../core/errors/app_error_models.dart';
 import '../../core/services/error_reporter_service.dart';
 import '../../core/theme/app_color_theme.dart';
 import '../../core/theme/app_colors.dart';
+import '../../l10n/l10n.dart';
 
 /// Modal reutilizable de incidencias y diagnóstico para Have to Study.
 ///
@@ -112,13 +113,13 @@ class _AppErrorModalState extends State<AppErrorModal> {
 
   Future<void> _shareDiagnostic() async {
     HapticFeedback.lightImpact();
+    final l10n = context.l10n;
     final summary = widget.report.toSupportSummary();
     try {
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Reporte Beta Have to Study · ${widget.report.fullCode}',
-          text:
-              '$summary\n\nQué estaba haciendo cuando ocurrió:\n[Escribe aquí brevemente los pasos]',
+          subject: l10n.errorModalShareSubject(widget.report.fullCode),
+          text: l10n.errorModalShareBody(summary),
         ),
       );
     } catch (_) {
@@ -140,8 +141,10 @@ class _AppErrorModalState extends State<AppErrorModal> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final codeInfo = widget.report.errorCode;
+    final localizedCode = codeInfo.localized(l10n);
     final isWarning = codeInfo.severity == AppErrorSeverity.warning;
 
     final Color accentColor = isWarning
@@ -173,7 +176,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
         child: Semantics(
           liveRegion: true,
           namesRoute: true,
-          label: codeInfo.title,
+          label: localizedCode.title,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Column(
@@ -195,7 +198,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                       child: Icon(statusIcon, color: accentColor, size: 22),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar aviso',
+                      tooltip: l10n.errorModalCloseTooltip,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: Icon(
                         Icons.close_rounded,
@@ -216,7 +219,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                       children: [
                         // 1. Qué falló
                         Text(
-                          codeInfo.title,
+                          localizedCode.title,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -229,7 +232,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
 
                         // 2. Por qué ocurrió + 3. Cómo recuperarse
                         Text(
-                          '${codeInfo.message} ${codeInfo.recovery}',
+                          '${localizedCode.message} ${localizedCode.recovery}',
                           style: TextStyle(
                             fontSize: 14,
                             color: colors.textSecondary,
@@ -254,7 +257,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Código para soporte (envíalo indicando qué estabas haciendo)',
+                              l10n.errorModalSupportCodeLabel,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -304,7 +307,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                                     size: 16,
                                   ),
                                   label: Text(
-                                    _copiedCode ? 'Copiado' : 'Copiar',
+                                    _copiedCode ? l10n.errorModalCopied : l10n.errorModalCopy,
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w800,
@@ -342,8 +345,8 @@ class _AppErrorModalState extends State<AppErrorModal> {
                               children: [
                                 Text(
                                   _detailsExpanded
-                                      ? 'Ocultar detalles técnicos'
-                                      : 'Ver detalles técnicos',
+                                      ? l10n.errorModalHideDetails
+                                      : l10n.errorModalShowDetails,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -378,20 +381,20 @@ class _AppErrorModalState extends State<AppErrorModal> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _DiagnosticRow(
-                                label: 'Módulo',
+                                label: l10n.errorModalModule,
                                 value:
-                                    '${widget.report.origin.label} (${widget.report.origin.tag})',
+                                    '${widget.report.origin.localizedLabel(l10n)} (${widget.report.origin.tag})',
                               ),
                               _DiagnosticRow(
-                                label: 'Excepción',
+                                label: l10n.errorModalException,
                                 value: widget.report.exceptionType,
                               ),
                               _DiagnosticRow(
-                                label: 'Origen',
+                                label: l10n.errorModalOrigin,
                                 value: widget.report.location,
                               ),
                               _DiagnosticRow(
-                                label: 'Hora',
+                                label: l10n.errorModalTime,
                                 value: DateFormat('dd/MM/yyyy HH:mm:ss')
                                     .format(widget.report.occurredAt.toLocal()),
                               ),
@@ -410,8 +413,8 @@ class _AppErrorModalState extends State<AppErrorModal> {
                                     ),
                                     label: Text(
                                       _copiedSummary
-                                          ? 'Informe copiado'
-                                          : 'Copiar informe',
+                                          ? l10n.errorModalReportCopied
+                                          : l10n.errorModalCopyReport,
                                       style: const TextStyle(fontSize: 12),
                                     ),
                                     style: OutlinedButton.styleFrom(
@@ -435,9 +438,9 @@ class _AppErrorModalState extends State<AppErrorModal> {
                                       Icons.ios_share_rounded,
                                       size: 15,
                                     ),
-                                    label: const Text(
-                                      'Enviar a soporte',
-                                      style: TextStyle(fontSize: 12),
+                                    label: Text(
+                                      l10n.errorModalSendSupport,
+                                      style: const TextStyle(fontSize: 12),
                                     ),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: colors.textPrimary,
@@ -483,9 +486,9 @@ class _AppErrorModalState extends State<AppErrorModal> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const Text(
-                            'Cerrar',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          child: Text(
+                            l10n.commonClose,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
@@ -498,7 +501,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                           },
                           icon: const Icon(Icons.refresh_rounded, size: 18),
                           label: Text(
-                            widget.retryLabel ?? 'Reintentar',
+                            widget.retryLabel ?? l10n.commonRetry,
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -516,9 +519,9 @@ class _AppErrorModalState extends State<AppErrorModal> {
                         child: OutlinedButton.icon(
                           onPressed: _shareDiagnostic,
                           icon: const Icon(Icons.send_outlined, size: 16),
-                          label: const Text(
-                            'Enviar código',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          label: Text(
+                            l10n.errorModalSendCode,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: colors.textPrimary,
@@ -542,9 +545,9 @@ class _AppErrorModalState extends State<AppErrorModal> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          child: const Text(
-                            'Entendido',
-                            style: TextStyle(fontWeight: FontWeight.w800),
+                          child: Text(
+                            l10n.commonGotIt,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),

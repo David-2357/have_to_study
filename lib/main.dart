@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +20,7 @@ import 'core/errors/app_error_models.dart';
 import 'core/services/error_reporter_service.dart';
 import 'features/settings/domain/settings_models.dart';
 import 'core/services/notification_service.dart';
+import 'l10n/l10n.dart';
 import 'shared/widgets/app_error_modal.dart';
 
 void main() async {
@@ -58,6 +58,7 @@ void main() async {
         details.stack,
         fallbackCode: AppErrorCode.ui901,
       );
+      final l10n = appLocalizationsForCode();
       return Material(
         color: Colors.transparent,
         child: Center(
@@ -67,7 +68,7 @@ void main() async {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  report.errorCode.title,
+                  report.errorCode.localized(l10n).title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 15,
@@ -76,7 +77,7 @@ void main() async {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Código: ${report.fullCode}',
+                  l10n.errorFallbackWidgetTitle(report.fullCode),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'monospace',
@@ -98,8 +99,9 @@ void main() async {
   // Inicializar canales de notificaciones locales sin bloquear el arranque con diálogos del sistema
   await NotificationService().initialize();
 
-  // Inicializar localización en español para fechas y calendarios
+  // Inicializar localización para fechas y calendarios en idiomas soportados
   await initializeDateFormatting('es', null);
+  await initializeDateFormatting('en', null);
 
   // Comprobar estado del asistente de bienvenida (Onboarding)
   final prefs = await SharedPreferences.getInstance();
@@ -130,6 +132,7 @@ void main() async {
   final initialPomodoroState = await pomodoroDao.getStateWithDeterministicRecovery();
   final initialUnboundedState = await pomodoroDao.getUnboundedStateWithRecovery();
   final initialSettings = await pomodoroDao.getSettings();
+  NotificationService().setLanguageCode(initialSettings.languageCode);
   final initialProfile = await profileDao.getProfile();
 
   final router = createAppRouter(
@@ -167,6 +170,7 @@ class HaveToStudyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final selectedLocale = ref.watch(selectedLocaleProvider);
 
     ThemeMode themeMode;
     switch (settings.themePreference) {
@@ -200,16 +204,10 @@ class HaveToStudyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Have to Study',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('es', 'ES'),
-      supportedLocales: const [
-        Locale('es', 'ES'),
-        Locale('es'),
-      ],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      locale: selectedLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeListResolutionCallback: resolveSupportedAppLocale,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,

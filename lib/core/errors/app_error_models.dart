@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// Severidad visual y semántica del incidente para adaptar tono e icono.
 enum AppErrorSeverity {
@@ -29,6 +30,33 @@ enum AppErrorOrigin {
   final String label;
 
   const AppErrorOrigin(this.tag, this.label);
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case AppErrorOrigin.app:
+        return l10n.errOriginApp;
+      case AppErrorOrigin.pomodoro:
+        return l10n.errOriginPomodoro;
+      case AppErrorOrigin.activeSession:
+        return l10n.errOriginActiveSession;
+      case AppErrorOrigin.subjects:
+        return l10n.errOriginSubjects;
+      case AppErrorOrigin.events:
+        return l10n.errOriginEvents;
+      case AppErrorOrigin.calendar:
+        return l10n.errOriginCalendar;
+      case AppErrorOrigin.statistics:
+        return l10n.errOriginStatistics;
+      case AppErrorOrigin.profile:
+        return l10n.errOriginProfile;
+      case AppErrorOrigin.settings:
+        return l10n.errOriginSettings;
+      case AppErrorOrigin.onboarding:
+        return l10n.errOriginOnboarding;
+      case AppErrorOrigin.database:
+        return l10n.errOriginDatabase;
+    }
+  }
 
   static AppErrorOrigin fromTag(String? raw) {
     if (raw == null || raw.isEmpty) return AppErrorOrigin.app;
@@ -360,6 +388,159 @@ enum AppErrorCode {
     }
     return AppErrorCode.sys999;
   }
+
+  ({String title, String message, String recovery}) localized(
+    AppLocalizations l10n,
+  ) {
+    switch (this) {
+      case AppErrorCode.db101:
+        return (
+          title: l10n.errDb101Title,
+          message: l10n.errDb101Msg,
+          recovery: l10n.errDb101Rec,
+        );
+      case AppErrorCode.db102:
+        return (
+          title: l10n.errDb102Title,
+          message: l10n.errDb102Msg,
+          recovery: l10n.errDb102Rec,
+        );
+      case AppErrorCode.db103:
+        return (
+          title: l10n.errDb103Title,
+          message: l10n.errDb103Msg,
+          recovery: l10n.errDb103Rec,
+        );
+      case AppErrorCode.db104:
+        return (
+          title: l10n.errDb104Title,
+          message: l10n.errDb104Msg,
+          recovery: l10n.errDb104Rec,
+        );
+      case AppErrorCode.db105:
+        return (
+          title: l10n.errDb105Title,
+          message: l10n.errDb105Msg,
+          recovery: l10n.errDb105Rec,
+        );
+      case AppErrorCode.bkp201:
+        return (
+          title: l10n.errBkp201Title,
+          message: l10n.errBkp201Msg,
+          recovery: l10n.errBkp201Rec,
+        );
+      case AppErrorCode.bkp202:
+        return (
+          title: l10n.errBkp202Title,
+          message: l10n.errBkp202Msg,
+          recovery: l10n.errBkp202Rec,
+        );
+      case AppErrorCode.bkp203:
+        return (
+          title: l10n.errBkp203Title,
+          message: l10n.errBkp203Msg,
+          recovery: l10n.errBkp203Rec,
+        );
+      case AppErrorCode.bkp204:
+        return (
+          title: l10n.errBkp204Title,
+          message: l10n.errBkp204Msg,
+          recovery: l10n.errBkp204Rec,
+        );
+      case AppErrorCode.bkp205:
+        return (
+          title: l10n.errBkp205Title,
+          message: l10n.errBkp205Msg,
+          recovery: l10n.errBkp205Rec,
+        );
+      case AppErrorCode.bkp206:
+        return (
+          title: l10n.errBkp206Title,
+          message: l10n.errBkp206Msg,
+          recovery: l10n.errBkp206Rec,
+        );
+      case AppErrorCode.bkp207:
+        return (
+          title: l10n.errBkp207Title,
+          message: l10n.errBkp207Msg,
+          recovery: l10n.errBkp207Rec,
+        );
+      case AppErrorCode.fil301:
+        return (
+          title: l10n.errFil301Title,
+          message: l10n.errFil301Msg,
+          recovery: l10n.errFil301Rec,
+        );
+      case AppErrorCode.fil302:
+        return (
+          title: l10n.errFil302Title,
+          message: l10n.errFil302Msg,
+          recovery: l10n.errFil302Rec,
+        );
+      case AppErrorCode.fil303:
+        return (
+          title: l10n.errFil303Title,
+          message: l10n.errFil303Msg,
+          recovery: l10n.errFil303Rec,
+        );
+      case AppErrorCode.ntf401:
+        return (
+          title: l10n.errNtf401Title,
+          message: l10n.errNtf401Msg,
+          recovery: l10n.errNtf401Rec,
+        );
+      case AppErrorCode.ntf402:
+        return (
+          title: l10n.errNtf402Title,
+          message: l10n.errNtf402Msg,
+          recovery: l10n.errNtf402Rec,
+        );
+      case AppErrorCode.ntf403:
+        return (
+          title: l10n.errNtf403Title,
+          message: l10n.errNtf403Msg,
+          recovery: l10n.errNtf403Rec,
+        );
+      case AppErrorCode.tmr501:
+        return (
+          title: l10n.errTmr501Title,
+          message: l10n.errTmr501Msg,
+          recovery: l10n.errTmr501Rec,
+        );
+      case AppErrorCode.tmr502:
+        return (
+          title: l10n.errTmr502Title,
+          message: l10n.errTmr502Msg,
+          recovery: l10n.errTmr502Rec,
+        );
+      case AppErrorCode.val601:
+        return (
+          title: l10n.errVal601Title,
+          message: l10n.errVal601Msg,
+          recovery: l10n.errVal601Rec,
+        );
+      case AppErrorCode.val602:
+        return (
+          title: l10n.errVal602Title,
+          message: l10n.errVal602Msg,
+          recovery: l10n.errVal602Rec,
+        );
+      case AppErrorCode.ui901:
+        return (
+          title: l10n.errUi901Title,
+          message: l10n.errUi901Msg,
+          recovery: l10n.errUi901Rec,
+        );
+      case AppErrorCode.sys902:
+      case AppErrorCode.sys903:
+      case AppErrorCode.sys999:
+        return (
+          title: l10n.errSys902Title,
+          message: l10n.errSys902Msg,
+          recovery: l10n.errSys902Rec,
+        );
+    }
+  }
 }
 
 /// Interfaz común para excepciones tipadas de la aplicación.
@@ -449,7 +630,7 @@ class AppErrorReport {
 
   /// Bloque compacto libre de datos personales, ideal para que el tester lo pegue
   /// junto con la explicación de lo que estaba haciendo.
-  String toSupportSummary({String appVersion = '1.1.1+3'}) {
+  String toSupportSummary({String appVersion = '1.2.1+4'}) {
     final platform = kIsWeb ? 'web' : Platform.operatingSystem;
     final isoLocal = occurredAt.toLocal().toIso8601String().split('.').first;
     return [

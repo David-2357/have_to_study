@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_color_theme.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/utils/time_utils.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../subjects/domain/subject_model.dart';
@@ -29,21 +30,22 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
     SubjectModel? subject,
     AcademicEventModel? event,
   ) async {
+    final l10n = context.l10n;
     final durationStr =
         TimeUtils.formatDurationHoursMinutes(session.durationSeconds);
-    final subjectName = subject?.name ?? 'Sesión libre';
+    final subjectName = subject?.name ?? l10n.historyFreeSubject;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: const Text('¿Eliminar sesión registrada?'),
+        title: Text(l10n.historyDeleteDialogTitle),
         content: Text(
-          'Se eliminará este bloque de $durationStr ($subjectName) y su duración se descontará de tus estadísticas.',
+          l10n.historyDeleteDialogBody(durationStr, subjectName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogCtx).pop(true),
@@ -51,7 +53,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -62,9 +64,9 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sesión eliminada del historial'),
-            duration: Duration(seconds: 3),
+          SnackBar(
+            content: Text(l10n.historyDeletedSnackbar),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -74,6 +76,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final allSessions = ref.watch(focusSessionsProvider);
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
@@ -126,7 +129,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Historial de sesiones',
+                          l10n.historyTitle,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
@@ -135,7 +138,10 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                         ),
                         const SizedBox(height: 1),
                         Text(
-                          '${displayedSessions.length} bloques · ${TimeUtils.formatDurationHoursMinutes(totalSeconds)}',
+                          l10n.historyBlocksSummary(
+                            displayedSessions.length,
+                            TimeUtils.formatDurationHoursMinutes(totalSeconds),
+                          ),
                           style: TextStyle(
                             fontSize: 12,
                             color: colors.textSecondary,
@@ -160,28 +166,28 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                     if (stackFilter)
                       Expanded(
                         child: _buildFilterTab(
-                          label: 'Hoy (${todaySessions.length})',
+                          label: l10n.historyFilterToday(todaySessions.length),
                           isSelected: _showOnlyToday,
                           onTap: () => setState(() => _showOnlyToday = true),
                         ),
                       )
                     else
                       _buildFilterTab(
-                        label: 'Hoy (${todaySessions.length})',
+                        label: l10n.historyFilterToday(todaySessions.length),
                         isSelected: _showOnlyToday,
                         onTap: () => setState(() => _showOnlyToday = true),
                       ),
                     if (stackFilter)
                       Expanded(
                         child: _buildFilterTab(
-                          label: 'Todos (${allSessions.length})',
+                          label: l10n.historyFilterAll(allSessions.length),
                           isSelected: !_showOnlyToday,
                           onTap: () => setState(() => _showOnlyToday = false),
                         ),
                       )
                     else
                       _buildFilterTab(
-                        label: 'Todos (${allSessions.length})',
+                        label: l10n.historyFilterAll(allSessions.length),
                         isSelected: !_showOnlyToday,
                         onTap: () => setState(() => _showOnlyToday = false),
                       ),
@@ -226,8 +232,8 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                     const SizedBox(height: 8),
                     Text(
                       _showOnlyToday
-                          ? 'Aún no hay sesiones registradas hoy'
-                          : 'Tu historial de sesiones está vacío',
+                          ? l10n.historyEmptyToday
+                          : l10n.historyEmptyAll,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -236,7 +242,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Cada bloque completado aparecerá aquí para editarlo o consultarlo.',
+                      l10n.historyEmptySubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -268,16 +274,18 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
 
                 final subjectColor = subject?.displayColor(colors.isDark) ??
                     AppColors.primaryAdaptive(colors.isDark);
-                final subjectName = subject?.name ?? 'Sesión libre general';
+                final subjectName = subject?.name ?? l10n.sessionGeneralFree;
                 final subjectCode = subject?.code ?? '';
 
                 final startTimeStr = TimeUtils.formatTime(
                   session.startedAt,
                   use24Hour: use24Hour,
+                  locale: l10n.localeName,
                 );
                 final endTimeStr = TimeUtils.formatTime(
                   session.completedAt,
                   use24Hour: use24Hour,
+                  locale: l10n.localeName,
                 );
 
                 final localCompleted = session.completedAt.toLocal();
@@ -286,7 +294,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                     localCompleted.day == now.day;
                 final dateHeaderStr = isToday
                     ? ''
-                    : '${DateFormat("d MMM", "es").format(localCompleted)} · ';
+                    : '${DateFormat("d MMM", l10n.localeName).format(localCompleted)} · ';
                 final durationStr = TimeUtils.formatDurationHoursMinutes(
                   session.durationSeconds,
                 );
@@ -325,24 +333,10 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Wrap(
-                                  spacing: 6,
+                                  spacing: 5,
                                   runSpacing: 2,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    if (subjectCode.isNotEmpty)
-                                      AppChip(
-                                        label: subjectCode,
-                                        variant: AppChipVariant.info,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 5,
-                                          vertical: 1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(4),
-                                        textStyle: const TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
                                     Text(
                                       subjectName,
                                       maxLines: 1,
@@ -353,6 +347,25 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                                         color: colors.textPrimary,
                                       ),
                                     ),
+                                    if (subjectCode.isNotEmpty) ...[
+                                      Text(
+                                        '·',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                      Text(
+                                        subjectCode,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                                 const SizedBox(height: 3),
@@ -406,7 +419,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                           IconButton(
                             icon: const Icon(Icons.edit_outlined, size: 18),
                             color: colors.textSecondary,
-                            tooltip: 'Editar sesión',
+                            tooltip: l10n.historyEditTooltip,
                             style: IconButton.styleFrom(
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
@@ -425,7 +438,7 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                             color: colors.isDark
                                 ? AppColors.dangerOnDark
                                 : AppColors.danger,
-                            tooltip: 'Eliminar sesión',
+                            tooltip: l10n.historyDeleteTooltip,
                             style: IconButton.styleFrom(
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),

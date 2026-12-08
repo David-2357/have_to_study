@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 enum EventType {
   exam,
@@ -17,6 +18,17 @@ enum EventType {
     }
   }
 
+  String localizedDisplayName(AppLocalizations l10n) {
+    switch (this) {
+      case EventType.exam:
+        return l10n.eventTypeExam;
+      case EventType.assignment:
+        return l10n.eventTypeAssignment;
+      case EventType.academicActivity:
+        return l10n.eventTypeActivity;
+    }
+  }
+
   String get shortTag {
     switch (this) {
       case EventType.exam:
@@ -25,6 +37,17 @@ enum EventType {
         return 'ENTREGA PROYECTO';
       case EventType.academicActivity:
         return 'DEBERES';
+    }
+  }
+
+  String localizedShortTag(AppLocalizations l10n) {
+    switch (this) {
+      case EventType.exam:
+        return l10n.eventTypeExamUpper;
+      case EventType.assignment:
+        return l10n.eventTypeAssignmentUpper;
+      case EventType.academicActivity:
+        return l10n.eventTypeActivityUpper;
     }
   }
 
@@ -94,6 +117,7 @@ class AcademicEventModel {
   final int targetMinutes;
   final int completedPomodoros;
   final bool isCompleted;
+  final DateTime? completedAt;
   final int academicWeight; // Ponderación opcional en nota (ej. 30%)
   final bool isPriority;
 
@@ -109,6 +133,7 @@ class AcademicEventModel {
     int? targetPomodoros,
     this.completedPomodoros = 0,
     this.isCompleted = false,
+    this.completedAt,
     this.academicWeight = 0,
     this.isPriority = false,
   }) : targetMinutes = targetMinutes ??
@@ -138,6 +163,8 @@ class AcademicEventModel {
     int? targetPomodoros,
     int? completedPomodoros,
     bool? isCompleted,
+    DateTime? completedAt,
+    bool clearCompletedAt = false,
     int? academicWeight,
     bool? isPriority,
   }) {
@@ -153,6 +180,8 @@ class AcademicEventModel {
           (targetPomodoros != null ? targetPomodoros * 25 : this.targetMinutes),
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
       isCompleted: isCompleted ?? this.isCompleted,
+      completedAt:
+          clearCompletedAt ? null : (completedAt ?? this.completedAt),
       academicWeight: academicWeight ?? this.academicWeight,
       isPriority: isPriority ?? this.isPriority,
     );
@@ -170,6 +199,7 @@ class AcademicEventModel {
     'targetPomodoros': targetPomodoros,
     'completedPomodoros': completedPomodoros,
     'isCompleted': isCompleted,
+    'completedAt': completedAt?.toIso8601String(),
     'academicWeight': academicWeight,
     'isPriority': isPriority,
   };
@@ -190,6 +220,9 @@ class AcademicEventModel {
         targetPomodoros: json['targetPomodoros'] as int?,
         completedPomodoros: json['completedPomodoros'] as int? ?? 0,
         isCompleted: json['isCompleted'] as bool? ?? false,
+        completedAt: json['completedAt'] is String
+            ? DateTime.tryParse(json['completedAt'] as String)
+            : null,
         academicWeight: json['academicWeight'] as int? ?? 0,
         isPriority: json['isPriority'] as bool? ?? false,
       );

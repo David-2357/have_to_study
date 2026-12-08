@@ -19,10 +19,15 @@ class PomodoroDao {
     }
     final extraRow = await _db
         .customSelect(
-          'SELECT weekly_goal_days FROM pomodoro_settings_entries WHERE id = 1',
+          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code '
+          'FROM pomodoro_settings_entries WHERE id = 1',
         )
         .getSingleOrNull();
-    final weeklyGoalDays = extraRow?.read<int>('weekly_goal_days') ?? 5;
+    final weeklyGoalDays = extraRow?.readNullable<int>('weekly_goal_days') ?? 5;
+    final persistentPomodoroNotification =
+        (extraRow?.readNullable<int>('persistent_pomodoro_notification') ?? 1) !=
+            0;
+    final languageCode = extraRow?.readNullable<String>('language_code');
 
     return PomodoroSettingsModel(
       focusMinutes: row.focusMinutes,
@@ -46,6 +51,8 @@ class PomodoroDao {
       priorityEventNoticeDays: row.priorityEventNoticeDays,
       usePercentageStats: row.usePercentageStats,
       enableSubjectWeeklyGoal: row.enableSubjectWeeklyGoal,
+      persistentPomodoroNotification: persistentPomodoroNotification,
+      languageCode: languageCode,
     );
   }
 
@@ -74,8 +81,14 @@ class PomodoroDao {
       ),
     );
     await _db.customStatement(
-      'UPDATE pomodoro_settings_entries SET weekly_goal_days = ? WHERE id = 1',
-      [settings.weeklyGoalDays],
+      'UPDATE pomodoro_settings_entries '
+      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ? '
+      'WHERE id = 1',
+      [
+        settings.weeklyGoalDays,
+        settings.persistentPomodoroNotification ? 1 : 0,
+        settings.languageCode,
+      ],
     );
   }
 
