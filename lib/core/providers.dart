@@ -667,18 +667,32 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   }
 
   Future<void> updateEvent(AcademicEventModel updated) async {
-    if (updated.isCompleted) {
+    final existing = state.where((e) => e.id == updated.id).firstOrNull;
+    final normalized = updated.isCompleted
+        ? (updated.completedAt != null
+            ? updated
+            : updated.copyWith(
+                completedAt: existing?.completedAt ?? DateTime.now(),
+              ))
+        : updated.copyWith(clearCompletedAt: true);
+
+    if (normalized.isCompleted) {
       await _advanceTimersIfEventCompleted(
-        updated.id,
+        normalized.id,
         recordMidSessionSegment: true,
       );
     }
-    await _dao.updateEvent(updated);
-    state = state.map((e) => e.id == updated.id ? updated : e).toList();
-    _syncNotificationForEvent(updated);
+    await _dao.updateEvent(normalized);
+    state = state.map((e) => e.id == normalized.id ? normalized : e).toList();
+    _syncNotificationForEvent(normalized);
   }
 
-  Future<void> setCompleted(String id, bool isCompleted) async {
+  Future<void> setCompleted(
+    String id,
+    bool isCompleted, {
+    DateTime? completedAtOverride,
+    bool useOverrideWhenNull = false,
+  }) async {
     final existing = state.where((e) => e.id == id).firstOrNull;
     if (existing == null || existing.isCompleted == isCompleted) return;
     if (isCompleted) {
@@ -688,7 +702,19 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
       );
     }
     final current = state.where((e) => e.id == id).firstOrNull ?? existing;
-    final updated = current.copyWith(isCompleted: isCompleted);
+    final updated = isCompleted
+        ? current.copyWith(
+            isCompleted: true,
+            completedAt: useOverrideWhenNull
+                ? completedAtOverride
+                : (completedAtOverride ?? DateTime.now()),
+            clearCompletedAt:
+                useOverrideWhenNull && completedAtOverride == null,
+          )
+        : current.copyWith(
+            isCompleted: false,
+            clearCompletedAt: true,
+          );
     state = state.map((e) => e.id == id ? updated : e).toList();
     await _dao.updateEvent(updated);
     _syncNotificationForEvent(updated);

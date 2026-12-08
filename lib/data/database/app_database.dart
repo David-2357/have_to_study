@@ -107,6 +107,19 @@ class AppDatabase extends _$AppDatabase {
           );
         }
 
+        final eventCols = await customSelect(
+          "PRAGMA table_info('academic_events')",
+        ).get();
+        final hasCompletedAtMs = eventCols.any(
+          (r) => r.read<String>('name') == 'completed_at_ms',
+        );
+        if (!hasCompletedAtMs) {
+          await customStatement(
+            'ALTER TABLE academic_events '
+            'ADD COLUMN completed_at_ms INTEGER NULL',
+          );
+        }
+
         final profileCols = await customSelect(
           "PRAGMA table_info('student_profile_entries')",
         ).get();

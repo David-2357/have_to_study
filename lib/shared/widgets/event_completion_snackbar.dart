@@ -24,6 +24,7 @@ Future<void> toggleEventCompletionWithUndo({
   final String subjectId = event.subjectId;
   final String eventTitle = event.title;
   final bool previousCompleted = event.isCompleted;
+  final DateTime? previousCompletedAt = event.completedAt;
   final bool nextCompleted = !previousCompleted;
   final bool wasActiveInPomodoro =
       nextCompleted && ref.read(pomodoroProvider).activeEventId == eventId;
@@ -54,7 +55,12 @@ Future<void> toggleEventCompletionWithUndo({
           label: l10n.commonUndo,
           onPressed: () {
             unawaited(() async {
-              await notifier.setCompleted(eventId, previousCompleted);
+              await notifier.setCompleted(
+                eventId,
+                previousCompleted,
+                completedAtOverride: previousCompletedAt,
+                useOverrideWhenNull: true,
+              );
               if (wasActiveInPomodoro) {
                 await pomoNotifier.selectSubjectAndEvent(subjectId, eventId);
               }
