@@ -156,14 +156,14 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
         ),
         title: Text(subject.name),
         actions: [
-          if (subject.isActive) ...[
-            IconButton(
-              icon: Icon(Icons.edit_outlined, color: colors.textPrimary),
-              tooltip: l10n.subjectDetailEditTooltip,
-              onPressed: () {
-                context.push('/create-subject?id=${subject.id}');
-              },
-            ),
+          IconButton(
+            icon: Icon(Icons.edit_outlined, color: colors.textPrimary),
+            tooltip: l10n.subjectDetailEditTooltip,
+            onPressed: () {
+              context.push('/create-subject?id=${subject.id}');
+            },
+          ),
+          if (subject.isActive)
             IconButton(
               icon: Icon(
                 Icons.add_circle_outline_rounded,
@@ -181,7 +181,6 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                 );
               },
             ),
-          ],
           PopupMenuButton<String>(
             tooltip: l10n.subjectDetailMoreOptions,
             icon: Icon(Icons.more_vert_rounded, color: colors.textPrimary),
