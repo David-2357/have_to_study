@@ -1,3 +1,5 @@
+import '../../../l10n/generated/app_localizations.dart';
+
 enum AppThemePreference {
   light,
   dark,
@@ -11,6 +13,67 @@ enum AppThemePreference {
         return 'Oscuro';
       case AppThemePreference.system:
         return 'Auto';
+    }
+  }
+
+  String localizedName(AppLocalizations l10n) {
+    switch (this) {
+      case AppThemePreference.light:
+        return l10n.themeLight;
+      case AppThemePreference.dark:
+        return l10n.themeDark;
+      case AppThemePreference.system:
+        return l10n.themeAuto;
+    }
+  }
+}
+
+enum AppLanguagePreference {
+  system,
+  en,
+  es;
+
+  String? get languageCode {
+    switch (this) {
+      case AppLanguagePreference.system:
+        return null;
+      case AppLanguagePreference.en:
+        return 'en';
+      case AppLanguagePreference.es:
+        return 'es';
+    }
+  }
+
+  String get displayName {
+    switch (this) {
+      case AppLanguagePreference.system:
+        return 'Sistema';
+      case AppLanguagePreference.en:
+        return 'English';
+      case AppLanguagePreference.es:
+        return 'Español';
+    }
+  }
+
+  String localizedName(AppLocalizations l10n) {
+    switch (this) {
+      case AppLanguagePreference.system:
+        return l10n.langSystem;
+      case AppLanguagePreference.en:
+        return l10n.langEnglish;
+      case AppLanguagePreference.es:
+        return l10n.langSpanish;
+    }
+  }
+
+  static AppLanguagePreference fromCode(String? code) {
+    switch (code) {
+      case 'en':
+        return AppLanguagePreference.en;
+      case 'es':
+        return AppLanguagePreference.es;
+      default:
+        return AppLanguagePreference.system;
     }
   }
 }
@@ -35,6 +98,7 @@ class PomodoroSettingsModel {
   final bool usePercentageStats;
   final bool enableSubjectWeeklyGoal;
   final bool persistentPomodoroNotification;
+  final String? languageCode;
 
   PomodoroSettingsModel({
     int focusMinutes = 25,
@@ -56,7 +120,11 @@ class PomodoroSettingsModel {
     this.usePercentageStats = false,
     this.enableSubjectWeeklyGoal = false,
     this.persistentPomodoroNotification = true,
-  })  : focusMinutes = focusMinutes.clamp(5, 180),
+    String? languageCode,
+  })  : languageCode = (languageCode == 'en' || languageCode == 'es')
+            ? languageCode
+            : null,
+        focusMinutes = focusMinutes.clamp(5, 180),
         shortBreakMinutes = shortBreakMinutes.clamp(1, 60),
         longBreakMinutes = longBreakMinutes.clamp(5, 120),
         cyclesBeforeLongBreak = cyclesBeforeLongBreak.clamp(1, 16),
@@ -64,6 +132,9 @@ class PomodoroSettingsModel {
         weeklyGoalDays = weeklyGoalDays.clamp(1, 7),
         unattendedDaysThreshold = unattendedDaysThreshold.clamp(1, 30),
         priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14);
+
+  AppLanguagePreference get languagePreference =>
+      AppLanguagePreference.fromCode(languageCode);
 
   PomodoroSettingsModel copyWith({
     int? focusMinutes,
@@ -85,6 +156,8 @@ class PomodoroSettingsModel {
     bool? usePercentageStats,
     bool? enableSubjectWeeklyGoal,
     bool? persistentPomodoroNotification,
+    String? languageCode,
+    bool clearLanguageCode = false,
   }) {
     return PomodoroSettingsModel(
       focusMinutes: focusMinutes ?? this.focusMinutes,
@@ -111,6 +184,8 @@ class PomodoroSettingsModel {
           enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
       persistentPomodoroNotification: persistentPomodoroNotification ??
           this.persistentPomodoroNotification,
+      languageCode:
+          clearLanguageCode ? null : (languageCode ?? this.languageCode),
     );
   }
 
@@ -134,6 +209,7 @@ class PomodoroSettingsModel {
     'usePercentageStats': usePercentageStats,
     'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
     'persistentPomodoroNotification': persistentPomodoroNotification,
+    if (languageCode != null) 'languageCode': languageCode,
   };
 
   factory PomodoroSettingsModel.fromJson(Map<String, dynamic> json) =>
@@ -165,5 +241,6 @@ class PomodoroSettingsModel {
             json['enableSubjectWeeklyGoal'] as bool? ?? false,
         persistentPomodoroNotification:
             json['persistentPomodoroNotification'] as bool? ?? true,
+        languageCode: json['languageCode'] as String?,
       );
 }

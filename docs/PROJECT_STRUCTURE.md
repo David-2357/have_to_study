@@ -22,6 +22,7 @@ have_to_study/
 ├── AGENTS.md             # Development, commit, and documentation rules
 ├── analysis_options.yaml # Dart and Flutter static analysis configuration
 ├── build.yaml            # Drift code generation target configuration
+├── l10n.yaml             # Flutter gen_l10n localization generation configuration
 ├── pubspec.yaml          # Project metadata and dependencies manifest
 ├── pubspec.lock          # Locked package dependency versions
 └── README.md             # General project overview and getting started guide
@@ -37,6 +38,7 @@ lib/
 ├── core/                 # Core cross-cutting infrastructure and global state
 ├── data/                 # Local persistence layer (Drift/SQLite)
 ├── features/             # Feature-specific business logic and presentation
+├── l10n/                 # ARB localization bundles and generated AppLocalizations
 ├── shared/               # Reusable widgets and utilities shared across features
 └── main.dart             # Application entry point
 ```

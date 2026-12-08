@@ -18,8 +18,11 @@ import '../features/profile/domain/profile_model.dart';
 import '../features/settings/domain/settings_models.dart';
 import '../features/subjects/domain/subject_model.dart';
 import '../shared/utils/time_utils.dart';
+import '../l10n/l10n.dart';
 import 'services/audio_feedback_service.dart';
 import 'services/notification_service.dart';
+
+export '../l10n/l10n.dart' show resolveSupportedAppLocale;
 
 // ==========================================
 // INFRASTRUCTURE & SERVICES PROVIDERS
@@ -70,8 +73,9 @@ void _setWakelockSafe(bool enabled, {required bool hasBinding}) {
       subjectColor: subject.color,
     );
   }
+  final l10n = appLocalizationsForCode(ref.read(settingsProvider).languageCode);
   return (
-    title: 'Sesión libre de estudio',
+    title: l10n.homeFreeStudySession,
     subjectIcon: Icons.school_rounded,
     subjectColor: fallbackColor,
   );
@@ -86,6 +90,8 @@ void _syncUnifiedOngoingNotification(
 }) {
   final notifications = ref.read(notificationServiceProvider);
   final settings = ref.read(settingsProvider);
+  notifications.setLanguageCode(settings.languageCode);
+  final l10n = appLocalizationsForCode(settings.languageCode);
   if (!settings.persistentPomodoroNotification) {
     notifications.cancelOngoingSessionNotification();
     return;
@@ -135,10 +141,11 @@ void _syncUnifiedOngoingNotification(
     final startTimeStr = TimeUtils.formatTime(
       startedAt,
       use24Hour: settings.use24HourFormat,
+      locale: l10n.localeName,
     );
     final subtitle = unbounded.isPaused
-        ? 'En pausa · Inicio $startTimeStr'
-        : 'Inicio $startTimeStr';
+        ? l10n.notifOngoingPausedPrefix(startTimeStr)
+        : l10n.notifOngoingStartPrefix(startTimeStr);
     notifications.showOngoingSessionNotification(
       title: target.title,
       subtitle: subtitle,
@@ -171,10 +178,11 @@ void _syncUnifiedOngoingNotification(
     final startTimeStr = TimeUtils.formatTime(
       startedAt,
       use24Hour: settings.use24HourFormat,
+      locale: l10n.localeName,
     );
     final subtitle = pomodoro.isPaused
-        ? 'En pausa · Inicio $startTimeStr'
-        : 'Inicio $startTimeStr';
+        ? l10n.notifOngoingPausedPrefix(startTimeStr)
+        : l10n.notifOngoingStartPrefix(startTimeStr);
     final pausedTimeStr =
         TimeUtils.formatSecondsToMinutesSeconds(pomodoro.remainingSeconds);
     notifications.showOngoingSessionNotification(
@@ -1685,18 +1693,22 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
             state.unattendedDaysThreshold != updated.unattendedDaysThreshold;
     final persistentChanged = state.persistentPomodoroNotification !=
         updated.persistentPomodoroNotification;
+    final languageChanged = state.languageCode != updated.languageCode;
     state = updated;
+    if (languageChanged) {
+      NotificationService().setLanguageCode(updated.languageCode);
+    }
     await _dao.saveSettings(updated);
     _ref?.read(pomodoroProvider.notifier).syncSettings(updated);
-    if (persistentChanged) {
+    if (persistentChanged || languageChanged) {
       _ref?.read(unboundedSessionProvider.notifier).syncPersistentNotification();
     }
-    if (priorityNoticeOrTimeFormatChanged) {
+    if (priorityNoticeOrTimeFormatChanged || languageChanged) {
       _ref
           ?.read(academicEventsProvider.notifier)
           .rescheduleAllPriorityNotifications();
     }
-    if (unattendedSettingsChanged) {
+    if (unattendedSettingsChanged || languageChanged) {
       _ref
           ?.read(subjectsProvider.notifier)
           .rescheduleAllUnattendedSubjectNotifications();
@@ -1717,8 +1729,19 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
         .rescheduleAllUnattendedSubjectNotifications();
   }
 
+  Future<void> setLanguagePreference(AppLanguagePreference preference) async {
+    final code = preference.languageCode;
+    await updateSettings(
+      state.copyWith(
+        languageCode: code,
+        clearLanguageCode: code == null,
+      ),
+    );
+  }
+
   Future<void> reload() async {
     state = await _dao.getSettings();
+    NotificationService().setLanguageCode(state.languageCode);
   }
 }
 
@@ -1726,6 +1749,13 @@ final settingsProvider =
     StateNotifierProvider<SettingsNotifier, PomodoroSettingsModel>((ref) {
   final dao = ref.watch(pomodoroDaoProvider);
   return SettingsNotifier(dao, PomodoroSettingsModel(), ref);
+});
+
+/// Single source of truth for the manually selected application [Locale].
+/// Returns `null` when following the device's system language.
+final selectedLocaleProvider = Provider<Locale?>((ref) {
+  final code = ref.watch(settingsProvider.select((s) => s.languageCode));
+  return code != null ? Locale(code) : null;
 });
 
 // ==========================================

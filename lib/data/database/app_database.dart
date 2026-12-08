@@ -97,6 +97,15 @@ class AppDatabase extends _$AppDatabase {
             'ADD COLUMN persistent_pomodoro_notification INTEGER NOT NULL DEFAULT 1',
           );
         }
+        final hasLanguageCode = settingsCols.any(
+          (r) => r.read<String>('name') == 'language_code',
+        );
+        if (!hasLanguageCode) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN language_code TEXT NULL',
+          );
+        }
 
         final profileCols = await customSelect(
           "PRAGMA table_info('student_profile_entries')",
@@ -206,7 +215,9 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
       await customStatement(
-        'UPDATE pomodoro_settings_entries SET weekly_goal_days = 5 WHERE id = 1',
+        'UPDATE pomodoro_settings_entries '
+        'SET weekly_goal_days = 5, persistent_pomodoro_notification = 1, language_code = NULL '
+        'WHERE id = 1',
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
         const PomodoroStateEntriesCompanion(

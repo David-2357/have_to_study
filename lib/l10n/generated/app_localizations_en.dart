@@ -1,0 +1,3276 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Have to Study';
+
+  @override
+  String get appTitleLower => 'Have to study';
+
+  @override
+  String get navPomodoro => 'Pomodoro';
+
+  @override
+  String get navStudies => 'Studies';
+
+  @override
+  String get navCalendar => 'Calendar';
+
+  @override
+  String get navStatistics => 'Statistics';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSaveChanges => 'Save changes';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonGotIt => 'Got it';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get commonChange => 'Change';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonSettings => 'Settings';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get commonGeneral => 'General';
+
+  @override
+  String get commonGeneralSubject => 'General subject';
+
+  @override
+  String commonMinutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get commonToday => 'Today';
+
+  @override
+  String get commonTomorrow => 'Tomorrow';
+
+  @override
+  String get commonYesterday => 'Yesterday';
+
+  @override
+  String commonInDays(int count) {
+    return 'In $count days';
+  }
+
+  @override
+  String commonDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get commonNever => 'Never';
+
+  @override
+  String get commonAllDay => 'All day';
+
+  @override
+  String get commonPriority => 'Priority';
+
+  @override
+  String get commonPriorityActivity => 'Priority activity';
+
+  @override
+  String get pickerSelectDate => 'SELECT DATE';
+
+  @override
+  String get pickerSelectTime => 'SELECT TIME';
+
+  @override
+  String get pickerAccept => 'OK';
+
+  @override
+  String get pickerCancel => 'CANCEL';
+
+  @override
+  String get pickerSet => 'SET';
+
+  @override
+  String get pickerDateHint => 'mm/dd/yyyy';
+
+  @override
+  String get pickerDateLabel => 'Date';
+
+  @override
+  String get pickerStartDateLabel => 'Start date';
+
+  @override
+  String get pickerEndDateLabel => 'End date';
+
+  @override
+  String get pickerStartDateTitle => 'START DATE';
+
+  @override
+  String get pickerEndDateTitle => 'END DATE';
+
+  @override
+  String get pickerNextTermTitle => 'NEXT TERM PERIOD';
+
+  @override
+  String get pickerHourLabel => 'Hour';
+
+  @override
+  String get pickerMinuteLabel => 'Minute';
+
+  @override
+  String get pickerInvalidFormat => 'Invalid date format (dd/mm/yyyy)';
+
+  @override
+  String get pickerOutOfRange => 'Date out of allowed range';
+
+  @override
+  String get pickerInvalidRange => 'Date range is not valid';
+
+  @override
+  String get pickerInvalidTime => 'Enter a valid time';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeAuto => 'Auto';
+
+  @override
+  String get langSystem => 'System';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langSpanish => 'Español';
+
+  @override
+  String get phaseFocusUpper => 'PHASE: FOCUS';
+
+  @override
+  String get phaseShortBreakUpper => 'SHORT BREAK';
+
+  @override
+  String get phaseLongBreakUpper => 'LONG BREAK';
+
+  @override
+  String get eventTypeExam => 'Exam';
+
+  @override
+  String get eventTypeAssignment => 'Project delivery';
+
+  @override
+  String get eventTypeActivity => 'Homework';
+
+  @override
+  String get eventTypeExamUpper => 'EXAM';
+
+  @override
+  String get eventTypeAssignmentUpper => 'PROJECT DELIVERY';
+
+  @override
+  String get eventTypeActivityUpper => 'HOMEWORK';
+
+  @override
+  String get splashTagline =>
+      'Organize your subjects, deliverables, and focus sessions';
+
+  @override
+  String get onboardingStep1Title => 'Step 1 of 2 · Your profile';
+
+  @override
+  String get onboardingStep2Title => 'Step 2 of 2 · Your subjects';
+
+  @override
+  String get onboardingPreviousStep => 'Previous step';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome!';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Organize your subjects, deliverables, and study blocks 100% privately on your device.';
+
+  @override
+  String get onboardingNameLabel => 'Your name or nickname';
+
+  @override
+  String get onboardingNameHint => 'e.g. Alex, Sofia, David...';
+
+  @override
+  String get onboardingDegreeLabel => 'Degree or grade (optional)';
+
+  @override
+  String get onboardingDegreeHint => 'e.g. Computer Science, High School...';
+
+  @override
+  String get onboardingContinueSubjects => 'Continue to my subjects';
+
+  @override
+  String get onboardingSubjectsTitle => 'Your subjects';
+
+  @override
+  String get onboardingSubjectsSubtitle =>
+      'Select your current subjects with a tap or type your own below:';
+
+  @override
+  String get onboardingAddSubjectHint => 'Add another subject...';
+
+  @override
+  String get onboardingAddSubjectTooltip => 'Add subject';
+
+  @override
+  String get onboardingSelectedTitle => 'Selected';
+
+  @override
+  String onboardingStartWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'subjects',
+      one: 'subject',
+    );
+    return 'Start with $count $_temp0';
+  }
+
+  @override
+  String get onboardingStartStudying => 'Start studying';
+
+  @override
+  String get onboardingAddMoreLater => 'Add more subjects later';
+
+  @override
+  String get presetMath => 'Mathematics';
+
+  @override
+  String get presetPhysics => 'Physics';
+
+  @override
+  String get presetProgramming => 'Programming';
+
+  @override
+  String get presetHistory => 'History';
+
+  @override
+  String get presetChemistry => 'Chemistry';
+
+  @override
+  String get presetLanguages => 'Languages';
+
+  @override
+  String get presetEconomics => 'Economics';
+
+  @override
+  String get presetLaw => 'Law';
+
+  @override
+  String get presetBiology => 'Biology';
+
+  @override
+  String get presetDesign => 'Design';
+
+  @override
+  String get homeSubtitle => 'Home dashboard';
+
+  @override
+  String get homeStopwatchRunning => 'STOPWATCH RUNNING';
+
+  @override
+  String get homePausedUnbounded => 'PAUSED · UNBOUNDED';
+
+  @override
+  String get homeUnboundedLabel => 'UNBOUNDED';
+
+  @override
+  String get homePausedLabel => 'PAUSED';
+
+  @override
+  String get homeReadyToStart => 'READY TO START';
+
+  @override
+  String homeUnboundedPomosSuffix(int count) {
+    return '· $count pomos';
+  }
+
+  @override
+  String get homeLongBreakSuffix => '· Long break';
+
+  @override
+  String homeCycleSuffix(int current, int total) {
+    return '· Cycle $current/$total';
+  }
+
+  @override
+  String get homeFreeStudySession => 'Free study session';
+
+  @override
+  String get homeRunningTapToOpen => 'Running · Tap to open';
+
+  @override
+  String get homePausedTapToOpen => 'Paused · Tap to open';
+
+  @override
+  String get homeTapForFullscreen => 'Tap for full screen';
+
+  @override
+  String get homePauseTimer => 'Pause timer';
+
+  @override
+  String get homeResumeTimer => 'Resume timer';
+
+  @override
+  String get homeStartStopwatch => 'Start stopwatch';
+
+  @override
+  String get homeStartFocus => 'Start focus';
+
+  @override
+  String get homeStartBreak => 'Start break';
+
+  @override
+  String get homeActionPause => 'Pause';
+
+  @override
+  String get homeActionResume => 'Resume';
+
+  @override
+  String get homeActionStart => 'Start';
+
+  @override
+  String get homeActionBreak => 'Break';
+
+  @override
+  String get homeUpcomingActivities => 'Upcoming activities';
+
+  @override
+  String get homeAllCaughtUpTitle => 'You\'re all caught up!';
+
+  @override
+  String get homeAllCaughtUpDesc =>
+      'You have no pending deliverables or exams right now.';
+
+  @override
+  String get homeCreateActivity => 'Create activity';
+
+  @override
+  String homeShowMoreRemaining(int count) {
+    return 'Show more ($count left)';
+  }
+
+  @override
+  String get homeShowLess => 'Show less';
+
+  @override
+  String homeMarkCompletedLabel(String title) {
+    return 'Mark \"$title\" as completed';
+  }
+
+  @override
+  String get homeCompleteActivityTooltip => 'Complete activity';
+
+  @override
+  String homePrepPercent(int percent) {
+    return '· Prep: $percent%';
+  }
+
+  @override
+  String homeGoalDuration(String duration) {
+    return '· Goal: $duration';
+  }
+
+  @override
+  String homeStudyWithPomodoroTooltip(String title) {
+    return 'Study \"$title\" with Pomodoro';
+  }
+
+  @override
+  String get homeTodayProgress => 'Today\'s progress';
+
+  @override
+  String get homeDailyGoalTitle => 'DAILY GOAL';
+
+  @override
+  String get homeNoProgressToday => 'No progress today yet';
+
+  @override
+  String get homeDailyGoalCompleted => 'Daily goal completed!';
+
+  @override
+  String homeVeryCloseRemaining(int percent) {
+    return 'Almost there · $percent% left';
+  }
+
+  @override
+  String homeRemainingToday(int percent) {
+    return '$percent% left for today';
+  }
+
+  @override
+  String get homeRelativePaceTitle => 'RELATIVE PACE';
+
+  @override
+  String get homeNoActivityTodayYesterday => 'No activity today or yesterday';
+
+  @override
+  String get homeMoreActiveThanYesterday => 'More active than yesterday';
+
+  @override
+  String get homeReadyToMatchYesterday => 'Ready to match yesterday';
+
+  @override
+  String get homeAboutSameYesterday => '≈ Same';
+
+  @override
+  String get homeAlmostSameYesterday => 'About the same as yesterday';
+
+  @override
+  String homeMoreThanYesterday(int percent) {
+    return '$percent% more than yesterday';
+  }
+
+  @override
+  String homeLessThanYesterday(int percent) {
+    return '$percent% less than yesterday';
+  }
+
+  @override
+  String get homeTodayActivity => 'Today\'s activity';
+
+  @override
+  String get homeBlocksTodayTitle => 'BLOCKS TODAY';
+
+  @override
+  String homeBlocksValue(int count) {
+    return '$count blocks';
+  }
+
+  @override
+  String get homeBlockSingular => 'block';
+
+  @override
+  String get homeBlockPlural => 'blocks';
+
+  @override
+  String homePercentOfDailyGoal(int percent) {
+    return '$percent% of your daily goal';
+  }
+
+  @override
+  String get homeTimeTodayTitle => 'TIME TODAY';
+
+  @override
+  String get homeFocusedTime => 'Focused time';
+
+  @override
+  String get homeNoSessionsToday => 'No sessions today';
+
+  @override
+  String get sessionTitle => 'Focus session';
+
+  @override
+  String sessionLongBreakAfterCycles(int cycles) {
+    return 'Long break after $cycles cycles';
+  }
+
+  @override
+  String sessionShortBreakAfterCycle(int cycle) {
+    return 'Short break after cycle $cycle';
+  }
+
+  @override
+  String sessionCycleOf(int current, int total) {
+    return 'Cycle $current of $total';
+  }
+
+  @override
+  String get sessionStartFocus => 'Start focus';
+
+  @override
+  String get sessionStartBreak => 'Start break';
+
+  @override
+  String get sessionChangeActivityTooltip => 'Change activity';
+
+  @override
+  String get sessionQuickSettingsTooltip => 'Quick timer settings';
+
+  @override
+  String get sessionModePomodoro => 'Pomodoro';
+
+  @override
+  String get sessionModeUnbounded => 'Unbounded';
+
+  @override
+  String get sessionActiveFocusPill => 'IN ACTIVE FOCUS';
+
+  @override
+  String get sessionTimerPausedPill => 'TIMER PAUSED';
+
+  @override
+  String get sessionReset => 'Reset';
+
+  @override
+  String get sessionGoToBreak => 'Go to break';
+
+  @override
+  String get sessionGoToFocus => 'Go to focus';
+
+  @override
+  String get sessionFinishAndExit => 'Finish and exit';
+
+  @override
+  String get sessionCancelDialogTitle => 'Cancel study session?';
+
+  @override
+  String get sessionCancelDialogBody =>
+      'If you have studied for at least 1 minute, the elapsed time will be saved to your statistics before closing.';
+
+  @override
+  String get sessionContinueSession => 'Continue session';
+
+  @override
+  String get sessionCancelSessionBtn => 'Cancel session';
+
+  @override
+  String get sessionStopwatchRunningPill => 'STOPWATCH RUNNING';
+
+  @override
+  String get sessionStopwatchPausedPill => 'STOPWATCH PAUSED';
+
+  @override
+  String get sessionUnboundedPill => 'UNBOUNDED SESSION';
+
+  @override
+  String sessionPomosEach(int count, int mins) {
+    return '$count pomodoros (~${mins}m each)';
+  }
+
+  @override
+  String get sessionSaveSession => 'Save session';
+
+  @override
+  String get sessionMinOneMinute =>
+      'A session must last at least 1 minute to be recorded.';
+
+  @override
+  String sessionSavedSummary(int minutes, int pomodoros) {
+    return 'Session saved: $minutes min ($pomodoros pomodoros)';
+  }
+
+  @override
+  String get sessionGeneralFree => 'General free session';
+
+  @override
+  String sessionDueDatePrefix(String date) {
+    return 'Due date: $date';
+  }
+
+  @override
+  String get sessionNoSpecificTask =>
+      'General study without a linked deliverable';
+
+  @override
+  String timerSemanticLabel(String phase, String time, String subtitle) {
+    return 'Timer $phase: $time$subtitle';
+  }
+
+  @override
+  String get historyTitle => 'Session history';
+
+  @override
+  String historyBlocksSummary(int count, String duration) {
+    return '$count blocks · $duration';
+  }
+
+  @override
+  String historyFilterToday(int count) {
+    return 'Today ($count)';
+  }
+
+  @override
+  String historyFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get historyEmptyToday => 'No sessions recorded today yet';
+
+  @override
+  String get historyEmptyAll => 'Your session history is empty';
+
+  @override
+  String get historyEmptySubtitle =>
+      'Each completed block will appear here to edit or review.';
+
+  @override
+  String get historyFreeSubject => 'Free session';
+
+  @override
+  String get historyDeleteDialogTitle => 'Delete recorded session?';
+
+  @override
+  String historyDeleteDialogBody(String duration, String subject) {
+    return 'This $duration block ($subject) will be deleted and its duration subtracted from your statistics.';
+  }
+
+  @override
+  String get historyDeletedSnackbar => 'Session removed from history';
+
+  @override
+  String get historyEditTooltip => 'Edit session';
+
+  @override
+  String get historyDeleteTooltip => 'Delete session';
+
+  @override
+  String get editSessionTitle => 'Edit Pomodoro';
+
+  @override
+  String get editSessionDurationLabel => 'BLOCK DURATION';
+
+  @override
+  String get editSessionMinutesSuffix => 'minutes';
+
+  @override
+  String get editSessionSubjectLabel => 'SUBJECT';
+
+  @override
+  String get editSessionGeneralNone => 'General / No subject';
+
+  @override
+  String get editSessionActivityLabel => 'ACTIVITY';
+
+  @override
+  String get editSessionFreeNoActivity => 'Free session (no specific activity)';
+
+  @override
+  String get editSessionCompletedAtLabel => 'COMPLETION DATE & TIME';
+
+  @override
+  String get editSessionInvalidDuration =>
+      'Please enter a valid duration in minutes.';
+
+  @override
+  String get editSessionSaved => 'Pomodoro updated successfully.';
+
+  @override
+  String get quickSettingsTitle => 'Pomodoro settings';
+
+  @override
+  String get quickSettingsSubtitle => 'Block duration, breaks, and cycles';
+
+  @override
+  String get quickSettingsFocusTitle => 'Study session';
+
+  @override
+  String get quickSettingsFocusSub => 'Focus block';
+
+  @override
+  String get quickSettingsShortBreakTitle => 'Short break';
+
+  @override
+  String get quickSettingsShortBreakSub => 'Brief pause between blocks';
+
+  @override
+  String get quickSettingsLongBreakTitle => 'Long break';
+
+  @override
+  String get quickSettingsLongBreakSub => 'Recovery after a round';
+
+  @override
+  String get quickSettingsCyclesTitle => 'Cycles per round';
+
+  @override
+  String get quickSettingsCyclesSub => 'Blocks before long break';
+
+  @override
+  String get quickSettingsAutoBreaksTitle => 'Auto-start breaks';
+
+  @override
+  String get quickSettingsAutoBreaksSub => 'Move to break when block ends';
+
+  @override
+  String get quickSettingsAutoFocusTitle => 'Auto-start study';
+
+  @override
+  String get quickSettingsAutoFocusSub => 'Start next cycle after break';
+
+  @override
+  String get quickSettingsKeepAwakeTitle => 'Keep screen awake';
+
+  @override
+  String get quickSettingsKeepAwakeSub =>
+      'Prevent screen lock while timer runs';
+
+  @override
+  String get selectActivityTitle => 'Select subject or activity';
+
+  @override
+  String get selectActivityMidSessionHint =>
+      'Accumulated time will be saved to the current activity and you will continue with the remaining minutes.';
+
+  @override
+  String get selectActivityIdleHint =>
+      'Link your session to a specific deliverable or study freely by subject.';
+
+  @override
+  String get selectActivityNewActivity => 'New activity';
+
+  @override
+  String get selectActivityFreeGeneral => 'General free session (no subject)';
+
+  @override
+  String get selectActivityNoSubjectsTitle => 'No subjects yet';
+
+  @override
+  String get selectActivityNoSubjectsDesc =>
+      'Create a subject to organize your study blocks by course.';
+
+  @override
+  String get selectActivityCreateSubject => 'Create subject';
+
+  @override
+  String selectActivityUpcomingStarts(String date) {
+    return 'Next term · Starts $date';
+  }
+
+  @override
+  String selectActivityPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pending activities',
+      one: 'pending activity',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get selectActivityNoPending => 'No pending deliverables';
+
+  @override
+  String selectActivityContinuingIn(String title) {
+    return 'Continuing in: $title';
+  }
+
+  @override
+  String selectActivityCreatedLinked(String title) {
+    return 'Activity created and linked: $title';
+  }
+
+  @override
+  String selectActivityFreeSubject(String subject) {
+    return 'Free study in $subject';
+  }
+
+  @override
+  String get selectActivityGeneralOption =>
+      'General without specific deliverable';
+
+  @override
+  String get studiesNewSubject => 'New subject';
+
+  @override
+  String get studiesNewActivity => 'New activity';
+
+  @override
+  String studiesActiveSubjectsSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'active subjects',
+      one: 'active subject',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String studiesPendingActivitiesSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pending activities',
+      one: 'pending activity',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get studiesTabSubjects => 'Subjects';
+
+  @override
+  String get studiesTabActivities => 'Activities';
+
+  @override
+  String get studiesSearchSubjectsHint => 'Search by name or code...';
+
+  @override
+  String get studiesSearchEventsHint => 'Search exam, project, or homework...';
+
+  @override
+  String get studiesClearSearch => 'Clear search';
+
+  @override
+  String studiesFilterActive(int count) {
+    return 'Active ($count)';
+  }
+
+  @override
+  String studiesFilterWithEvents(int count) {
+    return 'With deliverables ($count)';
+  }
+
+  @override
+  String studiesFilterUpcoming(int count) {
+    return 'Upcoming ($count)';
+  }
+
+  @override
+  String studiesFilterExpired(int count) {
+    return 'Ended unresolved ($count)';
+  }
+
+  @override
+  String studiesFilterPassed(int count) {
+    return 'Passed ($count)';
+  }
+
+  @override
+  String studiesFilterArchived(int count) {
+    return 'Archived ($count)';
+  }
+
+  @override
+  String studiesFilterAllEvents(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String studiesFilterExams(int count) {
+    return 'Exams ($count)';
+  }
+
+  @override
+  String studiesFilterAssignments(int count) {
+    return 'Deliverables ($count)';
+  }
+
+  @override
+  String studiesFilterHomework(int count) {
+    return 'Homework ($count)';
+  }
+
+  @override
+  String get studiesEmptyTitle => 'No subjects yet';
+
+  @override
+  String get studiesEmptyDesc =>
+      'Add your term subjects to organize deliverables and track your weekly consistency.';
+
+  @override
+  String get studiesCreateFirstSubject => 'Create first subject';
+
+  @override
+  String get studiesNoFilterResultsTitle => 'No results for this filter';
+
+  @override
+  String studiesNoSearchMatchDesc(String query) {
+    return 'We couldn\'t find subjects matching \"$query\".';
+  }
+
+  @override
+  String get studiesNoCategoryItemsDesc =>
+      'No subjects in this category right now.';
+
+  @override
+  String get studiesShowAllActive => 'Show all active';
+
+  @override
+  String get studiesNoSearchActiveTitle => 'No matches in active';
+
+  @override
+  String get studiesNoActiveTitle => 'No active subjects';
+
+  @override
+  String get studiesNoSearchActiveDesc =>
+      'Try another term or clear the search.';
+
+  @override
+  String get studiesNoActiveDesc =>
+      'Create a new subject for this term or reactivate one from the sections below.';
+
+  @override
+  String get studiesSectionExpired => 'Ended unresolved';
+
+  @override
+  String get studiesSectionPaused => 'Paused / Inactive';
+
+  @override
+  String get studiesSectionPassed => 'Completed / Passed';
+
+  @override
+  String get studiesSectionUpcoming => 'Upcoming';
+
+  @override
+  String get studiesNoPaused => 'No paused subjects.';
+
+  @override
+  String get studiesNoPassed =>
+      'You haven\'t marked any subjects as passed yet.';
+
+  @override
+  String studiesEndedOn(String date) {
+    return 'Ended on $date';
+  }
+
+  @override
+  String get studiesPeriodEnded => 'Period ended';
+
+  @override
+  String get studiesResolve => 'Resolve';
+
+  @override
+  String get studiesResolveCourse => 'Resolve term';
+
+  @override
+  String get studiesReactivate => 'Reactivate';
+
+  @override
+  String studiesReactivatedSnackbar(String name) {
+    return '$name reactivated';
+  }
+
+  @override
+  String studiesReactivatedActiveSnackbar(String name) {
+    return '$name reactivated in active term';
+  }
+
+  @override
+  String studiesWeeklyGoalLine(String done, String target) {
+    return 'Weekly goal: $done / $target';
+  }
+
+  @override
+  String studiesLastStudied(String date) {
+    return 'Last studied: $date';
+  }
+
+  @override
+  String studiesStartsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String studiesPendingDeliverables(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String studiesExamChip(String date) {
+    return 'Exam: $date';
+  }
+
+  @override
+  String get studiesAllCaughtUpChip => 'All caught up';
+
+  @override
+  String get studiesModalityAnnual => 'Annual';
+
+  @override
+  String get studiesModalitySemester => 'Semester';
+
+  @override
+  String get studiesStatusPassed => 'Passed';
+
+  @override
+  String get studiesStatusPaused => 'Paused';
+
+  @override
+  String get studiesStatusUpcoming => 'Next term';
+
+  @override
+  String get studiesStatusEnded => 'Ended';
+
+  @override
+  String studiesPomosShort(int count) {
+    return '$count pomos';
+  }
+
+  @override
+  String studiesPomosFull(int count) {
+    return '$count pomodoros';
+  }
+
+  @override
+  String get studiesEventsNeedSubjectDesc =>
+      'First create or activate a subject to add exams, projects, or homework.';
+
+  @override
+  String get studiesNoFilteredEventsTitle => 'No activities in this filter';
+
+  @override
+  String get studiesNoPendingEventsTitle => 'No pending activities';
+
+  @override
+  String get studiesNoFilteredEventsDesc =>
+      'Clear active filters to see all your deliverables and exams.';
+
+  @override
+  String get studiesNoPendingEventsDesc =>
+      'Add an exam, project, or deliverable to plan your preparation.';
+
+  @override
+  String get studiesClearFilters => 'Clear filters';
+
+  @override
+  String get subjectDetailDeleteTitle => 'Delete subject?';
+
+  @override
+  String subjectDetailDeleteBody(String name) {
+    return '\"$name\" and its associated activities will be deleted. Completed study sessions will be kept in your general history.';
+  }
+
+  @override
+  String get subjectDetailFallbackTitle => 'Subject';
+
+  @override
+  String get subjectDetailNotAvailable => 'Subject not available';
+
+  @override
+  String get subjectDetailNoLongerExists => 'This subject no longer exists.';
+
+  @override
+  String get subjectDetailBackToStudies => 'Back to Studies';
+
+  @override
+  String get subjectDetailEditTooltip => 'Edit subject';
+
+  @override
+  String get subjectDetailMoreOptions => 'More options';
+
+  @override
+  String subjectDetailMarkedPassed(String name) {
+    return 'You marked $name as passed';
+  }
+
+  @override
+  String get subjectDetailArchived => 'Subject archived';
+
+  @override
+  String get subjectDetailUnmarkPassed => 'Unmark passed';
+
+  @override
+  String get subjectDetailMarkPassed => 'Mark as passed';
+
+  @override
+  String get subjectDetailUnarchive => 'Unarchive';
+
+  @override
+  String get subjectDetailArchive => 'Archive';
+
+  @override
+  String get subjectDetailDeleteSubject => 'Delete subject';
+
+  @override
+  String subjectDetailEndsOn(String date) {
+    return 'Ends: $date';
+  }
+
+  @override
+  String subjectDetailStartsOn(String date) {
+    return 'Starts: $date';
+  }
+
+  @override
+  String subjectDetailLastLabel(String date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String get subjectDetailNoSessionsYet => 'No sessions yet';
+
+  @override
+  String get subjectDetailStatusUpcoming => 'Next period';
+
+  @override
+  String get subjectDetailStatusExpired => 'Period ended';
+
+  @override
+  String get subjectDetailStatusActive => 'Active course';
+
+  @override
+  String get subjectDetailCardDedicated => 'DEDICATED';
+
+  @override
+  String subjectDetailWeekGoalSub(String done, String target) {
+    return '$done / $target wk.';
+  }
+
+  @override
+  String subjectDetailTotalSessionsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'total sessions',
+      one: 'total session',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get subjectDetailCardPomodoros => 'POMODOROS';
+
+  @override
+  String get subjectDetailCardPending => 'PENDING';
+
+  @override
+  String subjectDetailActivityCountSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'activities',
+      one: 'activity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subjectDetailCardCompleted => 'COMPLETED';
+
+  @override
+  String get subjectDetailNoActivitiesSub => 'no activities';
+
+  @override
+  String subjectDetailOfDeliverablesSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'deliverables',
+      one: 'deliverable',
+    );
+    return 'of $count $_temp0';
+  }
+
+  @override
+  String subjectDetailStudyCta(String name, int minutes) {
+    return 'Study $name ($minutes min)';
+  }
+
+  @override
+  String get subjectDetailNextExamBadge => 'NEXT EXAM';
+
+  @override
+  String subjectDetailAcademicWeight(int weight) {
+    return 'Weight $weight%';
+  }
+
+  @override
+  String get subjectDetailAccumulatedPrep => 'Accumulated preparation';
+
+  @override
+  String get subjectDetailTabHistory => 'History';
+
+  @override
+  String get subjectDetailReadOnlyPassedTitle =>
+      'Passed subject · View-only mode';
+
+  @override
+  String get subjectDetailReadOnlyPassedSub =>
+      'You can review your statistics, completed deliverables, and session history.';
+
+  @override
+  String get subjectDetailReadOnlyPausedTitle =>
+      'Paused subject · View-only mode';
+
+  @override
+  String get subjectDetailReadOnlyPausedSub =>
+      'New activities and Pomodoro sessions are disabled while paused.';
+
+  @override
+  String get subjectDetailReadOnlyUpcomingTitle =>
+      'Pending start · View-only mode';
+
+  @override
+  String get subjectDetailReadOnlyUpcomingSub =>
+      'It will activate automatically when its term begins.';
+
+  @override
+  String get subjectDetailReadOnlyExpiredTitle =>
+      'Period ended · View-only mode';
+
+  @override
+  String get subjectDetailReadOnlyExpiredSub =>
+      'Review your accumulated summary or resolve the course status.';
+
+  @override
+  String get subjectDetailReactivateActive => 'Reactivate in active course';
+
+  @override
+  String get subjectDetailNoRecordedActivities => 'No activities recorded';
+
+  @override
+  String subjectDetailCreateActivityHint(String name) {
+    return 'Create an exam, project, or deliverable to track your preparation in $name.';
+  }
+
+  @override
+  String get subjectDetailNoActivitiesInSubject =>
+      'No activities were recorded in this subject.';
+
+  @override
+  String subjectDetailCompletedActivitiesCount(int count) {
+    return 'Completed activities ($count)';
+  }
+
+  @override
+  String subjectDetailUncompletedCount(int count) {
+    return 'Incomplete ($count)';
+  }
+
+  @override
+  String get subjectDetailAddActivityBtn => 'Add activity';
+
+  @override
+  String subjectDetailCompletedGroupCount(int count) {
+    return 'Completed ($count)';
+  }
+
+  @override
+  String get subjectDetailNoHistoryTitle => 'No sessions yet';
+
+  @override
+  String get subjectDetailNoHistoryDesc =>
+      'Completed study blocks for this subject will appear here.';
+
+  @override
+  String get subjectDetailGeneralStudy => 'General study';
+
+  @override
+  String get createSubjectEditTitle => 'Edit subject';
+
+  @override
+  String get createSubjectNewTitle => 'New subject';
+
+  @override
+  String get createSubjectPreviewTitle => 'Subject preview';
+
+  @override
+  String createSubjectPreviewWithGoal(
+    String duration,
+    int pomos,
+    String modality,
+  ) {
+    return '$duration/wk (~$pomos pomos) · $modality';
+  }
+
+  @override
+  String get createSubjectAnnualModality => 'Annual mode';
+
+  @override
+  String get createSubjectSemesterModality => 'Semester mode';
+
+  @override
+  String get createSubjectIdentitySection => 'Academic identity';
+
+  @override
+  String get createSubjectNameLabel => 'Subject name';
+
+  @override
+  String get createSubjectNameHint => 'e.g. Quantum Physics';
+
+  @override
+  String get createSubjectCodeLabel => 'Code or abbreviation (optional)';
+
+  @override
+  String get createSubjectCodeHint => 'e.g. PHY-201';
+
+  @override
+  String get createSubjectIconLabel => 'Representative icon';
+
+  @override
+  String get createSubjectColorLabel => 'Identification color';
+
+  @override
+  String get createSubjectColorSemantic => 'Subject color';
+
+  @override
+  String get createSubjectPlanningGoalsSection => 'Planning and goals';
+
+  @override
+  String get createSubjectTermSection => 'Academic period';
+
+  @override
+  String get createSubjectWeeklyGoal => 'Weekly goal';
+
+  @override
+  String createSubjectEstPomos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'estimated pomodoros',
+      one: 'estimated pomodoro',
+    );
+    return '~$count $_temp0';
+  }
+
+  @override
+  String get createSubjectTermDuration => 'Period duration';
+
+  @override
+  String get createSubjectStartDate => 'Start date';
+
+  @override
+  String get createSubjectEndDate => 'End date';
+
+  @override
+  String get createSubjectWeeklyResetInfo =>
+      'Your weekly progress resets every week to help you maintain a steady pace.';
+
+  @override
+  String get createSubjectNameRequired => 'Enter the subject name';
+
+  @override
+  String get createSubjectDateOrderError =>
+      'Start date must be before or equal to end date';
+
+  @override
+  String get createSubjectSaveBtn => 'Save subject';
+
+  @override
+  String get iconMath => 'Mathematics';
+
+  @override
+  String get iconReading => 'Reading';
+
+  @override
+  String get iconCode => 'Programming';
+
+  @override
+  String get iconChemistry => 'Chemistry';
+
+  @override
+  String get iconWriting => 'Writing';
+
+  @override
+  String get iconPsychology => 'Psychology';
+
+  @override
+  String get iconAcademic => 'Academic';
+
+  @override
+  String get iconCalculus => 'Calculus';
+
+  @override
+  String get iconDesign => 'Design';
+
+  @override
+  String get iconMusic => 'Music';
+
+  @override
+  String get iconLanguages => 'Languages';
+
+  @override
+  String get iconLaw => 'Law';
+
+  @override
+  String get iconHealth => 'Health';
+
+  @override
+  String get iconGeography => 'Geography';
+
+  @override
+  String get iconEconomics => 'Economics';
+
+  @override
+  String get iconBiology => 'Biology';
+
+  @override
+  String get iconComputing => 'Computing';
+
+  @override
+  String get iconPhysics => 'Physics';
+
+  @override
+  String get iconEngineering => 'Engineering';
+
+  @override
+  String get iconSports => 'Sports';
+
+  @override
+  String get iconHistory => 'History';
+
+  @override
+  String get iconAudiovisual => 'Audiovisual';
+
+  @override
+  String closureAppliedSnackbar(int passed, int continues, int archived) {
+    return 'Closure applied: $passed passed, $continues continuing, $archived archived.';
+  }
+
+  @override
+  String get closureExpiredTitle => 'End of academic period';
+
+  @override
+  String get closureManualTitle => 'End-of-term closure';
+
+  @override
+  String closureExpiredBannerTitle(int count) {
+    return '$count subjects have reached their end date';
+  }
+
+  @override
+  String closureManualBannerTitle(int count) {
+    return 'Subject classification ($count active)';
+  }
+
+  @override
+  String get closureExpiredBannerSub =>
+      'Select which ones will continue next term and which ones you passed or finished.';
+
+  @override
+  String get closureManualBannerSub =>
+      'Mark the subjects you are still taking, those you have passed, and those that end.';
+
+  @override
+  String closureEndedLabel(String date) {
+    return 'Ended: $date';
+  }
+
+  @override
+  String get closureDecisionPassed => 'Passed';
+
+  @override
+  String get closureDecisionContinues => 'Continues';
+
+  @override
+  String get closureDecisionNoContinues => 'Ends';
+
+  @override
+  String closureNextTermRange(String start, String end) {
+    return 'Next term: $start – $end';
+  }
+
+  @override
+  String closureInactiveUntil(String date) {
+    return 'Will remain inactive until $date';
+  }
+
+  @override
+  String closureConfirmBtn(int count) {
+    return 'Confirm Classification ($count)';
+  }
+
+  @override
+  String get closureEmptyExpiredDesc =>
+      'There are no subjects whose end date has expired.';
+
+  @override
+  String get closureEmptyManualDesc =>
+      'You have no active subjects pending closure.';
+
+  @override
+  String get calendarHeaderSubtitle => 'Academic calendar';
+
+  @override
+  String get calendarAddOnDayTooltip => 'Add activity on selected day';
+
+  @override
+  String get calendarPrevMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String calendarTodayChip(int day) {
+    return 'Today ($day)';
+  }
+
+  @override
+  String calendarPendingBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'pending',
+      one: 'pending',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String calendarCompletedBadge(int count) {
+    return '$count completed';
+  }
+
+  @override
+  String get calendarClearDayTitle => 'Clear day';
+
+  @override
+  String get calendarClearDayDesc =>
+      'There are no deliverables or exams scheduled for this date.';
+
+  @override
+  String get calendarNeedSubjectDesc =>
+      'Create or activate a subject in Studies to schedule deliverables and exams on the calendar.';
+
+  @override
+  String get calendarAddOnThisDay => 'Add activity on this day';
+
+  @override
+  String get createEventInactiveTitle => 'Subject inactive';
+
+  @override
+  String get createEventNeedSubjectTitle => 'You need an active subject';
+
+  @override
+  String get createEventInactiveDesc =>
+      'You can only edit activities belonging to active subjects.';
+
+  @override
+  String get createEventNeedSubjectDesc =>
+      'Create or reactivate at least one subject in Studies before adding exams, deliverables, or homework.';
+
+  @override
+  String get createEventEditTitle => 'Edit activity';
+
+  @override
+  String get createEventNewTitle => 'New activity';
+
+  @override
+  String get createEventTypeLabel => 'Activity type';
+
+  @override
+  String get createEventSubjectLabel => 'Linked subject';
+
+  @override
+  String get createEventCreateSubjectFirst =>
+      'Create an active subject first to link this activity.';
+
+  @override
+  String get createEventTitleLabel => 'Activity title';
+
+  @override
+  String get createEventTitleHint => 'e.g. Calculus Midterm Exam';
+
+  @override
+  String get createEventNotesLabel => 'Syllabus or key notes (optional)';
+
+  @override
+  String get createEventNotesHint =>
+      'Included topics, room, or allowed materials...';
+
+  @override
+  String get createEventDueDateLabel => 'Due date';
+
+  @override
+  String get createEventDueTimeLabel => 'Due time';
+
+  @override
+  String get createEventStudyGoal => 'Study goal';
+
+  @override
+  String createEventEstPomos(String count) {
+    return '~$count estimated pomodoros';
+  }
+
+  @override
+  String get createEventWeightLabel => 'Final grade weight (optional)';
+
+  @override
+  String get createEventPriorityActiveSub =>
+      'You will receive a reminder before the deadline';
+
+  @override
+  String get createEventPriorityInactiveSub =>
+      'Enable to receive an advance reminder';
+
+  @override
+  String get createEventTitleRequired => 'Enter a title for the activity';
+
+  @override
+  String get createEventSubjectRequired =>
+      'Create a subject before saving an activity.';
+
+  @override
+  String get createEventSaveBtn => 'Save activity';
+
+  @override
+  String get eventCardDueToday => 'Due today';
+
+  @override
+  String get eventCardNoSessions => 'No sessions';
+
+  @override
+  String eventCardPercentPrepared(int percent) {
+    return '$percent% prepared';
+  }
+
+  @override
+  String eventCardPercentShort(int percent) {
+    return '$percent% prep.';
+  }
+
+  @override
+  String eventCardTargetAchieved(String duration) {
+    return '$duration achieved';
+  }
+
+  @override
+  String eventCardReopenLabel(String title) {
+    return 'Reopen activity $title';
+  }
+
+  @override
+  String eventCardCompleteLabel(String title) {
+    return 'Mark activity $title as completed';
+  }
+
+  @override
+  String get eventCardMarkPendingTooltip => 'Mark as pending';
+
+  @override
+  String get eventCardMarkCompletedTooltip => 'Mark as completed';
+
+  @override
+  String get eventCardCollapseDetails => 'Collapse details';
+
+  @override
+  String get eventCardViewDetails => 'View details';
+
+  @override
+  String eventCardGradeWeight(int weight) {
+    return '$weight% of grade';
+  }
+
+  @override
+  String get eventCardPrepProgress => 'Preparation progress';
+
+  @override
+  String eventCardPercentCompleted(int percent) {
+    return '$percent% completed';
+  }
+
+  @override
+  String get eventCardLastDay => 'Last day';
+
+  @override
+  String get eventCardRemaining => 'Remaining';
+
+  @override
+  String get eventCardGoalAchieved => 'Goal achieved';
+
+  @override
+  String get eventCardToComplete => 'Remaining';
+
+  @override
+  String get eventCardProgressTitle => 'Progress';
+
+  @override
+  String get eventCardGoalTitle => 'Goal';
+
+  @override
+  String eventCardSessionsCount(int count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get eventCardDeleteTooltip => 'Delete activity';
+
+  @override
+  String get eventCardDeleteTitle => 'Delete activity?';
+
+  @override
+  String eventCardDeleteBody(String title) {
+    return '\"$title\" will be deleted. Already completed study sessions will remain in your history.';
+  }
+
+  @override
+  String get eventCardStudyBtn => 'Study';
+
+  @override
+  String eventUndoReopened(String title) {
+    return 'Activity \"$title\" reopened';
+  }
+
+  @override
+  String eventUndoCompleted(String title) {
+    return 'Activity \"$title\" completed';
+  }
+
+  @override
+  String get statsHeaderRelative => 'Relative statistics (%)';
+
+  @override
+  String get statsHeaderDefault => 'Performance and consistency';
+
+  @override
+  String get statsTabWeek => 'Week';
+
+  @override
+  String get statsTabMonth => 'Month';
+
+  @override
+  String get statsTabGlobal => 'All-time';
+
+  @override
+  String get statsThisWeek => 'This week';
+
+  @override
+  String get statsLastWeek => 'Last week';
+
+  @override
+  String statsWeekOf(String range) {
+    return 'Week of $range';
+  }
+
+  @override
+  String statsWeekShort(String range, int year) {
+    return 'Wk. $range $year';
+  }
+
+  @override
+  String get statsCurrentMonth => 'Current month';
+
+  @override
+  String get statsPrevWeekAction => 'Previous week';
+
+  @override
+  String get statsNextWeekAction => 'Next week';
+
+  @override
+  String get statsBackToThisWeek => 'Back to this week';
+
+  @override
+  String get statsBackToThisMonth => 'Back to this month';
+
+  @override
+  String statsUpToDayPrev(String day) {
+    return 'up to prev $day';
+  }
+
+  @override
+  String get statsPrevWeekAbbr => 'prev wk.';
+
+  @override
+  String statsUpToMonthDay(int day, String month) {
+    return 'up to $day $month';
+  }
+
+  @override
+  String statsPrevMonthAbbr(String month) {
+    return 'prev $month';
+  }
+
+  @override
+  String get statsNoTimeRecorded => 'No time recorded';
+
+  @override
+  String get statsNoTimeThisMonth => 'No time this month';
+
+  @override
+  String statsEqualPeriod(String suffix) {
+    return 'Same ($suffix)';
+  }
+
+  @override
+  String statsAccumulatedSessions(int count) {
+    return '$count accumulated sessions';
+  }
+
+  @override
+  String statsWeeklyGoalCycles(int count) {
+    return 'Weekly goal: $count cycles';
+  }
+
+  @override
+  String statsMonthlyGoalCycles(int count) {
+    return 'Monthly goal: $count cycles';
+  }
+
+  @override
+  String statsAvgMinsPerCycle(int minutes) {
+    return 'Average: $minutes min / cycle';
+  }
+
+  @override
+  String get statsNoCompletedCycles => 'No completed cycles';
+
+  @override
+  String statsDaysInGoal(int done, int target) {
+    return '$done of $target days on goal';
+  }
+
+  @override
+  String get statsNoSessionsInPeriod => 'No sessions in this period';
+
+  @override
+  String statsDailyGoalMetSubtitle(int hours) {
+    return 'Daily ${hours}h goal reached';
+  }
+
+  @override
+  String get statsCardTotalTime => 'TOTAL TIME';
+
+  @override
+  String get statsCardCompletedCycles => 'COMPLETED CYCLES';
+
+  @override
+  String get statsCardDailyAverage => 'DAILY AVERAGE';
+
+  @override
+  String statsDailyGoalSubtitle(int hours) {
+    return 'Daily goal: ${hours}h';
+  }
+
+  @override
+  String get statsCardDaysOnGoal => 'DAYS ON GOAL';
+
+  @override
+  String get statsCardEfficiency => 'EFFICIENCY';
+
+  @override
+  String get statsCardCompliance => 'COMPLIANCE';
+
+  @override
+  String get statsCardVariation => 'VARIATION';
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get statsZoneMorning => 'Morning';
+
+  @override
+  String get statsZoneAfternoon => 'Afternoon';
+
+  @override
+  String get statsZoneEvening => 'Evening';
+
+  @override
+  String get statsProductiveSlotTitle => 'Most productive time slot';
+
+  @override
+  String statsProductiveSlotPct(int percent, String slot) {
+    return 'You concentrated $percent% of your study in the $slot.';
+  }
+
+  @override
+  String statsProductiveSlotHours(String hours, int percent) {
+    return '$hours · You concentrated $percent% of your study time in this slot.';
+  }
+
+  @override
+  String statsDailyGoalLineCaption(int hours) {
+    return 'DAILY GOAL LINE: ${hours}H';
+  }
+
+  @override
+  String get statsThisWeekPaceTitle => 'This week\'s pace';
+
+  @override
+  String get statsThatWeekPaceTitle => 'That week\'s pace';
+
+  @override
+  String statsWeeklyGoalCaption(int hours) {
+    return 'Daily goal set at ${hours}h';
+  }
+
+  @override
+  String statsGoalFraction(int done, int target) {
+    return 'Goal $done/$target';
+  }
+
+  @override
+  String get statsPctDailyTitle => 'Daily breakdown';
+
+  @override
+  String get statsPctDailySub =>
+      'How 100% of your week is split across each day';
+
+  @override
+  String get statsPctWeekChip => '100% wk.';
+
+  @override
+  String statsWeeklyTargetCaption(int days, int hours) {
+    return 'WEEKLY GOAL (${days}D): ${hours}H';
+  }
+
+  @override
+  String get statsThisMonthPaceTitle => 'This month\'s pace';
+
+  @override
+  String statsMonthPaceTitle(String month) {
+    return 'Pace in $month';
+  }
+
+  @override
+  String statsMonthWeeklySub(String month, int year) {
+    return 'Weekly evolution in $month $year';
+  }
+
+  @override
+  String statsMonthGoalChip(int done) {
+    return 'Goal $done/4 wks.';
+  }
+
+  @override
+  String get statsPctMonthTitle => 'Weekly breakdown';
+
+  @override
+  String get statsPctThisMonthSub => 'How 100% of this month is split by week';
+
+  @override
+  String statsPctMonthSub(String month) {
+    return 'How 100% of $month is split by week';
+  }
+
+  @override
+  String get statsPctMonthChip => '100% mo.';
+
+  @override
+  String get statsGlobalChartTitle => 'Monthly evolution (last 10 mo.)';
+
+  @override
+  String get statsGlobalChartSub => 'Time spent in each of the last 10 months';
+
+  @override
+  String statsGlobalActiveChip(int count) {
+    return '$count/10 active';
+  }
+
+  @override
+  String get statsPctGlobalTitle => 'Monthly breakdown (last 10 mo.)';
+
+  @override
+  String get statsPctGlobalSub => 'How 100% is split across the last 10 months';
+
+  @override
+  String get statsPctGlobalChip => '100% (10m)';
+
+  @override
+  String get statsDistributionTitle => 'Distribution by subject';
+
+  @override
+  String get statsDistributionPctSub => 'Share of 100% divided by subject';
+
+  @override
+  String get statsDistributionHoursSub =>
+      'Accumulated time per subject in the period';
+
+  @override
+  String get statsEmptyPeriodTitle => 'No activity in this period';
+
+  @override
+  String get statsEmptyPastDesc =>
+      'No study sessions were recorded in this period.';
+
+  @override
+  String get statsEmptyCurrentDesc =>
+      'Complete study sessions to view the breakdown by subject.';
+
+  @override
+  String get statsEmptyNoSubjectsDesc =>
+      'Create or activate a subject to start recording study sessions.';
+
+  @override
+  String get statsStartStudySession => 'Start study session';
+
+  @override
+  String get statsFreeUnassigned => 'Free sessions (no subject)';
+
+  @override
+  String get statsDeletedSubject => 'Deleted subject';
+
+  @override
+  String get statsRelCompTitle => 'Relative comparison';
+
+  @override
+  String get statsRelNoHistory => 'No relative history to compare yet.';
+
+  @override
+  String get statsRelNoGlobal => 'No all-time activity';
+
+  @override
+  String get statsRelFirstWeekBadge => '1st wk.';
+
+  @override
+  String get statsRelFirstWeekHeadline =>
+      'This is your first recorded week; keep building your weekly average.';
+
+  @override
+  String get statsRelBuildingAvg => 'Building average';
+
+  @override
+  String statsRelAheadAvgHeadline(String day) {
+    return 'This week (up to $day) you are ahead of your previous weekly average.';
+  }
+
+  @override
+  String statsRelAheadAvgSub(String day) {
+    return 'Ahead of avg ($day)';
+  }
+
+  @override
+  String statsRelNoPriorUpToDay(String day) {
+    return 'No activity in previous weeks up to $day.';
+  }
+
+  @override
+  String get statsRelNoPriorRef => 'No prior reference';
+
+  @override
+  String statsRelSteadyAvgHeadline(String day) {
+    return 'This week (up to $day) you are right around your weekly average.';
+  }
+
+  @override
+  String statsRelSteadyAvgSub(String day) {
+    return 'Steady pace (up to $day)';
+  }
+
+  @override
+  String statsRelMoreAvgHeadline(String day, int percent) {
+    return 'This week (up to $day) you have studied $percent% more than your weekly average.';
+  }
+
+  @override
+  String statsRelMoreAvgSub(int percent, String day) {
+    return '+$percent% vs avg (up to $day)';
+  }
+
+  @override
+  String statsRelLessAvgHeadline(String day, int percent) {
+    return 'This week (up to $day) you have studied $percent% less than your weekly average.';
+  }
+
+  @override
+  String statsRelLessAvgSub(int percent, String day) {
+    return '$percent% vs avg (up to $day)';
+  }
+
+  @override
+  String get statsRelPrevWeekLabel => 'the previous week';
+
+  @override
+  String get statsRelPrevMonthLabel => 'the previous month';
+
+  @override
+  String statsRelNoDataHeadline(String period) {
+    return 'No activity recorded yet to compare with $period.';
+  }
+
+  @override
+  String get statsRelNoPriorData => 'No prior data';
+
+  @override
+  String statsRelNewPaceHeadline(String period) {
+    return 'You have studied more than $period, setting a new pace.';
+  }
+
+  @override
+  String statsRelSurpassingSub(String label) {
+    return 'Ahead of $label';
+  }
+
+  @override
+  String statsRelNoSessionsVsPeriod(String period) {
+    return 'You haven\'t recorded any sessions yet compared to $period.';
+  }
+
+  @override
+  String get statsRelPendingStart => 'Pending start';
+
+  @override
+  String statsRelSimilarHeadline(String period) {
+    return 'You have studied almost the same as $period.';
+  }
+
+  @override
+  String statsRelSimilarSub(String label) {
+    return 'Similar ($label)';
+  }
+
+  @override
+  String statsRelMorePeriodHeadline(int percent, String period) {
+    return 'You have studied $percent% more than $period.';
+  }
+
+  @override
+  String statsRelLessPeriodHeadline(int percent, String period) {
+    return 'You have studied $percent% less than $period.';
+  }
+
+  @override
+  String statsChartBarLabel(String label, String hours) {
+    return '$label · ${hours}h';
+  }
+
+  @override
+  String statsChartWeekTooltip(int week, String start, String end) {
+    return 'Week $week ($start–$end)';
+  }
+
+  @override
+  String statsChartWeekShort(int week) {
+    return 'Wk $week';
+  }
+
+  @override
+  String get profileDefaultName => 'Student';
+
+  @override
+  String get profileTitle => 'Student profile';
+
+  @override
+  String get profileEditTooltip => 'Edit info';
+
+  @override
+  String get profileSectionPerformance => 'Academic Performance';
+
+  @override
+  String get profileAllTimeBadge => 'ALL-TIME';
+
+  @override
+  String profileSinceDate(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get profileNoRecordsYet => 'No records yet';
+
+  @override
+  String get profileFocusCyclesTitle => 'FOCUS CYCLES';
+
+  @override
+  String get profileCompletedSessionsSub => 'Sessions completed';
+
+  @override
+  String get profileEvaluationsTitle => 'EVALUATIONS';
+
+  @override
+  String profileCompletedPctSub(int percent) {
+    return '$percent% Completed';
+  }
+
+  @override
+  String get profileStreakTitle => 'CONSISTENCY';
+
+  @override
+  String profileRecordSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return 'Record: $count $_temp0';
+  }
+
+  @override
+  String get profileNoActiveStreak => 'No active streak';
+
+  @override
+  String get profileActiveSubjectsSection => 'Active Subjects';
+
+  @override
+  String get profileDistributionSub => 'Time distribution by subject';
+
+  @override
+  String get profileManageBtn => 'Manage';
+
+  @override
+  String get profileNoActiveSubjectsTitle => 'No active subjects';
+
+  @override
+  String get profileNoActiveSubjectsDesc =>
+      'Add or activate subjects to view their progress here.';
+
+  @override
+  String get profileViewSubjectsBtn => 'View subjects';
+
+  @override
+  String profileAccumulatedHours(int hours) {
+    return '${hours}h accumulated';
+  }
+
+  @override
+  String profileCyclesCount(int count) {
+    return '$count cycles';
+  }
+
+  @override
+  String get profileUpdatedSnackbar => 'Profile updated successfully';
+
+  @override
+  String get profileAvatarPickerTitle => 'Choose your student avatar';
+
+  @override
+  String get profileUseInitialsTitle => 'Use my initials';
+
+  @override
+  String profileUseInitialsSub(String initials) {
+    return 'Show initials \"$initials\" on terracotta background';
+  }
+
+  @override
+  String get profileAcademicAvatarsHeader => 'ACADEMIC AVATARS';
+
+  @override
+  String get profileCustomImageHeader => 'CUSTOM IMAGE (LOCAL)';
+
+  @override
+  String get profilePickDeviceImage => 'Select image from device';
+
+  @override
+  String get profileEditDialogTitle => 'Edit Student Profile';
+
+  @override
+  String get profileChangePhoto => 'Change profile photo';
+
+  @override
+  String get profileFullNameField => 'Full Name';
+
+  @override
+  String get profileDegreeField => 'Degree or Program';
+
+  @override
+  String avatarSemanticOpen(String name) {
+    return 'Open student profile ($name)';
+  }
+
+  @override
+  String avatarSemanticDefault(String name) {
+    return 'Avatar of $name';
+  }
+
+  @override
+  String avatarSemanticChange(String name) {
+    return 'Change avatar of $name';
+  }
+
+  @override
+  String avatarSemanticProfile(String name) {
+    return 'Profile of $name';
+  }
+
+  @override
+  String get avatarGrad => 'Graduate';
+
+  @override
+  String get avatarCode => 'Developer';
+
+  @override
+  String get avatarZen => 'Zen Calm';
+
+  @override
+  String get avatarBooks => 'Reader';
+
+  @override
+  String get avatarRocket => 'Productive';
+
+  @override
+  String get avatarScience => 'Science';
+
+  @override
+  String get avatarCoffee => 'Study Coffee';
+
+  @override
+  String get avatarMusic => 'Lo-Fi Music';
+
+  @override
+  String get avatarArt => 'Creative';
+
+  @override
+  String get avatarFire => 'Active Streak';
+
+  @override
+  String get avatarLaptop => 'Digital Study';
+
+  @override
+  String get avatarStar => 'Top Honors';
+
+  @override
+  String get settingsGoalsSection => 'Goals & Statistics';
+
+  @override
+  String get settingsDailyGoalTitle => 'Daily study goal';
+
+  @override
+  String get settingsDailyGoalSub =>
+      'Daily target to measure your progress today';
+
+  @override
+  String get settingsWeeklyDaysTitle => 'Study days per week';
+
+  @override
+  String get settingsWeeklyDaysSub =>
+      'Multiplies your daily goal to calculate global Statistics targets';
+
+  @override
+  String get settingsWeeklyRefPrefix => 'Weekly reference in Statistics: ';
+
+  @override
+  String settingsWeeklyRefValue(int hours) {
+    return '$hours h/wk.';
+  }
+
+  @override
+  String settingsWeeklyRefFormula(int dailyHours, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return ' ($dailyHours h × $days $_temp0)';
+  }
+
+  @override
+  String get settingsSubjectWeeklyGoalTitle => 'Weekly goal per subject';
+
+  @override
+  String get settingsSubjectWeeklyGoalSub =>
+      'Show and configure a weekly target on each subject';
+
+  @override
+  String get settingsPercentageStatsTitle => 'Percentage statistics';
+
+  @override
+  String get settingsPercentageStatsSub =>
+      'Use relative comparisons and percentages in Home and Statistics without showing accumulated hours';
+
+  @override
+  String get settingsTimerSection => 'Focus Timer';
+
+  @override
+  String get settingsFocusSub => 'Deep concentration block';
+
+  @override
+  String get settingsShortBreakSub => 'Pause for hydration or stretching';
+
+  @override
+  String get settingsLongBreakSub => 'Deep recovery from mental fatigue';
+
+  @override
+  String get settingsCyclesSub => 'Sessions before long break';
+
+  @override
+  String get settingsAutoBreaksSub =>
+      'Immediate transition without touching screen';
+
+  @override
+  String get settingsAutoFocusTitle => 'Auto-start next pomodoro';
+
+  @override
+  String get settingsAutoFocusSub => 'Keep a continuous study momentum';
+
+  @override
+  String get settingsKeepAwakeTitle => 'Prevent screen lock';
+
+  @override
+  String get settingsKeepAwakeSub =>
+      'Keeps the timer dial visible during the cycle';
+
+  @override
+  String get settingsSoundsSection => 'Sounds & Notifications';
+
+  @override
+  String get settingsCompletionAlarm => 'Completion alarm';
+
+  @override
+  String get settingsTestSound => 'Test sound';
+
+  @override
+  String get settingsSoundZen => 'Zen bell';
+
+  @override
+  String get settingsSoundBowl => 'Tibetan bowl';
+
+  @override
+  String get settingsSoundSoft => 'Soft tone';
+
+  @override
+  String get settingsLiveNotifTitle => 'Live notification during session';
+
+  @override
+  String get settingsLiveNotifSub =>
+      'Shows the active task and timer pinned in the notification bar';
+
+  @override
+  String get settingsUnattendedTitle => 'Unattended subject alert';
+
+  @override
+  String get settingsUnattendedSub =>
+      'Alert when days pass without sessions in an active subject';
+
+  @override
+  String get settingsPriorityNoticeTitle => 'Priority activity notice';
+
+  @override
+  String get settingsPriorityNoticeSub =>
+      'Days in advance to notify priority activities';
+
+  @override
+  String get settingsAcademicSection => 'Academic & Term Closure';
+
+  @override
+  String get settingsCourseClosureTitle => 'End-of-Term Closure';
+
+  @override
+  String get settingsCourseClosureSub =>
+      'Review and classify your subjects to decide which continue next term and which are passed or finished.';
+
+  @override
+  String get settingsBackupSection => 'Backups & Storage';
+
+  @override
+  String get settingsAutoBackupTitle => 'Periodic automatic backup';
+
+  @override
+  String settingsAutoBackupOnSub(int days) {
+    return 'Every $days days an internal backup will be created';
+  }
+
+  @override
+  String get settingsAutoBackupOffSub => 'Automatic backup disabled';
+
+  @override
+  String get settingsBackupFreqTitle => 'Backup frequency';
+
+  @override
+  String settingsLastBackupDate(String date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String get settingsFirstBackupPending => 'First backup pending';
+
+  @override
+  String get settingsCreateLocalBackup => 'Create local backup';
+
+  @override
+  String get settingsSnapshotSaved => 'Snapshot saved on device';
+
+  @override
+  String get settingsCreateLocalBackupSub =>
+      'Create an internal restore point on your phone';
+
+  @override
+  String settingsLocalBackupCreated(String date) {
+    return 'Local backup created ($date).';
+  }
+
+  @override
+  String get settingsRestoreLocalTitle => 'Restore Local Backup';
+
+  @override
+  String settingsRestoreLocalBody(String date, String file) {
+    return 'Data will be restored from the latest saved local backup:\n\n• Date: $date\n• File: $file\n\nDo you want to overwrite current data?';
+  }
+
+  @override
+  String get settingsRestoreAction => 'Restore';
+
+  @override
+  String get settingsLocalRestoredSnackbar =>
+      'Local backup restored successfully!';
+
+  @override
+  String get settingsRestoreLocalTile => 'Restore local backup';
+
+  @override
+  String get settingsRestoreLocalSub =>
+      'Restore the latest snapshot saved in the app';
+
+  @override
+  String get settingsExportJsonTile => 'Export as JSON file (.json)';
+
+  @override
+  String get settingsExportJsonSub =>
+      'Export subjects, tasks, and sessions in portable JSON format';
+
+  @override
+  String get settingsImportJsonTile => 'Import from JSON file (.json)';
+
+  @override
+  String get settingsImportJsonSub =>
+      'Select a .json file from your explorer to load data';
+
+  @override
+  String get settingsImportDialogTitle => 'Import JSON File';
+
+  @override
+  String settingsFileLabel(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String get settingsDetectedContent => 'Detected content:';
+
+  @override
+  String settingsImportSubjectsCount(int count) {
+    return '• $count subjects';
+  }
+
+  @override
+  String settingsImportEventsCount(int count) {
+    return '• $count activities';
+  }
+
+  @override
+  String settingsImportSessionsCount(int count) {
+    return '• $count study sessions';
+  }
+
+  @override
+  String get settingsImportConfirmPrompt =>
+      'Do you want to restore and import this data into the app?';
+
+  @override
+  String get settingsImportBtn => 'Import';
+
+  @override
+  String settingsImportedSnackbar(String file) {
+    return 'Data imported successfully from $file!';
+  }
+
+  @override
+  String get settingsDeleteAllTile => 'Delete all local data';
+
+  @override
+  String get settingsDeleteAllSub => 'Irreversible action on internal storage';
+
+  @override
+  String get settingsDeleteAllDialogTitle => 'Delete all local data?';
+
+  @override
+  String get settingsDeleteAllDialogBody =>
+      'This will delete all subjects, tasks, study sessions, and settings from this device, returning the app to its initial welcome state.';
+
+  @override
+  String get settingsDeleteAllBtn => 'Delete All';
+
+  @override
+  String get settingsSystemPrefsSection => 'System Preferences';
+
+  @override
+  String get settingsThemeTitle => 'Visual appearance';
+
+  @override
+  String get settingsThemeSub => 'Designed with calm and high contrast';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageSub => 'System language or manual selection';
+
+  @override
+  String get settingsTimeFormatTitle => 'Time format';
+
+  @override
+  String get settingsTimeFormatSub => 'Clock display style';
+
+  @override
+  String get settingsTime24h => '24 h';
+
+  @override
+  String get settingsTime12h => '12 h';
+
+  @override
+  String get settingsWeekStartTitle => 'Start of week';
+
+  @override
+  String get settingsWeekStartSub => 'Calendar and weekly metrics';
+
+  @override
+  String get settingsMonday => 'Monday';
+
+  @override
+  String get settingsSunday => 'Sunday';
+
+  @override
+  String get settingsResetDefaultsBtn => 'Reset default settings';
+
+  @override
+  String get settingsResetDefaultsTitle => 'Reset default settings?';
+
+  @override
+  String get settingsResetDefaultsBody =>
+      'This will restore default Pomodoro values (25 min focus, 5 min short break, 15 min long break, 4 cycles per round), daily goal (3 h), sound, and system preferences.\n\nYour subjects, activities, and session history will remain intact.';
+
+  @override
+  String get settingsResetAction => 'Reset';
+
+  @override
+  String get settingsResetSnackbar => 'Settings restored to defaults.';
+
+  @override
+  String get settingsDiagnosticsSection => 'Diagnostics & Support';
+
+  @override
+  String get settingsNoErrorsTitle => 'No recorded errors';
+
+  @override
+  String get settingsNoErrorsSub =>
+      'If an issue occurs, its code will appear here so you can send it to support.';
+
+  @override
+  String get settingsTapReportHint =>
+      'Tap an entry to view or copy its support code';
+
+  @override
+  String get settingsClearBtn => 'Clear';
+
+  @override
+  String get settingsPrivacyTitle => 'Your data stays here';
+
+  @override
+  String get settingsPrivacyBadge => '100% local';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Your subjects, tasks, and sessions are stored only on this device, with no accounts or cloud. Before switching phones or uninstalling, export a backup first.';
+
+  @override
+  String get settingsDebugSection => 'Developer Tools (Debug)';
+
+  @override
+  String get settingsLoadDemoTitle => 'Load demo data';
+
+  @override
+  String get settingsLoadDemoSub =>
+      'Populates sample subjects, deliverables, and sessions (saves a local backup first).';
+
+  @override
+  String get settingsDemoLoadedSnackbar => 'Demo data loaded.';
+
+  @override
+  String get settingsDebugAlertsTitle => 'Test alerts and notifications';
+
+  @override
+  String get settingsDebugAlertsDelayedSub =>
+      'Schedules the real alarm 5 seconds ahead to test lock screen or background.';
+
+  @override
+  String get settingsDebugAlertsInstantSub =>
+      'Fires the system notification immediately (and sound for timer alerts).';
+
+  @override
+  String get settingsDebugInstant => 'Instant';
+
+  @override
+  String get settingsDebugIn5s => 'In 5s (bg)';
+
+  @override
+  String settingsDebugScheduledToast(String label) {
+    return '$label scheduled in 5s (you can lock the screen).';
+  }
+
+  @override
+  String settingsDebugTriggeredToast(String label) {
+    return 'Alert triggered: $label';
+  }
+
+  @override
+  String get settingsDebugPomoFocusTitle => 'Pomodoro end (focus)';
+
+  @override
+  String settingsDebugPomoFocusSub(String sound, String subject) {
+    return 'Notification and \"$sound\" alarm on $subject';
+  }
+
+  @override
+  String get settingsDebugShortBreakTitle => 'Short break end';
+
+  @override
+  String get settingsDebugShortBreakSub =>
+      'Short pause end alert and return to study';
+
+  @override
+  String get settingsDebugLongBreakTitle => 'Long break end';
+
+  @override
+  String get settingsDebugLongBreakSub =>
+      'Alert after completing a full round of cycles';
+
+  @override
+  String get settingsDebugCountdownTitle => 'Real countdown at 5s from end';
+
+  @override
+  String get settingsDebugCountdownSub =>
+      'Opens active session at 00:05 to test real transition without fake hours';
+
+  @override
+  String get settingsDebugUnattendedTitle =>
+      'Unattended subject (with days without study)';
+
+  @override
+  String settingsDebugUnattendedSub(int days, String subject) {
+    return 'Simulates more than $days days without studying $subject';
+  }
+
+  @override
+  String get settingsDebugNoSessionTitle =>
+      'Unattended subject (no first session)';
+
+  @override
+  String settingsDebugNoSessionSub(String subject) {
+    return 'Variant when $subject has no recorded pomodoros yet';
+  }
+
+  @override
+  String get settingsDebugPriorityTitle => 'Upcoming priority activity';
+
+  @override
+  String settingsDebugPrioritySub(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return 'Reminder $days $_temp0 in advance';
+  }
+
+  @override
+  String get settingsDebugClosureTitle => 'Term Closure (expired subject)';
+
+  @override
+  String get settingsDebugClosureSub =>
+      'Opens the expired period resolution screen';
+
+  @override
+  String get settingsDebugErrorModalTitle => 'Diagnostic alert modal (HTS-*)';
+
+  @override
+  String get settingsDebugErrorModalSub =>
+      'Previews support dialog without saving errors to history';
+
+  @override
+  String get notifChannelPomoName => 'Pomodoro Timer';
+
+  @override
+  String get notifChannelPomoDesc =>
+      'Notifications and alerts when focus sessions and breaks finish';
+
+  @override
+  String get notifChannelOngoingName => 'Ongoing session';
+
+  @override
+  String get notifChannelOngoingDesc =>
+      'Persistent notification with real-time progress of the active timer';
+
+  @override
+  String get notifChannelPriorityName => 'Priority Activities';
+
+  @override
+  String get notifChannelPriorityDesc =>
+      'Advance alerts for priority activities';
+
+  @override
+  String get notifChannelUnattendedName => 'Unattended Subjects';
+
+  @override
+  String get notifChannelUnattendedDesc =>
+      'Alerts for active subjects with days without study sessions';
+
+  @override
+  String get notifPomoFocusTitle => 'Pomodoro completed!';
+
+  @override
+  String notifPomoFocusBodyNamed(String subject) {
+    return 'You completed your $subject session. Time for a break!';
+  }
+
+  @override
+  String get notifPomoFocusBodyGeneric =>
+      'Great job! You completed your study block. Take a break!';
+
+  @override
+  String get notifPomoShortBreakTitle => 'Break finished!';
+
+  @override
+  String get notifPomoShortBreakBody =>
+      'Your short break is over. Ready to focus again?';
+
+  @override
+  String get notifPomoLongBreakTitle => 'Long break finished!';
+
+  @override
+  String get notifPomoLongBreakBody =>
+      'You\'ve recharged your energy. Time to start a new focus round!';
+
+  @override
+  String notifPriorityBody(String subject, String date, String days) {
+    return '$subject activity due on $date ($days notice). Don\'t leave it for the last minute!';
+  }
+
+  @override
+  String notifUnattendedTitle(String subject) {
+    return 'Don\'t neglect $subject!';
+  }
+
+  @override
+  String notifUnattendedNoSessionsBody(String subject) {
+    return 'You haven\'t recorded any sessions in $subject yet. Dedicate a pomodoro today!';
+  }
+
+  @override
+  String notifUnattendedDaysBody(String days, String subject) {
+    return 'You\'ve gone over $days without studying $subject. Keep the pace with a session!';
+  }
+
+  @override
+  String notifOngoingStartPrefix(String time) {
+    return 'Started $time';
+  }
+
+  @override
+  String notifOngoingPausedPrefix(String time) {
+    return 'Paused · Started $time';
+  }
+
+  @override
+  String get notifOngoingShortBreak => 'Short break';
+
+  @override
+  String get notifOngoingLongBreak => 'Long break';
+
+  @override
+  String get notifOngoingBtnPause => 'Pause';
+
+  @override
+  String get notifOngoingBtnResume => 'Resume';
+
+  @override
+  String get notifOngoingBtnBreak => 'Break';
+
+  @override
+  String get notifOngoingBtnFocus => 'Focus';
+
+  @override
+  String get notifOngoingBtnSave => 'Save';
+
+  @override
+  String get notifOngoingBtnReset => 'Reset';
+
+  @override
+  String backupShareSubject(String date) {
+    return 'Have to Study Backup ($date)';
+  }
+
+  @override
+  String get backupShareText =>
+      'Full data export from Have to Study in JSON format.';
+
+  @override
+  String get errorModalCloseTooltip => 'Close alert';
+
+  @override
+  String get errorModalSupportCodeLabel =>
+      'Support code (send it along with what you were doing)';
+
+  @override
+  String get errorModalCopied => 'Copied';
+
+  @override
+  String get errorModalCopy => 'Copy';
+
+  @override
+  String get errorModalHideDetails => 'Hide technical details';
+
+  @override
+  String get errorModalShowDetails => 'View technical details';
+
+  @override
+  String get errorModalModule => 'Module';
+
+  @override
+  String get errorModalException => 'Exception';
+
+  @override
+  String get errorModalOrigin => 'Origin';
+
+  @override
+  String get errorModalTime => 'Time';
+
+  @override
+  String get errorModalReportCopied => 'Report copied';
+
+  @override
+  String get errorModalCopyReport => 'Copy report';
+
+  @override
+  String get errorModalSendSupport => 'Send to support';
+
+  @override
+  String get errorModalSendCode => 'Send code';
+
+  @override
+  String errorModalShareSubject(String code) {
+    return 'Have to Study Beta Report · $code';
+  }
+
+  @override
+  String errorModalShareBody(String summary) {
+    return '$summary\n\nWhat I was doing when it happened:\n[Briefly describe the steps here]';
+  }
+
+  @override
+  String get errOriginApp => 'Startup & Core';
+
+  @override
+  String get errOriginPomodoro => 'Pomodoro Timer';
+
+  @override
+  String get errOriginActiveSession => 'Active Session';
+
+  @override
+  String get errOriginSubjects => 'Subjects & Term';
+
+  @override
+  String get errOriginEvents => 'Activities & Deliverables';
+
+  @override
+  String get errOriginCalendar => 'Calendar';
+
+  @override
+  String get errOriginStatistics => 'Statistics';
+
+  @override
+  String get errOriginProfile => 'Profile & Avatar';
+
+  @override
+  String get errOriginSettings => 'Settings & Backups';
+
+  @override
+  String get errOriginOnboarding => 'Welcome';
+
+  @override
+  String get errOriginDatabase => 'Local Database';
+
+  @override
+  String get errDb101Title => 'Could not open your local database';
+
+  @override
+  String get errDb101Msg =>
+      'The app\'s internal storage did not respond while starting or updating data.';
+
+  @override
+  String get errDb101Rec =>
+      'Close the app completely and reopen it. If it persists, check that your phone has free space.';
+
+  @override
+  String get errDb102Title => 'Could not save changes';
+
+  @override
+  String get errDb102Msg =>
+      'A reference to a subject or activity that no longer exists was detected.';
+
+  @override
+  String get errDb102Rec =>
+      'Go back to the previous screen to refresh the list and try again.';
+
+  @override
+  String get errDb103Title => 'Could not write to device storage';
+
+  @override
+  String get errDb103Msg =>
+      'The system blocked local saving or there is no storage space left.';
+
+  @override
+  String get errDb103Rec =>
+      'Free up storage space on your device and repeat the action.';
+
+  @override
+  String get errDb104Title => 'Could not load your saved data';
+
+  @override
+  String get errDb104Msg =>
+      'A problem occurred while reading your subjects, deliverables, or study history.';
+
+  @override
+  String get errDb104Rec =>
+      'Restart the app. If you have a local backup, you can restore it from Settings.';
+
+  @override
+  String get errDb105Title => 'Data reset did not complete';
+
+  @override
+  String get errDb105Msg =>
+      'An active operation prevented clearing internal storage completely.';
+
+  @override
+  String get errDb105Rec =>
+      'Stop any active study session and try again from Settings.';
+
+  @override
+  String get errBkp201Title => 'The selected file is not valid JSON';
+
+  @override
+  String get errBkp201Msg =>
+      'The file is incomplete or its text format has been altered.';
+
+  @override
+  String get errBkp201Rec =>
+      'Select a .json file generated from \"Export\" in Have to Study without editing it manually.';
+
+  @override
+  String get errBkp202Title => 'This file is not a Have to Study backup';
+
+  @override
+  String get errBkp202Msg =>
+      'The document lacks the expected subject or session sections, or contains corrupted items.';
+
+  @override
+  String get errBkp202Rec =>
+      'Choose a backup file exported from the application.';
+
+  @override
+  String get errBkp203Title => 'This backup requires updating the app';
+
+  @override
+  String get errBkp203Msg =>
+      'The backup was created with a newer version of Have to Study.';
+
+  @override
+  String get errBkp203Rec =>
+      'Update the app from Google Play and import the file again.';
+
+  @override
+  String get errBkp204Title => 'No saved local backup was found';
+
+  @override
+  String get errBkp204Msg =>
+      'An internal backup has not been generated on this device yet or was deleted.';
+
+  @override
+  String get errBkp204Rec =>
+      'Create a local backup in Settings first or use \"Import from JSON file\".';
+
+  @override
+  String get errBkp205Title => 'Could not save the local backup';
+
+  @override
+  String get errBkp205Msg =>
+      'The system prevented writing the backup file in the internal directory.';
+
+  @override
+  String get errBkp205Rec => 'Check your phone\'s free space and try again.';
+
+  @override
+  String get errBkp206Title => 'Could not export the JSON file';
+
+  @override
+  String get errBkp206Msg =>
+      'Preparing the temporary document or opening the share sheet failed.';
+
+  @override
+  String get errBkp206Rec =>
+      'Tap export again and pick a destination app or folder on your device.';
+
+  @override
+  String get errBkp207Title => 'Restore stopped to protect your data';
+
+  @override
+  String get errBkp207Msg =>
+      'A problem occurred while importing records. Your current data has not been modified.';
+
+  @override
+  String get errBkp207Rec => 'Verify the backup file is intact and try again.';
+
+  @override
+  String get errFil301Title => 'Could not open the file picker';
+
+  @override
+  String get errFil301Msg =>
+      'Android\'s file explorer or gallery did not respond in time.';
+
+  @override
+  String get errFil301Rec => 'Close other background apps and try again.';
+
+  @override
+  String get errFil302Title => 'Could not read the selected file';
+
+  @override
+  String get errFil302Msg =>
+      'The file may only be in the cloud or Android did not grant access.';
+
+  @override
+  String get errFil302Rec =>
+      'Save a copy of the file in your phone\'s internal storage and select it again.';
+
+  @override
+  String get errFil303Title => 'Could not update your profile picture';
+
+  @override
+  String get errFil303Msg =>
+      'Saving the selected image in the app\'s private storage failed.';
+
+  @override
+  String get errFil303Rec =>
+      'Try another JPG or PNG image from your local gallery.';
+
+  @override
+  String get errNtf401Title => 'Could not prepare local alerts';
+
+  @override
+  String get errNtf401Msg =>
+      'The device notification service did not respond during setup.';
+
+  @override
+  String get errNtf401Rec =>
+      'You can keep studying normally; restart the app if you need to enable alerts.';
+
+  @override
+  String get errNtf402Title => 'Notifications are disabled on your phone';
+
+  @override
+  String get errNtf402Msg =>
+      'Android has blocked notifications for Have to Study.';
+
+  @override
+  String get errNtf402Rec =>
+      'Enable them in System Settings → Apps → Have to Study → Notifications.';
+
+  @override
+  String get errNtf403Title => 'Could not schedule the reminder';
+
+  @override
+  String get errNtf403Msg =>
+      'The operating system rejected scheduling the background alert.';
+
+  @override
+  String get errNtf403Rec =>
+      'Your data was saved anyway; edit the activity later if you want to reschedule the alert.';
+
+  @override
+  String get errTmr501Title => 'Could not update timer state';
+
+  @override
+  String get errTmr501Msg =>
+      'An error occurred while saving the active study block\'s progress.';
+
+  @override
+  String get errTmr501Rec => 'Pause and resume the timer to resynchronize it.';
+
+  @override
+  String get errTmr502Title => 'Could not record the completed session';
+
+  @override
+  String get errTmr502Msg =>
+      'The study block finished, but saving it to your local history failed.';
+
+  @override
+  String get errTmr502Rec =>
+      'Tap Retry to save the session without losing your progress.';
+
+  @override
+  String get errVal601Title => 'Check the entered details';
+
+  @override
+  String get errVal601Msg =>
+      'One of the values or dates is outside the allowed range.';
+
+  @override
+  String get errVal601Rec =>
+      'Check start dates, end dates, and goals before saving again.';
+
+  @override
+  String get errVal602Title => 'This action is no longer available';
+
+  @override
+  String get errVal602Msg =>
+      'The subject or activity status changed before completing the operation.';
+
+  @override
+  String get errVal602Rec =>
+      'Refresh the screen and make sure the subject is still active.';
+
+  @override
+  String get errUi901Title => 'A problem occurred showing this section';
+
+  @override
+  String get errUi901Msg =>
+      'A visual component hit an unexpected state, but your data is intact.';
+
+  @override
+  String get errUi901Rec => 'Close this alert or reopen the screen.';
+
+  @override
+  String get errSys902Title => 'An unexpected error occurred';
+
+  @override
+  String get errSys902Msg => 'An internal operation did not complete properly.';
+
+  @override
+  String get errSys902Rec =>
+      'Your data is safe; if it repeats, copy the code and send it to support.';
+
+  @override
+  String errorFallbackWidgetTitle(String code) {
+    return 'Error code: $code';
+  }
+
+  @override
+  String get statsPctEmptyHint =>
+      'Complete sessions in this period to see how 100% is split.';
+}
