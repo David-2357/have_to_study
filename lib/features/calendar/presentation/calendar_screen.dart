@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../../academic_events/presentation/create_event_sheet.dart';
@@ -86,10 +87,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppHeader(
-                  subtitle: 'Calendario académico',
+                  subtitle: context.l10n.calendarHeaderSubtitle,
                   leadingAction: hasActiveSubjects
                       ? IconButton(
-                          tooltip: 'Añadir actividad en el día seleccionado',
+                          tooltip: context.l10n.calendarAddOnDayTooltip,
                           onPressed: () => _openCreateForSelectedDay(context),
                           icon: Icon(
                             Icons.add_circle_outline_rounded,
@@ -117,9 +118,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                DateFormat('MMMM yyyy', 'es')
-                                    .format(_focusedDay)
-                                    .capitalize(),
+                                DateFormat(
+                                  'MMMM yyyy',
+                                  context.l10n.localeName,
+                                ).format(_focusedDay).capitalize(),
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
@@ -136,7 +138,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    tooltip: 'Mes anterior',
+                                    tooltip: context.l10n.calendarPrevMonth,
                                     constraints: const BoxConstraints(
                                       minWidth: 40,
                                       minHeight: 40,
@@ -174,7 +176,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                         vertical: 8,
                                       ),
                                       child: Text(
-                                        'Hoy (${DateTime.now().day})',
+                                        context.l10n.calendarTodayChip(
+                                          DateTime.now().day,
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -187,7 +191,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                     ),
                                   ),
                                   IconButton(
-                                    tooltip: 'Mes siguiente',
+                                    tooltip: context.l10n.calendarNextMonth,
                                     constraints: const BoxConstraints(
                                       minWidth: 40,
                                       minHeight: 40,
@@ -218,7 +222,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         ),
                         const SizedBox(height: 8),
                         TableCalendar<AcademicEventModel>(
-                          locale: 'es',
+                          locale: context.l10n.localeName,
                           firstDay: DateTime.utc(2020, 1, 1),
                           lastDay: DateTime.utc(2040, 12, 31),
                           focusedDay: _focusedDay,
@@ -337,19 +341,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         const SizedBox(height: 12),
                         const Divider(height: 1),
                         const SizedBox(height: 12),
-                        const Wrap(
+                        Wrap(
                           spacing: 16,
                           runSpacing: 6,
                           alignment: WrapAlignment.center,
                           children: [
-                            _LegendItem(color: AppColors.exam, label: 'Examen'),
+                            _LegendItem(
+                              color: AppColors.exam,
+                              label: context.l10n.eventTypeExam,
+                            ),
                             _LegendItem(
                               color: AppColors.teal,
-                              label: 'Entrega proyecto',
+                              label: context.l10n.eventTypeAssignment,
                             ),
                             _LegendItem(
                               color: AppColors.indigo,
-                              label: 'Deberes',
+                              label: context.l10n.eventTypeActivity,
                             ),
                           ],
                         ),
@@ -367,7 +374,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          TimeUtils.formatFullDate(_selectedDay).capitalize(),
+                          TimeUtils.formatFullDate(
+                            _selectedDay,
+                            locale: context.l10n.localeName,
+                          ).capitalize(),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -378,8 +388,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       if (dayEvents.isNotEmpty)
                         AppChip(
                           label: pendingDayCount > 0
-                              ? '$pendingDayCount ${pendingDayCount == 1 ? 'pendiente' : 'pendientes'}'
-                              : '${dayEvents.length} completadas',
+                              ? context.l10n.calendarPendingBadge(
+                                  pendingDayCount,
+                                )
+                              : context.l10n.calendarCompletedBadge(
+                                  dayEvents.length,
+                                ),
                           variant: pendingDayCount > 0
                               ? AppChipVariant.primary
                               : AppChipVariant.success,
@@ -406,14 +420,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       iconColor:
                           hasActiveSubjects ? AppColors.teal : AppColors.primary,
                       title: hasActiveSubjects
-                          ? 'Día despejado'
-                          : 'No tienes asignaturas activas',
+                          ? context.l10n.calendarClearDayTitle
+                          : context.l10n.studiesNoActiveTitle,
                       description: hasActiveSubjects
-                          ? 'No hay entregas ni exámenes programados para esta fecha.'
-                          : 'Crea o activa una asignatura en Estudios para programar entregas y exámenes en el calendario.',
+                          ? context.l10n.calendarClearDayDesc
+                          : context.l10n.calendarNeedSubjectDesc,
                       actionLabel: hasActiveSubjects
-                          ? 'Añadir actividad en este día'
-                          : 'Crear asignatura',
+                          ? context.l10n.calendarAddOnThisDay
+                          : context.l10n.selectActivityCreateSubject,
                       actionIcon: hasActiveSubjects ? null : Icons.add_rounded,
                       primaryAction: !hasActiveSubjects,
                       onAction: hasActiveSubjects
@@ -434,7 +448,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         (s) => s.id == event.subjectId,
                         orElse: () => SubjectModel(
                           id: '',
-                          name: 'Materia general',
+                          name: context.l10n.commonGeneralSubject,
                           colorValue: AppColors.primary.toARGB32(),
                         ),
                       );

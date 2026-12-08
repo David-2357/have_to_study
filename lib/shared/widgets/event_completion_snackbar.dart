@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
+import '../../l10n/l10n.dart';
 
 /// Alterna el estado completado de una actividad académica mostrando un
 /// [SnackBar] con opción «Deshacer» que se oculta automáticamente.
@@ -32,6 +33,7 @@ Future<void> toggleEventCompletionWithUndo({
   final pomoNotifier = ref.read(pomodoroProvider.notifier);
   final unboundedNotifier = ref.read(unboundedSessionProvider.notifier);
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
 
   await notifier.setCompleted(eventId, nextCompleted);
 
@@ -45,11 +47,11 @@ Future<void> toggleEventCompletionWithUndo({
         dismissDirection: DismissDirection.horizontal,
         content: Text(
           previousCompleted
-              ? 'Actividad "$eventTitle" reabierta'
-              : 'Actividad "$eventTitle" completada',
+              ? l10n.eventUndoReopened(eventTitle)
+              : l10n.eventUndoCompleted(eventTitle),
         ),
         action: SnackBarAction(
-          label: 'Deshacer',
+          label: l10n.commonUndo,
           onPressed: () {
             unawaited(() async {
               await notifier.setCompleted(eventId, previousCompleted);

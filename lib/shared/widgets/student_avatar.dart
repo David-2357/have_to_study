@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/profile/domain/profile_model.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_color_theme.dart';
+import '../../l10n/l10n.dart';
 
 class AvatarPreset {
   final String key;
@@ -18,6 +19,37 @@ class AvatarPreset {
     required this.backgroundColor,
     required this.iconColor,
   });
+
+  String localizedName(AppLocalizations l10n) {
+    switch (key) {
+      case 'avatar_grad':
+        return l10n.avatarGrad;
+      case 'avatar_code':
+        return l10n.avatarCode;
+      case 'avatar_zen':
+        return l10n.avatarZen;
+      case 'avatar_books':
+        return l10n.avatarBooks;
+      case 'avatar_rocket':
+        return l10n.avatarRocket;
+      case 'avatar_science':
+        return l10n.avatarScience;
+      case 'avatar_coffee':
+        return l10n.avatarCoffee;
+      case 'avatar_music':
+        return l10n.avatarMusic;
+      case 'avatar_art':
+        return l10n.avatarArt;
+      case 'avatar_fire':
+        return l10n.avatarFire;
+      case 'avatar_laptop':
+        return l10n.avatarLaptop;
+      case 'avatar_star':
+        return l10n.avatarStar;
+      default:
+        return name;
+    }
+  }
 }
 
 const List<AvatarPreset> kAvatarPresets = [
@@ -166,7 +198,7 @@ class StudentAvatar extends StatelessWidget {
 
     if (!showEditBadge && onTap == null) {
       return Semantics(
-        label: 'Avatar de ${profile.displayName}',
+        label: context.l10n.avatarSemanticDefault(profile.displayName),
         child: avatarContent,
       );
     }
@@ -174,8 +206,8 @@ class StudentAvatar extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: showEditBadge
-          ? 'Cambiar avatar de ${profile.displayName}'
-          : 'Perfil de ${profile.displayName}',
+          ? context.l10n.avatarSemanticChange(profile.displayName)
+          : context.l10n.avatarSemanticProfile(profile.displayName),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

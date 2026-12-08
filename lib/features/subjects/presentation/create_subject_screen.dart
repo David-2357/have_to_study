@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
@@ -91,56 +92,80 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
     return TimeUtils.calculateDefaultSubjectEndDate(isAnnual: isAnnual);
   }
 
-  static String _getMonthName(int month) {
-    const months = [
-      '',
-      'enero',
-      'febrero',
-      'marzo',
-      'abril',
-      'mayo',
-      'junio',
-      'julio',
-      'agosto',
-      'septiembre',
-      'octubre',
-      'noviembre',
-      'diciembre',
-    ];
-    return month >= 1 && month <= 12 ? months[month] : '';
+  static String _localizedIconLabel(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'sigma':
+        return l10n.iconMath;
+      case 'book':
+        return l10n.iconReading;
+      case 'code':
+        return l10n.iconCode;
+      case 'flask':
+        return l10n.iconChemistry;
+      case 'pencil':
+        return l10n.iconWriting;
+      case 'gear':
+        return l10n.iconPsychology;
+      case 'school':
+        return l10n.iconAcademic;
+      case 'calculate':
+        return l10n.iconCalculus;
+      case 'palette':
+        return l10n.iconDesign;
+      case 'music':
+        return l10n.iconMusic;
+      case 'translate':
+        return l10n.iconLanguages;
+      case 'balance':
+        return l10n.iconLaw;
+      case 'health':
+        return l10n.iconHealth;
+      case 'globe':
+        return l10n.iconGeography;
+      case 'chart':
+        return l10n.iconEconomics;
+      case 'biotech':
+        return l10n.iconBiology;
+      case 'desktop':
+        return l10n.iconComputing;
+      case 'rocket':
+        return l10n.iconPhysics;
+      case 'architecture':
+        return l10n.iconEngineering;
+      case 'fitness':
+        return l10n.iconSports;
+      case 'history':
+        return l10n.iconHistory;
+      case 'camera':
+        return l10n.iconAudiovisual;
+      default:
+        return key;
+    }
   }
 
   final List<Map<String, dynamic>> _icons = const [
-    {'key': 'sigma', 'icon': Icons.functions, 'label': 'Matemáticas'},
-    {'key': 'book', 'icon': Icons.menu_book_rounded, 'label': 'Lectura'},
-    {'key': 'code', 'icon': Icons.code_rounded, 'label': 'Programación'},
-    {'key': 'flask', 'icon': Icons.science_rounded, 'label': 'Química'},
-    {'key': 'pencil', 'icon': Icons.edit_rounded, 'label': 'Redacción'},
-    {'key': 'gear', 'icon': Icons.psychology_rounded, 'label': 'Psicología'},
-    {'key': 'school', 'icon': Icons.school_rounded, 'label': 'Académico'},
-    {'key': 'calculate', 'icon': Icons.calculate_rounded, 'label': 'Cálculo'},
-    {'key': 'palette', 'icon': Icons.palette_rounded, 'label': 'Diseño'},
-    {'key': 'music', 'icon': Icons.music_note_rounded, 'label': 'Música'},
-    {'key': 'translate', 'icon': Icons.translate_rounded, 'label': 'Idiomas'},
-    {'key': 'balance', 'icon': Icons.account_balance_rounded, 'label': 'Derecho'},
-    {'key': 'health', 'icon': Icons.health_and_safety_rounded, 'label': 'Salud'},
-    {'key': 'globe', 'icon': Icons.public_rounded, 'label': 'Geografía'},
-    {'key': 'chart', 'icon': Icons.insert_chart_rounded, 'label': 'Economía'},
-    {'key': 'biotech', 'icon': Icons.biotech_rounded, 'label': 'Biología'},
-    {'key': 'desktop', 'icon': Icons.computer_rounded, 'label': 'Informática'},
-    {'key': 'rocket', 'icon': Icons.rocket_launch_rounded, 'label': 'Física'},
-    {
-      'key': 'architecture',
-      'icon': Icons.architecture_rounded,
-      'label': 'Ingeniería',
-    },
-    {
-      'key': 'fitness',
-      'icon': Icons.fitness_center_rounded,
-      'label': 'Deporte',
-    },
-    {'key': 'history', 'icon': Icons.history_edu_rounded, 'label': 'Historia'},
-    {'key': 'camera', 'icon': Icons.camera_alt_rounded, 'label': 'Audiovisual'},
+    {'key': 'sigma', 'icon': Icons.functions},
+    {'key': 'book', 'icon': Icons.menu_book_rounded},
+    {'key': 'code', 'icon': Icons.code_rounded},
+    {'key': 'flask', 'icon': Icons.science_rounded},
+    {'key': 'pencil', 'icon': Icons.edit_rounded},
+    {'key': 'gear', 'icon': Icons.psychology_rounded},
+    {'key': 'school', 'icon': Icons.school_rounded},
+    {'key': 'calculate', 'icon': Icons.calculate_rounded},
+    {'key': 'palette', 'icon': Icons.palette_rounded},
+    {'key': 'music', 'icon': Icons.music_note_rounded},
+    {'key': 'translate', 'icon': Icons.translate_rounded},
+    {'key': 'balance', 'icon': Icons.account_balance_rounded},
+    {'key': 'health', 'icon': Icons.health_and_safety_rounded},
+    {'key': 'globe', 'icon': Icons.public_rounded},
+    {'key': 'chart', 'icon': Icons.insert_chart_rounded},
+    {'key': 'biotech', 'icon': Icons.biotech_rounded},
+    {'key': 'desktop', 'icon': Icons.computer_rounded},
+    {'key': 'rocket', 'icon': Icons.rocket_launch_rounded},
+    {'key': 'architecture', 'icon': Icons.architecture_rounded},
+    {'key': 'fitness', 'icon': Icons.fitness_center_rounded},
+    {'key': 'history', 'icon': Icons.history_edu_rounded},
+    {'key': 'camera', 'icon': Icons.camera_alt_rounded},
   ];
 
   final List<int> _colors = const [
@@ -197,12 +222,16 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Volver',
+          tooltip: context.l10n.commonBack,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/studies'),
         ),
-        title: Text(_isEditing ? 'Editar asignatura' : 'Nueva asignatura'),
+        title: Text(
+          _isEditing
+              ? context.l10n.createSubjectEditTitle
+              : context.l10n.createSubjectNewTitle,
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -253,7 +282,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             ],
                             Text(
                               _nameController.text.trim().isEmpty
-                                  ? 'Vista previa de asignatura'
+                                  ? context.l10n.createSubjectPreviewTitle
                                   : _nameController.text.trim(),
                               style: TextStyle(
                                 fontSize: 17,
@@ -266,10 +295,17 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                             const SizedBox(height: 2),
                             Text(
                               enableWeeklyGoal
-                                  ? '${_formatWeeklyMinutes(_weeklyMinutes)}/sem (~$_estimatedPomos pomos) · ${_isAnnual ? 'Anual' : 'Semestral'}'
+                                  ? context.l10n.createSubjectPreviewWithGoal(
+                                      _formatWeeklyMinutes(_weeklyMinutes),
+                                      _estimatedPomos,
+                                      _isAnnual
+                                          ? context.l10n.studiesModalityAnnual
+                                          : context.l10n.studiesModalitySemester,
+                                    )
                                   : (_isAnnual
-                                      ? 'Modalidad anual'
-                                      : 'Modalidad semestral'),
+                                      ? context.l10n.createSubjectAnnualModality
+                                      : context
+                                          .l10n.createSubjectSemesterModality),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colors.textSecondary,
@@ -295,7 +331,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Identidad académica',
+                        context.l10n.createSubjectIdentitySection,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -304,7 +340,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'Nombre de la asignatura',
+                        context.l10n.createSubjectNameLabel,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -316,12 +352,13 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         controller: _nameController,
                         textCapitalization: TextCapitalization.words,
                         onChanged: (_) => setState(() {}),
-                        decoration:
-                            const InputDecoration(hintText: 'Ej. Física Cuántica'),
+                        decoration: InputDecoration(
+                          hintText: context.l10n.createSubjectNameHint,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'Código o abreviatura (opcional)',
+                        context.l10n.createSubjectCodeLabel,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -333,12 +370,13 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         controller: _codeController,
                         textCapitalization: TextCapitalization.characters,
                         onChanged: (_) => setState(() {}),
-                        decoration:
-                            const InputDecoration(hintText: 'Ej. FIS-201'),
+                        decoration: InputDecoration(
+                          hintText: context.l10n.createSubjectCodeHint,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Icono representativo',
+                        context.l10n.createSubjectIconLabel,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -360,7 +398,10 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                           children: _icons.map((item) {
                             final isSelected = _selectedIcon == item['key'];
                             return Tooltip(
-                              message: item['label'] as String,
+                              message: _localizedIconLabel(
+                                item['key'] as String,
+                                context.l10n,
+                              ),
                               child: Material(
                                 color: isSelected
                                     ? colors.surface
@@ -399,7 +440,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Color de identificación',
+                        context.l10n.createSubjectColorLabel,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -415,7 +456,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                           return Semantics(
                             button: true,
                             selected: isSelected,
-                            label: 'Color de asignatura',
+                            label: context.l10n.createSubjectColorSemantic,
                             child: GestureDetector(
                               onTap: () =>
                                   setState(() => _selectedColor = colorVal),
@@ -462,8 +503,8 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     children: [
                       Text(
                         enableWeeklyGoal
-                            ? 'Planificación y metas'
-                            : 'Periodo lectivo',
+                            ? context.l10n.createSubjectPlanningGoalsSection
+                            : context.l10n.createSubjectTermSection,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -489,7 +530,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                       CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Meta semanal',
+                                      context.l10n.createSubjectWeeklyGoal,
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
@@ -498,7 +539,9 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '~$_estimatedPomos ${_estimatedPomos == 1 ? 'pomodoro estimado' : 'pomodoros estimados'}',
+                                      context.l10n.createSubjectEstPomos(
+                                        _estimatedPomos,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: colors.textSecondary,
@@ -524,7 +567,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         const SizedBox(height: 16),
                       ],
                       Text(
-                        'Duración del periodo',
+                        context.l10n.createSubjectTermDuration,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -543,14 +586,20 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                 _calculateDefaultEndDate(isAnnual: annual);
                           });
                         },
-                        segments: const [
-                          AppSegment(value: false, label: 'Semestral'),
-                          AppSegment(value: true, label: 'Anual'),
+                        segments: [
+                          AppSegment(
+                            value: false,
+                            label: context.l10n.studiesModalitySemester,
+                          ),
+                          AppSegment(
+                            value: true,
+                            label: context.l10n.studiesModalityAnnual,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Fecha de inicio',
+                        context.l10n.createSubjectStartDate,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -577,23 +626,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               initialDate: _startDate,
                               firstDate: minDate,
                               lastDate: maxDate,
-                              locale: const Locale('es', 'ES'),
-                              helpText: 'FECHA DE INICIO',
-                              cancelText: 'CANCELAR',
-                              confirmText: 'ACEPTAR',
-                              fieldHintText: 'dd/mm/aaaa',
-                              fieldLabelText: 'Fecha de inicio',
-                              errorFormatText:
-                                  'Formato de fecha no válido (dd/mm/aaaa)',
-                              errorInvalidText:
-                                  'Fecha fuera del rango permitido',
-                              builder: (context, child) {
-                                return Localizations.override(
-                                  context: context,
-                                  locale: const Locale('es', 'ES'),
-                                  child: child!,
-                                );
-                              },
+                              locale: Localizations.localeOf(context),
                             );
                             if (picked != null) {
                               setState(() {
@@ -631,7 +664,10 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
-                                          '${_startDate.day} de ${_getMonthName(_startDate.month)} de ${_startDate.year}',
+                                          TimeUtils.formatFullDate(
+                                            _startDate,
+                                            locale: context.l10n.localeName,
+                                          ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -646,7 +682,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Cambiar',
+                                  context.l10n.commonChange,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -661,7 +697,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'Fecha de finalización',
+                        context.l10n.createSubjectEndDate,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -688,23 +724,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               initialDate: _endDate,
                               firstDate: minDate,
                               lastDate: maxDate,
-                              locale: const Locale('es', 'ES'),
-                              helpText: 'FECHA DE FINALIZACIÓN',
-                              cancelText: 'CANCELAR',
-                              confirmText: 'ACEPTAR',
-                              fieldHintText: 'dd/mm/aaaa',
-                              fieldLabelText: 'Fecha de fin',
-                              errorFormatText:
-                                  'Formato de fecha no válido (dd/mm/aaaa)',
-                              errorInvalidText:
-                                  'Fecha fuera del rango permitido',
-                              builder: (context, child) {
-                                return Localizations.override(
-                                  context: context,
-                                  locale: const Locale('es', 'ES'),
-                                  child: child!,
-                                );
-                              },
+                              locale: Localizations.localeOf(context),
                             );
                             if (picked != null) {
                               setState(() {
@@ -737,7 +757,10 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
-                                          '${_endDate.day} de ${_getMonthName(_endDate.month)} de ${_endDate.year}',
+                                          TimeUtils.formatFullDate(
+                                            _endDate,
+                                            locale: context.l10n.localeName,
+                                          ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -752,7 +775,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Cambiar',
+                                  context.l10n.commonChange,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -795,7 +818,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Tu progreso semanal se reinicia cada semana para ayudarte a mantener un ritmo constante.',
+                            context.l10n.createSubjectWeeklyResetInfo,
                             style: TextStyle(
                               fontSize: 12,
                               color: colors.textSecondary,
@@ -818,11 +841,11 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         ScaffoldMessenger.of(context)
                           ..clearSnackBars()
                           ..showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Escribe el nombre de la asignatura',
+                                context.l10n.createSubjectNameRequired,
                               ),
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         return;
@@ -832,11 +855,11 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         ScaffoldMessenger.of(context)
                           ..clearSnackBars()
                           ..showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'La fecha de inicio debe ser anterior o igual a la de fin',
+                                context.l10n.createSubjectDateOrderError,
                               ),
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         return;
@@ -886,7 +909,9 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                     },
                     icon: const Icon(Icons.check_rounded, size: 20),
                     label: Text(
-                      _isEditing ? 'Guardar cambios' : 'Guardar asignatura',
+                      _isEditing
+                          ? context.l10n.commonSaveChanges
+                          : context.l10n.createSubjectSaveBtn,
                     ),
                   ),
                 ),

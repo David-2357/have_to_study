@@ -12,6 +12,7 @@ import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/pomodoro_models.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
@@ -107,7 +108,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppHeader(subtitle: 'Panel principal'),
+                AppHeader(subtitle: context.l10n.homeSubtitle),
                 const SizedBox(height: 8),
 
                 _buildPomodoroMiniCard(
@@ -191,23 +192,29 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 .clamp(0.0, 1.0)
             : 1.0);
 
+    final l10n = context.l10n;
     final statusLabel = isUnboundedCard
         ? (unbounded.isRunning
-            ? 'CRONÓMETRO EN MARCHA'
-            : (unbounded.isPaused ? 'EN PAUSA · SIN LÍMITES' : 'SIN LÍMITES'))
+            ? l10n.homeStopwatchRunning
+            : (unbounded.isPaused
+                ? l10n.homePausedUnbounded
+                : l10n.homeUnboundedLabel))
         : (pomodoro.isRunning
-            ? pomodoro.phase.label.toUpperCase()
+            ? pomodoro.phase.localizedLabel(l10n).toUpperCase()
             : (pomodoro.isPaused
-                ? 'EN PAUSA'
+                ? l10n.homePausedLabel
                 : (pomodoro.phase == PomodoroPhase.focus
-                    ? 'LISTO PARA INICIAR'
-                    : pomodoro.phase.label.toUpperCase())));
+                    ? l10n.homeReadyToStart
+                    : pomodoro.phase.localizedLabel(l10n).toUpperCase())));
 
     final suffixLabel = isUnboundedCard
-        ? '· ${(elapsed / pomoUnitSecs).round()} pomos'
+        ? l10n.homeUnboundedPomosSuffix((elapsed / pomoUnitSecs).round())
         : (pomodoro.phase == PomodoroPhase.longBreak
-            ? '· Descanso largo'
-            : '· Ciclo ${pomodoro.currentCycle}/${pomodoro.cyclesBeforeLongBreak}');
+            ? l10n.homeLongBreakSuffix
+            : l10n.homeCycleSuffix(
+                pomodoro.currentCycle,
+                pomodoro.cyclesBeforeLongBreak,
+              ));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -321,7 +328,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Cambiar',
+                                l10n.commonChange,
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -361,7 +368,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           Text(
                             currentEvent?.title ??
                                 currentSubject?.name ??
-                                'Sesión libre de estudio',
+                                l10n.homeFreeStudySession,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
@@ -496,10 +503,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             ),
                             Text(
                               isCardRunning
-                                  ? 'En marcha · Toca para abrir'
+                                  ? l10n.homeRunningTapToOpen
                                   : (isCardPaused
-                                      ? 'En pausa · Toca para abrir'
-                                      : 'Toca para pantalla completa'),
+                                      ? l10n.homePausedTapToOpen
+                                      : l10n.homeTapForFullscreen),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -517,14 +524,14 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       Semantics(
                         button: true,
                         label: isCardRunning
-                            ? 'Pausar temporizador'
+                            ? l10n.homePauseTimer
                             : (isCardPaused
-                                ? 'Reanudar temporizador'
+                                ? l10n.homeResumeTimer
                                 : (isUnboundedCard
-                                    ? 'Iniciar cronómetro'
+                                    ? l10n.homeStartStopwatch
                                     : (pomodoro.phase == PomodoroPhase.focus
-                                        ? 'Iniciar enfoque'
-                                        : 'Iniciar descanso'))),
+                                        ? l10n.homeStartFocus
+                                        : l10n.homeStartBreak))),
                         child: Material(
                           color: cardColor,
                           borderRadius: BorderRadius.circular(12),
@@ -598,14 +605,14 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                     const SizedBox(width: 4),
                                     Text(
                                       isCardRunning
-                                          ? 'Pausar'
+                                          ? l10n.homeActionPause
                                           : (isCardPaused
-                                              ? 'Reanudar'
+                                              ? l10n.homeActionResume
                                               : (isUnboundedCard ||
                                                       pomodoro.phase ==
                                                           PomodoroPhase.focus
-                                                  ? 'Iniciar'
-                                                  : 'Descansar')),
+                                                  ? l10n.homeActionStart
+                                                  : l10n.homeActionBreak)),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 12,
@@ -638,6 +645,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required List<FocusSessionModel> sessions,
     required bool usePercentageStats,
   }) {
+    final l10n = context.l10n;
     final visibleEvents = pendingEvents.take(_visibleEventsCount).toList();
     final accent = AppColors.primaryAdaptive(colors.isDark);
 
@@ -654,7 +662,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        'Próximas actividades',
+                        l10n.homeUpcomingActivities,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -688,7 +696,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 onPressed: () => _openCreateEventSheet(context),
                 icon: Icon(Icons.add_rounded, size: 18, color: accent),
                 label: Text(
-                  'Añadir',
+                  l10n.commonAdd,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -704,10 +712,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               compact: true,
               icon: Icons.task_alt_rounded,
               iconColor: AppColors.teal,
-              title: '¡Estás al día!',
-              description:
-                  'No tienes entregas ni exámenes pendientes por ahora.',
-              actionLabel: 'Crear actividad',
+              title: l10n.homeAllCaughtUpTitle,
+              description: l10n.homeAllCaughtUpDesc,
+              actionLabel: l10n.homeCreateActivity,
               onAction: () => _openCreateEventSheet(context),
             )
           else ...[
@@ -741,7 +748,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   },
                   icon: const Icon(Icons.expand_more_rounded, size: 20),
                   label: Text(
-                    'Ver más (${pendingEvents.length - _visibleEventsCount} restantes)',
+                    l10n.homeShowMoreRemaining(
+                      pendingEvents.length - _visibleEventsCount,
+                    ),
                   ),
                 ),
               ),
@@ -755,7 +764,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     });
                   },
                   icon: const Icon(Icons.expand_less_rounded, size: 20),
-                  label: const Text('Mostrar menos'),
+                  label: Text(l10n.homeShowLess),
                   style: TextButton.styleFrom(
                     foregroundColor: colors.textSecondary,
                   ),
@@ -809,9 +818,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             children: [
               Semantics(
                 button: true,
-                label: 'Marcar "${event.title}" como completada',
+                label: context.l10n.homeMarkCompletedLabel(event.title),
                 child: Tooltip(
-                  message: 'Completar actividad',
+                  message: context.l10n.homeCompleteActivityTooltip,
                   child: InkResponse(
                     onTap: () => toggleEventCompletionWithUndo(
                       context: context,
@@ -904,7 +913,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           ),
                         ],
                         Text(
-                          event.type.displayName,
+                          event.type.localizedDisplayName(context.l10n),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -937,7 +946,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
-                                TimeUtils.formatRelativeDate(event.dueAt),
+                                TimeUtils.formatRelativeDate(
+                                  event.dueAt,
+                                  l10n: context.l10n,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -959,7 +971,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                         ),
                         if (event.hasDueTime)
                           Text(
-                            '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour)}',
+                            '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour, locale: context.l10n.localeName)}',
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -984,7 +996,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                       .round()
                                   : event.progressPercent;
                               return Text(
-                                '· Preparación: $pct%',
+                                context.l10n.homePrepPercent(pct),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: colors.textMuted,
@@ -995,7 +1007,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               );
                             }
                             return Text(
-                              '· Meta: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)}',
+                              context.l10n.homeGoalDuration(
+                                TimeUtils.formatDurationHoursMinutes(
+                                  event.targetMinutes * 60,
+                                ),
+                              ),
                               style: TextStyle(
                                 fontSize: 11,
                                 color: colors.textMuted,
@@ -1013,7 +1029,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               ),
               const SizedBox(width: 4),
               IconButton(
-                tooltip: 'Estudiar "${event.title}" con Pomodoro',
+                tooltip: context.l10n.homeStudyWithPomodoroTooltip(event.title),
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 icon: Container(
                   padding: const EdgeInsets.all(8),
@@ -1054,19 +1070,20 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required int goalPercent,
     required bool usePercentageStats,
   }) {
+    final l10n = context.l10n;
     final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
 
     if (usePercentageStats) {
       final remainingPct = (100 - goalPercent).clamp(0, 100);
       final String dailyGoalSub;
       if (todaySeconds == 0) {
-        dailyGoalSub = 'Aún sin avance hoy';
+        dailyGoalSub = l10n.homeNoProgressToday;
       } else if (goalPercent >= 100) {
-        dailyGoalSub = '¡Meta diaria completada!';
+        dailyGoalSub = l10n.homeDailyGoalCompleted;
       } else if (goalPercent >= 75) {
-        dailyGoalSub = 'Muy cerca · Falta un $remainingPct%';
+        dailyGoalSub = l10n.homeVeryCloseRemaining(remainingPct);
       } else {
-        dailyGoalSub = 'Te falta un $remainingPct% para hoy';
+        dailyGoalSub = l10n.homeRemainingToday(remainingPct);
       }
 
       final String relativeValue;
@@ -1076,17 +1093,17 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
 
       if (todaySeconds == 0 && yesterdaySeconds == 0) {
         relativeValue = '0%';
-        relativeSub = 'Sin actividad hoy ni ayer';
+        relativeSub = l10n.homeNoActivityTodayYesterday;
         relativeIcon = null;
         relativeColor = colors.textSecondary;
       } else if (yesterdaySeconds == 0) {
         relativeValue = '+100%';
-        relativeSub = 'Más activo que ayer';
+        relativeSub = l10n.homeMoreActiveThanYesterday;
         relativeIcon = Icons.trending_up_rounded;
         relativeColor = tealAdaptive;
       } else if (todaySeconds == 0) {
         relativeValue = '0%';
-        relativeSub = 'Listo para igualar a ayer';
+        relativeSub = l10n.homeReadyToMatchYesterday;
         relativeIcon = Icons.trending_flat_rounded;
         relativeColor = colors.textSecondary;
       } else {
@@ -1094,18 +1111,18 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             (((todaySeconds - yesterdaySeconds) / yesterdaySeconds) * 100)
                 .round();
         if (diffPct.abs() <= 10) {
-          relativeValue = '≈ Igual';
-          relativeSub = 'Casi lo mismo que ayer';
+          relativeValue = l10n.homeAboutSameYesterday;
+          relativeSub = l10n.homeAlmostSameYesterday;
           relativeIcon = Icons.trending_flat_rounded;
           relativeColor = diffPct < 0 ? colors.textSecondary : tealAdaptive;
         } else if (diffPct > 10) {
           relativeValue = '+$diffPct%';
-          relativeSub = 'Un $diffPct% más que ayer';
+          relativeSub = l10n.homeMoreThanYesterday(diffPct);
           relativeIcon = Icons.trending_up_rounded;
           relativeColor = tealAdaptive;
         } else {
           relativeValue = '$diffPct%';
-          relativeSub = 'Un ${-diffPct}% menos que ayer';
+          relativeSub = l10n.homeLessThanYesterday(-diffPct);
           relativeIcon = Icons.trending_down_rounded;
           relativeColor = AppColors.primaryAdaptive(colors.isDark);
         }
@@ -1117,7 +1134,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Avance de hoy',
+              l10n.homeTodayProgress,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -1131,7 +1148,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 children: [
                   StatCard(
                     isExpanded: true,
-                    title: 'META DIARIA',
+                    title: l10n.homeDailyGoalTitle,
                     value: '$goalPercent%',
                     icon: Icons.flag_rounded,
                     iconColor: AppColors.primary,
@@ -1143,7 +1160,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   const SizedBox(width: 12),
                   StatCard(
                     isExpanded: true,
-                    title: 'RITMO RELATIVO',
+                    title: l10n.homeRelativePaceTitle,
                     value: relativeValue,
                     icon: Icons.insights_rounded,
                     iconColor: AppColors.teal,
@@ -1165,7 +1182,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Actividad de hoy',
+            l10n.homeTodayActivity,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
@@ -1179,8 +1196,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               children: [
                 StatCard(
                   isExpanded: true,
-                  title: 'BLOQUES HOY',
-                  value: '$todayBlocks bloques',
+                  title: l10n.homeBlocksTodayTitle,
+                  value: l10n.homeBlocksValue(todayBlocks),
                   valueWidget: RichText(
                     text: TextSpan(
                       text: '$todayBlocks ',
@@ -1192,7 +1209,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       ),
                       children: [
                         TextSpan(
-                          text: todayBlocks == 1 ? 'bloque' : 'bloques',
+                          text: todayBlocks == 1
+                              ? l10n.homeBlockSingular
+                              : l10n.homeBlockPlural,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -1205,20 +1224,21 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   icon: Icons.local_fire_department_rounded,
                   iconColor: AppColors.primary,
                   progress: goalPercent / 100.0,
-                  subtitle: '$goalPercent% de tu meta diaria',
+                  subtitle: l10n.homePercentOfDailyGoal(goalPercent),
                   subtitleColor: tealAdaptive,
                 ),
                 const SizedBox(width: 12),
                 StatCard(
                   isExpanded: true,
-                  title: 'TIEMPO DE HOY',
+                  title: l10n.homeTimeTodayTitle,
                   value: TimeUtils.formatDurationHoursMinutes(todaySeconds),
                   icon: Icons.access_time_rounded,
                   iconColor: AppColors.info,
                   progress: goalPercent / 100.0,
                   progressColor: AppColors.info,
-                  subtitle:
-                      todaySeconds > 0 ? 'Tiempo concentrado' : 'Sin sesiones hoy',
+                  subtitle: todaySeconds > 0
+                      ? l10n.homeFocusedTime
+                      : l10n.homeNoSessionsToday,
                   subtitleColor:
                       todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
                 ),

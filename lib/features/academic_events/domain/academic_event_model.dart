@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 enum EventType {
   exam,
@@ -17,6 +18,17 @@ enum EventType {
     }
   }
 
+  String localizedDisplayName(AppLocalizations l10n) {
+    switch (this) {
+      case EventType.exam:
+        return l10n.eventTypeExam;
+      case EventType.assignment:
+        return l10n.eventTypeAssignment;
+      case EventType.academicActivity:
+        return l10n.eventTypeActivity;
+    }
+  }
+
   String get shortTag {
     switch (this) {
       case EventType.exam:
@@ -25,6 +37,17 @@ enum EventType {
         return 'ENTREGA PROYECTO';
       case EventType.academicActivity:
         return 'DEBERES';
+    }
+  }
+
+  String localizedShortTag(AppLocalizations l10n) {
+    switch (this) {
+      case EventType.exam:
+        return l10n.eventTypeExamUpper;
+      case EventType.assignment:
+        return l10n.eventTypeAssignmentUpper;
+      case EventType.academicActivity:
+        return l10n.eventTypeActivityUpper;
     }
   }
 

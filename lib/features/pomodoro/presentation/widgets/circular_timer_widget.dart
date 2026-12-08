@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_color_theme.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/pomodoro_models.dart';
 
 class CircularTimerWidget extends StatelessWidget {
@@ -46,9 +47,13 @@ class CircularTimerWidget extends StatelessWidget {
 
     final displayColor = customColor ?? phase.color;
 
+    final l10n = context.l10n;
     return Semantics(
-      label:
-          'Temporizador ${phase.label}: $timeStr${centerSubtitle != null ? ', $centerSubtitle' : ''}',
+      label: l10n.timerSemanticLabel(
+        phase.localizedLabel(l10n),
+        timeStr,
+        centerSubtitle != null ? ', $centerSubtitle' : '',
+      ),
       child: Center(
         child: SizedBox(
           width: size,

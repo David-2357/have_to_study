@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_stepper.dart';
@@ -149,13 +150,14 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 icon: Icons.school_outlined,
                 iconColor: AppColors.primary,
                 title: editingInactiveSubject
-                    ? 'Asignatura no activa'
-                    : 'Necesitas una asignatura activa',
+                    ? context.l10n.createEventInactiveTitle
+                    : context.l10n.createEventNeedSubjectTitle,
                 description: editingInactiveSubject
-                    ? 'Solo puedes editar actividades pertenecientes a asignaturas en curso activo.'
-                    : 'Crea o reactiva al menos una asignatura en Estudios antes de añadir exámenes, entregas o deberes.',
-                actionLabel:
-                    editingInactiveSubject ? 'Entendido' : 'Crear asignatura',
+                    ? context.l10n.createEventInactiveDesc
+                    : context.l10n.createEventNeedSubjectDesc,
+                actionLabel: editingInactiveSubject
+                    ? context.l10n.commonGotIt
+                    : context.l10n.selectActivityCreateSubject,
                 actionIcon:
                     editingInactiveSubject ? null : Icons.add_rounded,
                 primaryAction: true,
@@ -221,7 +223,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      _isEditing ? 'Editar actividad' : 'Nueva actividad',
+                      _isEditing
+                          ? context.l10n.createEventEditTitle
+                          : context.l10n.createEventNewTitle,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -230,7 +234,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Cerrar',
+                    tooltip: context.l10n.commonClose,
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(
                       Icons.close_rounded,
@@ -241,7 +245,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Tipo de actividad',
+                context.l10n.createEventTypeLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -254,19 +258,28 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildTypeCard(
-                        EventType.exam, 'Examen', Icons.edit_calendar_rounded),
+                      EventType.exam,
+                      context.l10n.eventTypeExam,
+                      Icons.edit_calendar_rounded,
+                    ),
                     const SizedBox(width: 8),
-                    _buildTypeCard(EventType.assignment, 'Entrega proyecto',
-                        Icons.folder_zip_rounded),
+                    _buildTypeCard(
+                      EventType.assignment,
+                      context.l10n.eventTypeAssignment,
+                      Icons.folder_zip_rounded,
+                    ),
                     const SizedBox(width: 8),
-                    _buildTypeCard(EventType.academicActivity, 'Deberes',
-                        Icons.checklist_rounded),
+                    _buildTypeCard(
+                      EventType.academicActivity,
+                      context.l10n.eventTypeActivity,
+                      Icons.checklist_rounded,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Asignatura vinculada',
+                context.l10n.createEventSubjectLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -293,7 +306,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Primero crea una asignatura activa para vincular esta actividad.',
+                          context.l10n.createEventCreateSubjectFirst,
                           style: TextStyle(
                             fontSize: 12,
                             color: colors.textSecondary,
@@ -305,7 +318,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           Navigator.pop(context);
                           context.push('/create-subject');
                         },
-                        child: const Text('Crear'),
+                        child: Text(context.l10n.commonCreate),
                       ),
                     ],
                   ),
@@ -360,7 +373,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 ),
               const SizedBox(height: 16),
               Text(
-                'Título de la actividad',
+                context.l10n.createEventTitleLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -371,13 +384,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               TextField(
                 controller: _titleController,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Ej. Examen parcial de Cálculo',
+                decoration: InputDecoration(
+                  hintText: context.l10n.createEventTitleHint,
                 ),
               ),
               const SizedBox(height: 14),
               Text(
-                'Temario o notas clave (opcional)',
+                context.l10n.createEventNotesLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -389,8 +402,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 controller: _notesController,
                 maxLines: 2,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Temas incluidos, aula o materiales permitidos...',
+                decoration: InputDecoration(
+                  hintText: context.l10n.createEventNotesHint,
                 ),
               ),
               const SizedBox(height: 14),
@@ -402,7 +415,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Fecha límite',
+                          context.l10n.createEventDueDateLabel,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -433,23 +446,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                 initialDate: _selectedDate,
                                 firstDate: minDate,
                                 lastDate: maxDate,
-                                locale: const Locale('es', 'ES'),
-                                helpText: 'SELECCIONAR FECHA',
-                                cancelText: 'CANCELAR',
-                                confirmText: 'ACEPTAR',
-                                fieldHintText: 'dd/mm/aaaa',
-                                fieldLabelText: 'Fecha',
-                                errorFormatText:
-                                    'Formato de fecha no válido (dd/mm/aaaa)',
-                                errorInvalidText:
-                                    'Fecha fuera del rango permitido',
-                                builder: (context, child) {
-                                  return Localizations.override(
-                                    context: context,
-                                    locale: const Locale('es', 'ES'),
-                                    child: child!,
-                                  );
-                                },
+                                locale: Localizations.localeOf(context),
                               );
                               if (picked != null) {
                                 setState(() => _selectedDate = picked);
@@ -471,8 +468,10 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        DateFormat('EEE, d MMM', 'es')
-                                            .format(_selectedDate),
+                                        DateFormat(
+                                          'EEE, d MMM',
+                                          context.l10n.localeName,
+                                        ).format(_selectedDate),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -501,7 +500,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           children: [
                             Flexible(
                               child: Text(
-                                'Hora límite',
+                                context.l10n.createEventDueTimeLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -537,20 +536,6 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                     final picked = await showTimePicker(
                                       context: context,
                                       initialTime: _selectedTime,
-                                      helpText: 'SELECCIONAR HORA',
-                                      cancelText: 'CANCELAR',
-                                      confirmText: 'ACEPTAR',
-                                      hourLabelText: 'Hora',
-                                      minuteLabelText: 'Minuto',
-                                      errorInvalidText:
-                                          'Introduce una hora válida',
-                                      builder: (context, child) {
-                                        return Localizations.override(
-                                          context: context,
-                                          locale: const Locale('es', 'ES'),
-                                          child: child!,
-                                        );
-                                      },
                                     );
                                     if (picked != null) {
                                       setState(() => _selectedTime = picked);
@@ -579,8 +564,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                                             ? TimeUtils.formatTime(
                                                 selectedDateTimePreview,
                                                 use24Hour: use24Hour,
+                                                locale: context.l10n.localeName,
                                               )
-                                            : 'Todo el día',
+                                            : context.l10n.commonAllDay,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -622,7 +608,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Meta de estudio',
+                            context.l10n.createEventStudyGoal,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
@@ -631,7 +617,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '~$_estimatedPomosStr pomodoros estimados',
+                            context.l10n.createEventEstPomos(_estimatedPomosStr),
                             style: TextStyle(
                               fontSize: 12,
                               color: colors.textSecondary,
@@ -674,7 +660,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Peso en la nota final (opcional)',
+                        context.l10n.createEventWeightLabel,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -750,7 +736,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Actividad prioritaria',
+                            context.l10n.commonPriorityActivity,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -759,8 +745,8 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                           ),
                           Text(
                             _isPriority
-                                ? 'Recibirás recordatorio previo a la entrega'
-                                : 'Activa para recibir aviso anticipado',
+                                ? context.l10n.createEventPriorityActiveSub
+                                : context.l10n.createEventPriorityInactiveSub,
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -787,9 +773,11 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                       ScaffoldMessenger.of(context)
                         ..clearSnackBars()
                         ..showSnackBar(
-                          const SnackBar(
-                            content: Text('Escribe un título para la actividad'),
-                            duration: Duration(seconds: 2),
+                          SnackBar(
+                            content: Text(
+                              context.l10n.createEventTitleRequired,
+                            ),
+                            duration: const Duration(seconds: 2),
                           ),
                         );
                       return;
@@ -804,11 +792,11 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         ScaffoldMessenger.of(context)
                           ..clearSnackBars()
                           ..showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Crea una asignatura antes de guardar una actividad.',
+                                context.l10n.createEventSubjectRequired,
                               ),
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         return;
@@ -866,7 +854,9 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                   },
                   icon: const Icon(Icons.check_rounded, size: 20),
                   label: Text(
-                    _isEditing ? 'Guardar cambios' : 'Guardar actividad',
+                    _isEditing
+                        ? context.l10n.commonSaveChanges
+                        : context.l10n.createEventSaveBtn,
                   ),
                 ),
               ),
@@ -875,7 +865,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(
-                    'Cancelar',
+                    context.l10n.commonCancel,
                     style: TextStyle(color: colors.textSecondary),
                   ),
                 ),

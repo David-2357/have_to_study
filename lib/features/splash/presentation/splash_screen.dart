@@ -8,6 +8,7 @@ import '../../../core/theme/app_color_theme.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   final String? nextRoute;
@@ -130,7 +131,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
             const SizedBox(height: 24),
             Text(
-              'Have to study',
+              context.l10n.appTitleLower,
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w900,
@@ -140,7 +141,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              'Organiza tus asignaturas, entregas y sesiones de enfoque',
+              context.l10n.splashTagline,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

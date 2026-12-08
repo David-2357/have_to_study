@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_color_theme.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../shared/utils/time_utils.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../academic_events/domain/academic_event_model.dart';
@@ -57,6 +58,8 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   }
 
   Future<void> _pickDateTime() async {
+    final l10n = context.l10n;
+    final activeLocale = Localizations.localeOf(context);
     final minDate = _completedAt.isBefore(DateTime(2020)) ? _completedAt : DateTime(2020);
     final maxDate = _completedAt.isAfter(DateTime.now().add(const Duration(days: 365)))
         ? _completedAt
@@ -66,18 +69,18 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
       initialDate: _completedAt,
       firstDate: minDate,
       lastDate: maxDate,
-      locale: const Locale('es', 'ES'),
-      helpText: 'SELECCIONAR FECHA',
-      cancelText: 'CANCELAR',
-      confirmText: 'ACEPTAR',
-      fieldHintText: 'dd/mm/aaaa',
-      fieldLabelText: 'Fecha',
-      errorFormatText: 'Formato de fecha no válido (dd/mm/aaaa)',
-      errorInvalidText: 'Fecha fuera del rango permitido',
+      locale: activeLocale,
+      helpText: l10n.pickerSelectDate,
+      cancelText: l10n.pickerCancel,
+      confirmText: l10n.pickerAccept,
+      fieldHintText: l10n.pickerDateHint,
+      fieldLabelText: l10n.pickerDateLabel,
+      errorFormatText: l10n.pickerInvalidFormat,
+      errorInvalidText: l10n.pickerOutOfRange,
       builder: (context, child) {
         return Localizations.override(
           context: context,
-          locale: const Locale('es', 'ES'),
+          locale: activeLocale,
           child: Theme(
             data: Theme.of(context),
             child: child!,
@@ -91,16 +94,16 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_completedAt),
-      helpText: 'SELECCIONAR HORA',
-      cancelText: 'CANCELAR',
-      confirmText: 'ACEPTAR',
-      hourLabelText: 'Hora',
-      minuteLabelText: 'Minuto',
-      errorInvalidText: 'Introduce una hora válida',
+      helpText: l10n.pickerSelectTime,
+      cancelText: l10n.pickerCancel,
+      confirmText: l10n.pickerAccept,
+      hourLabelText: l10n.pickerHourLabel,
+      minuteLabelText: l10n.pickerMinuteLabel,
+      errorInvalidText: l10n.pickerInvalidTime,
       builder: (context, child) {
         return Localizations.override(
           context: context,
-          locale: const Locale('es', 'ES'),
+          locale: activeLocale,
           child: child!,
         );
       },
@@ -120,11 +123,12 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   }
 
   Future<void> _saveChanges() async {
+    final l10n = context.l10n;
     final parsedMinutes = int.tryParse(_durationMinutesController.text.trim());
     if (parsedMinutes == null || parsedMinutes <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Por favor introduce una duración válida en minutos.'),
+        SnackBar(
+          content: Text(l10n.editSessionInvalidDuration),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -149,11 +153,11 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
     if (mounted) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pomodoro actualizado correctamente.'),
+        SnackBar(
+          content: Text(l10n.editSessionSaved),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: Color(0xFF16A34A),
-          duration: Duration(seconds: 3),
+          backgroundColor: const Color(0xFF16A34A),
+          duration: const Duration(seconds: 3),
         ),
       );
     }
@@ -162,6 +166,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final allSubjects = ref.watch(subjectsProvider);
     final subjects = allSubjects
         .where((s) => s.isActive || s.id == widget.session.subjectId)
@@ -186,8 +191,10 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
     final int currentDurationMins = int.tryParse(_durationMinutesController.text.trim()) ?? 0;
     final localCompleted = _completedAt.toLocal();
+    final datePattern =
+        l10n.localeName == 'es' ? "d 'de' MMMM, yyyy" : 'MMMM d, yyyy';
     final formattedDate =
-        '${DateFormat("d 'de' MMMM, yyyy", 'es').format(localCompleted)} • ${TimeUtils.formatTime(localCompleted, use24Hour: use24Hour)}';
+        '${DateFormat(datePattern, l10n.localeName).format(localCompleted)} • ${TimeUtils.formatTime(localCompleted, use24Hour: use24Hour, locale: l10n.localeName)}';
 
     return Container(
       decoration: BoxDecoration(
@@ -243,7 +250,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        'Editar Pomodoro',
+                        l10n.editSessionTitle,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -263,7 +270,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
               // 1. DURACIÓN
               Text(
-                'DURACIÓN DEL BLOQUE',
+                l10n.editSessionDurationLabel,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -286,7 +293,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: '25',
-                        suffixText: 'minutos',
+                        suffixText: l10n.editSessionMinutesSuffix,
                         suffixStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -361,7 +368,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
               // 2. ASIGNATURA
               Text(
-                'ASIGNATURA',
+                l10n.editSessionSubjectLabel,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -400,7 +407,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              'General / Sin asignatura',
+                              l10n.editSessionGeneralNone,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: colors.textPrimary,
@@ -472,7 +479,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
               // 3. ACTIVIDAD (SI HAY ASIGNATURA SELECCIONADA)
               if (effectiveSubjectId != null) ...[
                 Text(
-                  'ACTIVIDAD',
+                  l10n.editSessionActivityLabel,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -500,7 +507,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                         DropdownMenuItem<String?>(
                           value: null,
                           child: Text(
-                            'Sesión libre (sin actividad específica)',
+                            l10n.editSessionFreeNoActivity,
                             style: TextStyle(
                               fontSize: 14,
                               color: colors.textPrimary,
@@ -514,7 +521,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                             child: Row(
                               children: [
                                 AppChip(
-                                  label: event.type.displayName,
+                                  label: event.type.localizedDisplayName(l10n),
                                   variant: AppChipVariant.custom,
                                   customBackgroundColor: event.type.displayBackgroundColor(colors.isDark),
                                   customForegroundColor: event.type.displayForegroundColor(colors.isDark),
@@ -551,7 +558,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
               // 4. FECHA Y HORA
               Text(
-                'FECHA Y HORA DE FINALIZACIÓN',
+                l10n.editSessionCompletedAtLabel,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -607,7 +614,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                         ),
                       ),
                       child: Text(
-                        'Cancelar',
+                        l10n.commonCancel,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -629,9 +636,9 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
-                        'Guardar cambios',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.commonSaveChanges,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                         ),

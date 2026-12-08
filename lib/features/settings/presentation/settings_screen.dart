@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/errors/app_error_models.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
@@ -67,7 +68,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Copia de seguridad local creada (${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}).'),
+            content: Text(
+              context.l10n.settingsLocalBackupCreated(
+                DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now()),
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFF0D9488),
           ),
@@ -108,17 +113,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(lastModified);
 
     if (!mounted) return;
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Restaurar Copia Local', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Text('Se restaurarán los datos desde la última copia de seguridad local guardada:\n\n• Fecha: $formattedDate\n• Archivo: ${p.basename(file.path)}\n\n¿Deseas sobreescribir los datos actuales?'),
+          title: Text(
+            l10n.settingsRestoreLocalTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            l10n.settingsRestoreLocalBody(
+              formattedDate,
+              p.basename(file.path),
+            ),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -127,9 +141,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   await BackupService.restoreFromLocalBackup(ref);
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('¡Copia de seguridad local restaurada exitosamente!'),
-                      backgroundColor: Color(0xFF0D9488),
+                    SnackBar(
+                      content: Text(l10n.settingsLocalRestoredSnackbar),
+                      backgroundColor: const Color(0xFF0D9488),
                     ),
                   );
                 } catch (e, st) {
@@ -148,7 +162,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Restaurar'),
+              child: Text(l10n.settingsRestoreAction),
             ),
           ],
         );
@@ -187,26 +201,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final sessionsCount = (data['focusSessions'] as List?)?.length ?? 0;
 
       if (!mounted) return;
+      final l10n = context.l10n;
       showDialog(
         context: context,
         builder: (ctx) {
           return AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text('Importar Archivo JSON', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+              l10n.settingsImportDialogTitle,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Archivo: $fileName', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  l10n.settingsFileLabel(fileName),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 12),
-                const Text('Contenido detectado:'),
+                Text(l10n.settingsDetectedContent),
                 const SizedBox(height: 6),
-                Text('• $subjectsCount asignaturas'),
-                Text('• $eventsCount actividades'),
-                Text('• $sessionsCount sesiones de estudio'),
+                Text(l10n.settingsImportSubjectsCount(subjectsCount)),
+                Text(l10n.settingsImportEventsCount(eventsCount)),
+                Text(l10n.settingsImportSessionsCount(sessionsCount)),
                 const SizedBox(height: 14),
                 Text(
-                  '¿Deseas restaurar e importar estos datos en la aplicación?',
+                  l10n.settingsImportConfirmPrompt,
                   style: TextStyle(fontSize: 12, color: colors.textSecondary),
                 ),
               ],
@@ -214,7 +235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Cancelar'),
+                child: Text(l10n.commonCancel),
               ),
               ElevatedButton(
                 onPressed: () async {
@@ -225,7 +246,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('¡Datos importados con éxito desde $fileName!'),
+                        content: Text(l10n.settingsImportedSnackbar(fileName)),
                         backgroundColor: const Color(0xFF0D9488),
                       ),
                     );
@@ -245,7 +266,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                 ),
-                child: const Text('Importar'),
+                child: Text(l10n.settingsImportBtn),
               ),
             ],
           );
@@ -272,16 +293,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notifier = ref.read(settingsProvider.notifier);
     final isDebugUnlocked = ref.watch(isDebugModeUnlockedProvider);
 
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Volver',
+          tooltip: l10n.commonBack,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/pomodoro'),
         ),
-        title: const Text('Ajustes'),
+        title: Text(l10n.commonSettings),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -291,7 +313,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
               // Sección: Metas y Estadísticas
-              _buildSectionHeader(Icons.flag_rounded, 'Metas y Estadísticas', AppColors.primary),
+              _buildSectionHeader(
+                Icons.flag_rounded,
+                l10n.settingsGoalsSection,
+                AppColors.primary,
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -310,12 +336,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Meta diaria de estudio',
+                                l10n.settingsDailyGoalTitle,
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Objetivo diario para medir tu avance de hoy',
+                                l10n.settingsDailyGoalSub,
                                 style: TextStyle(fontSize: 11, color: colors.textSecondary),
                               ),
                             ],
@@ -346,7 +372,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Días de estudio por semana',
+                                l10n.settingsWeeklyDaysTitle,
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
@@ -355,7 +381,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Multiplica tu meta diaria para calcular las metas globales de Estadísticas',
+                                l10n.settingsWeeklyDaysSub,
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: colors.textSecondary,
@@ -366,8 +392,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         const SizedBox(width: 10),
                         _buildStepper(
-                          value:
-                              '${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'}',
+                          value: l10n.statsDaysCount(settings.weeklyGoalDays),
                           onDecrement: () {
                             if (settings.weeklyGoalDays > 1) {
                               notifier.updateSettings(
@@ -417,20 +442,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   height: 1.3,
                                 ),
                                 children: [
-                                  const TextSpan(
-                                    text: 'Referencia semanal en Estadísticas: ',
+                                  TextSpan(
+                                    text: l10n.settingsWeeklyRefPrefix,
                                   ),
                                   TextSpan(
-                                    text:
-                                        '${settings.dailyGoalHours * settings.weeklyGoalDays} h/sem.',
+                                    text: l10n.settingsWeeklyRefValue(
+                                      settings.dailyGoalHours *
+                                          settings.weeklyGoalDays,
+                                    ),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: colors.textPrimary,
                                     ),
                                   ),
                                   TextSpan(
-                                    text:
-                                        ' (${settings.dailyGoalHours} h × ${settings.weeklyGoalDays} ${settings.weeklyGoalDays == 1 ? 'día' : 'días'})',
+                                    text: l10n.settingsWeeklyRefFormula(
+                                      settings.dailyGoalHours,
+                                      settings.weeklyGoalDays,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -441,8 +470,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 24),
                     _buildSettingSwitchRow(
-                      title: 'Meta semanal por asignatura',
-                      subtitle: 'Muestra y permite configurar un objetivo semanal en cada materia',
+                      title: l10n.settingsSubjectWeeklyGoalTitle,
+                      subtitle: l10n.settingsSubjectWeeklyGoalSub,
                       value: settings.enableSubjectWeeklyGoal,
                       onChanged: (val) {
                         notifier.updateSettings(
@@ -452,8 +481,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 24),
                     _buildSettingSwitchRow(
-                      title: 'Estadísticas en porcentajes',
-                      subtitle: 'Usa comparativas relativas y porcentajes en Inicio y Estadísticas sin mostrar tiempos acumulados',
+                      title: l10n.settingsPercentageStatsTitle,
+                      subtitle: l10n.settingsPercentageStatsSub,
                       value: settings.usePercentageStats,
                       onChanged: (val) {
                         notifier.updateSettings(
@@ -468,7 +497,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
 
               // Sección: Temporizador de Enfoque
-              _buildSectionHeader(Icons.timer_outlined, 'Temporizador de Enfoque', AppColors.primary),
+              _buildSectionHeader(
+                Icons.timer_outlined,
+                l10n.settingsTimerSection,
+                AppColors.primary,
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -480,9 +513,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildSettingStepperRow(
-                      title: 'Sesión de estudio',
-                      subtitle: 'Bloque de alta concentración',
-                      value: '${settings.focusMinutes} min',
+                      title: l10n.quickSettingsFocusTitle,
+                      subtitle: l10n.settingsFocusSub,
+                      value: l10n.commonMinutesShort(settings.focusMinutes),
                       onDecrement: () {
                         if (settings.focusMinutes > 5) {
                           notifier.updateSettings(settings.copyWith(focusMinutes: settings.focusMinutes - 5));
@@ -496,9 +529,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingStepperRow(
-                      title: 'Descanso corto',
-                      subtitle: 'Pausa para hidratación o estiramiento',
-                      value: '${settings.shortBreakMinutes} min',
+                      title: l10n.quickSettingsShortBreakTitle,
+                      subtitle: l10n.settingsShortBreakSub,
+                      value:
+                          l10n.commonMinutesShort(settings.shortBreakMinutes),
                       onDecrement: () {
                         if (settings.shortBreakMinutes > 1) {
                           notifier.updateSettings(settings.copyWith(shortBreakMinutes: settings.shortBreakMinutes - 1));
@@ -512,9 +546,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingStepperRow(
-                      title: 'Descanso largo',
-                      subtitle: 'Recuperación profunda de fatiga cognitiva',
-                      value: '${settings.longBreakMinutes} min',
+                      title: l10n.quickSettingsLongBreakTitle,
+                      subtitle: l10n.settingsLongBreakSub,
+                      value: l10n.commonMinutesShort(settings.longBreakMinutes),
                       onDecrement: () {
                         if (settings.longBreakMinutes > 5) {
                           notifier.updateSettings(settings.copyWith(longBreakMinutes: settings.longBreakMinutes - 5));
@@ -528,8 +562,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingStepperRow(
-                      title: 'Ciclos por ronda',
-                      subtitle: 'Sesiones antes del descanso largo',
+                      title: l10n.quickSettingsCyclesTitle,
+                      subtitle: l10n.settingsCyclesSub,
                       value: '${settings.cyclesBeforeLongBreak}',
                       onDecrement: () {
                         if (settings.cyclesBeforeLongBreak > 1) {
@@ -544,8 +578,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingSwitchRow(
-                      title: 'Iniciar descanso automáticamente',
-                      subtitle: 'Transición inmediata sin tocar la pantalla',
+                      title: l10n.quickSettingsAutoBreaksTitle,
+                      subtitle: l10n.settingsAutoBreaksSub,
                       value: settings.autoStartBreaks,
                       onChanged: (val) {
                         notifier.updateSettings(settings.copyWith(autoStartBreaks: val));
@@ -553,8 +587,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingSwitchRow(
-                      title: 'Iniciar siguiente pomodoro automáticamente',
-                      subtitle: 'Mantén una inercia continua de estudio',
+                      title: l10n.settingsAutoFocusTitle,
+                      subtitle: l10n.settingsAutoFocusSub,
                       value: settings.autoStartFocus,
                       onChanged: (val) {
                         notifier.updateSettings(settings.copyWith(autoStartFocus: val));
@@ -562,8 +596,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 20),
                     _buildSettingSwitchRow(
-                      title: 'Prevenir bloqueo de pantalla',
-                      subtitle: 'Mantiene el dial visible durante el ciclo',
+                      title: l10n.settingsKeepAwakeTitle,
+                      subtitle: l10n.settingsKeepAwakeSub,
                       value: settings.preventScreenLock,
                       onChanged: (val) {
                         notifier.updateSettings(settings.copyWith(preventScreenLock: val));
@@ -576,7 +610,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
 
               // Sección: Sonidos y Notificaciones
-              _buildSectionHeader(Icons.volume_up_rounded, 'Sonidos y Notificaciones', const Color(0xFF4F46E5)),
+              _buildSectionHeader(
+                Icons.volume_up_rounded,
+                l10n.settingsSoundsSection,
+                const Color(0xFF4F46E5),
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -593,13 +631,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         Flexible(
                           child: Text(
-                            'Alarma de finalización',
+                            l10n.settingsCompletionAlarm,
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
                           ),
                         ),
                         const SizedBox(width: 8),
                         AppChip(
-                          label: 'Probar sonido',
+                          label: l10n.settingsTestSound,
                           icon: Icons.play_circle_fill_rounded,
                           variant: AppChipVariant.primary,
                           iconSize: 16,
@@ -620,6 +658,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       children: ['Campana zen', 'Cuenco tibetano', 'Tono suave'].map((sound) {
                         final isSelected = settings.completionSound == sound;
+                        final soundLabel = sound == 'Campana zen'
+                            ? l10n.settingsSoundZen
+                            : (sound == 'Cuenco tibetano'
+                                ? l10n.settingsSoundBowl
+                                : l10n.settingsSoundSoft);
                         return Expanded(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -639,7 +682,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                               child: Text(
-                                sound,
+                                soundLabel,
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -651,9 +694,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 28),
                     _buildSettingSwitchRow(
-                      title: 'Notificación en vivo durante la sesión',
-                      subtitle:
-                          'Muestra la tarea y el tiempo restante fijos en la barra de notificaciones',
+                      title: l10n.settingsLiveNotifTitle,
+                      subtitle: l10n.settingsLiveNotifSub,
                       value: settings.persistentPomodoroNotification,
                       onChanged: (val) {
                         notifier.updateSettings(
@@ -665,9 +707,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 24),
                     _buildSettingSwitchRow(
-                      title: 'Aviso de asignatura desatendida',
-                      subtitle:
-                          'Alerta si pasan días sin sesiones en una materia activa',
+                      title: l10n.settingsUnattendedTitle,
+                      subtitle: l10n.settingsUnattendedSub,
                       value: settings.notifyUnattendedSubjects,
                       onChanged: (val) {
                         notifier.updateSettings(
@@ -702,7 +743,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                                 child: Text(
-                                  '$days días',
+                                  l10n.statsDaysCount(days),
                                   textAlign: TextAlign.center,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -722,12 +763,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Aviso de actividades prioritarias',
+                                l10n.settingsPriorityNoticeTitle,
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Días de antelación para notificar actividades prioritarias',
+                                l10n.settingsPriorityNoticeSub,
                                 style: TextStyle(fontSize: 11, color: colors.textSecondary),
                               ),
                             ],
@@ -779,7 +820,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),
                               child: Text(
-                                '$days ${days == 1 ? "día" : "días"}',
+                                l10n.statsDaysCount(days),
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -796,7 +837,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
 
               // Sección: Gestión Académica y Fin de Curso
-              _buildSectionHeader(Icons.school_rounded, 'Gestión Académica y Fin de Curso', const Color(0xFF4F46E5)),
+              _buildSectionHeader(
+                Icons.school_rounded,
+                l10n.settingsAcademicSection,
+                const Color(0xFF4F46E5),
+              ),
               const SizedBox(height: 12),
               Material(
                 color: colors.surface,
@@ -824,12 +869,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           size: 22,
                         ),
                       ),
-                      title: const Text(
-                        'Cierre de Fin de Curso',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                      title: Text(
+                        l10n.settingsCourseClosureTitle,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                       ),
                       subtitle: Text(
-                        'Revisa y clasifica tus asignaturas para determinar cuáles continúan el próximo ciclo y cuáles has aprobado o finalizado.',
+                        l10n.settingsCourseClosureSub,
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
                       trailing: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.textSecondary),
@@ -842,7 +887,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
 
               // Sección: Copias de Seguridad y Almacenamiento
-              _buildSectionHeader(Icons.backup_rounded, 'Copias de Seguridad y Almacenamiento', const Color(0xFF0F766E)),
+              _buildSectionHeader(
+                Icons.backup_rounded,
+                l10n.settingsBackupSection,
+                const Color(0xFF0F766E),
+              ),
               const SizedBox(height: 12),
               Material(
                 color: colors.surface,
@@ -884,14 +933,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          const Text(
-                                            'Copia automática periódica',
-                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                          Text(
+                                            l10n.settingsAutoBackupTitle,
+                                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                                           ),
                                           Text(
                                             _autoBackupEnabled
-                                                ? 'Cada $_autoBackupDays días se creará una copia interna'
-                                                : 'Copia automática desactivada',
+                                                ? l10n.settingsAutoBackupOnSub(
+                                                    _autoBackupDays,
+                                                  )
+                                                : l10n.settingsAutoBackupOffSub,
                                             style: TextStyle(fontSize: 11, color: colors.textSecondary),
                                           ),
                                         ],
@@ -927,14 +978,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
-                                          'Frecuencia de respaldo',
-                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                        Text(
+                                          l10n.settingsBackupFreqTitle,
+                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                                         ),
                                         Text(
                                           _lastAutoBackupDate != null
-                                              ? 'Última: ${DateFormat('dd/MM/yyyy HH:mm').format(_lastAutoBackupDate!)}'
-                                              : 'Pendiente de realizar la primera copia',
+                                              ? l10n.settingsLastBackupDate(
+                                                  DateFormat('dd/MM/yyyy HH:mm')
+                                                      .format(
+                                                    _lastAutoBackupDate!,
+                                                  ),
+                                                )
+                                              : l10n.settingsFirstBackupPending,
                                           style: TextStyle(fontSize: 10, color: colors.textSecondary),
                                         ),
                                       ],
@@ -984,11 +1040,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           size: 20,
                         ),
                       ),
-                      title: const Text('Crear copia de seguridad local', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                      title: Text(
+                        l10n.settingsCreateLocalBackup,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
                       subtitle: Text(
                         _localBackupFile != null
-                            ? 'Instantánea guardada en el dispositivo'
-                            : 'Crea un punto de respaldo interno en tu teléfono',
+                            ? l10n.settingsSnapshotSaved
+                            : l10n.settingsCreateLocalBackupSub,
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
@@ -1013,8 +1072,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           size: 20,
                         ),
                       ),
-                      title: const Text('Restaurar copia de seguridad local', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      subtitle: Text('Restaura la última instantánea guardada en la app', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
+                      title: Text(
+                        l10n.settingsRestoreLocalTile,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        l10n.settingsRestoreLocalSub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
                       onTap: _handleRestoreLocalBackup,
                     ),
@@ -1037,8 +1102,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           size: 20,
                         ),
                       ),
-                      title: const Text('Exportar como archivo JSON (.json)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      subtitle: Text('Exporta asignaturas, tareas y sesiones en formato JSON transferible', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
+                      title: Text(
+                        l10n.settingsExportJsonTile,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        l10n.settingsExportJsonSub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
                       onTap: _handleExportJson,
                     ),
@@ -1059,8 +1130,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           size: 20,
                         ),
                       ),
-                      title: const Text('Importar desde archivo JSON (.json)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                      subtitle: Text('Selecciona un archivo .json desde tu explorador para cargar datos', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
+                      title: Text(
+                        l10n.settingsImportJsonTile,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        l10n.settingsImportJsonSub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
                       onTap: _handleImportJson,
                     ),
@@ -1082,14 +1159,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                       title: Text(
-                        'Borrar todos los datos locales',
+                        l10n.settingsDeleteAllTile,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: colors.textPrimary,
                         ),
                       ),
-                      subtitle: Text('Acción irreversible en el almacenamiento interno', style: TextStyle(fontSize: 11, color: colors.textSecondary)),
+                      subtitle: Text(
+                        l10n.settingsDeleteAllSub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
                       onTap: () => _confirmResetAll(context, ref),
                     ),
@@ -1100,7 +1180,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
 
               // Sección: Preferencias de Sistema
-              _buildSectionHeader(Icons.tune_rounded, 'Preferencias de Sistema', colors.textPrimary),
+              _buildSectionHeader(
+                Icons.tune_rounded,
+                l10n.settingsSystemPrefsSection,
+                colors.textPrimary,
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -1112,13 +1196,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     _buildAdaptiveChoiceRow(
-                      title: 'Aspecto visual',
-                      subtitle: 'Diseñado con calma y alto contraste',
+                      title: l10n.settingsThemeTitle,
+                      subtitle: l10n.settingsThemeSub,
                       stackBelowWidth: 400,
                       options: AppThemePreference.values
                           .map(
                             (pref) => (
-                              label: pref.displayName,
+                              label: pref.localizedName(l10n),
                               isSelected: settings.themePreference == pref,
                               onTap: () => notifier.updateSettings(
                                 settings.copyWith(themePreference: pref),
@@ -1129,19 +1213,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 24),
                     _buildAdaptiveChoiceRow(
-                      title: 'Formato de hora',
-                      subtitle: 'Estilo de registro horario',
+                      title: l10n.settingsLanguageTitle,
+                      subtitle: l10n.settingsLanguageSub,
+                      stackBelowWidth: 420,
+                      options: AppLanguagePreference.values
+                          .map(
+                            (pref) => (
+                              label: pref.localizedName(l10n),
+                              isSelected: settings.languagePreference == pref,
+                              onTap: () =>
+                                  notifier.setLanguagePreference(pref),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const Divider(height: 24),
+                    _buildAdaptiveChoiceRow(
+                      title: l10n.settingsTimeFormatTitle,
+                      subtitle: l10n.settingsTimeFormatSub,
                       stackBelowWidth: 300,
                       options: [
                         (
-                          label: '24 h',
+                          label: l10n.settingsTime24h,
                           isSelected: settings.use24HourFormat,
                           onTap: () => notifier.updateSettings(
                             settings.copyWith(use24HourFormat: true),
                           ),
                         ),
                         (
-                          label: '12 h',
+                          label: l10n.settingsTime12h,
                           isSelected: !settings.use24HourFormat,
                           onTap: () => notifier.updateSettings(
                             settings.copyWith(use24HourFormat: false),
@@ -1151,12 +1251,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 24),
                     _buildAdaptiveChoiceRow(
-                      title: 'Inicio de semana',
-                      subtitle: 'Calendario y métricas semanales',
+                      title: l10n.settingsWeekStartTitle,
+                      subtitle: l10n.settingsWeekStartSub,
                       stackBelowWidth: 340,
                       options: [
                         (
-                          label: 'Lunes',
+                          label: l10n.settingsMonday,
                           isSelected:
                               settings.weekStartDay.toLowerCase() != 'domingo',
                           onTap: () => notifier.updateSettings(
@@ -1164,7 +1264,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         (
-                          label: 'Domingo',
+                          label: l10n.settingsSunday,
                           isSelected:
                               settings.weekStartDay.toLowerCase() == 'domingo',
                           onTap: () => notifier.updateSettings(
@@ -1185,9 +1285,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _confirmResetDefaults(context, ref),
                   icon: const Icon(Icons.restore_rounded, size: 18),
-                  label: const Text(
-                    'Restablecer ajustes predeterminados',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  label: Text(
+                    l10n.settingsResetDefaultsBtn,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
@@ -1245,7 +1345,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  'Tus datos se quedan aquí',
+                                  l10n.settingsPrivacyTitle,
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
@@ -1261,7 +1361,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         const SizedBox(width: 8),
                         AppChip(
-                          label: '100% local',
+                          label: l10n.settingsPrivacyBadge,
                           variant: AppChipVariant.teal,
                           customBackgroundColor: colors.isDark
                               ? const Color(0xFF115E59)
@@ -1285,7 +1385,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Tus asignaturas, tareas y sesiones se guardan solo en este dispositivo, sin cuentas ni nube. Si cambias de móvil o desinstalas la app, exporta antes una copia de seguridad.',
+                      l10n.settingsPrivacyBody,
                       style: TextStyle(
                         fontSize: 12.5,
                         color: colors.isDark
@@ -1366,6 +1466,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         : 'Estructura de Datos';
     final delay = _debugDelayedAlert ? const Duration(seconds: 5) : null;
 
+    final l10n = context.l10n;
     void notifyTriggered(String label) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context)
@@ -1374,8 +1475,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           SnackBar(
             content: Text(
               _debugDelayedAlert
-                  ? '$label programado en 5 s (puedes bloquear la pantalla).'
-                  : 'Aviso disparado: $label',
+                  ? l10n.settingsDebugScheduledToast(label)
+                  : l10n.settingsDebugTriggeredToast(label),
             ),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
@@ -1388,7 +1489,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         _buildSectionHeader(
           Icons.auto_fix_high_rounded,
-          'Herramientas de Desarrollo (Debug)',
+          l10n.settingsDebugSection,
           purpleAccent,
         ),
         const SizedBox(height: 12),
@@ -1418,12 +1519,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 size: 20,
               ),
             ),
-            title: const Text(
-              'Cargar datos de demostración',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            title: Text(
+              l10n.settingsLoadDemoTitle,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(
-              'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).',
+              l10n.settingsLoadDemoSub,
               style: TextStyle(fontSize: 11, color: colors.textSecondary),
             ),
             trailing: Icon(
@@ -1436,8 +1537,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await _loadBackupSettings();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Datos de demostración cargados.'),
+                SnackBar(
+                  content: Text(l10n.settingsDemoLoadedSnackbar),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -1461,7 +1562,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Probar avisos y notificaciones',
+                      l10n.settingsDebugAlertsTitle,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -1471,8 +1572,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       _debugDelayedAlert
-                          ? 'Programa la alarma real a 5 segundos vista para probar pantalla bloqueada o segundo plano.'
-                          : 'Dispara al instante la notificación del sistema (y sonido en avisos de temporizador).',
+                          ? l10n.settingsDebugAlertsDelayedSub
+                          : l10n.settingsDebugAlertsInstantSub,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: colors.textSecondary,
@@ -1484,15 +1585,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       selected: _debugDelayedAlert,
                       onChanged: (val) =>
                           setState(() => _debugDelayedAlert = val),
-                      segments: const [
+                      segments: [
                         AppSegment(
                           value: false,
-                          label: 'Al instante',
+                          label: l10n.settingsDebugInstant,
                           icon: Icons.bolt_rounded,
                         ),
                         AppSegment(
                           value: true,
-                          label: 'En 5 s (2º plano)',
+                          label: l10n.settingsDebugIn5s,
                           icon: Icons.schedule_send_rounded,
                         ),
                       ],
@@ -1507,9 +1608,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.primary.withValues(alpha: 0.22)
                     : AppColors.primaryLight,
-                title: 'Fin de Pomodoro (concentración)',
-                subtitle:
-                    'Notificación y alarma "${settings.completionSound}" en $sampleSubjectName',
+                title: l10n.settingsDebugPomoFocusTitle,
+                subtitle: l10n.settingsDebugPomoFocusSub(
+                  settings.completionSound == 'Campana zen'
+                      ? l10n.settingsSoundZen
+                      : (settings.completionSound == 'Cuenco tibetano'
+                          ? l10n.settingsSoundBowl
+                          : l10n.settingsSoundSoft),
+                  sampleSubjectName,
+                ),
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   if (!_debugDelayedAlert) {
@@ -1522,7 +1629,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Fin de Pomodoro');
+                  notifyTriggered(l10n.settingsDebugPomoFocusTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1532,8 +1639,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.teal.withValues(alpha: 0.22)
                     : AppColors.tealLight,
-                title: 'Fin de descanso corto',
-                subtitle: 'Aviso de fin de pausa breve y vuelta al estudio',
+                title: l10n.settingsDebugShortBreakTitle,
+                subtitle: l10n.settingsDebugShortBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   if (!_debugDelayedAlert) {
@@ -1545,7 +1652,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Fin de descanso corto');
+                  notifyTriggered(l10n.settingsDebugShortBreakTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1555,8 +1662,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.teal.withValues(alpha: 0.22)
                     : AppColors.tealLight,
-                title: 'Fin de descanso largo',
-                subtitle: 'Aviso tras completar una ronda entera de ciclos',
+                title: l10n.settingsDebugLongBreakTitle,
+                subtitle: l10n.settingsDebugLongBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   if (!_debugDelayedAlert) {
@@ -1568,7 +1675,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Fin de descanso largo');
+                  notifyTriggered(l10n.settingsDebugLongBreakTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1578,9 +1685,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.primary.withValues(alpha: 0.22)
                     : AppColors.primaryLight,
-                title: 'Cuenta atrás real a 5 s del final',
-                subtitle:
-                    'Abre la sesión activa en 00:05 para probar transición real sin sumar horas falsas',
+                title: l10n.settingsDebugCountdownTitle,
+                subtitle: l10n.settingsDebugCountdownSub,
                 trailingIcon: Icons.open_in_new_rounded,
                 onTap: () async {
                   HapticFeedback.lightImpact();
@@ -1601,9 +1707,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.warning.withValues(alpha: 0.22)
                     : AppColors.warningLight,
-                title: 'Asignatura desatendida (con días sin estudio)',
-                subtitle:
-                    'Simula más de ${settings.unattendedDaysThreshold} días sin estudiar $sampleSubjectName',
+                title: l10n.settingsDebugUnattendedTitle,
+                subtitle: l10n.settingsDebugUnattendedSub(
+                  settings.unattendedDaysThreshold,
+                  sampleSubjectName,
+                ),
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   await NotificationService()
@@ -1614,7 +1722,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Asignatura desatendida');
+                  notifyTriggered(l10n.settingsDebugUnattendedTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1624,9 +1732,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.warning.withValues(alpha: 0.22)
                     : AppColors.warningLight,
-                title: 'Asignatura desatendida (sin primera sesión)',
-                subtitle:
-                    'Variante cuando $sampleSubjectName aún no registra ningún pomodoro',
+                title: l10n.settingsDebugNoSessionTitle,
+                subtitle: l10n.settingsDebugNoSessionSub(sampleSubjectName),
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   await NotificationService()
@@ -1637,7 +1744,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Asignatura sin sesiones');
+                  notifyTriggered(l10n.settingsDebugNoSessionTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1647,9 +1754,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.indigo.withValues(alpha: 0.22)
                     : AppColors.indigoLight,
-                title: 'Actividad prioritaria próxima',
-                subtitle:
-                    'Recordatorio con ${settings.priorityEventNoticeDays} ${settings.priorityEventNoticeDays == 1 ? "día" : "días"} de antelación',
+                title: l10n.settingsDebugPriorityTitle,
+                subtitle: l10n.settingsDebugPrioritySub(
+                  settings.priorityEventNoticeDays,
+                ),
                 onTap: () async {
                   HapticFeedback.lightImpact();
                   final realPriority = events
@@ -1680,7 +1788,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
-                  notifyTriggered('Actividad prioritaria');
+                  notifyTriggered(l10n.settingsDebugPriorityTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1690,9 +1798,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.indigo.withValues(alpha: 0.22)
                     : AppColors.indigoLight,
-                title: 'Aviso de Fin de Curso (asignatura vencida)',
-                subtitle:
-                    'Abre la pantalla de resolución de periodo vencido',
+                title: l10n.settingsDebugClosureTitle,
+                subtitle: l10n.settingsDebugClosureSub,
                 trailingIcon: Icons.open_in_new_rounded,
                 onTap: () async {
                   HapticFeedback.lightImpact();
@@ -1721,9 +1828,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 tint: colors.isDark
                     ? AppColors.danger.withValues(alpha: 0.22)
                     : AppColors.dangerLight,
-                title: 'Modal de aviso de diagnóstico (HTS-*)',
-                subtitle:
-                    'Previsualiza el diálogo de soporte sin guardar errores en el historial',
+                title: l10n.settingsDebugErrorModalTitle,
+                subtitle: l10n.settingsDebugErrorModalSub,
                 trailingIcon: Icons.visibility_outlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -1789,12 +1895,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         historyAsync.valueOrNull ?? ErrorReporterService().recentReports;
     final infoAccent = AppColors.infoAdaptive(colors.isDark);
 
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
           Icons.bug_report_outlined,
-          'Diagnóstico y Soporte',
+          l10n.settingsDiagnosticsSection,
           infoAccent,
         ),
         const SizedBox(height: 12),
@@ -1833,7 +1940,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Sin errores registrados',
+                              l10n.settingsNoErrorsTitle,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -1842,7 +1949,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Si ocurre algún problema, su código aparecerá aquí para que puedas enviarlo a soporte.',
+                              l10n.settingsNoErrorsSub,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: colors.textSecondary,
@@ -1862,7 +1969,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Toca un registro para ver o copiar su código de soporte',
+                          l10n.settingsTapReportHint,
                           style: TextStyle(
                             fontSize: 11.5,
                             color: colors.textSecondary,
@@ -1882,8 +1989,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           minimumSize: const Size(0, 32),
                         ),
-                        child: const Text(
-                          'Limpiar',
+                        child: Text(
+                          l10n.settingsClearBtn,
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -1925,7 +2032,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          '${report.errorCode.title} · ${DateFormat('dd/MM HH:mm').format(report.occurredAt.toLocal())}',
+                          '${report.errorCode.localized(l10n).title} · ${DateFormat('dd/MM HH:mm').format(report.occurredAt.toLocal())}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -2136,19 +2243,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _confirmResetDefaults(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('¿Restablecer ajustes predeterminados?', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: const Text(
-            'Esta acción restaurará los valores predeterminados de Pomodoro (25 min concentración, 5 min descanso corto, 15 min descanso largo, 4 ciclos por ronda), el objetivo diario (3 h), el sonido y las preferencias del sistema.\n\nTus asignaturas, actividades e historial de sesiones permanecerán intactos.',
+          title: Text(
+            l10n.settingsResetDefaultsTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
+          content: Text(l10n.settingsResetDefaultsBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -2156,8 +2265,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Ajustes restablecidos a sus valores predeterminados.'),
+                    SnackBar(
+                      content: Text(l10n.settingsResetSnackbar),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
@@ -2167,7 +2276,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Restablecer'),
+              child: Text(l10n.settingsResetAction),
             ),
           ],
         );
@@ -2176,19 +2285,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _confirmResetAll(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('¿Borrar todos los datos locales?', style: TextStyle(fontWeight: FontWeight.bold)),
-          content: const Text(
-            'Esta acción eliminará todas las asignaturas, tareas, sesiones de estudio y configuraciones de este dispositivo, devolviendo la app a su estado inicial de bienvenida.',
+          title: Text(
+            l10n.settingsDeleteAllDialogTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
+          content: Text(l10n.settingsDeleteAllDialogBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Cancelar'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -2231,7 +2342,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
-              child: const Text('Borrar Todo'),
+              child: Text(l10n.settingsDeleteAllBtn),
             ),
           ],
         );

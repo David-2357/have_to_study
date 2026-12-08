@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/errors/app_error_models.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/student_avatar.dart';
 import '../../../shared/widgets/app_empty_state.dart';
@@ -36,9 +37,10 @@ class ProfileScreen extends ConsumerWidget {
         : sessions
             .map((s) => s.startedAt)
             .reduce((a, b) => a.isBefore(b) ? a : b);
+    final l10n = context.l10n;
     final String trackingSinceLabel = trackingStartDate != null
-        ? 'Desde ${TimeUtils.formatDateDdMmYyyy(trackingStartDate)}'
-        : 'Sin registros aún';
+        ? l10n.profileSinceDate(TimeUtils.formatDateDdMmYyyy(trackingStartDate))
+        : l10n.profileNoRecordsYet;
 
     // Calcular racha actual y récord histórico de días consecutivos con sesiones
     int currentStreak = 0;
@@ -86,15 +88,15 @@ class ProfileScreen extends ConsumerWidget {
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Volver',
+          tooltip: l10n.commonBack,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/pomodoro'),
         ),
-        title: const Text('Perfil de estudiante'),
+        title: Text(l10n.profileTitle),
         actions: [
           IconButton(
-            tooltip: 'Ajustes',
+            tooltip: l10n.commonSettings,
             icon: Icon(Icons.settings_outlined, color: colors.textPrimary),
             onPressed: () => context.push('/settings'),
           ),
@@ -165,7 +167,7 @@ class ProfileScreen extends ConsumerWidget {
                     IconButton(
                       icon: Icon(Icons.edit_outlined, color: colors.textSecondary, size: 20),
                       onPressed: () => _showEditProfileDialog(context, ref, profile),
-                      tooltip: 'Editar información',
+                      tooltip: l10n.profileEditTooltip,
                     ),
                   ],
                 ),
@@ -179,7 +181,7 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Desempeño Académico',
+                      l10n.profileSectionPerformance,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -189,7 +191,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'HISTÓRICO',
+                    l10n.profileAllTimeBadge,
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -209,7 +211,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     StatCard(
                       isExpanded: true,
-                      title: 'TIEMPO TOTAL',
+                      title: l10n.statsCardTotalTime,
                       value: '${(totalSeconds ~/ 3600)}h ${(totalSeconds % 3600) ~/ 60}m',
                       subtitle: trackingSinceLabel,
                       icon: Icons.access_time_rounded,
@@ -218,9 +220,9 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     StatCard(
                       isExpanded: true,
-                      title: 'CICLOS FOCUS',
+                      title: l10n.profileFocusCyclesTitle,
                       value: '${sessions.length}',
-                      subtitle: 'Sesiones realizadas',
+                      subtitle: l10n.profileCompletedSessionsSub,
                       icon: Icons.check_circle_outline_rounded,
                       iconColor: AppColors.teal,
                     ),
@@ -234,9 +236,13 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     StatCard(
                       isExpanded: true,
-                      title: 'EVALUACIONES',
+                      title: l10n.profileEvaluationsTitle,
                       value: '$completedEvents / $totalEvents',
-                      subtitle: '${totalEvents > 0 ? ((completedEvents / totalEvents) * 100).round() : 0}% Completado',
+                      subtitle: l10n.profileCompletedPctSub(
+                        totalEvents > 0
+                            ? ((completedEvents / totalEvents) * 100).round()
+                            : 0,
+                      ),
                       icon: Icons.checklist_rounded,
                       iconColor: const Color(0xFF4F46E5),
                       hasBadge: true,
@@ -244,9 +250,11 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     StatCard(
                       isExpanded: true,
-                      title: 'CONSTANCIA',
-                      value: '$currentStreak ${currentStreak == 1 ? "día" : "días"}',
-                      subtitle: maxStreak > 0 ? 'Récord: $maxStreak ${maxStreak == 1 ? "día" : "días"}' : 'Sin racha activa',
+                      title: l10n.profileStreakTitle,
+                      value: l10n.statsDaysCount(currentStreak),
+                      subtitle: maxStreak > 0
+                          ? l10n.profileRecordSub(maxStreak)
+                          : l10n.profileNoActiveStreak,
                       icon: Icons.local_fire_department_rounded,
                       iconColor: const Color(0xFFEA580C),
                     ),
@@ -265,7 +273,7 @@ class ProfileScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Asignaturas Activas',
+                          l10n.profileActiveSubjectsSection,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
@@ -274,7 +282,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Distribución del tiempo por materia',
+                          l10n.profileDistributionSub,
                           style: TextStyle(fontSize: 11, color: colors.textSecondary),
                         ),
                       ],
@@ -285,7 +293,14 @@ class ProfileScreen extends ConsumerWidget {
                       ref.read(studiesActiveTabProvider.notifier).state = 0;
                       context.go('/studies');
                     },
-                    icon: const Text('Gestionar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                    icon: Text(
+                      l10n.profileManageBtn,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
                     label: const Icon(Icons.arrow_forward_rounded, size: 14, color: AppColors.primary),
                   ),
                 ],
@@ -300,10 +315,9 @@ class ProfileScreen extends ConsumerWidget {
                   child: AppEmptyState(
                     compact: true,
                     icon: Icons.school_outlined,
-                    title: 'Sin asignaturas activas',
-                    description:
-                        'Añade o activa asignaturas para visualizar su progreso aquí.',
-                    actionLabel: 'Ver asignaturas',
+                    title: l10n.profileNoActiveSubjectsTitle,
+                    description: l10n.profileNoActiveSubjectsDesc,
+                    actionLabel: l10n.profileViewSubjectsBtn,
                     actionIcon: Icons.menu_book_rounded,
                     onAction: () {
                       ref.read(studiesActiveTabProvider.notifier).state = 0;
@@ -357,7 +371,7 @@ class ProfileScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${sub.code.isNotEmpty ? "${sub.code} · " : ""}${(sub.totalStudySeconds ~/ 3600)}h acumuladas',
+                                      '${sub.code.isNotEmpty ? "${sub.code} · " : ""}${l10n.profileAccumulatedHours(sub.totalStudySeconds ~/ 3600)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -391,7 +405,9 @@ class ProfileScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      '${sub.completedPomodoros} ciclos',
+                                      l10n.profileCyclesCount(
+                                        sub.completedPomodoros,
+                                      ),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -428,7 +444,7 @@ class ProfileScreen extends ConsumerWidget {
           await ref.read(profileProvider.notifier).updateProfile(updated);
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Perfil actualizado correctamente')),
+              SnackBar(content: Text(context.l10n.profileUpdatedSnackbar)),
             );
           }
         },
@@ -474,7 +490,7 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Elige tu avatar de estudiante',
+                          sheetContext.l10n.profileAvatarPickerTitle,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -483,7 +499,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Cerrar',
+                        tooltip: sheetContext.l10n.commonClose,
                         onPressed: () => Navigator.pop(sheetContext),
                         icon: Icon(Icons.close_rounded, color: colors.textSecondary),
                       ),
@@ -520,11 +536,11 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     title: Text(
-                      'Usar mis iniciales',
+                      sheetContext.l10n.profileUseInitialsTitle,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: colors.textPrimary),
                     ),
                     subtitle: Text(
-                      'Mostrar iniciales "${profile.initials}" con fondo terracota',
+                      sheetContext.l10n.profileUseInitialsSub(profile.initials),
                       style: TextStyle(fontSize: 11, color: colors.textSecondary),
                     ),
                     trailing: isInitialsSelected
@@ -540,7 +556,7 @@ class ProfileScreen extends ConsumerWidget {
 
                   const SizedBox(height: 18),
                   Text(
-                    'AVATARES ACADÉMICOS',
+                    sheetContext.l10n.profileAcademicAvatarsHeader,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -615,7 +631,7 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              preset.name,
+                              preset.localizedName(sheetContext.l10n),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
@@ -633,7 +649,7 @@ class ProfileScreen extends ConsumerWidget {
 
                   const SizedBox(height: 20),
                   Text(
-                    'IMAGEN PERSONALIZADA (LOCAL)',
+                    sheetContext.l10n.profileCustomImageHeader,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -699,9 +715,9 @@ class ProfileScreen extends ConsumerWidget {
                       }
                     },
                     icon: const Icon(Icons.photo_library_outlined, size: 18),
-                    label: const Text(
-                      'Seleccionar imagen del dispositivo',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    label: Text(
+                      sheetContext.l10n.profilePickDeviceImage,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
@@ -756,9 +772,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Editar Perfil de Estudiante', style: TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(
+        l10n.profileEditDialogTitle,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -778,9 +798,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
                       showEditBadge: true,
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Cambiar foto de perfil',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    Text(
+                      l10n.profileChangePhoto,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ],
                 ),
@@ -789,12 +813,12 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
             const SizedBox(height: 20),
             TextField(
               controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Nombre Completo'),
+              decoration: InputDecoration(labelText: l10n.profileFullNameField),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _degreeCtrl,
-              decoration: const InputDecoration(labelText: 'Carrera o Titulación'),
+              decoration: InputDecoration(labelText: l10n.profileDegreeField),
             ),
           ],
         ),
@@ -802,7 +826,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(l10n.commonCancel),
         ),
         ElevatedButton(
           onPressed: () async {
@@ -820,7 +844,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
           ),
-          child: const Text('Guardar'),
+          child: Text(l10n.commonSave),
         ),
       ],
     );

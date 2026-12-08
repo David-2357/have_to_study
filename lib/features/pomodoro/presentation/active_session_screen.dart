@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
@@ -87,22 +88,25 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     final timerDialSize =
         (MediaQuery.sizeOf(context).width - 64).clamp(210.0, 256.0);
 
+    final l10n = context.l10n;
     final String cycleSubtitle;
     if (pomodoro.phase == PomodoroPhase.longBreak) {
       cycleSubtitle =
-          'Descanso largo tras ${pomodoro.cyclesBeforeLongBreak} ciclos';
+          l10n.sessionLongBreakAfterCycles(pomodoro.cyclesBeforeLongBreak);
     } else if (pomodoro.phase == PomodoroPhase.shortBreak) {
-      cycleSubtitle = 'Descanso corto tras ciclo ${pomodoro.currentCycle}';
+      cycleSubtitle = l10n.sessionShortBreakAfterCycle(pomodoro.currentCycle);
     } else {
-      cycleSubtitle =
-          'Ciclo ${pomodoro.currentCycle} de ${pomodoro.cyclesBeforeLongBreak}';
+      cycleSubtitle = l10n.sessionCycleOf(
+        pomodoro.currentCycle,
+        pomodoro.cyclesBeforeLongBreak,
+      );
     }
 
     final String primaryPomodoroLabel = pomodoro.isRunning
-        ? 'Pausar'
+        ? l10n.homeActionPause
         : (pomodoro.isPaused
-            ? 'Reanudar'
-            : (isFocus ? 'Iniciar concentración' : 'Iniciar descanso'));
+            ? l10n.homeActionResume
+            : (isFocus ? l10n.sessionStartFocus : l10n.sessionStartBreak));
 
     return PopScope(
       canPop: true,
@@ -127,7 +131,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           backgroundColor: colors.background,
           appBar: AppBar(
             leading: IconButton(
-              tooltip: 'Volver',
+              tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () {
                 _syncSelectedModeWithRunningTimer();
@@ -138,16 +142,16 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                 }
               },
             ),
-          title: const Text('Sesión de enfoque'),
+          title: Text(l10n.sessionTitle),
           actions: [
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),
-              tooltip: 'Cambiar actividad',
+              tooltip: l10n.sessionChangeActivityTooltip,
               onPressed: () => showSelectActivitySheet(context, ref),
             ),
             IconButton(
               icon: const Icon(Icons.tune_rounded),
-              tooltip: 'Ajustes rápidos del temporizador',
+              tooltip: l10n.sessionQuickSettingsTooltip,
               onPressed: () => showPomodoroQuickSettingsSheet(context),
             ),
             const SizedBox(width: 8),
@@ -165,15 +169,15 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     onChanged: (mode) => ref
                         .read(unboundedSessionProvider.notifier)
                         .setSelectedMode(mode),
-                    segments: const [
+                    segments: [
                       AppSegment(
                         value: ActiveSessionMode.pomodoro,
-                        label: 'Pomodoro',
+                        label: l10n.sessionModePomodoro,
                         icon: Icons.timer_outlined,
                       ),
                       AppSegment(
                         value: ActiveSessionMode.unbounded,
-                        label: 'Sin límites',
+                        label: l10n.sessionModeUnbounded,
                         icon: Icons.all_inclusive_rounded,
                       ),
                     ],
@@ -207,11 +211,15 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             child: Text(
                               pomodoro.isRunning
                                   ? (isFocus
-                                      ? 'EN CONCENTRACIÓN ACTIVA'
-                                      : pomodoro.phase.label.toUpperCase())
+                                      ? l10n.sessionActiveFocusPill
+                                      : pomodoro.phase
+                                          .localizedLabel(l10n)
+                                          .toUpperCase())
                                   : (pomodoro.isPaused
-                                      ? 'TEMPORIZADOR EN PAUSA'
-                                      : pomodoro.phase.label.toUpperCase()),
+                                      ? l10n.sessionTimerPausedPill
+                                      : pomodoro.phase
+                                          .localizedLabel(l10n)
+                                          .toUpperCase()),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -329,8 +337,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               ref.read(pomodoroProvider.notifier).reset();
                             },
                             icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text(
-                              'Reiniciar',
+                            label: Text(
+                              l10n.sessionReset,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -364,7 +372,9 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                   : AppColors.primaryAdaptive(colors.isDark),
                             ),
                             label: Text(
-                              isFocus ? 'Ir a descanso' : 'Ir a enfoque',
+                              isFocus
+                                  ? l10n.sessionGoToBreak
+                                  : l10n.sessionGoToFocus,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -396,14 +406,12 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                           showDialog(
                             context: context,
                             builder: (dialogCtx) => AlertDialog(
-                              title: const Text('¿Cancelar sesión de estudio?'),
-                              content: const Text(
-                                'Si has estudiado al menos 1 minuto, el tiempo transcurrido se guardará en tus estadísticas antes de cerrar.',
-                              ),
+                              title: Text(l10n.sessionCancelDialogTitle),
+                              content: Text(l10n.sessionCancelDialogBody),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(dialogCtx),
-                                  child: const Text('Continuar sesión'),
+                                  child: Text(l10n.sessionContinueSession),
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
@@ -421,7 +429,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     backgroundColor: AppColors.danger,
                                     foregroundColor: Colors.white,
                                   ),
-                                  child: const Text('Cancelar sesión'),
+                                  child: Text(l10n.sessionCancelSessionBtn),
                                 ),
                               ],
                             ),
@@ -441,7 +449,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         color: colors.textSecondary,
                       ),
                       label: Text(
-                        'Terminar y salir',
+                        l10n.sessionFinishAndExit,
                         style: TextStyle(color: colors.textSecondary),
                       ),
                     ),
@@ -496,10 +504,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                   Flexible(
                                     child: Text(
                                       unbounded.isRunning
-                                          ? 'CRONÓMETRO EN MARCHA'
+                                          ? l10n.sessionStopwatchRunningPill
                                           : (unbounded.isPaused
-                                              ? 'CRONÓMETRO EN PAUSA'
-                                              : 'SESIÓN SIN LÍMITES'),
+                                              ? l10n.sessionStopwatchPausedPill
+                                              : l10n.sessionUnboundedPill),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -522,8 +530,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               customProgress:
                                   elapsed > 0 ? progressTowardsPomo : 1.0,
                               customColor: AppColors.info,
-                              centerSubtitle:
-                                  '$pomosEarned pomodoros (~${settings.focusMinutes}m c/u)',
+                              centerSubtitle: l10n.sessionPomosEach(
+                                pomosEarned,
+                                settings.focusMinutes,
+                              ),
                               size: timerDialSize,
                             ),
                             const SizedBox(height: 24),
@@ -556,10 +566,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 ),
                                 label: Text(
                                   unbounded.isRunning
-                                      ? 'Pausar'
+                                      ? l10n.homeActionPause
                                       : (elapsed > 0
-                                          ? 'Reanudar'
-                                          : 'Iniciar cronómetro'),
+                                          ? l10n.homeActionResume
+                                          : l10n.homeStartStopwatch),
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
@@ -588,8 +598,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                       Icons.refresh_rounded,
                                       size: 18,
                                     ),
-                                    label: const Text(
-                                      'Reiniciar',
+                                    label: Text(
+                                      l10n.sessionReset,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -619,11 +629,12 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                         if (res.secondsSaved <= 0) {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
-                                            const SnackBar(
+                                            SnackBar(
                                               content: Text(
-                                                'La sesión debe durar al menos 1 minuto para registrarse.',
+                                                l10n.sessionMinOneMinute,
                                               ),
-                                              duration: Duration(seconds: 3),
+                                              duration:
+                                                  const Duration(seconds: 3),
                                             ),
                                           );
                                         } else {
@@ -632,7 +643,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                               .showSnackBar(
                                             SnackBar(
                                               content: Text(
-                                                'Sesión guardada: $m min (${res.pomodorosEarned} pomodoros)',
+                                                l10n.sessionSavedSummary(
+                                                  m,
+                                                  res.pomodorosEarned,
+                                                ),
                                               ),
                                               duration:
                                                   const Duration(seconds: 4),
@@ -649,7 +663,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                           : AppColors.success,
                                     ),
                                     label: Text(
-                                      'Guardar sesión',
+                                      l10n.sessionSaveSession,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -715,7 +729,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 children: [
                                   Text(
                                     currentSubject?.name ??
-                                        'Sesión libre general',
+                                        l10n.sessionGeneralFree,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -749,7 +763,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 Icons.swap_vert_rounded,
                                 size: 16,
                               ),
-                              label: const Text('Cambiar'),
+                              label: Text(l10n.commonChange),
                             ),
                           ],
                         ),
@@ -764,7 +778,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               AppChip(
-                                label: currentEvent.type.displayName,
+                                label: currentEvent.type
+                                    .localizedDisplayName(l10n),
                                 variant: AppChipVariant.custom,
                                 customBackgroundColor: currentEvent.type
                                     .displayBackgroundColor(colors.isDark),
@@ -832,7 +847,14 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
-                                  'Fecha límite: ${TimeUtils.formatEventDate(currentEvent.dueAt, includeTime: currentEvent.hasDueTime, use24Hour: settings.use24HourFormat)}',
+                                  l10n.sessionDueDatePrefix(
+                                    TimeUtils.formatEventDate(
+                                      currentEvent.dueAt,
+                                      includeTime: currentEvent.hasDueTime,
+                                      use24Hour: settings.use24HourFormat,
+                                      locale: l10n.localeName,
+                                    ),
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -857,7 +879,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Estudio general sin entrega específica vinculada',
+                                  l10n.sessionNoSpecificTask,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: colors.textSecondary,

@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../academic_events/presentation/create_event_sheet.dart';
@@ -104,7 +105,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               ),
               icon: const Icon(Icons.add_rounded, size: 20),
               label: Text(
-                _selectedTab == 0 ? 'Nueva asignatura' : 'Nueva actividad',
+                _selectedTab == 0
+                    ? context.l10n.studiesNewSubject
+                    : context.l10n.studiesNewActivity,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -122,14 +125,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               children: [
                 AppHeader(
                   subtitle: _selectedTab == 0
-                      ? '$activeCount ${activeCount == 1 ? 'materia activa' : 'materias activas'}'
-                      : '${pendingEvents.length} ${pendingEvents.length == 1 ? 'actividad pendiente' : 'actividades pendientes'}',
+                      ? context.l10n.studiesActiveSubjectsSubtitle(activeCount)
+                      : context.l10n
+                          .studiesPendingActivitiesSubtitle(pendingEvents.length),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final hideTabIcons = constraints.maxWidth < 310;
+                      final l10n = context.l10n;
                       return AppSegmentedControl<int>(
                         selected: _selectedTab,
                         onChanged: (tab) => ref
@@ -138,13 +143,13 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         segments: [
                           AppSegment(
                             value: 0,
-                            label: 'Asignaturas',
+                            label: l10n.studiesTabSubjects,
                             icon: hideTabIcons ? null : Icons.menu_book_rounded,
                             badge: '$activeCount',
                           ),
                           AppSegment(
                             value: 1,
-                            label: 'Actividades',
+                            label: l10n.studiesTabActivities,
                             icon: hideTabIcons
                                 ? null
                                 : Icons.assignment_outlined,
@@ -163,8 +168,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     onChanged: (val) => setState(() => _searchQuery = val),
                     decoration: InputDecoration(
                       hintText: _selectedTab == 0
-                          ? 'Buscar por nombre o código...'
-                          : 'Buscar examen, proyecto o deberes...',
+                          ? context.l10n.studiesSearchSubjectsHint
+                          : context.l10n.studiesSearchEventsHint,
                       prefixIcon: Icon(
                         Icons.search_rounded,
                         color: colors.textMuted,
@@ -172,7 +177,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              tooltip: 'Limpiar búsqueda',
+                              tooltip: context.l10n.studiesClearSearch,
                               icon: Icon(
                                 Icons.close_rounded,
                                 color: colors.textSecondary,
@@ -235,15 +240,19 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     final archived = subjects.where((s) => s.isArchived).length;
     final passed = subjects.where((s) => s.isPassed).length;
 
+    final l10n = context.l10n;
     final chips = [
-      {'label': 'Activas (${active.length})', 'index': 0},
-      {'label': 'Con entregas ($withEvents)', 'index': 1},
+      {'label': l10n.studiesFilterActive(active.length), 'index': 0},
+      {'label': l10n.studiesFilterWithEvents(withEvents), 'index': 1},
       if (upcoming.isNotEmpty)
-        {'label': 'Pendientes de empezar (${upcoming.length})', 'index': 3},
+        {'label': l10n.studiesFilterUpcoming(upcoming.length), 'index': 3},
       if (expiredPending.isNotEmpty)
-        {'label': 'Finalizadas sin resolver (${expiredPending.length})', 'index': 4},
-      if (passed > 0) {'label': 'Aprobadas ($passed)', 'index': 5},
-      {'label': 'Archivadas ($archived)', 'index': 2},
+        {
+          'label': l10n.studiesFilterExpired(expiredPending.length),
+          'index': 4,
+        },
+      if (passed > 0) {'label': l10n.studiesFilterPassed(passed), 'index': 5},
+      {'label': l10n.studiesFilterArchived(archived), 'index': 2},
     ];
 
     return SingleChildScrollView(
@@ -288,11 +297,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     final activities =
         pending.where((e) => e.type == EventType.academicActivity).length;
 
+    final l10n = context.l10n;
     final chips = [
-      {'label': 'Todos (${pending.length})', 'index': 0},
-      {'label': 'Exámenes ($exams)', 'index': 1},
-      {'label': 'Entregas ($assignments)', 'index': 2},
-      {'label': 'Deberes ($activities)', 'index': 3},
+      {'label': l10n.studiesFilterAllEvents(pending.length), 'index': 0},
+      {'label': l10n.studiesFilterExams(exams), 'index': 1},
+      {'label': l10n.studiesFilterAssignments(assignments), 'index': 2},
+      {'label': l10n.studiesFilterHomework(activities), 'index': 3},
     ];
 
     return SingleChildScrollView(
@@ -336,16 +346,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     List<dynamic> sessions,
     String weekStartDay,
   ) {
+    final l10n = context.l10n;
     if (subjects.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: AppEmptyState(
           icon: Icons.school_rounded,
           iconColor: AppColors.primary,
-          title: 'Aún no tienes asignaturas',
-          description:
-              'Añade tus materias del periodo para organizar tus entregas y medir tu constancia semanal.',
-          actionLabel: 'Crear primera asignatura',
+          title: l10n.studiesEmptyTitle,
+          description: l10n.studiesEmptyDesc,
+          actionLabel: l10n.studiesCreateFirstSubject,
           primaryAction: true,
           onAction: () => context.push('/create-subject'),
         ),
@@ -432,11 +442,11 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               compact: true,
               icon: Icons.filter_list_off_rounded,
               iconColor: AppColors.indigo,
-              title: 'Sin resultados para este filtro',
+              title: l10n.studiesNoFilterResultsTitle,
               description: _searchQuery.isNotEmpty
-                  ? 'No encontramos asignaturas que coincidan con "$_searchQuery".'
-                  : 'No hay asignaturas en esta categoría ahora mismo.',
-              actionLabel: 'Mostrar todas las activas',
+                  ? l10n.studiesNoSearchMatchDesc(_searchQuery)
+                  : l10n.studiesNoCategoryItemsDesc,
+              actionLabel: l10n.studiesShowAllActive,
               actionIcon: Icons.refresh_rounded,
               onAction: _clearFilters,
             ),
@@ -452,14 +462,14 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     : Icons.school_outlined,
                 iconColor: AppColors.primary,
                 title: _searchQuery.isNotEmpty
-                    ? 'Sin coincidencias en activas'
-                    : 'No tienes asignaturas activas',
+                    ? l10n.studiesNoSearchActiveTitle
+                    : l10n.studiesNoActiveTitle,
                 description: _searchQuery.isNotEmpty
-                    ? 'Prueba con otro término o limpia el buscador.'
-                    : 'Crea una nueva asignatura para este periodo o reactiva alguna de las secciones inferiores.',
+                    ? l10n.studiesNoSearchActiveDesc
+                    : l10n.studiesNoActiveDesc,
                 actionLabel: _searchQuery.isNotEmpty
-                    ? 'Limpiar búsqueda'
-                    : 'Crear asignatura',
+                    ? l10n.studiesClearSearch
+                    : l10n.selectActivityCreateSubject,
                 actionIcon: _searchQuery.isNotEmpty
                     ? Icons.close_rounded
                     : Icons.add_rounded,
@@ -525,7 +535,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             children: [
               if (filteredExpiredPending.isNotEmpty) ...[
                 _buildCollapsibleSection(
-                  title: 'Finalizadas sin resolver',
+                  title: l10n.studiesSectionExpired,
                   count: filteredExpiredPending.length,
                   icon: Icons.history_edu_rounded,
                   iconColor: colors.isDark
@@ -593,8 +603,8 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                         const SizedBox(height: 2),
                                         Text(
                                           formattedEnd.isNotEmpty
-                                              ? 'Finalizó el $formattedEnd'
-                                              : 'Periodo concluido',
+                                              ? l10n.studiesEndedOn(formattedEnd)
+                                              : l10n.studiesPeriodEnded,
                                           style: TextStyle(
                                             fontSize: 11,
                                             color: colors.isDark
@@ -614,7 +624,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                       Icons.tune_rounded,
                                       size: 14,
                                     ),
-                                    label: const Text('Resolver'),
+                                    label: Text(l10n.studiesResolve),
                                     style: ElevatedButton.styleFrom(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
@@ -645,7 +655,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 const SizedBox(height: 10),
               ],
               _buildCollapsibleSection(
-                title: 'En pausa / Inactivas',
+                title: l10n.studiesSectionPaused,
                 count: subjects.where((s) => s.isArchived).length,
                 icon: Icons.pause_circle_outline_rounded,
                 iconColor: AppColors.indigo,
@@ -657,7 +667,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'No hay asignaturas en pausa.',
+                        l10n.studiesNoPaused,
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.textSecondary,
@@ -672,7 +682,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         TimeUtils.formatDurationHoursMinutes(
                           subject.totalStudySeconds,
                         ),
-                        '${subject.completedPomodoros} pomos',
+                        l10n.studiesPomosShort(subject.completedPomodoros),
                       ];
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -748,7 +758,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            '${subject.name} reactivada',
+                                            l10n.studiesReactivatedSnackbar(
+                                              subject.name,
+                                            ),
                                           ),
                                           duration: const Duration(seconds: 2),
                                         ),
@@ -767,7 +779,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                       Icons.unarchive_rounded,
                                       size: 15,
                                     ),
-                                    label: const Text('Reactivar'),
+                                    label: Text(l10n.studiesReactivate),
                                   ),
                                   Icon(
                                     Icons.chevron_right_rounded,
@@ -785,7 +797,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               ),
               const SizedBox(height: 10),
               _buildCollapsibleSection(
-                title: 'Finalizadas / Aprobadas',
+                title: l10n.studiesSectionPassed,
                 count: subjects.where((s) => s.isPassed).length,
                 icon: Icons.verified_outlined,
                 iconColor: AppColors.teal,
@@ -797,7 +809,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'Aún no has marcado asignaturas como aprobadas.',
+                        l10n.studiesNoPassed,
                         style: TextStyle(
                           fontSize: 12,
                           color: colors.textSecondary,
@@ -811,7 +823,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         TimeUtils.formatDurationHoursMinutes(
                           subject.totalStudySeconds,
                         ),
-                        '${subject.completedPomodoros} pomodoros',
+                        l10n.studiesPomosFull(subject.completedPomodoros),
                       ];
                       return Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -888,7 +900,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            '${subject.name} reactivada en curso activo',
+                                            l10n.studiesReactivatedActiveSnackbar(
+                                              subject.name,
+                                            ),
                                           ),
                                           duration: const Duration(seconds: 2),
                                         ),
@@ -907,7 +921,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                                       Icons.replay_rounded,
                                       size: 15,
                                     ),
-                                    label: const Text('Reactivar'),
+                                    label: Text(l10n.studiesReactivate),
                                   ),
                                   Icon(
                                     Icons.chevron_right_rounded,
@@ -943,7 +957,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Pendientes de empezar',
+              context.l10n.studiesSectionUpcoming,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -978,7 +992,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'Finalizadas sin resolver',
+              context.l10n.studiesSectionExpired,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1043,25 +1057,26 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           padding: const EdgeInsets.all(16),
           child: LayoutBuilder(
             builder: (context, cardConstraints) {
+              final l10n = context.l10n;
               final isCompactCard = cardConstraints.maxWidth < 270;
               final String statusLabel;
               final IconData statusIcon;
               final AppChipVariant statusVariant;
 
               if (subject.isPassed) {
-                statusLabel = 'Aprobada';
+                statusLabel = l10n.studiesStatusPassed;
                 statusIcon = Icons.verified_rounded;
                 statusVariant = AppChipVariant.success;
               } else if (subject.isArchived) {
-                statusLabel = 'En pausa';
+                statusLabel = l10n.studiesStatusPaused;
                 statusIcon = Icons.pause_circle_outline_rounded;
                 statusVariant = AppChipVariant.neutral;
               } else if (subject.isUpcoming) {
-                statusLabel = 'Próximo curso';
+                statusLabel = l10n.studiesStatusUpcoming;
                 statusIcon = Icons.schedule_rounded;
                 statusVariant = AppChipVariant.info;
               } else if (subject.isExpired) {
-                statusLabel = 'Finalizada';
+                statusLabel = l10n.studiesStatusEnded;
                 statusIcon = Icons.history_edu_rounded;
                 statusVariant = AppChipVariant.warning;
               } else {
@@ -1126,8 +1141,10 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                             const SizedBox(height: 3),
                             Text(
                               subject.code.isNotEmpty
-                                  ? '${subject.code} · ${subject.isAnnual ? 'Anual' : 'Semestral'}'
-                                  : (subject.isAnnual ? 'Anual' : 'Semestral'),
+                                  ? '${subject.code} · ${subject.isAnnual ? l10n.studiesModalityAnnual : l10n.studiesModalitySemester}'
+                                  : (subject.isAnnual
+                                      ? l10n.studiesModalityAnnual
+                                      : l10n.studiesModalitySemester),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -1162,8 +1179,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         Expanded(
                           child: Text(
                             subject.endDate != null
-                                ? 'Finalizó: ${TimeUtils.formatDateDdMmYyyy(subject.endDate!)}'
-                                : 'Periodo concluido',
+                                ? l10n.studiesEndedOn(
+                                    TimeUtils.formatDateDdMmYyyy(
+                                      subject.endDate!,
+                                    ),
+                                  )
+                                : l10n.studiesPeriodEnded,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1181,7 +1202,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                             '/course-closure?onlyExpired=true',
                           ),
                           icon: const Icon(Icons.tune_rounded, size: 14),
-                          label: const Text('Resolver curso'),
+                          label: Text(l10n.studiesResolveCourse),
                         ),
                       ],
                     ),
@@ -1194,7 +1215,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Meta semanal: ${TimeUtils.formatDurationHoursMinutes(weekSecs)} / ${TimeUtils.formatDurationHoursMinutes(weeklyTargetSecs)}',
+                            l10n.studiesWeeklyGoalLine(
+                              TimeUtils.formatDurationHoursMinutes(weekSecs),
+                              TimeUtils.formatDurationHoursMinutes(
+                                weeklyTargetSecs,
+                              ),
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1257,7 +1283,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         AppChip(
-                          label: '${subject.completedPomodoros} pomodoros',
+                          label: l10n.studiesPomosFull(
+                            subject.completedPomodoros,
+                          ),
                           icon: Icons.timer_outlined,
                           variant: AppChipVariant.neutral,
                           iconSize: 12,
@@ -1269,7 +1297,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                         ),
                         if (subject.lastStudiedAt != null)
                           Text(
-                            'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
+                            l10n.studiesLastStudied(
+                              TimeUtils.formatRelativeDate(
+                                subject.lastStudiedAt!,
+                                l10n: l10n,
+                              ),
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -1277,8 +1310,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                           ),
                       ] else if (subject.isUpcoming)
                         AppChip(
-                          label:
-                              'Inicia el ${TimeUtils.formatEventDate(subject.startDate!)}',
+                          label: l10n.studiesStartsOn(
+                            TimeUtils.formatEventDate(
+                              subject.startDate!,
+                              locale: l10n.localeName,
+                            ),
+                          ),
                           icon: Icons.play_circle_outline_rounded,
                           variant: AppChipVariant.info,
                           iconSize: 13,
@@ -1291,7 +1328,9 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                       else ...[
                         if (pendingDeliveries > 0)
                           AppChip(
-                            label: '$pendingDeliveries pendientes',
+                            label: l10n.studiesPendingDeliverables(
+                              pendingDeliveries,
+                            ),
                             icon: Icons.assignment_outlined,
                             variant: AppChipVariant.warning,
                             iconSize: 13,
@@ -1303,8 +1342,12 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                           ),
                         if (nextExam != null)
                           AppChip(
-                            label:
-                                'Examen: ${TimeUtils.formatEventDate(nextExam.dueAt)}',
+                            label: l10n.studiesExamChip(
+                              TimeUtils.formatEventDate(
+                                nextExam.dueAt,
+                                locale: l10n.localeName,
+                              ),
+                            ),
                             icon: Icons.calendar_today_rounded,
                             variant: AppChipVariant.error,
                             iconSize: 12,
@@ -1315,20 +1358,26 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                         if (pendingDeliveries == 0 && nextExam == null)
-                          const AppChip(
-                            label: 'Todo al día',
+                          AppChip(
+                            label: l10n.studiesAllCaughtUpChip,
                             icon: Icons.check_circle_outline_rounded,
                             variant: AppChipVariant.success,
                             iconSize: 13,
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 9,
                               vertical: 4,
                             ),
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(8)),
                           ),
                         if (subject.lastStudiedAt != null)
                           Text(
-                            'Último estudio: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}',
+                            l10n.studiesLastStudied(
+                              TimeUtils.formatRelativeDate(
+                                subject.lastStudiedAt!,
+                                l10n: l10n,
+                              ),
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,
@@ -1451,16 +1500,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     List<AcademicEventModel> events,
     List<SubjectModel> activeSubjects,
   ) {
+    final l10n = context.l10n;
     if (activeSubjects.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: AppEmptyState(
           icon: Icons.school_outlined,
           iconColor: AppColors.primary,
-          title: 'No tienes asignaturas activas',
-          description:
-              'Primero necesitas crear o activar una asignatura para añadir exámenes, proyectos o deberes.',
-          actionLabel: 'Crear asignatura',
+          title: l10n.studiesNoActiveTitle,
+          description: l10n.studiesEventsNeedSubjectDesc,
+          actionLabel: l10n.selectActivityCreateSubject,
           actionIcon: Icons.add_rounded,
           primaryAction: true,
           onAction: () => context.push('/create-subject'),
@@ -1497,12 +1546,14 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               : Icons.task_alt_rounded,
           iconColor: hasAnyFilter ? AppColors.indigo : AppColors.teal,
           title: hasAnyFilter
-              ? 'Sin actividades en este filtro'
-              : 'Sin actividades pendientes',
+              ? l10n.studiesNoFilteredEventsTitle
+              : l10n.studiesNoPendingEventsTitle,
           description: hasAnyFilter
-              ? 'Limpia los filtros activos para ver todas tus entregas y exámenes.'
-              : 'Añade un examen, proyecto o entrega para planificar tu preparación.',
-          actionLabel: hasAnyFilter ? 'Limpiar filtros' : 'Nueva actividad',
+              ? l10n.studiesNoFilteredEventsDesc
+              : l10n.studiesNoPendingEventsDesc,
+          actionLabel: hasAnyFilter
+              ? l10n.studiesClearFilters
+              : l10n.studiesNewActivity,
           actionIcon:
               hasAnyFilter ? Icons.refresh_rounded : Icons.add_rounded,
           onAction: hasAnyFilter
@@ -1532,7 +1583,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           (s) => s.id == event.subjectId,
           orElse: () => SubjectModel(
             id: '',
-            name: 'General',
+            name: context.l10n.commonGeneral,
             colorValue: AppColors.primary.toARGB32(),
           ),
         );

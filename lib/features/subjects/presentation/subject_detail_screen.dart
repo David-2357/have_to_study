@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/utils/time_utils.dart';
@@ -36,18 +37,16 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
     BuildContext context,
     SubjectModel subject,
   ) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Eliminar asignatura?'),
-        content: Text(
-          'Se eliminará "${subject.name}" junto con sus actividades asociadas. '
-          'Las sesiones de estudio completadas se conservarán en tu historial general.',
-        ),
+        title: Text(l10n.subjectDetailDeleteTitle),
+        content: Text(l10n.subjectDetailDeleteBody(subject.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -55,7 +54,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
               backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Eliminar'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -76,6 +75,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final l10n = context.l10n;
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
     final sessions = ref.watch(focusSessionsProvider);
@@ -88,21 +88,21 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
         backgroundColor: colors.background,
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Volver',
+            tooltip: l10n.commonBack,
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () =>
                 context.canPop() ? context.pop() : context.go('/studies'),
           ),
-          title: const Text('Asignatura'),
+          title: Text(l10n.subjectDetailFallbackTitle),
         ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: AppEmptyState(
               icon: Icons.menu_book_outlined,
-              title: 'Asignatura no disponible',
-              description: 'Esta asignatura ya no existe.',
-              actionLabel: 'Volver a Estudios',
+              title: l10n.subjectDetailNotAvailable,
+              description: l10n.subjectDetailNoLongerExists,
+              actionLabel: l10n.subjectDetailBackToStudies,
               onAction: () => context.go('/studies'),
             ),
           ),
@@ -137,8 +137,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             : null;
 
     final String pomoSub = subject.lastStudiedAt != null
-        ? 'Último: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}'
-        : 'Sin sesiones aún';
+        ? l10n.subjectDetailLastLabel(
+            TimeUtils.formatRelativeDate(subject.lastStudiedAt!, l10n: l10n),
+          )
+        : l10n.subjectDetailNoSessionsYet;
 
     final nextExam =
         pendingEvents.where((e) => e.type == EventType.exam).firstOrNull;
@@ -147,7 +149,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Volver',
+          tooltip: l10n.commonBack,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/studies'),
@@ -157,7 +159,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           if (subject.isActive) ...[
             IconButton(
               icon: Icon(Icons.edit_outlined, color: colors.textPrimary),
-              tooltip: 'Editar asignatura',
+              tooltip: l10n.subjectDetailEditTooltip,
               onPressed: () {
                 context.push('/create-subject?id=${subject.id}');
               },
@@ -167,7 +169,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                 Icons.add_circle_outline_rounded,
                 color: AppColors.primaryAdaptive(colors.isDark),
               ),
-              tooltip: 'Nueva actividad',
+              tooltip: l10n.studiesNewActivity,
               onPressed: () {
                 showModalBottomSheet(
                   context: context,
@@ -181,7 +183,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             ),
           ],
           PopupMenuButton<String>(
-            tooltip: 'Más opciones',
+            tooltip: l10n.subjectDetailMoreOptions,
             icon: Icon(Icons.more_vert_rounded, color: colors.textPrimary),
             onSelected: (action) async {
               if (action == 'passed') {
@@ -193,8 +195,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     SnackBar(
                       content: Text(
                         subject.isPassed
-                            ? '${subject.name} marcada en curso activo'
-                            : 'Has marcado ${subject.name} como aprobada',
+                            ? l10n.studiesReactivatedActiveSnackbar(
+                                subject.name,
+                              )
+                            : l10n.subjectDetailMarkedPassed(subject.name),
                       ),
                     ),
                   );
@@ -208,8 +212,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     SnackBar(
                       content: Text(
                         subject.isArchived
-                            ? 'Asignatura reactivada'
-                            : 'Asignatura archivada',
+                            ? l10n.studiesReactivatedSnackbar(subject.name)
+                            : l10n.subjectDetailArchived,
                       ),
                     ),
                   );
@@ -235,8 +239,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     const SizedBox(width: 10),
                     Text(
                       subject.isPassed
-                          ? 'Desmarcar aprobada'
-                          : 'Marcar como aprobada',
+                          ? l10n.subjectDetailUnmarkPassed
+                          : l10n.subjectDetailMarkPassed,
                     ),
                   ],
                 ),
@@ -253,7 +257,11 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       color: colors.textSecondary,
                     ),
                     const SizedBox(width: 10),
-                    Text(subject.isArchived ? 'Desarchivar' : 'Archivar'),
+                    Text(
+                      subject.isArchived
+                          ? l10n.subjectDetailUnarchive
+                          : l10n.subjectDetailArchive,
+                    ),
                   ],
                 ),
               ),
@@ -270,7 +278,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Eliminar asignatura',
+                      l10n.subjectDetailDeleteSubject,
                       style: TextStyle(
                         color: colors.isDark
                             ? AppColors.dangerOnDark
@@ -339,8 +347,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                                       ),
                                     AppChip(
                                       label: subject.isAnnual
-                                          ? 'Anual'
-                                          : 'Semestral',
+                                          ? l10n.studiesModalityAnnual
+                                          : l10n.studiesModalitySemester,
                                       variant: AppChipVariant.neutral,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
@@ -374,14 +382,29 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                             child: Text(
                               subject.startDate != null &&
                                       subject.endDate != null
-                                  ? '${TimeUtils.formatEventDate(subject.startDate!)} – ${TimeUtils.formatEventDate(subject.endDate!)}'
+                                  ? '${TimeUtils.formatEventDate(subject.startDate!, locale: l10n.localeName)} – ${TimeUtils.formatEventDate(subject.endDate!, locale: l10n.localeName)}'
                                   : (subject.endDate != null
-                                      ? 'Finaliza: ${TimeUtils.formatEventDate(subject.endDate!)}'
+                                      ? l10n.subjectDetailEndsOn(
+                                          TimeUtils.formatEventDate(
+                                            subject.endDate!,
+                                            locale: l10n.localeName,
+                                          ),
+                                        )
                                       : (subject.startDate != null
-                                          ? 'Inicia: ${TimeUtils.formatEventDate(subject.startDate!)}'
+                                          ? l10n.subjectDetailStartsOn(
+                                              TimeUtils.formatEventDate(
+                                                subject.startDate!,
+                                                locale: l10n.localeName,
+                                              ),
+                                            )
                                           : (subject.lastStudiedAt != null
-                                              ? 'Último: ${TimeUtils.formatRelativeDate(subject.lastStudiedAt!)}'
-                                              : 'Sin sesiones aún'))),
+                                              ? l10n.subjectDetailLastLabel(
+                                                  TimeUtils.formatRelativeDate(
+                                                    subject.lastStudiedAt!,
+                                                    l10n: l10n,
+                                                  ),
+                                                )
+                                              : l10n.subjectDetailNoSessionsYet))),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colors.textSecondary,
@@ -397,23 +420,23 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                               final AppChipVariant statusVariant;
 
                               if (subject.isPassed) {
-                                statusText = 'Aprobada';
+                                statusText = l10n.studiesStatusPassed;
                                 statusIcon = Icons.verified_rounded;
                                 statusVariant = AppChipVariant.success;
                               } else if (subject.isArchived) {
-                                statusText = 'En pausa';
+                                statusText = l10n.studiesStatusPaused;
                                 statusIcon = Icons.pause_circle_outline_rounded;
                                 statusVariant = AppChipVariant.neutral;
                               } else if (subject.isUpcoming) {
-                                statusText = 'Próximo periodo';
+                                statusText = l10n.subjectDetailStatusUpcoming;
                                 statusIcon = Icons.schedule_rounded;
                                 statusVariant = AppChipVariant.info;
                               } else if (subject.isExpired) {
-                                statusText = 'Periodo finalizado';
+                                statusText = l10n.subjectDetailStatusExpired;
                                 statusIcon = Icons.warning_amber_rounded;
                                 statusVariant = AppChipVariant.warning;
                               } else {
-                                statusText = 'En curso activo';
+                                statusText = l10n.subjectDetailStatusActive;
                                 statusIcon = Icons.check_circle_outline_rounded;
                                 statusVariant = AppChipVariant.success;
                               }
@@ -448,13 +471,22 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                         padding: const EdgeInsets.all(12),
                         borderRadius: 14,
                         valueFontSize: 16,
-                        title: 'DEDICADO',
+                        title: l10n.subjectDetailCardDedicated,
                         value: TimeUtils.formatDurationHoursMinutes(
                           subject.totalStudySeconds,
                         ),
                         subtitle: (subject.isActive && enableWeeklyGoal)
-                            ? '${TimeUtils.formatDurationHoursMinutes(weekStudySeconds)} / ${TimeUtils.formatDurationHoursMinutes(weeklyGoalSeconds)} sem.'
-                            : '${subjectSessions.length} ${subjectSessions.length == 1 ? 'sesión total' : 'sesiones totales'}',
+                            ? l10n.subjectDetailWeekGoalSub(
+                                TimeUtils.formatDurationHoursMinutes(
+                                  weekStudySeconds,
+                                ),
+                                TimeUtils.formatDurationHoursMinutes(
+                                  weeklyGoalSeconds,
+                                ),
+                              )
+                            : l10n.subjectDetailTotalSessionsSub(
+                                subjectSessions.length,
+                              ),
                         icon: Icons.access_time_rounded,
                         iconColor: AppColors.info,
                         progress: (subject.isActive && enableWeeklyGoal)
@@ -468,7 +500,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                         padding: const EdgeInsets.all(12),
                         borderRadius: 14,
                         valueFontSize: 16,
-                        title: 'POMODOROS',
+                        title: l10n.subjectDetailCardPomodoros,
                         value: '${subject.completedPomodoros}',
                         subtitle: pomoSub,
                         icon: Icons.hourglass_empty_rounded,
@@ -481,11 +513,11 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                           padding: const EdgeInsets.all(12),
                           borderRadius: 14,
                           valueFontSize: 16,
-                          title: 'PENDIENTES',
+                          title: l10n.subjectDetailCardPending,
                           value: '${pendingEvents.length}',
-                          subtitle: pendingEvents.length == 1
-                              ? 'actividad'
-                              : 'actividades',
+                          subtitle: l10n.subjectDetailActivityCountSub(
+                            pendingEvents.length,
+                          ),
                           icon: Icons.assignment_outlined,
                           iconColor: AppColors.purple,
                         )
@@ -495,11 +527,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                           padding: const EdgeInsets.all(12),
                           borderRadius: 14,
                           valueFontSize: 16,
-                          title: 'COMPLETADAS',
+                          title: l10n.subjectDetailCardCompleted,
                           value: '${completedEvents.length}',
                           subtitle: subjectEvents.isEmpty
-                              ? 'sin actividades'
-                              : 'de ${subjectEvents.length} ${subjectEvents.length == 1 ? 'entrega' : 'entregas'}',
+                              ? l10n.subjectDetailNoActivitiesSub
+                              : l10n.subjectDetailOfDeliverablesSub(
+                                  subjectEvents.length,
+                                ),
                           icon: Icons.task_alt_rounded,
                           iconColor: AppColors.teal,
                           progress: subjectEvents.isNotEmpty
@@ -533,7 +567,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       },
                       icon: const Icon(Icons.play_arrow_rounded, size: 22),
                       label: Text(
-                        'Estudiar ${subject.name} (${settings.focusMinutes} min)',
+                        l10n.subjectDetailStudyCta(
+                          subject.name,
+                          settings.focusMinutes,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -573,21 +610,24 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                               runSpacing: 4,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const AppChip(
-                                  label: 'PRÓXIMO EXAMEN',
+                                AppChip(
+                                  label: l10n.subjectDetailNextExamBadge,
                                   icon: Icons.flag_rounded,
                                   variant: AppChipVariant.error,
                                   iconSize: 12,
-                                  padding: EdgeInsets.symmetric(
+                                  padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
                                     vertical: 3,
                                   ),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(6)),
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(6),
+                                  ),
                                 ),
                                 if (nextExam.academicWeight > 0)
                                   Text(
-                                    'Valor ${nextExam.academicWeight}%',
+                                    l10n.subjectDetailAcademicWeight(
+                                      nextExam.academicWeight,
+                                    ),
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: colors.textSecondary,
@@ -597,8 +637,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                               ],
                             ),
                             AppChip(
-                              label:
-                                  TimeUtils.formatRelativeDate(nextExam.dueAt),
+                              label: TimeUtils.formatRelativeDate(
+                                nextExam.dueAt,
+                                l10n: l10n,
+                              ),
                               variant: AppChipVariant.primary,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -666,7 +708,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        'Preparación acumulada',
+                                        l10n.subjectDetailAccumulatedPrep,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -679,7 +721,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                                     Flexible(
                                       child: Text(
                                         examPercent >= 100
-                                            ? '100% preparado'
+                                            ? l10n.eventCardPercentPrepared(100)
                                             : '$examPercent% (${TimeUtils.formatDurationHoursMinutes(actualExamSecs)})',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -731,7 +773,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   segments: [
                     AppSegment(
                       value: 0,
-                      label: 'Actividades',
+                      label: l10n.studiesTabActivities,
                       icon: Icons.assignment_outlined,
                       badge: subject.isActive
                           ? '${pendingEvents.length}'
@@ -739,7 +781,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     ),
                     AppSegment(
                       value: 1,
-                      label: 'Historial',
+                      label: l10n.subjectDetailTabHistory,
                       icon: Icons.history_rounded,
                       badge: '${subjectSessions.length}',
                     ),
@@ -772,6 +814,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
   }
 
   Widget _buildReadOnlyBanner(BuildContext context, SubjectModel subject) {
+    final l10n = context.l10n;
     final IconData icon;
     final Color fg;
     final Color bg;
@@ -786,9 +829,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ? AppColors.teal.withValues(alpha: 0.16)
           : AppColors.tealLight;
       border = fg.withValues(alpha: 0.35);
-      title = 'Asignatura aprobada · Modo consulta';
-      subtitle =
-          'Puedes revisar tus estadísticas, entregas completadas e historial de sesiones.';
+      title = l10n.subjectDetailReadOnlyPassedTitle;
+      subtitle = l10n.subjectDetailReadOnlyPassedSub;
     } else if (subject.isArchived) {
       icon = Icons.pause_circle_outline_rounded;
       fg = colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
@@ -796,9 +838,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ? AppColors.indigo.withValues(alpha: 0.16)
           : AppColors.indigoLight;
       border = fg.withValues(alpha: 0.35);
-      title = 'Asignatura en pausa · Modo consulta';
-      subtitle =
-          'Nuevas actividades y sesiones Pomodoro desactivadas mientras esté en pausa.';
+      title = l10n.subjectDetailReadOnlyPausedTitle;
+      subtitle = l10n.subjectDetailReadOnlyPausedSub;
     } else if (subject.isUpcoming) {
       icon = Icons.schedule_rounded;
       fg = colors.isDark ? AppColors.infoOnDark : AppColors.info;
@@ -806,9 +847,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ? AppColors.info.withValues(alpha: 0.16)
           : AppColors.infoLight;
       border = fg.withValues(alpha: 0.35);
-      title = 'Pendiente de inicio · Modo consulta';
-      subtitle =
-          'Se activará automáticamente cuando comience su periodo lectivo.';
+      title = l10n.subjectDetailReadOnlyUpcomingTitle;
+      subtitle = l10n.subjectDetailReadOnlyUpcomingSub;
     } else {
       icon = Icons.history_edu_rounded;
       fg = colors.isDark ? AppColors.warningOnDark : AppColors.warning;
@@ -816,9 +856,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           ? AppColors.warning.withValues(alpha: 0.16)
           : AppColors.warningLight;
       border = fg.withValues(alpha: 0.35);
-      title = 'Periodo finalizado · Modo consulta';
-      subtitle =
-          'Consulta el resumen acumulado o resuelve el estado del curso.';
+      title = l10n.subjectDetailReadOnlyExpiredTitle;
+      subtitle = l10n.subjectDetailReadOnlyExpiredSub;
     }
 
     return Container(
@@ -885,7 +924,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          '${subject.name} reactivada en curso activo',
+                          l10n.studiesReactivatedActiveSnackbar(subject.name),
                         ),
                         duration: const Duration(seconds: 2),
                       ),
@@ -902,9 +941,12 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.replay_rounded, size: 15),
-                label: const Text(
-                  'Reactivar en curso activo',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                label: Text(
+                  l10n.subjectDetailReactivateActive,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -920,16 +962,17 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
     List<AcademicEventModel> completed,
     SubjectModel subject,
   ) {
+    final l10n = context.l10n;
     if (pending.isEmpty && completed.isEmpty) {
       return AppEmptyState(
         compact: true,
         icon: Icons.assignment_outlined,
         iconColor: AppColors.primary,
-        title: 'Sin actividades registradas',
+        title: l10n.subjectDetailNoRecordedActivities,
         description: subject.isActive
-            ? 'Crea un examen, proyecto o entrega para seguir tu preparación en ${subject.name}.'
-            : 'No se registraron actividades en esta asignatura.',
-        actionLabel: subject.isActive ? 'Nueva actividad' : null,
+            ? l10n.subjectDetailCreateActivityHint(subject.name)
+            : l10n.subjectDetailNoActivitiesInSubject,
+        actionLabel: subject.isActive ? l10n.studiesNewActivity : null,
         primaryAction: true,
         onAction: subject.isActive
             ? () {
@@ -954,7 +997,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Actividades completadas (${completed.length})',
+                l10n.subjectDetailCompletedActivitiesCount(completed.length),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -980,7 +1023,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Sin completar (${pending.length})',
+                l10n.subjectDetailUncompletedCount(pending.length),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -1024,7 +1067,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                 );
               },
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Añadir actividad'),
+              label: Text(l10n.subjectDetailAddActivityBtn),
             ),
           ),
         ),
@@ -1077,13 +1120,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
     required bool isSubjectActive,
     required bool use24HourFormat,
   }) {
+    final l10n = context.l10n;
     if (sessions.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         compact: true,
         icon: Icons.history_rounded,
-        title: 'Sin sesiones todavía',
-        description:
-            'Los bloques de estudio completados en esta asignatura aparecerán aquí.',
+        title: l10n.subjectDetailNoHistoryTitle,
+        description: l10n.subjectDetailNoHistoryDesc,
       );
     }
 
@@ -1123,7 +1166,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          linkedEvent?.title ?? 'Estudio general',
+                          linkedEvent?.title ?? l10n.subjectDetailGeneralStudy,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1138,6 +1181,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                             s.completedAt,
                             includeTime: true,
                             use24Hour: use24HourFormat,
+                            locale: l10n.localeName,
                           ),
                           style: TextStyle(
                             fontSize: 11,
