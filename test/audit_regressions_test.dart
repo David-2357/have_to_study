@@ -501,5 +501,172 @@ void main() {
       expect(container.read(selectedLocaleProvider), isNull);
       expect((await dao.getSettings()).languageCode, isNull);
     });
+
+    test('Academic period selector sequence, tolerance matching, and Custom stepping', () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final refDec = DateTime(2026, 12, 8); // 1st semester of 2026-2027
+
+      // Semester sequence from 1st semester
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 0,
+          referenceDate: refDec,
+        ),
+        'Current semester',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 1,
+          referenceDate: refDec,
+        ),
+        'Second semester of this academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 2,
+          referenceDate: refDec,
+        ),
+        'First semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 3,
+          referenceDate: refDec,
+        ),
+        'Second semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 4,
+          referenceDate: refDec,
+        ),
+        'First semester 2028',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 5,
+          referenceDate: refDec,
+        ),
+        'Second semester 2029',
+      );
+
+      // Semester sequence when today is in 2nd semester (March 2027)
+      final refMar = DateTime(2027, 3, 15);
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 0,
+          referenceDate: refMar,
+        ),
+        'Current semester',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 1,
+          referenceDate: refMar,
+        ),
+        'First semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 2,
+          referenceDate: refMar,
+        ),
+        'Second semester of next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: false,
+          offset: 3,
+          referenceDate: refMar,
+        ),
+        'First semester 2028',
+      );
+
+      // Yearly sequence
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 0,
+          referenceDate: refDec,
+        ),
+        'This academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 1,
+          referenceDate: refDec,
+        ),
+        'Next academic year',
+      );
+      expect(
+        TimeUtils.localizedAcademicPeriodLabel(
+          l10n: en,
+          isAnnual: true,
+          offset: 2,
+          referenceDate: refDec,
+        ),
+        'Academic year 2028',
+      );
+
+      // Close manual tweak (Sep 15 – Jan 20) still matches offset 0
+      final closeMatch = TimeUtils.matchAcademicPeriod(
+        isAnnual: false,
+        startDate: DateTime(2026, 9, 15),
+        endDate: DateTime(2027, 1, 20),
+        referenceDate: refDec,
+      );
+      expect(closeMatch.matchedOffset, 0);
+
+      // Significantly different range (Nov 15 – Apr 15) shows Custom and navigates cleanly
+      final customMatch = TimeUtils.matchAcademicPeriod(
+        isAnnual: false,
+        startDate: DateTime(2026, 11, 15),
+        endDate: DateTime(2027, 4, 15),
+        referenceDate: refDec,
+      );
+      expect(customMatch.matchedOffset, isNull);
+      expect(
+        TimeUtils.stepAcademicPeriodOffset(
+          isAnnual: false,
+          startDate: DateTime(2026, 11, 15),
+          endDate: DateTime(2027, 4, 15),
+          delta: -1,
+          referenceDate: refDec,
+        ),
+        0, // First semester 2026-2027
+      );
+      expect(
+        TimeUtils.stepAcademicPeriodOffset(
+          isAnnual: false,
+          startDate: DateTime(2026, 11, 15),
+          endDate: DateTime(2027, 4, 15),
+          delta: 1,
+          referenceDate: refDec,
+        ),
+        1, // Second semester 2026-2027
+      );
+    });
   });
 }
