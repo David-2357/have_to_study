@@ -32,6 +32,12 @@ class MainActivity : FlutterActivity() {
                     val pausedTimeText = args["pausedTimeText"] as? String ?: "00:00"
                     val countDown = args["countDown"] as? Boolean ?: true
                     val isPaused = args["isPaused"] as? Boolean ?: false
+                    val btnPauseText = args["btnPauseText"] as? String ?: "Pausar"
+                    val btnResumeText = args["btnResumeText"] as? String ?: "Reanudar"
+                    val btnBreakText = args["btnBreakText"] as? String ?: "Descanso"
+                    val btnFocusText = args["btnFocusText"] as? String ?: "Enfoque"
+                    val btnSaveText = args["btnSaveText"] as? String ?: "Guardar"
+                    val btnResetText = args["btnResetText"] as? String ?: "Reiniciar"
 
                     OngoingSessionNotificationHelper.show(
                         context = applicationContext,
@@ -44,7 +50,13 @@ class MainActivity : FlutterActivity() {
                         seconds = seconds,
                         pausedTimeText = pausedTimeText,
                         countDown = countDown,
-                        isPaused = isPaused
+                        isPaused = isPaused,
+                        btnPauseText = btnPauseText,
+                        btnResumeText = btnResumeText,
+                        btnBreakText = btnBreakText,
+                        btnFocusText = btnFocusText,
+                        btnSaveText = btnSaveText,
+                        btnResetText = btnResetText
                     )
                     result.success(null)
                 }

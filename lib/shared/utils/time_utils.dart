@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../../l10n/l10n.dart';
 
 class TimeUtils {
   static String formatSecondsToMinutesSeconds(int totalSeconds) {
@@ -48,32 +49,43 @@ class TimeUtils {
     return DateTime(local.year, local.month, local.day - offset);
   }
 
-  static String formatTime(DateTime date, {bool use24Hour = true}) {
+  static String formatTime(
+    DateTime date, {
+    bool use24Hour = true,
+    String? locale,
+  }) {
     final local = date.toLocal();
     if (use24Hour) {
       return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
     }
+    final loc = effectiveLocaleCode(locale);
     try {
-      return DateFormat('h:mm a', 'es').format(local);
+      return DateFormat('h:mm a', loc).format(local);
     } catch (_) {
       final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
-      final period = local.hour < 12 ? 'a. m.' : 'p. m.';
+      final period = local.hour < 12 ? 'AM' : 'PM';
       return '$hour12:${local.minute.toString().padLeft(2, '0')} $period';
     }
   }
 
-  static String formatRelativeDate(DateTime date, {DateTime? referenceDate}) {
+  static String formatRelativeDate(
+    DateTime date, {
+    DateTime? referenceDate,
+    AppLocalizations? l10n,
+    String? locale,
+  }) {
     final now = (referenceDate ?? DateTime.now()).toLocal();
     final localDate = date.toLocal();
     final difference = calendarDaysBetween(now, localDate);
+    final loc = l10n ?? appLocalizationsForCode(locale);
 
-    if (difference == 0) return 'Hoy';
-    if (difference == 1) return 'Mañana';
-    if (difference == -1) return 'Ayer';
-    if (difference > 1 && difference <= 7) return 'En $difference días';
-    if (difference < -1 && difference >= -7) return 'Hace ${-difference} días';
+    if (difference == 0) return loc.commonToday;
+    if (difference == 1) return loc.commonTomorrow;
+    if (difference == -1) return loc.commonYesterday;
+    if (difference > 1 && difference <= 7) return loc.commonInDays(difference);
+    if (difference < -1 && difference >= -7) return loc.commonDaysAgo(-difference);
 
-    final formatter = DateFormat('d MMM', 'es');
+    final formatter = DateFormat('d MMM', loc.localeName);
     return formatter.format(localDate);
   }
 
@@ -81,17 +93,21 @@ class TimeUtils {
     DateTime date, {
     bool includeTime = false,
     bool use24Hour = true,
+    String? locale,
   }) {
     final local = date.toLocal();
-    final dayFormat = DateFormat('d MMM', 'es');
+    final loc = effectiveLocaleCode(locale);
+    final dayFormat = DateFormat('d MMM', loc);
     if (!includeTime) {
       return dayFormat.format(local);
     }
-    return '${dayFormat.format(local)}, ${formatTime(local, use24Hour: use24Hour)}';
+    return '${dayFormat.format(local)}, ${formatTime(local, use24Hour: use24Hour, locale: loc)}';
   }
 
-  static String formatFullDate(DateTime date) {
-    final formatter = DateFormat("EEEE, d 'de' MMMM", 'es');
+  static String formatFullDate(DateTime date, {String? locale}) {
+    final loc = effectiveLocaleCode(locale);
+    final pattern = loc == 'es' ? "EEEE, d 'de' MMMM" : 'EEEE, MMMM d';
+    final formatter = DateFormat(pattern, loc);
     return formatter.format(date);
   }
 

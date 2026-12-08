@@ -169,7 +169,13 @@ object OngoingSessionNotificationHelper {
         seconds: Int,
         pausedTimeText: String,
         countDown: Boolean,
-        isPaused: Boolean
+        isPaused: Boolean,
+        btnPauseText: String = "Pausar",
+        btnResumeText: String = "Reanudar",
+        btnBreakText: String = "Descanso",
+        btnFocusText: String = "Enfoque",
+        btnSaveText: String = "Guardar",
+        btnResetText: String = "Reiniciar"
     ) {
         val manager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -214,8 +220,12 @@ object OngoingSessionNotificationHelper {
         )
         expanded.setTextViewText(
             R.id.btn_pause_resume_label,
-            if (isPaused) "Reanudar" else "Pausar"
+            if (isPaused) btnResumeText else btnPauseText
         )
+        expanded.setTextViewText(R.id.btn_skip_break_label, btnBreakText)
+        expanded.setTextViewText(R.id.btn_skip_focus_label, btnFocusText)
+        expanded.setTextViewText(R.id.btn_save_unbounded_label, btnSaveText)
+        expanded.setTextViewText(R.id.btn_reset_label, btnResetText)
         expanded.setOnClickPendingIntent(
             R.id.btn_pause_resume,
             buildActionPendingIntent(

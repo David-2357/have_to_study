@@ -10,6 +10,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/utils/time_utils.dart';
 
 class NotificationService {
@@ -39,6 +40,14 @@ class NotificationService {
   static const String ongoingSessionChannelName = 'Sesión en curso';
   static const String ongoingSessionChannelDesc =
       'Notificación permanente con el progreso en tiempo real del temporizador activo';
+
+  String? _languageCode;
+
+  void setLanguageCode(String? code) {
+    _languageCode = code;
+  }
+
+  AppLocalizations get _l10n => appLocalizationsForCode(_languageCode);
 
   void Function(String action)? _onOngoingAction;
 
@@ -340,26 +349,25 @@ class NotificationService {
     PomodoroPhase phase,
     String? subjectName,
   ) {
+    final l10n = _l10n;
     switch (phase) {
       case PomodoroPhase.focus:
         final hasName = subjectName != null && subjectName.trim().isNotEmpty;
         return (
-          title: '¡Pomodoro completado!',
+          title: l10n.notifPomoFocusTitle,
           body: hasName
-              ? 'Completaste tu sesión de $subjectName. ¡Momento de descansar!'
-              : '¡Excelente trabajo! Has completado tu tiempo de estudio. ¡Tómate un descanso!',
+              ? l10n.notifPomoFocusBodyNamed(subjectName)
+              : l10n.notifPomoFocusBodyGeneric,
         );
       case PomodoroPhase.shortBreak:
         return (
-          title: '¡Descanso terminado!',
-          body:
-              'Tu descanso corto ha concluido. ¿Listo para concentrarte de nuevo?',
+          title: l10n.notifPomoShortBreakTitle,
+          body: l10n.notifPomoShortBreakBody,
         );
       case PomodoroPhase.longBreak:
         return (
-          title: '¡Descanso largo finalizado!',
-          body:
-              'Has recargado energías. ¡Hora de iniciar una nueva ronda de concentración!',
+          title: l10n.notifPomoLongBreakTitle,
+          body: l10n.notifPomoLongBreakBody,
         );
     }
   }
@@ -403,6 +411,7 @@ class NotificationService {
     if (!_isSupportedPlatform) return;
 
     if (Platform.isAndroid) {
+      final l10n = _l10n;
       try {
         await _ongoingNativeChannel.invokeMethod('showOngoing', {
           'title': title,
@@ -415,6 +424,12 @@ class NotificationService {
           'pausedTimeText': pausedTimeText,
           'countDown': countDown,
           'isPaused': isPaused,
+          'btnPauseText': l10n.notifOngoingBtnPause,
+          'btnResumeText': l10n.notifOngoingBtnResume,
+          'btnBreakText': l10n.notifOngoingBtnBreak,
+          'btnFocusText': l10n.notifOngoingBtnFocus,
+          'btnSaveText': l10n.notifOngoingBtnSave,
+          'btnResetText': l10n.notifOngoingBtnReset,
         });
       } catch (e) {
         debugPrint(
@@ -504,17 +519,18 @@ class NotificationService {
     required int noticeDays,
     required bool use24HourFormat,
   }) {
+    final l10n = _l10n;
     final localDue = event.dueAt.toLocal();
-    final dayWord = noticeDays == 1 ? '1 día' : '$noticeDays días';
+    final dayWord = l10n.statsDaysCount(noticeDays);
     final formattedDate = TimeUtils.formatEventDate(
       localDue,
       includeTime: event.hasDueTime,
       use24Hour: use24HourFormat,
+      locale: l10n.localeName,
     );
     return (
       title: event.title,
-      body:
-          'La actividad de $subjectName vence el $formattedDate ($dayWord de antelación). ¡No la dejes para el final!',
+      body: l10n.notifPriorityBody(subjectName, formattedDate, dayWord),
     );
   }
 
@@ -523,12 +539,13 @@ class NotificationService {
     required int thresholdDays,
     required bool hasPreviousSessions,
   }) {
-    final dayWord = thresholdDays == 1 ? '1 día' : '$thresholdDays días';
+    final l10n = _l10n;
+    final dayWord = l10n.statsDaysCount(thresholdDays);
     return (
-      title: '¡No descuides $subjectName!',
+      title: l10n.notifUnattendedTitle(subjectName),
       body: !hasPreviousSessions
-          ? 'Aún no has registrado sesiones en $subjectName. ¡Dedícale un pomodoro hoy!'
-          : 'Llevas más de $dayWord sin estudiar $subjectName. ¡Mantén el ritmo con una sesión!',
+          ? l10n.notifUnattendedNoSessionsBody(subjectName)
+          : l10n.notifUnattendedDaysBody(dayWord, subjectName),
     );
   }
 
