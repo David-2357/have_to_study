@@ -43,6 +43,10 @@
         <receiver
             android:exported="false"
             android:name=".OngoingSessionActionReceiver" />
+        <service
+            android:name=".OngoingSessionCleanupService"
+            android:exported="false"
+            android:stopWithTask="false" />
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

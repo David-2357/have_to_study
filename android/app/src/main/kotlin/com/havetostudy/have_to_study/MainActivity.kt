@@ -1,10 +1,24 @@
 package com.havetostudy.have_to_study
 
+import android.content.Intent
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private fun ensureCleanupService() {
+        try {
+            startService(Intent(applicationContext, OngoingSessionCleanupService::class.java))
+        } catch (_: Throwable) {
+            // Ignore if background-start restrictions prevent starting here.
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ensureCleanupService()
+    }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -39,6 +53,7 @@ class MainActivity : FlutterActivity() {
                     val btnSaveText = args["btnSaveText"] as? String ?: "Guardar"
                     val btnResetText = args["btnResetText"] as? String ?: "Reiniciar"
 
+                    ensureCleanupService()
                     OngoingSessionNotificationHelper.show(
                         context = applicationContext,
                         title = title,
@@ -71,6 +86,9 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         OngoingNotificationBridge.methodChannel = null
+        if (isFinishing) {
+            OngoingSessionNotificationHelper.cancel(applicationContext)
+        }
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

@@ -39,6 +39,11 @@ class OngoingSessionActionReceiver : BroadcastReceiver() {
             else -> null
         } ?: return
 
+        val channel = OngoingNotificationBridge.methodChannel
+        if (channel == null) {
+            OngoingSessionNotificationHelper.cancel(context.applicationContext)
+            return
+        }
         val sessionKey = intent?.getStringExtra(OngoingNotificationBridge.EXTRA_SESSION_KEY)
         val payload = if (!sessionKey.isNullOrEmpty()) "$mapped|$sessionKey" else mapped
         OngoingNotificationBridge.dispatchAction(payload)
