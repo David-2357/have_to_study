@@ -515,6 +515,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoSessionsToday => 'No sessions today';
 
   @override
+  String get homeCompletedToday => 'Completed today';
+
+  @override
+  String homeCompletedAtTime(String time) {
+    return 'Completed at $time';
+  }
+
+  @override
   String get sessionTitle => 'Focus session';
 
   @override
@@ -1697,6 +1705,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String eventCardPercentCompleted(int percent) {
     return '$percent% completed';
+  }
+
+  @override
+  String eventCardCompletedOnDate(String date) {
+    return 'Completed $date';
   }
 
   @override

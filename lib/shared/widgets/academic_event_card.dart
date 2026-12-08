@@ -180,6 +180,21 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final warningAdaptive =
         colors.isDark ? AppColors.warningOnDark : AppColors.warning;
 
+    final String? completedDateLabel;
+    if (event.isCompleted && event.completedAt != null) {
+      final completedLocal = event.completedAt!.toLocal();
+      final formattedDate = completedLocal.year == now.year
+          ? TimeUtils.formatEventDate(
+              completedLocal,
+              includeTime: false,
+              locale: l10n.localeName,
+            )
+          : DateFormat('d MMM y', l10n.localeName).format(completedLocal);
+      completedDateLabel = l10n.eventCardCompletedOnDate(formattedDate);
+    } else {
+      completedDateLabel = null;
+    }
+
     final String prepSummaryLabel;
     if (usePercentageStats) {
       prepSummaryLabel = isGoalReached
@@ -444,6 +459,35 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               ),
                             ],
                           ),
+                          if (completedDateLabel != null) ...[
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.task_alt_rounded,
+                                  size: 13.5,
+                                  color: successAdaptive,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    completedDateLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: successAdaptive,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           if (!_isExpanded &&
                               !event.isCompleted &&
                               progress > 0) ...[

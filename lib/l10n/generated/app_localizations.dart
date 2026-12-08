@@ -1022,6 +1022,18 @@ abstract class AppLocalizations {
   /// **'No sessions today'**
   String get homeNoSessionsToday;
 
+  /// No description provided for @homeCompletedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed today'**
+  String get homeCompletedToday;
+
+  /// No description provided for @homeCompletedAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed at {time}'**
+  String homeCompletedAtTime(String time);
+
   /// No description provided for @sessionTitle.
   ///
   /// In en, this message translates to:
@@ -2909,6 +2921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% completed'**
   String eventCardPercentCompleted(int percent);
+
+  /// No description provided for @eventCardCompletedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {date}'**
+  String eventCardCompletedOnDate(String date);
 
   /// No description provided for @eventCardLastDay.
   ///

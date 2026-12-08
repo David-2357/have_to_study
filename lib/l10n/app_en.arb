@@ -276,6 +276,15 @@
   "homeTimeTodayTitle": "TIME TODAY",
   "homeFocusedTime": "Focused time",
   "homeNoSessionsToday": "No sessions today",
+  "homeCompletedToday": "Completed today",
+  "homeCompletedAtTime": "Completed at {time}",
+  "@homeCompletedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "sessionTitle": "Focus session",
   "sessionLongBreakAfterCycles": "Long break after {cycles} cycles",
   "@sessionLongBreakAfterCycles": {
@@ -1150,6 +1159,14 @@
     "placeholders": {
       "percent": {
         "type": "int"
+      }
+    }
+  },
+  "eventCardCompletedOnDate": "Completed {date}",
+  "@eventCardCompletedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
       }
     }
   },

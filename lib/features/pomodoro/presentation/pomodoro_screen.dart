@@ -99,6 +99,15 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     }).toList()
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
+    final completedTodayEvents = events.where((e) {
+      if (!e.isCompleted || e.completedAt == null) return false;
+      final local = e.completedAt!.toLocal();
+      return local.year == now.year &&
+          local.month == now.month &&
+          local.day == now.day;
+    }).toList()
+      ..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
+
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -131,6 +140,17 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   goalPercent: goalPercent,
                   usePercentageStats: settings.usePercentageStats,
                 ),
+
+                if (completedTodayEvents.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  _buildCompletedTodaySection(
+                    context: context,
+                    ref: ref,
+                    completedTodayEvents: completedTodayEvents,
+                    subjects: subjects,
+                    use24Hour: settings.use24HourFormat,
+                  ),
+                ],
 
                 const SizedBox(height: 24),
 
@@ -1246,6 +1266,234 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCompletedTodaySection({
+    required BuildContext context,
+    required WidgetRef ref,
+    required List<AcademicEventModel> completedTodayEvents,
+    required List<SubjectModel> subjects,
+    required bool use24Hour,
+  }) {
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.homeCompletedToday,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              AppChip(
+                label: '${completedTodayEvents.length}',
+                variant: AppChipVariant.teal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                textStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: completedTodayEvents.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final event = completedTodayEvents[index];
+              final subject =
+                  subjects.where((s) => s.id == event.subjectId).firstOrNull;
+              return _buildCompletedTaskCard(
+                context: context,
+                ref: ref,
+                event: event,
+                subject: subject,
+                use24Hour: use24Hour,
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompletedTaskCard({
+    required BuildContext context,
+    required WidgetRef ref,
+    required AcademicEventModel event,
+    required SubjectModel? subject,
+    required bool use24Hour,
+  }) {
+    final l10n = context.l10n;
+    final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
+    final isEditable = subject != null && subject.isActive;
+
+    return Material(
+      key: ValueKey('completed-today-${event.id}'),
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: isEditable
+            ? () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => CreateEventSheet(eventToEdit: event),
+                );
+              }
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 10, 14, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Semantics(
+                button: true,
+                label: l10n.eventCardReopenLabel(event.title),
+                child: Tooltip(
+                  message: l10n.eventCardMarkPendingTooltip,
+                  child: InkResponse(
+                    onTap: () => toggleEventCompletionWithUndo(
+                      context: context,
+                      ref: ref,
+                      event: event,
+                    ),
+                    radius: 22,
+                    child: SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Center(
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 26,
+                          color: tealAdaptive,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textSecondary,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: colors.textMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 3),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (subject != null) ...[
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: subject.displayColor(colors.isDark),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          Text(
+                            subject.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                        Text(
+                          event.type.localizedDisplayName(l10n),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                event.type.displayForegroundColor(colors.isDark),
+                          ),
+                        ),
+                        if (event.completedAt != null) ...[
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                          Text(
+                            l10n.homeCompletedAtTime(
+                              TimeUtils.formatTime(
+                                event.completedAt!.toLocal(),
+                                use24Hour: use24Hour,
+                                locale: l10n.localeName,
+                              ),
+                            ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: tealAdaptive,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
