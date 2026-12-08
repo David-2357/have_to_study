@@ -13,6 +13,7 @@ import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
 import 'package:have_to_study/features/profile/domain/profile_model.dart';
 import 'package:have_to_study/features/settings/domain/settings_models.dart';
 import 'package:have_to_study/features/subjects/domain/subject_model.dart';
+import 'package:have_to_study/l10n/generated/app_localizations.dart';
 import 'package:have_to_study/shared/utils/time_utils.dart';
 
 void main() {
@@ -453,6 +454,52 @@ void main() {
 
       expect(mondayStart, DateTime(2026, 11, 23));
       expect(sundayStart, DateTime(2026, 11, 22));
+    });
+
+    test('Localization preference persists, clears on System Default, and falls back to English', () async {
+      const supported = AppLocalizations.supportedLocales;
+      expect(
+        resolveSupportedAppLocale(const [Locale('es', 'MX')], supported),
+        const Locale('es'),
+      );
+      expect(
+        resolveSupportedAppLocale(const [Locale('fr', 'FR')], supported),
+        const Locale('en'),
+      );
+      expect(
+        resolveSupportedAppLocale(null, supported),
+        const Locale('en'),
+      );
+
+      final db = AppDatabase(NativeDatabase.memory());
+      final dao = PomodoroDao(db);
+      final initial = await dao.getSettings();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          settingsProvider.overrideWith(
+            (ref) => SettingsNotifier(dao, initial, ref),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await db.close();
+      });
+
+      expect(container.read(selectedLocaleProvider), isNull);
+
+      await container
+          .read(settingsProvider.notifier)
+          .setLanguagePreference(AppLanguagePreference.es);
+      expect(container.read(selectedLocaleProvider), const Locale('es'));
+      expect((await dao.getSettings()).languageCode, 'es');
+
+      await container
+          .read(settingsProvider.notifier)
+          .setLanguagePreference(AppLanguagePreference.system);
+      expect(container.read(selectedLocaleProvider), isNull);
+      expect((await dao.getSettings()).languageCode, isNull);
     });
   });
 }

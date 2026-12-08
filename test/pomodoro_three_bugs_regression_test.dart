@@ -19,6 +19,7 @@ import 'package:have_to_study/features/academic_events/domain/academic_event_mod
 import 'package:have_to_study/features/pomodoro/domain/pomodoro_models.dart';
 import 'package:have_to_study/features/pomodoro/presentation/active_session_screen.dart';
 import 'package:have_to_study/features/pomodoro/presentation/pomodoro_screen.dart';
+import 'package:have_to_study/l10n/generated/app_localizations.dart';
 
 void main() {
   setUpAll(() async {
@@ -78,8 +79,9 @@ void main() {
       container: container,
       child: MaterialApp(
         locale: const Locale('es', 'ES'),
-        supportedLocales: const [Locale('es', 'ES')],
+        supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
+          AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
@@ -313,8 +315,9 @@ void main() {
         container: container,
         child: MaterialApp.router(
           locale: const Locale('es', 'ES'),
-          supportedLocales: const [Locale('es', 'ES')],
+          supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,

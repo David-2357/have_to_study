@@ -1,6 +1,5 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -8,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:have_to_study/core/providers.dart';
 import 'package:have_to_study/core/theme/app_theme.dart';
+import 'package:have_to_study/l10n/generated/app_localizations.dart';
 import 'package:have_to_study/data/database/app_database.dart';
 import 'package:have_to_study/data/database/daos/academic_events_dao.dart';
 import 'package:have_to_study/data/database/daos/focus_sessions_dao.dart';
@@ -33,6 +33,7 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({'has_completed_onboarding': true});
     await initializeDateFormatting('es', null);
+    await initializeDateFormatting('en', null);
   });
 
   Future<(AppDatabase, ProviderContainer)> createSeededEnv() async {
@@ -89,12 +90,8 @@ void main() {
       child: MaterialApp(
         theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
         locale: const Locale('es'),
-        supportedLocales: const [Locale('es'), Locale('en')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, appChild) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
