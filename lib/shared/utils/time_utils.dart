@@ -197,4 +197,227 @@ class TimeUtils {
       previousEndDate: previousEndDate,
     ).nextEndDate;
   }
+
+  /// Minimum and maximum predefined academic period offsets relative to the
+  /// current semester/academic year (roughly 2015–2040).
+  static int minAcademicPeriodOffset({required bool isAnnual}) =>
+      isAnnual ? -10 : -20;
+
+  static int maxAcademicPeriodOffset({required bool isAnnual}) =>
+      isAnnual ? 15 : 30;
+
+  /// Returns the academic year start year (September `Y` -> June `Y + 1`) and,
+  /// for semester mode, whether the reference date falls in the 2nd semester
+  /// (`semIndex == 1`, Feb–Jun; otherwise `semIndex == 0`, Sep–Jan, with Jul–Aug
+  /// pointing to the upcoming 1st semester).
+  static ({int baseAcademicYear, int currentSemesterIndex})
+      currentAcademicAnchor({DateTime? referenceDate}) {
+    final base = (referenceDate ?? DateTime.now()).toLocal();
+    final int ay = base.month >= 7 ? base.year : base.year - 1;
+    final int sem = (base.month >= 2 && base.month <= 6) ? 1 : 0;
+    return (baseAcademicYear: ay, currentSemesterIndex: sem);
+  }
+
+  /// Computes the canonical `(startDate, endDate)` for a predefined academic
+  /// period at [offset] steps from the current default period (`offset == 0`).
+  static ({
+    DateTime startDate,
+    DateTime endDate,
+    int yearDelta,
+    int semesterInYear,
+  }) academicPeriodForOffset({
+    required bool isAnnual,
+    required int offset,
+    DateTime? referenceDate,
+  }) {
+    final anchor = currentAcademicAnchor(referenceDate: referenceDate);
+    if (isAnnual) {
+      final startYear = anchor.baseAcademicYear + offset;
+      return (
+        startDate: DateTime(startYear, 9, 1),
+        endDate: DateTime(startYear + 1, 6, 30),
+        yearDelta: offset,
+        semesterInYear: 0,
+      );
+    }
+
+    final totalSem = anchor.currentSemesterIndex + offset;
+    final yearDelta = totalSem >= 0 ? totalSem ~/ 2 : -((-totalSem + 1) ~/ 2);
+    final semInYear = totalSem - yearDelta * 2; // 0 = 1st sem, 1 = 2nd sem
+    final ayStart = anchor.baseAcademicYear + yearDelta;
+    if (semInYear == 0) {
+      return (
+        startDate: DateTime(ayStart, 9, 1),
+        endDate: DateTime(ayStart + 1, 1, 31),
+        yearDelta: yearDelta,
+        semesterInYear: 0,
+      );
+    } else {
+      return (
+        startDate: DateTime(ayStart + 1, 2, 1),
+        endDate: DateTime(ayStart + 1, 6, 30),
+        yearDelta: yearDelta,
+        semesterInYear: 1,
+      );
+    }
+  }
+
+  /// Matches [startDate] and [endDate] against predefined academic periods.
+  ///
+  /// Returns `matchedOffset` when both start and end dates are reasonably close
+  /// to a predefined period (neither boundary differs by more than 45 days and
+  /// combined deviation is at most 60 days). Always returns `nearestOffset` for
+  /// directional arrow navigation from a `"Custom"` range, along with whether
+  /// the custom midpoint lies after the nearest period's midpoint.
+  static ({
+    int? matchedOffset,
+    int nearestOffset,
+    bool isAfterNearest,
+  }) matchAcademicPeriod({
+    required bool isAnnual,
+    required DateTime startDate,
+    required DateTime endDate,
+    DateTime? referenceDate,
+  }) {
+    final minOff = minAcademicPeriodOffset(isAnnual: isAnnual);
+    final maxOff = maxAcademicPeriodOffset(isAnnual: isAnnual);
+
+    int bestOffset = 0;
+    int bestTotalDiff = 1 << 30;
+    int bestMaxBoundaryDiff = 1 << 30;
+
+    for (int k = minOff; k <= maxOff; k++) {
+      final p = academicPeriodForOffset(
+        isAnnual: isAnnual,
+        offset: k,
+        referenceDate: referenceDate,
+      );
+      final dStart = calendarDaysBetween(p.startDate, startDate).abs();
+      final dEnd = calendarDaysBetween(p.endDate, endDate).abs();
+      final totalDiff = dStart + dEnd;
+      if (totalDiff < bestTotalDiff) {
+        bestTotalDiff = totalDiff;
+        bestMaxBoundaryDiff = dStart > dEnd ? dStart : dEnd;
+        bestOffset = k;
+      }
+    }
+
+    final isCloseMatch = bestMaxBoundaryDiff <= 45 && bestTotalDiff <= 60;
+    final nearestPeriod = academicPeriodForOffset(
+      isAnnual: isAnnual,
+      offset: bestOffset,
+      referenceDate: referenceDate,
+    );
+
+    final userSpan = calendarDaysBetween(startDate, endDate);
+    final userMid = DateTime(
+      startDate.year,
+      startDate.month,
+      startDate.day + (userSpan ~/ 2),
+    );
+    final periodSpan = calendarDaysBetween(
+      nearestPeriod.startDate,
+      nearestPeriod.endDate,
+    );
+    final periodMid = DateTime(
+      nearestPeriod.startDate.year,
+      nearestPeriod.startDate.month,
+      nearestPeriod.startDate.day + (periodSpan ~/ 2),
+    );
+    final midDelta = calendarDaysBetween(periodMid, userMid);
+
+    return (
+      matchedOffset: isCloseMatch ? bestOffset : null,
+      nearestOffset: bestOffset,
+      isAfterNearest: midDelta > 0,
+    );
+  }
+
+  /// Resolves the target predefined period offset when pressing the left
+  /// (`delta == -1`) or right (`delta == 1`) navigation arrow.
+  static int stepAcademicPeriodOffset({
+    required bool isAnnual,
+    required DateTime startDate,
+    required DateTime endDate,
+    required int delta,
+    DateTime? referenceDate,
+  }) {
+    final minOff = minAcademicPeriodOffset(isAnnual: isAnnual);
+    final maxOff = maxAcademicPeriodOffset(isAnnual: isAnnual);
+    final match = matchAcademicPeriod(
+      isAnnual: isAnnual,
+      startDate: startDate,
+      endDate: endDate,
+      referenceDate: referenceDate,
+    );
+
+    final int target;
+    if (match.matchedOffset != null) {
+      target = match.matchedOffset! + delta;
+    } else if (delta > 0) {
+      // Right arrow from Custom: step to the nearest period at or after the custom range.
+      target = match.isAfterNearest
+          ? match.nearestOffset + 1
+          : match.nearestOffset;
+    } else {
+      // Left arrow from Custom: step to the nearest period at or before the custom range.
+      target = match.isAfterNearest
+          ? match.nearestOffset
+          : match.nearestOffset - 1;
+    }
+    return target.clamp(minOff, maxOff);
+  }
+
+  /// Formats the localized label for a predefined academic period [offset],
+  /// or `"Custom"` when [offset] is `null`.
+  static String localizedAcademicPeriodLabel({
+    required AppLocalizations l10n,
+    required bool isAnnual,
+    required int? offset,
+    DateTime? referenceDate,
+  }) {
+    if (offset == null) {
+      return l10n.createSubjectPeriodCustom;
+    }
+    if (isAnnual) {
+      if (offset == 0) return l10n.createSubjectYearThis;
+      if (offset == 1) return l10n.createSubjectYearNext;
+      if (offset == -1) return l10n.createSubjectYearPrev;
+      final period = academicPeriodForOffset(
+        isAnnual: true,
+        offset: offset,
+        referenceDate: referenceDate,
+      );
+      return l10n.createSubjectYearOfYear('${period.startDate.year}');
+    }
+
+    if (offset == 0) {
+      return l10n.createSubjectSemCurrent;
+    }
+    final period = academicPeriodForOffset(
+      isAnnual: false,
+      offset: offset,
+      referenceDate: referenceDate,
+    );
+    final isSecond = period.semesterInYear == 1;
+    final y = period.yearDelta;
+    if (y == 0) {
+      return isSecond
+          ? l10n.createSubjectSemSecondThisYear
+          : l10n.createSubjectSemFirstThisYear;
+    }
+    if (y == 1) {
+      return isSecond
+          ? l10n.createSubjectSemSecondNextYear
+          : l10n.createSubjectSemFirstNextYear;
+    }
+    if (y == -1) {
+      return isSecond
+          ? l10n.createSubjectSemSecondPrevYear
+          : l10n.createSubjectSemFirstPrevYear;
+    }
+    return isSecond
+        ? l10n.createSubjectSemSecondOfYear('${period.startDate.year}')
+        : l10n.createSubjectSemFirstOfYear('${period.startDate.year}');
+  }
 }

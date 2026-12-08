@@ -896,5 +896,22 @@
   "errSys902Msg": "Una operación interna no pudo completarse correctamente.",
   "errSys902Rec": "Tus datos están a salvo; si se repite, copia el código y envíalo a soporte.",
   "errorFallbackWidgetTitle": "Código: {code}",
-  "statsPctEmptyHint": "Completa sesiones en este periodo para ver cómo se reparte el 100%."
+  "statsPctEmptyHint": "Completa sesiones en este periodo para ver cómo se reparte el 100%.",
+  "createSubjectPeriodSectionLabel": "Periodo académico",
+  "createSubjectPeriodPrevTooltip": "Periodo anterior",
+  "createSubjectPeriodNextTooltip": "Periodo siguiente",
+  "createSubjectPeriodCustom": "Personalizado",
+  "createSubjectSemCurrent": "Semestre actual",
+  "createSubjectSemFirstThisYear": "Primer semestre de este curso",
+  "createSubjectSemSecondThisYear": "Segundo semestre de este curso",
+  "createSubjectSemFirstNextYear": "Primer semestre del próximo curso",
+  "createSubjectSemSecondNextYear": "Segundo semestre del próximo curso",
+  "createSubjectSemFirstPrevYear": "Primer semestre del curso anterior",
+  "createSubjectSemSecondPrevYear": "Segundo semestre del curso anterior",
+  "createSubjectSemFirstOfYear": "Primer semestre {year}",
+  "createSubjectSemSecondOfYear": "Segundo semestre {year}",
+  "createSubjectYearThis": "Este curso académico",
+  "createSubjectYearNext": "Próximo curso académico",
+  "createSubjectYearPrev": "Curso académico anterior",
+  "createSubjectYearOfYear": "Curso académico {year}"
 }

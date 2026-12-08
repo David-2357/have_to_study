@@ -3302,4 +3302,65 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get statsPctEmptyHint =>
       'Completa sesiones en este periodo para ver cómo se reparte el 100%.';
+
+  @override
+  String get createSubjectPeriodSectionLabel => 'Periodo académico';
+
+  @override
+  String get createSubjectPeriodPrevTooltip => 'Periodo anterior';
+
+  @override
+  String get createSubjectPeriodNextTooltip => 'Periodo siguiente';
+
+  @override
+  String get createSubjectPeriodCustom => 'Personalizado';
+
+  @override
+  String get createSubjectSemCurrent => 'Semestre actual';
+
+  @override
+  String get createSubjectSemFirstThisYear => 'Primer semestre de este curso';
+
+  @override
+  String get createSubjectSemSecondThisYear => 'Segundo semestre de este curso';
+
+  @override
+  String get createSubjectSemFirstNextYear =>
+      'Primer semestre del próximo curso';
+
+  @override
+  String get createSubjectSemSecondNextYear =>
+      'Segundo semestre del próximo curso';
+
+  @override
+  String get createSubjectSemFirstPrevYear =>
+      'Primer semestre del curso anterior';
+
+  @override
+  String get createSubjectSemSecondPrevYear =>
+      'Segundo semestre del curso anterior';
+
+  @override
+  String createSubjectSemFirstOfYear(String year) {
+    return 'Primer semestre $year';
+  }
+
+  @override
+  String createSubjectSemSecondOfYear(String year) {
+    return 'Segundo semestre $year';
+  }
+
+  @override
+  String get createSubjectYearThis => 'Este curso académico';
+
+  @override
+  String get createSubjectYearNext => 'Próximo curso académico';
+
+  @override
+  String get createSubjectYearPrev => 'Curso académico anterior';
+
+  @override
+  String createSubjectYearOfYear(String year) {
+    return 'Curso académico $year';
+  }
 }

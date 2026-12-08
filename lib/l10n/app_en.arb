@@ -2262,5 +2262,43 @@
       }
     }
   },
-  "statsPctEmptyHint": "Complete sessions in this period to see how 100% is split."
+  "statsPctEmptyHint": "Complete sessions in this period to see how 100% is split.",
+  "createSubjectPeriodSectionLabel": "Academic period",
+  "createSubjectPeriodPrevTooltip": "Previous period",
+  "createSubjectPeriodNextTooltip": "Next period",
+  "createSubjectPeriodCustom": "Custom",
+  "createSubjectSemCurrent": "Current semester",
+  "createSubjectSemFirstThisYear": "First semester of this academic year",
+  "createSubjectSemSecondThisYear": "Second semester of this academic year",
+  "createSubjectSemFirstNextYear": "First semester of next academic year",
+  "createSubjectSemSecondNextYear": "Second semester of next academic year",
+  "createSubjectSemFirstPrevYear": "First semester of previous academic year",
+  "createSubjectSemSecondPrevYear": "Second semester of previous academic year",
+  "createSubjectSemFirstOfYear": "First semester {year}",
+  "@createSubjectSemFirstOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "createSubjectSemSecondOfYear": "Second semester {year}",
+  "@createSubjectSemSecondOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "createSubjectYearThis": "This academic year",
+  "createSubjectYearNext": "Next academic year",
+  "createSubjectYearPrev": "Previous academic year",
+  "createSubjectYearOfYear": "Academic year {year}",
+  "@createSubjectYearOfYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
 }

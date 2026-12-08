@@ -5483,6 +5483,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete sessions in this period to see how 100% is split.'**
   String get statsPctEmptyHint;
+
+  /// No description provided for @createSubjectPeriodSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic period'**
+  String get createSubjectPeriodSectionLabel;
+
+  /// No description provided for @createSubjectPeriodPrevTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get createSubjectPeriodPrevTooltip;
+
+  /// No description provided for @createSubjectPeriodNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get createSubjectPeriodNextTooltip;
+
+  /// No description provided for @createSubjectPeriodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get createSubjectPeriodCustom;
+
+  /// No description provided for @createSubjectSemCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current semester'**
+  String get createSubjectSemCurrent;
+
+  /// No description provided for @createSubjectSemFirstThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'First semester of this academic year'**
+  String get createSubjectSemFirstThisYear;
+
+  /// No description provided for @createSubjectSemSecondThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Second semester of this academic year'**
+  String get createSubjectSemSecondThisYear;
+
+  /// No description provided for @createSubjectSemFirstNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'First semester of next academic year'**
+  String get createSubjectSemFirstNextYear;
+
+  /// No description provided for @createSubjectSemSecondNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Second semester of next academic year'**
+  String get createSubjectSemSecondNextYear;
+
+  /// No description provided for @createSubjectSemFirstPrevYear.
+  ///
+  /// In en, this message translates to:
+  /// **'First semester of previous academic year'**
+  String get createSubjectSemFirstPrevYear;
+
+  /// No description provided for @createSubjectSemSecondPrevYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Second semester of previous academic year'**
+  String get createSubjectSemSecondPrevYear;
+
+  /// No description provided for @createSubjectSemFirstOfYear.
+  ///
+  /// In en, this message translates to:
+  /// **'First semester {year}'**
+  String createSubjectSemFirstOfYear(String year);
+
+  /// No description provided for @createSubjectSemSecondOfYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Second semester {year}'**
+  String createSubjectSemSecondOfYear(String year);
+
+  /// No description provided for @createSubjectYearThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This academic year'**
+  String get createSubjectYearThis;
+
+  /// No description provided for @createSubjectYearNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next academic year'**
+  String get createSubjectYearNext;
+
+  /// No description provided for @createSubjectYearPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous academic year'**
+  String get createSubjectYearPrev;
+
+  /// No description provided for @createSubjectYearOfYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Academic year {year}'**
+  String createSubjectYearOfYear(String year);
 }
 
 class _AppLocalizationsDelegate
