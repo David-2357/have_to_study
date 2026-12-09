@@ -21,13 +21,11 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingSubjectPreset {
   final String name;
-  final String code;
   final String iconKey;
   final int colorValue;
 
   const _OnboardingSubjectPreset({
     required this.name,
-    required this.code,
     required this.iconKey,
     required this.colorValue,
   });
@@ -45,25 +43,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   final List<_OnboardingSubjectPreset> _presets = const [
     _OnboardingSubjectPreset(
-        name: 'Matemáticas', code: 'MAT', iconKey: 'math', colorValue: 0xFF4F46E5),
+        name: 'Matemáticas', iconKey: 'math', colorValue: 0xFF4F46E5),
     _OnboardingSubjectPreset(
-        name: 'Física', code: 'FIS', iconKey: 'rocket', colorValue: 0xFF16A085),
+        name: 'Física', iconKey: 'rocket', colorValue: 0xFF16A085),
     _OnboardingSubjectPreset(
-        name: 'Programación', code: 'CS', iconKey: 'code', colorValue: 0xFFB74134),
+        name: 'Programación', iconKey: 'code', colorValue: 0xFFB74134),
     _OnboardingSubjectPreset(
-        name: 'Historia', code: 'HIS', iconKey: 'book', colorValue: 0xFFE67E22),
+        name: 'Historia', iconKey: 'book', colorValue: 0xFFE67E22),
     _OnboardingSubjectPreset(
-        name: 'Química', code: 'QUI', iconKey: 'science', colorValue: 0xFF27AE60),
+        name: 'Química', iconKey: 'science', colorValue: 0xFF27AE60),
     _OnboardingSubjectPreset(
-        name: 'Idiomas', code: 'IDI', iconKey: 'translate', colorValue: 0xFF2980B9),
+        name: 'Idiomas', iconKey: 'translate', colorValue: 0xFF2980B9),
     _OnboardingSubjectPreset(
-        name: 'Economía', code: 'ECO', iconKey: 'chart', colorValue: 0xFF8E44AD),
+        name: 'Economía', iconKey: 'chart', colorValue: 0xFF8E44AD),
     _OnboardingSubjectPreset(
-        name: 'Derecho', code: 'DER', iconKey: 'balance', colorValue: 0xFF34495E),
+        name: 'Derecho', iconKey: 'balance', colorValue: 0xFF34495E),
     _OnboardingSubjectPreset(
-        name: 'Biología', code: 'BIO', iconKey: 'biotech', colorValue: 0xFF00897B),
+        name: 'Biología', iconKey: 'biotech', colorValue: 0xFF00897B),
     _OnboardingSubjectPreset(
-        name: 'Diseño', code: 'DIS', iconKey: 'palette', colorValue: 0xFFD81B60),
+        name: 'Diseño', iconKey: 'palette', colorValue: 0xFFD81B60),
   ];
 
   final List<Color> _palette = const [
@@ -111,18 +109,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
 
     final color = _palette[_selectedSubjects.length % _palette.length];
-    final words = text.split(RegExp(r'\s+'));
-    String code =
-        words.map((w) => w.isNotEmpty ? w[0] : '').take(3).join().toUpperCase();
-    if (code.length < 3 && text.length >= 3) {
-      code = text.substring(0, 3).toUpperCase();
-    }
 
     setState(() {
       _selectedSubjects.add(
         _OnboardingSubjectPreset(
           name: text,
-          code: code,
           iconKey: 'book',
           colorValue: color.toARGB32(),
         ),
@@ -155,7 +146,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     for (final s in _selectedSubjects) {
       await ref.read(subjectsProvider.notifier).createSubject(
             name: s.name,
-            code: s.code,
+            code: '',
             iconKey: s.iconKey,
             colorValue: s.colorValue,
             startDate: defaultStart,
@@ -491,7 +482,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               final presetName = _localizedPresetName(preset, l10n);
               final localizedPreset = _OnboardingSubjectPreset(
                 name: presetName,
-                code: preset.code,
                 iconKey: preset.iconKey,
                 colorValue: preset.colorValue,
               );
