@@ -1,5 +1,4 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
@@ -12,6 +11,7 @@ import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/subject_model.dart';
+import 'widgets/academic_period_selector.dart';
 
 class CreateSubjectScreen extends ConsumerStatefulWidget {
   final String? subjectId;
@@ -607,7 +607,17 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      _buildAcademicPeriodSelector(context),
+                      AcademicPeriodSelector(
+                        isAnnual: _isAnnual,
+                        startDate: _startDate,
+                        endDate: _endDate,
+                        onPeriodChanged: (start, end) {
+                          setState(() {
+                            _startDate = start;
+                            _endDate = end;
+                          });
+                        },
+                      ),
                       const SizedBox(height: 14),
                       Text(
                         context.l10n.createSubjectStartDate,
@@ -934,157 +944,4 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
     );
   }
 
-  void _stepAcademicPeriod(int delta) {
-    HapticFeedback.selectionClick();
-    final targetOffset = TimeUtils.stepAcademicPeriodOffset(
-      isAnnual: _isAnnual,
-      startDate: _startDate,
-      endDate: _endDate,
-      delta: delta,
-    );
-    final period = TimeUtils.academicPeriodForOffset(
-      isAnnual: _isAnnual,
-      offset: targetOffset,
-    );
-    setState(() {
-      _startDate = period.startDate;
-      _endDate = period.endDate;
-    });
-  }
-
-  Widget _buildAcademicPeriodSelector(BuildContext context) {
-    final l10n = context.l10n;
-    final disableMotion = MediaQuery.disableAnimationsOf(context);
-    final match = TimeUtils.matchAcademicPeriod(
-      isAnnual: _isAnnual,
-      startDate: _startDate,
-      endDate: _endDate,
-    );
-    final matchedOffset = match.matchedOffset;
-    final minOff = TimeUtils.minAcademicPeriodOffset(isAnnual: _isAnnual);
-    final maxOff = TimeUtils.maxAcademicPeriodOffset(isAnnual: _isAnnual);
-
-    final canStepBack = matchedOffset == null || matchedOffset > minOff;
-    final canStepForward = matchedOffset == null || matchedOffset < maxOff;
-    final label = TimeUtils.localizedAcademicPeriodLabel(
-      l10n: l10n,
-      isAnnual: _isAnnual,
-      offset: matchedOffset,
-    );
-    final isCustom = matchedOffset == null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.createSubjectPeriodSectionLabel,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: colors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(
-            color: colors.surfaceVariant,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.border),
-          ),
-          child: Row(
-            children: [
-              _SubjectPeriodNavButton(
-                icon: Icons.chevron_left_rounded,
-                semanticLabel: l10n.createSubjectPeriodPrevTooltip,
-                onTap: canStepBack ? () => _stepAcademicPeriod(-1) : null,
-                colors: colors,
-              ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: disableMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  child: Padding(
-                    key: ValueKey(
-                      '${_isAnnual ? 'y' : 's'}_${matchedOffset ?? 'custom'}',
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        height: 1.2,
-                        color: isCustom
-                            ? AppColors.primaryAdaptive(colors.isDark)
-                            : colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _SubjectPeriodNavButton(
-                icon: Icons.chevron_right_rounded,
-                semanticLabel: l10n.createSubjectPeriodNextTooltip,
-                onTap: canStepForward ? () => _stepAcademicPeriod(1) : null,
-                colors: colors,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SubjectPeriodNavButton extends StatelessWidget {
-  final IconData icon;
-  final String semanticLabel;
-  final VoidCallback? onTap;
-  final AppColorTheme colors;
-
-  const _SubjectPeriodNavButton({
-    required this.icon,
-    required this.semanticLabel,
-    required this.onTap,
-    required this.colors,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: semanticLabel,
-      child: Tooltip(
-        message: semanticLabel,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 44,
-              height: 40,
-              child: Icon(
-                icon,
-                size: 22,
-                color: enabled ? colors.textPrimary : colors.textMuted,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
