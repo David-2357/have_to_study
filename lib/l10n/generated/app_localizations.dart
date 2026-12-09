@@ -2610,6 +2610,18 @@ abstract class AppLocalizations {
   /// **'Ends'**
   String get closureDecisionNoContinues;
 
+  /// No description provided for @closurePassedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This subject will be marked as passed. You can review its statistics and history at any time from Studies.'**
+  String get closurePassedInfo;
+
+  /// No description provided for @closureArchiveInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This subject will be archived. You can view and restore it at any time from Studies.'**
+  String get closureArchiveInfo;
+
   /// No description provided for @closureNextTermRange.
   ///
   /// In en, this message translates to:

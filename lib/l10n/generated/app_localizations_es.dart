@@ -1512,6 +1512,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closureDecisionNoContinues => 'No sigue';
 
   @override
+  String get closurePassedInfo =>
+      'Esta asignatura se marcará como aprobada. Podrás consultar sus estadísticas e historial en cualquier momento desde Estudios.';
+
+  @override
+  String get closureArchiveInfo =>
+      'Esta asignatura se archivará. Podrás consultarla y restaurarla en cualquier momento desde Estudios.';
+
+  @override
   String closureNextTermRange(String start, String end) {
     return 'Próximo curso: $start – $end';
   }

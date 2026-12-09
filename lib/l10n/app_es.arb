@@ -418,6 +418,8 @@
   "closureDecisionPassed": "Aprobada",
   "closureDecisionContinues": "Sigue",
   "closureDecisionNoContinues": "No sigue",
+  "closurePassedInfo": "Esta asignatura se marcará como aprobada. Podrás consultar sus estadísticas e historial en cualquier momento desde Estudios.",
+  "closureArchiveInfo": "Esta asignatura se archivará. Podrás consultarla y restaurarla en cualquier momento desde Estudios.",
   "closureNextTermRange": "Próximo curso: {start} – {end}",
   "closureInactiveUntil": "Permanecerá inactiva hasta el {date}",
   "closureConfirmBtn": "Confirmar Clasificación ({count})",

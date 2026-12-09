@@ -37,18 +37,98 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
   final Map<String, DateTime> _nextEndDates = {};
   bool _initialized = false;
 
+  DateTime _addYearsClamped(DateTime date, int years) {
+    final targetYear = date.year + years;
+    final maxDay = DateTime(targetYear, date.month + 1, 0).day;
+    return DateTime(
+      targetYear,
+      date.month,
+      date.day.clamp(1, maxDay),
+    );
+  }
+
+  ({DateTime start, DateTime end}) _basePeriodForSubject(SubjectModel subject) {
+    if (subject.startDate != null && subject.endDate != null) {
+      return (
+        start: DateTime(
+          subject.startDate!.year,
+          subject.startDate!.month,
+          subject.startDate!.day,
+        ),
+        end: DateTime(
+          subject.endDate!.year,
+          subject.endDate!.month,
+          subject.endDate!.day,
+        ),
+      );
+    }
+    final fallback = TimeUtils.calculateNextSubjectCycleDates(
+      isAnnual: subject.isAnnual,
+      previousStartDate: subject.startDate,
+      previousEndDate: subject.endDate,
+    );
+    return (
+      start: _addYearsClamped(fallback.nextStartDate, -1),
+      end: _addYearsClamped(fallback.nextEndDate, -1),
+    );
+  }
+
+  ({DateTime start, DateTime end}) _shiftedPeriodForSubject(
+    SubjectModel subject,
+    int yearOffset,
+  ) {
+    final base = _basePeriodForSubject(subject);
+    return (
+      start: _addYearsClamped(base.start, yearOffset),
+      end: _addYearsClamped(base.end, yearOffset),
+    );
+  }
+
+  int? _matchedYearOffset(
+    SubjectModel subject,
+    DateTime currentStart,
+    DateTime currentEnd,
+  ) {
+    for (int offset = -2; offset <= 10; offset++) {
+      final candidate = _shiftedPeriodForSubject(subject, offset);
+      if (TimeUtils.calendarDaysBetween(candidate.start, currentStart) == 0 &&
+          TimeUtils.calendarDaysBetween(candidate.end, currentEnd) == 0) {
+        return offset;
+      }
+    }
+    return null;
+  }
+
+  void _stepSubjectYear(
+    SubjectModel subject,
+    DateTime currentStart,
+    DateTime currentEnd,
+    int delta,
+  ) {
+    final matched = _matchedYearOffset(subject, currentStart, currentEnd);
+    final int targetOffset;
+    if (matched != null) {
+      targetOffset = (matched + delta).clamp(-2, 10);
+    } else {
+      final base = _basePeriodForSubject(subject);
+      final approxOffset = (currentStart.year - base.start.year).clamp(-2, 10);
+      targetOffset = (approxOffset + delta).clamp(-2, 10);
+    }
+    final next = _shiftedPeriodForSubject(subject, targetOffset);
+    setState(() {
+      _nextStartDates[subject.id] = next.start;
+      _nextEndDates[subject.id] = next.end;
+    });
+  }
+
   void _initDecisions(List<SubjectModel> targetSubjects) {
     if (_initialized) return;
     for (final s in targetSubjects) {
       // Por defecto para expiradas: sugiere aprobada o continuar
       _decisions[s.id] = SubjectClosureDecision.passed;
-      final nextDates = TimeUtils.calculateNextSubjectCycleDates(
-        isAnnual: s.isAnnual,
-        previousStartDate: s.startDate,
-        previousEndDate: s.endDate,
-      );
-      _nextStartDates[s.id] = nextDates.nextStartDate;
-      _nextEndDates[s.id] = nextDates.nextEndDate;
+      final next = _shiftedPeriodForSubject(s, 1);
+      _nextStartDates[s.id] = next.start;
+      _nextEndDates[s.id] = next.end;
     }
     _initialized = true;
   }
@@ -505,7 +585,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                 title: context.l10n.closureDecisionPassed,
                 icon: Icons.verified_rounded,
                 selected: decision == SubjectClosureDecision.passed,
-                activeColor: isDark ? const Color(0xFF0D9488) : const Color(0xFF0F766E),
+                activeColor: AppColors.success,
                 onTap: () {
                   setState(() => _decisions[subject.id] = SubjectClosureDecision.passed);
                 },
@@ -522,7 +602,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               ),
               const SizedBox(width: 8),
               _buildDecisionButton(
-                title: context.l10n.closureDecisionNoContinues,
+                title: context.l10n.subjectDetailArchive,
                 icon: Icons.archive_outlined,
                 selected: decision == SubjectClosureDecision.archived,
                 activeColor: isDark ? const Color(0xFF475569) : Colors.grey.shade700,
@@ -533,9 +613,25 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
             ],
           ),
 
-          // Si la decisión es que sigue, mostrar selector del periodo del próximo curso
+          // Si está aprobada o archivada, mostrar aviso informativo
+          if (decision == SubjectClosureDecision.passed) ...[
+            const SizedBox(height: 12),
+            _buildDecisionInfoBox(context.l10n.closurePassedInfo),
+          ] else if (decision == SubjectClosureDecision.archived) ...[
+            const SizedBox(height: 12),
+            _buildDecisionInfoBox(context.l10n.closureArchiveInfo),
+          ],
+
+          // Si la decisión es que sigue, mostrar selector por año conservando fechas originales
           if (decision == SubjectClosureDecision.continues) ...[
             const SizedBox(height: 12),
+            _buildYearlyPeriodSelector(
+              context: context,
+              subject: subject,
+              currentStart: nextStartDate,
+              currentEnd: nextEndDate,
+            ),
+            const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
@@ -635,6 +731,105 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDecisionInfoBox(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            size: 16,
+            color: colors.textSecondary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.textSecondary,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildYearlyPeriodSelector({
+    required BuildContext context,
+    required SubjectModel subject,
+    required DateTime currentStart,
+    required DateTime currentEnd,
+  }) {
+    final l10n = context.l10n;
+    final matched = _matchedYearOffset(subject, currentStart, currentEnd);
+    final canStepBack = matched == null || matched > -2;
+    final canStepForward = matched == null || matched < 10;
+    final isCustom = matched == null;
+    final label = isCustom
+        ? l10n.createSubjectPeriodCustom
+        : (currentStart.year == currentEnd.year
+            ? '${currentStart.year}'
+            : '${currentStart.year} – ${currentEnd.year}');
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.createSubjectPeriodPrevTooltip,
+            onPressed: canStepBack
+                ? () => _stepSubjectYear(subject, currentStart, currentEnd, -1)
+                : null,
+            icon: Icon(
+              Icons.chevron_left_rounded,
+              color: canStepBack ? colors.textPrimary : colors.textMuted,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: isCustom
+                    ? AppColors.primaryAdaptive(colors.isDark)
+                    : colors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.createSubjectPeriodNextTooltip,
+            onPressed: canStepForward
+                ? () => _stepSubjectYear(subject, currentStart, currentEnd, 1)
+                : null,
+            icon: Icon(
+              Icons.chevron_right_rounded,
+              color: canStepForward ? colors.textPrimary : colors.textMuted,
+            ),
+          ),
         ],
       ),
     );

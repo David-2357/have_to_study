@@ -1009,6 +1009,8 @@
   "closureDecisionPassed": "Passed",
   "closureDecisionContinues": "Continues",
   "closureDecisionNoContinues": "Ends",
+  "closurePassedInfo": "This subject will be marked as passed. You can review its statistics and history at any time from Studies.",
+  "closureArchiveInfo": "This subject will be archived. You can view and restore it at any time from Studies.",
   "closureNextTermRange": "Next term: {start} – {end}",
   "@closureNextTermRange": {
     "placeholders": {

@@ -1507,6 +1507,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closureDecisionNoContinues => 'Ends';
 
   @override
+  String get closurePassedInfo =>
+      'This subject will be marked as passed. You can review its statistics and history at any time from Studies.';
+
+  @override
+  String get closureArchiveInfo =>
+      'This subject will be archived. You can view and restore it at any time from Studies.';
+
+  @override
   String closureNextTermRange(String start, String end) {
     return 'Next term: $start – $end';
   }
