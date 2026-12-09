@@ -133,7 +133,7 @@ class AcademicEventModel {
     required this.type,
     this.description = '',
     required this.dueAt,
-    this.hasDueTime = true,
+    this.hasDueTime = false,
     bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
