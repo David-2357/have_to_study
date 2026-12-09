@@ -435,7 +435,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           : () => context.push('/create-subject'),
                     ),
                   )
-                else
+                else ...[
+                  if (hasActiveSubjects)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _openCreateForSelectedDay(context),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(context.l10n.calendarAddOnThisDay),
+                        ),
+                      ),
+                    ),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -460,6 +472,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       );
                     },
                   ),
+                ],
               ],
             ),
           ),

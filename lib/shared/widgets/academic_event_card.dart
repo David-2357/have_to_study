@@ -68,7 +68,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     );
   }
 
-  String _formatCollapsedDueLabel({
+  ({String label, bool hasRelativeLabel}) _formatCollapsedDueInfo({
     required AcademicEventModel event,
     required int daysUntil,
     required bool isOverdue,
@@ -84,20 +84,17 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       locale: l10n.localeName,
     );
 
-    if (isUrgent) {
+    if (isUrgent && daysUntil >= -7 && daysUntil <= 7) {
       final base =
           (isOverdue && daysUntil == 0) ? l10n.eventCardDueToday : relative;
-      if (event.hasDueTime) {
-        return '$base · ${TimeUtils.formatTime(event.dueAt, use24Hour: use24HourFormat, locale: l10n.localeName)}';
-      }
-      return base;
+      return (label: base, hasRelativeLabel: true);
     }
 
     if (!event.isCompleted && daysUntil >= 3 && daysUntil <= 7) {
-      return '$relative · $exactDate';
+      return (label: relative, hasRelativeLabel: true);
     }
 
-    return exactDate;
+    return (label: exactDate, hasRelativeLabel: false);
   }
 
   @override
@@ -153,12 +150,12 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       lastSessionSubStr = l10n.eventCardNoSessions;
     }
 
-    final progress = targetSeconds > 0
+    final progress = event.hasGoal && targetSeconds > 0
         ? (dedicatedSeconds / targetSeconds).clamp(0.0, 1.0)
         : (event.isCompleted ? 1.0 : 0.0);
     final progressPercent = (progress * 100).round();
     final isGoalReached =
-        targetSeconds > 0 && dedicatedSeconds >= targetSeconds;
+        event.hasGoal && targetSeconds > 0 && dedicatedSeconds >= targetSeconds;
 
     final now = DateTime.now();
     final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
@@ -167,13 +164,15 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
         !event.isCompleted && !isOverdue && daysUntil >= 0 && daysUntil <= 2;
     final isUrgent = isOverdue || isDueSoon;
 
-    final dueLabel = _formatCollapsedDueLabel(
+    final dueInfo = _formatCollapsedDueInfo(
       event: event,
       daysUntil: daysUntil,
       isOverdue: isOverdue,
       isUrgent: isUrgent,
       use24HourFormat: settings.use24HourFormat,
     );
+    final dueLabel = dueInfo.label;
+    final hasRelativeDueLabel = dueInfo.hasRelativeLabel;
 
     final successAdaptive =
         colors.isDark ? AppColors.successOnDark : AppColors.success;
@@ -212,9 +211,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
           '${l10n.eventCardGoalTitle} ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
     }
 
-    final hasExtraDetails = event.isPriority ||
-        event.academicWeight > 0 ||
-        (widget.showSubject && subject.code.isNotEmpty);
+    final showExpandedDueDate = event.isCompleted || hasRelativeDueLabel;
+    final hasExpandedFacts =
+        showExpandedDueDate || event.isPriority || event.academicWeight > 0;
 
     return Material(
       color: colors.surface,
@@ -373,122 +372,128 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 9),
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 10,
-                            runSpacing: 6,
-                            children: [
-                              if (isUrgent)
-                                AppChip(
-                                  label: dueLabel,
-                                  icon: isOverdue
-                                      ? Icons.error_outline_rounded
-                                      : Icons.schedule_rounded,
-                                  variant: isOverdue
-                                      ? AppChipVariant.error
-                                      : AppChipVariant.warning,
-                                  iconSize: 12,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  borderRadius: BorderRadius.circular(7),
-                                )
-                              else
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.event_outlined,
-                                      size: 13.5,
-                                      color: colors.textSecondary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Flexible(
-                                      child: Text(
-                                        dueLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: colors.textSecondary,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isGoalReached
-                                        ? Icons.check_circle_rounded
-                                        : Icons.timer_outlined,
-                                    size: 13,
-                                    color: isGoalReached
-                                        ? successAdaptive
-                                        : colors.textMuted,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      prepSummaryLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: isGoalReached
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        color: isGoalReached
-                                            ? successAdaptive
-                                            : colors.textSecondary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          if (completedDateLabel != null) ...[
-                            const SizedBox(height: 6),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                          if (!event.isCompleted ||
+                              event.hasGoal ||
+                              completedDateLabel != null) ...[
+                            const SizedBox(height: 9),
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 10,
+                              runSpacing: 6,
                               children: [
-                                Icon(
-                                  Icons.task_alt_rounded,
-                                  size: 13.5,
-                                  color: successAdaptive,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    completedDateLabel,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: successAdaptive,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
+                                if (!event.isCompleted) ...[
+                                  if (isUrgent)
+                                    AppChip(
+                                      label: dueLabel,
+                                      icon: isOverdue
+                                          ? Icons.error_outline_rounded
+                                          : Icons.schedule_rounded,
+                                      variant: isOverdue
+                                          ? AppChipVariant.error
+                                          : AppChipVariant.warning,
+                                      iconSize: 12,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      borderRadius: BorderRadius.circular(7),
+                                    )
+                                  else
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.event_outlined,
+                                          size: 13.5,
+                                          color: colors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            dueLabel,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: colors.textSecondary,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
+                                ],
+                                if (completedDateLabel != null)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.task_alt_rounded,
+                                        size: 13.5,
+                                        color: successAdaptive,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          completedDateLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: successAdaptive,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
+                                if (event.hasGoal)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isGoalReached
+                                            ? Icons.check_circle_rounded
+                                            : Icons.timer_outlined,
+                                        size: 13,
+                                        color: isGoalReached
+                                            ? successAdaptive
+                                            : colors.textMuted,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          prepSummaryLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: isGoalReached
+                                                ? FontWeight.w700
+                                                : FontWeight.w600,
+                                            color: isGoalReached
+                                                ? successAdaptive
+                                                : colors.textSecondary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                               ],
                             ),
                           ],
-                          if (!_isExpanded &&
+                          if (event.hasGoal &&
+                              !_isExpanded &&
                               !event.isCompleted &&
                               progress > 0) ...[
                             const SizedBox(height: 8),
@@ -542,47 +547,42 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                           children: [
                             const Divider(height: 1),
                             const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 6,
-                              children: [
-                                _buildExpandedFact(
-                                  icon: Icons.calendar_today_rounded,
-                                  iconColor: colors.textSecondary,
-                                  text: TimeUtils.formatEventDate(
-                                    event.dueAt,
-                                    includeTime: event.hasDueTime,
-                                    use24Hour: settings.use24HourFormat,
-                                    locale: l10n.localeName,
-                                  ),
-                                ),
-                                if (event.isPriority)
-                                  _buildExpandedFact(
-                                    icon: Icons.star_rounded,
-                                    iconColor: warningAdaptive,
-                                    text: l10n.commonPriority,
-                                  ),
-                                if (event.academicWeight > 0)
-                                  _buildExpandedFact(
-                                    icon: Icons.percent_rounded,
-                                    iconColor: colors.isDark
-                                        ? AppColors.tealOnDark
-                                        : AppColors.teal,
-                                    text: l10n.eventCardGradeWeight(
-                                      event.academicWeight,
+                            if (hasExpandedFacts) ...[
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 6,
+                                children: [
+                                  if (showExpandedDueDate)
+                                    _buildExpandedFact(
+                                      icon: Icons.calendar_today_rounded,
+                                      iconColor: colors.textSecondary,
+                                      text: TimeUtils.formatEventDate(
+                                        event.dueAt,
+                                        includeTime: event.hasDueTime,
+                                        use24Hour: settings.use24HourFormat,
+                                        locale: l10n.localeName,
+                                      ),
                                     ),
-                                  ),
-                                if (hasExtraDetails &&
-                                    widget.showSubject &&
-                                    subject.code.isNotEmpty)
-                                  _buildExpandedFact(
-                                    icon: Icons.tag_rounded,
-                                    iconColor: colors.textSecondary,
-                                    text: subject.code,
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
+                                  if (event.isPriority)
+                                    _buildExpandedFact(
+                                      icon: Icons.star_rounded,
+                                      iconColor: warningAdaptive,
+                                      text: l10n.commonPriority,
+                                    ),
+                                  if (event.academicWeight > 0)
+                                    _buildExpandedFact(
+                                      icon: Icons.percent_rounded,
+                                      iconColor: colors.isDark
+                                          ? AppColors.tealOnDark
+                                          : AppColors.teal,
+                                      text: l10n.eventCardGradeWeight(
+                                        event.academicWeight,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                             if (event.description.trim().isNotEmpty) ...[
                               Container(
                                 width: double.infinity,
@@ -616,53 +616,56 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.eventCardPrepProgress,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textSecondary,
+                            if (event.hasGoal) ...[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    l10n.eventCardPrepProgress,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textSecondary,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  l10n.eventCardPercentCompleted(
-                                    isGoalReached ? 100 : progressPercent,
+                                  Text(
+                                    l10n.eventCardPercentCompleted(
+                                      isGoalReached ? 100 : progressPercent,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: isGoalReached
+                                          ? successAdaptive
+                                          : AppColors.primaryAdaptive(
+                                              colors.isDark,
+                                            ),
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                                   ),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isGoalReached
-                                        ? successAdaptive
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  backgroundColor: colors.surfaceVariant,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    isGoalReached
+                                        ? AppColors.success
                                         : AppColors.primaryAdaptive(
                                             colors.isDark,
                                           ),
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
                                   ),
+                                  minHeight: 6,
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                backgroundColor: colors.surfaceVariant,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  isGoalReached
-                                      ? AppColors.success
-                                      : AppColors.primaryAdaptive(
-                                          colors.isDark,
-                                        ),
-                                ),
-                                minHeight: 6,
                               ),
-                            ),
-                            const SizedBox(height: 12),
+                              const SizedBox(height: 12),
+                            ],
                             Row(
                               children: [
                                 _buildMetricPill(
@@ -670,37 +673,50 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   val: lastSessionDateStr,
                                   sub: lastSessionSubStr,
                                 ),
-                                const SizedBox(width: 8),
-                                _buildMetricPill(
-                                  title: l10n.eventCardRemaining,
-                                  val: usePercentageStats
-                                      ? '${(100 - progressPercent).clamp(0, 100)}%'
-                                      : TimeUtils.formatDurationHoursMinutes(
-                                          (targetSeconds - dedicatedSeconds)
-                                              .clamp(0, 999999),
-                                        ),
-                                  sub: isGoalReached
-                                      ? l10n.eventCardGoalAchieved
-                                      : (usePercentageStats
-                                          ? l10n.eventCardToComplete
-                                          : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos'),
-                                ),
-                                const SizedBox(width: 8),
-                                _buildMetricPill(
-                                  title: usePercentageStats
-                                      ? l10n.eventCardProgressTitle
-                                      : l10n.eventCardGoalTitle,
-                                  val: usePercentageStats
-                                      ? '$progressPercent%'
-                                      : TimeUtils.formatDurationHoursMinutes(
-                                          targetSeconds,
-                                        ),
-                                  sub: usePercentageStats
-                                      ? l10n.eventCardSessionsCount(
-                                          eventSessions.length,
-                                        )
-                                      : '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
-                                ),
+                                if (event.hasGoal) ...[
+                                  const SizedBox(width: 8),
+                                  _buildMetricPill(
+                                    title: l10n.eventCardRemaining,
+                                    val: usePercentageStats
+                                        ? '${(100 - progressPercent).clamp(0, 100)}%'
+                                        : TimeUtils.formatDurationHoursMinutes(
+                                            (targetSeconds - dedicatedSeconds)
+                                                .clamp(0, 999999),
+                                          ),
+                                    sub: isGoalReached
+                                        ? l10n.eventCardGoalAchieved
+                                        : (usePercentageStats
+                                            ? l10n.eventCardToComplete
+                                            : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _buildMetricPill(
+                                    title: usePercentageStats
+                                        ? l10n.eventCardProgressTitle
+                                        : l10n.eventCardGoalTitle,
+                                    val: usePercentageStats
+                                        ? '$progressPercent%'
+                                        : TimeUtils.formatDurationHoursMinutes(
+                                            targetSeconds,
+                                          ),
+                                    sub: usePercentageStats
+                                        ? l10n.eventCardSessionsCount(
+                                            eventSessions.length,
+                                          )
+                                        : '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
+                                  ),
+                                ] else ...[
+                                  const SizedBox(width: 8),
+                                  _buildMetricPill(
+                                    title: l10n.subjectDetailCardDedicated,
+                                    val: TimeUtils.formatDurationHoursMinutes(
+                                      actualSessionsSecs,
+                                    ),
+                                    sub: l10n.eventCardSessionsCount(
+                                      eventSessions.length,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                             if (subject.isActive) ...[
