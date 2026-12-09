@@ -98,7 +98,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     final focusMins = ref.read(settingsProvider).focusMinutes;
     final validFocusMins = focusMins > 0 ? focusMins : 25;
 
-    _includeTime = event?.hasDueTime ?? true;
+    _includeTime = event?.hasDueTime ?? false;
     _hasGoal = event?.hasGoal ?? _selectedType.defaultHasGoal;
     _targetMinutes = event?.targetMinutes ?? (validFocusMins * 4);
     _isPriority = event?.isPriority ?? _selectedType.defaultIsPriority;

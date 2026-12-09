@@ -536,7 +536,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     required EventType type,
     String description = '',
     required DateTime dueAt,
-    bool hasDueTime = true,
+    bool hasDueTime = false,
     bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
