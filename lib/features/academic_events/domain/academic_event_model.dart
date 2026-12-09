@@ -86,7 +86,7 @@ enum EventType {
         case EventType.exam:
           return const Color(0xFFFCA5A5);
         case EventType.assignment:
-          return const Color(0xFF86EFAC);
+          return AppColors.purpleOnDark;
         case EventType.academicActivity:
           return const Color(0xFF93C5FD);
       }
@@ -104,6 +104,10 @@ enum EventType {
         return Icons.assignment_turned_in_rounded;
     }
   }
+
+  bool get defaultHasGoal => this == EventType.exam;
+
+  bool get defaultIsPriority => this != EventType.academicActivity;
 }
 
 class AcademicEventModel {
@@ -114,6 +118,7 @@ class AcademicEventModel {
   final String description;
   final DateTime dueAt;
   final bool hasDueTime;
+  final bool hasGoal;
   final int targetMinutes;
   final int completedPomodoros;
   final bool isCompleted;
@@ -129,14 +134,17 @@ class AcademicEventModel {
     this.description = '',
     required this.dueAt,
     this.hasDueTime = true,
+    bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
     this.completedPomodoros = 0,
     this.isCompleted = false,
     this.completedAt,
     this.academicWeight = 0,
-    this.isPriority = false,
-  }) : targetMinutes = targetMinutes ??
+    bool? isPriority,
+  })  : hasGoal = hasGoal ?? type.defaultHasGoal,
+        isPriority = isPriority ?? type.defaultIsPriority,
+        targetMinutes = targetMinutes ??
             (targetPomodoros != null ? targetPomodoros * 25 : 100);
 
   int get targetPomodoros => targetMinutes > 0 ? (targetMinutes / 25).ceil() : 1;
@@ -159,6 +167,7 @@ class AcademicEventModel {
     String? description,
     DateTime? dueAt,
     bool? hasDueTime,
+    bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
     int? completedPomodoros,
@@ -176,6 +185,7 @@ class AcademicEventModel {
       description: description ?? this.description,
       dueAt: dueAt ?? this.dueAt,
       hasDueTime: hasDueTime ?? this.hasDueTime,
+      hasGoal: hasGoal ?? this.hasGoal,
       targetMinutes: targetMinutes ??
           (targetPomodoros != null ? targetPomodoros * 25 : this.targetMinutes),
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
@@ -195,6 +205,7 @@ class AcademicEventModel {
     'description': description,
     'dueAt': dueAt.toIso8601String(),
     'hasDueTime': hasDueTime,
+    'hasGoal': hasGoal,
     'targetMinutes': targetMinutes,
     'targetPomodoros': targetPomodoros,
     'completedPomodoros': completedPomodoros,
@@ -204,26 +215,29 @@ class AcademicEventModel {
     'isPriority': isPriority,
   };
 
-  factory AcademicEventModel.fromJson(Map<String, dynamic> json) =>
-      AcademicEventModel(
-        id: json['id'] as String,
-        subjectId: json['subjectId'] as String,
-        title: json['title'] as String,
-        type: EventType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => EventType.exam,
-        ),
-        description: json['description'] as String? ?? '',
-        dueAt: DateTime.parse(json['dueAt'] as String),
-        hasDueTime: json['hasDueTime'] as bool? ?? true,
-        targetMinutes: json['targetMinutes'] as int?,
-        targetPomodoros: json['targetPomodoros'] as int?,
-        completedPomodoros: json['completedPomodoros'] as int? ?? 0,
-        isCompleted: json['isCompleted'] as bool? ?? false,
-        completedAt: json['completedAt'] is String
-            ? DateTime.tryParse(json['completedAt'] as String)
-            : null,
-        academicWeight: json['academicWeight'] as int? ?? 0,
-        isPriority: json['isPriority'] as bool? ?? false,
-      );
+  factory AcademicEventModel.fromJson(Map<String, dynamic> json) {
+    final type = EventType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => EventType.exam,
+    );
+    return AcademicEventModel(
+      id: json['id'] as String,
+      subjectId: json['subjectId'] as String,
+      title: json['title'] as String,
+      type: type,
+      description: json['description'] as String? ?? '',
+      dueAt: DateTime.parse(json['dueAt'] as String),
+      hasDueTime: json['hasDueTime'] as bool? ?? true,
+      hasGoal: json['hasGoal'] as bool? ?? true,
+      targetMinutes: json['targetMinutes'] as int?,
+      targetPomodoros: json['targetPomodoros'] as int?,
+      completedPomodoros: json['completedPomodoros'] as int? ?? 0,
+      isCompleted: json['isCompleted'] as bool? ?? false,
+      completedAt: json['completedAt'] is String
+          ? DateTime.tryParse(json['completedAt'] as String)
+          : null,
+      academicWeight: json['academicWeight'] as int? ?? 0,
+      isPriority: json['isPriority'] as bool? ?? false,
+    );
+  }
 }

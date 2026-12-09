@@ -555,11 +555,19 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
                               AppStepper(
                                 valueLabel:
                                     _formatWeeklyMinutes(_weeklyMinutes),
-                                onDecrement: _weeklyMinutes > 5
-                                    ? () => setState(() => _weeklyMinutes -= 5)
+                                onDecrement: _weeklyMinutes > 20
+                                    ? () => setState(
+                                          () => _weeklyMinutes =
+                                              (_weeklyMinutes - 20)
+                                                  .clamp(20, 3600),
+                                        )
                                     : null,
                                 onIncrement: _weeklyMinutes < 3600
-                                    ? () => setState(() => _weeklyMinutes += 5)
+                                    ? () => setState(
+                                          () => _weeklyMinutes =
+                                              (_weeklyMinutes + 20)
+                                                  .clamp(20, 3600),
+                                        )
                                     : null,
                               ),
                             ],

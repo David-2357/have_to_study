@@ -39,6 +39,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
   late DateTime _selectedDate;
   late TimeOfDay _selectedTime;
   late bool _includeTime;
+  late bool _hasGoal;
   late int _targetMinutes;
   late bool _isPriority;
 
@@ -94,9 +95,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
     _selectedTime = event != null
         ? TimeOfDay(hour: event.dueAt.hour, minute: event.dueAt.minute)
         : const TimeOfDay(hour: 10, minute: 0);
+    final focusMins = ref.read(settingsProvider).focusMinutes;
+    final validFocusMins = focusMins > 0 ? focusMins : 25;
+
     _includeTime = event?.hasDueTime ?? true;
-    _targetMinutes = event?.targetMinutes ?? 50;
-    _isPriority = event?.isPriority ?? true;
+    _hasGoal = event?.hasGoal ?? _selectedType.defaultHasGoal;
+    _targetMinutes = event?.targetMinutes ?? (validFocusMins * 4);
+    _isPriority = event?.isPriority ?? _selectedType.defaultIsPriority;
   }
 
   @override
@@ -594,48 +599,93 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
               ),
               const SizedBox(height: 14),
               Container(
-                padding: const EdgeInsets.all(14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: colors.surfaceVariant.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: colors.border),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 20,
+                          color: _hasGoal
+                              ? AppColors.primaryAdaptive(colors.isDark)
+                              : colors.textSecondary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.l10n.createEventStudyGoal,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              if (!_hasGoal)
+                                Text(
+                                  context.l10n.createEventNoStudyGoalSub,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _hasGoal,
+                          activeThumbColor: Colors.white,
+                          activeTrackColor: AppColors.primary,
+                          onChanged: (val) => setState(() => _hasGoal = val),
+                        ),
+                      ],
+                    ),
+                    if (_hasGoal) ...[
+                      const SizedBox(height: 8),
+                      const Divider(height: 1),
+                      const SizedBox(height: 10),
+                      Row(
                         children: [
-                          Text(
-                            context.l10n.createEventStudyGoal,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
+                          Expanded(
+                            child: Text(
+                              context.l10n
+                                  .createEventEstPomos(_estimatedPomosStr),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textSecondary,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.l10n.createEventEstPomos(_estimatedPomosStr),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                            ),
+                          const SizedBox(width: 8),
+                          AppStepper(
+                            valueLabel: _formatTargetMinutes(_targetMinutes),
+                            onDecrement: _targetMinutes > 10
+                                ? () => setState(
+                                      () => _targetMinutes =
+                                          (_targetMinutes - 10).clamp(10, 720),
+                                    )
+                                : null,
+                            onIncrement: _targetMinutes < 720
+                                ? () => setState(
+                                      () => _targetMinutes =
+                                          (_targetMinutes + 10).clamp(10, 720),
+                                    )
+                                : null,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    AppStepper(
-                      valueLabel: _formatTargetMinutes(_targetMinutes),
-                      onDecrement: _targetMinutes > 5
-                          ? () => setState(() => _targetMinutes -= 5)
-                          : null,
-                      onIncrement: _targetMinutes < 720
-                          ? () => setState(() => _targetMinutes += 5)
-                          : null,
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -824,6 +874,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                         description: _notesController.text.trim(),
                         dueAt: dueDateTime,
                         hasDueTime: _includeTime,
+                        hasGoal: _hasGoal,
                         targetMinutes: _targetMinutes,
                         academicWeight: parsedWeight,
                         isPriority: _isPriority,
@@ -842,6 +893,7 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                             description: _notesController.text.trim(),
                             dueAt: dueDateTime,
                             hasDueTime: _includeTime,
+                            hasGoal: _hasGoal,
                             targetMinutes: _targetMinutes,
                             academicWeight: parsedWeight,
                             isPriority: _isPriority,
@@ -902,7 +954,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
             ),
           ),
           child: InkWell(
-            onTap: () => setState(() => _selectedType = type),
+            onTap: () => setState(() {
+              _selectedType = type;
+              if (!_isEditing) {
+                _hasGoal = type.defaultHasGoal;
+                _isPriority = type.defaultIsPriority;
+              }
+            }),
             borderRadius: BorderRadius.circular(14),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),

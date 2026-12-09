@@ -808,7 +808,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                           .round()
                                       : currentEvent.progressPercent;
                                   return Text(
-                                    '${TimeUtils.formatDurationHoursMinutes(actualSecs)} / ${TimeUtils.formatDurationHoursMinutes(targetSecs)} ($pct%)',
+                                    currentEvent.hasGoal
+                                        ? '${TimeUtils.formatDurationHoursMinutes(actualSecs)} / ${TimeUtils.formatDurationHoursMinutes(targetSecs)} ($pct%)'
+                                        : TimeUtils.formatDurationHoursMinutes(
+                                            actualSecs,
+                                          ),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,

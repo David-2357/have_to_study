@@ -501,7 +501,12 @@ class _SelectActivitySheetContent extends ConsumerWidget {
                                         ),
                                       ),
                                       subtitle: Text(
-                                        '${l10n.eventCardGoalTitle}: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)} · ${TimeUtils.formatEventDate(event.dueAt, locale: l10n.localeName)}',
+                                        event.hasGoal
+                                            ? '${l10n.eventCardGoalTitle}: ${TimeUtils.formatDurationHoursMinutes(event.targetMinutes * 60)} · ${TimeUtils.formatEventDate(event.dueAt, locale: l10n.localeName)}'
+                                            : TimeUtils.formatEventDate(
+                                                event.dueAt,
+                                                locale: l10n.localeName,
+                                              ),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: colors.textSecondary,

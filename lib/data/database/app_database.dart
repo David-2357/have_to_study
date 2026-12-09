@@ -106,6 +106,15 @@ class AppDatabase extends _$AppDatabase {
             'ADD COLUMN language_code TEXT NULL',
           );
         }
+        final hasBreakCompletionSound = settingsCols.any(
+          (r) => r.read<String>('name') == 'break_completion_sound',
+        );
+        if (!hasBreakCompletionSound) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            "ADD COLUMN break_completion_sound TEXT NOT NULL DEFAULT 'Tono suave'",
+          );
+        }
 
         final eventCols = await customSelect(
           "PRAGMA table_info('academic_events')",
@@ -117,6 +126,15 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'ALTER TABLE academic_events '
             'ADD COLUMN completed_at_ms INTEGER NULL',
+          );
+        }
+        final hasGoalCol = eventCols.any(
+          (r) => r.read<String>('name') == 'has_goal',
+        );
+        if (!hasGoalCol) {
+          await customStatement(
+            'ALTER TABLE academic_events '
+            'ADD COLUMN has_goal INTEGER NOT NULL DEFAULT 1',
           );
         }
 

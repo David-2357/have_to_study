@@ -537,10 +537,11 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     String description = '',
     required DateTime dueAt,
     bool hasDueTime = true,
+    bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
     int academicWeight = 0,
-    bool isPriority = false,
+    bool? isPriority,
   }) async {
     if (subjectId.trim().isEmpty) {
       throw ArgumentError('Debe seleccionarse una asignatura válida.');
@@ -563,6 +564,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
       description: description,
       dueAt: dueAt,
       hasDueTime: hasDueTime,
+      hasGoal: hasGoal,
       targetMinutes: targetMinutes ??
           (targetPomodoros != null ? targetPomodoros * 25 : 100),
       completedPomodoros: 0,
@@ -776,13 +778,15 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     final equivalentPomos =
         pomodoroSeconds > 0 ? (totalDedicatedSeconds ~/ pomodoroSeconds) : 0;
 
-    final isGoalReached =
-        targetSeconds > 0 && totalDedicatedSeconds >= targetSeconds;
+    final isGoalReached = event.hasGoal &&
+        targetSeconds > 0 &&
+        totalDedicatedSeconds >= targetSeconds;
 
     final becameCompleted = !event.isCompleted && isGoalReached;
     final updated = event.copyWith(
       completedPomodoros: equivalentPomos.clamp(0, event.targetPomodoros),
       isCompleted: isGoalReached ? true : event.isCompleted,
+      completedAt: becameCompleted ? DateTime.now() : event.completedAt,
     );
 
     state = state.map((e) => e.id == eventId ? updated : e).toList();
@@ -1183,6 +1187,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void startFocus() {
+    unawaited(_audio.stop());
     _notifications.cancelPomodoroNotification();
     final settings = _ref.read(settingsProvider);
     final focusSeconds = settings.focusMinutes * 60;
@@ -1218,6 +1223,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void startBreak() {
+    unawaited(_audio.stop());
     _notifications.cancelPomodoroNotification();
     final settings = _ref.read(settingsProvider);
     final targetPhase = state.phase == PomodoroPhase.longBreak
@@ -1353,6 +1359,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _timer?.cancel();
     _lastResumedAt = null;
     _phaseStartedAt = null;
+    unawaited(_audio.stop());
     _setWakelockSafe(false, hasBinding: _observerAttached);
     _notifications.cancelAllPomodoroNotifications();
 
@@ -1401,7 +1408,10 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     if (isNatural) {
       if (playSound) {
-        await _audio.playCompletionAlert(settings.completionSound);
+        final sound = state.phase == PomodoroPhase.focus
+            ? settings.completionSound
+            : settings.breakCompletionSound;
+        await _audio.playCompletionAlert(sound);
       }
 
       if (!isForeground && completedAtOverride == null) {
