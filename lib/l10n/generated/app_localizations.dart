@@ -1034,6 +1034,12 @@ abstract class AppLocalizations {
   /// **'Completed at {time}'**
   String homeCompletedAtTime(String time);
 
+  /// No description provided for @homeStopAlarmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop alarm'**
+  String get homeStopAlarmBtn;
+
   /// No description provided for @sessionTitle.
   ///
   /// In en, this message translates to:
@@ -2796,6 +2802,12 @@ abstract class AppLocalizations {
   /// **'Study goal'**
   String get createEventStudyGoal;
 
+  /// No description provided for @createEventNoStudyGoalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time goal'**
+  String get createEventNoStudyGoalSub;
+
   /// No description provided for @createEventEstPomos.
   ///
   /// In en, this message translates to:
@@ -4089,14 +4101,26 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCompletionAlarm.
   ///
   /// In en, this message translates to:
-  /// **'Completion alarm'**
+  /// **'Pomodoro end alarm'**
   String get settingsCompletionAlarm;
+
+  /// No description provided for @settingsBreakCompletionAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Break end alarm'**
+  String get settingsBreakCompletionAlarm;
 
   /// No description provided for @settingsTestSound.
   ///
   /// In en, this message translates to:
   /// **'Test sound'**
   String get settingsTestSound;
+
+  /// No description provided for @settingsStopSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get settingsStopSound;
 
   /// No description provided for @settingsSoundZen.
   ///
@@ -4115,6 +4139,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soft tone'**
   String get settingsSoundSoft;
+
+  /// No description provided for @settingsSoundCustomBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audio file'**
+  String get settingsSoundCustomBtn;
+
+  /// No description provided for @settingsSoundCustomSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: {name}'**
+  String settingsSoundCustomSelected(String name);
+
+  /// No description provided for @settingsSoundTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio file must be 30 seconds or shorter.'**
+  String get settingsSoundTooLong;
+
+  /// No description provided for @settingsSoundInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the selected audio file.'**
+  String get settingsSoundInvalid;
+
+  /// No description provided for @settingsAudioTrimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select alarm segment'**
+  String get settingsAudioTrimTitle;
+
+  /// No description provided for @settingsAudioTrimSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to 30 seconds from \"{name}\" ({duration}).'**
+  String settingsAudioTrimSubtitle(String name, String duration);
+
+  /// No description provided for @settingsAudioTrimStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get settingsAudioTrimStart;
+
+  /// No description provided for @settingsAudioTrimEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get settingsAudioTrimEnd;
+
+  /// No description provided for @settingsAudioTrimDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment: {seconds}s (max 30s)'**
+  String settingsAudioTrimDuration(int seconds);
+
+  /// No description provided for @settingsAudioTrimLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat segment'**
+  String get settingsAudioTrimLoop;
+
+  /// No description provided for @settingsAudioTrimPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get settingsAudioTrimPlay;
+
+  /// No description provided for @settingsAudioTrimPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get settingsAudioTrimPause;
+
+  /// No description provided for @settingsAudioTrimSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this segment'**
+  String get settingsAudioTrimSave;
 
   /// No description provided for @settingsLiveNotifTitle.
   ///

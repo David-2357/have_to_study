@@ -524,6 +524,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get homeStopAlarmBtn => 'Detener alarma';
+
+  @override
   String get sessionTitle => 'Sesión de enfoque';
 
   @override
@@ -1632,6 +1635,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createEventStudyGoal => 'Meta de estudio';
 
   @override
+  String get createEventNoStudyGoalSub => 'Sin meta de tiempo de estudio';
+
+  @override
   String createEventEstPomos(String count) {
     return '~$count pomodoros estimados';
   }
@@ -2458,10 +2464,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSoundsSection => 'Sonidos y Notificaciones';
 
   @override
-  String get settingsCompletionAlarm => 'Alarma de finalización';
+  String get settingsCompletionAlarm => 'Alarma de fin de Pomodoro';
+
+  @override
+  String get settingsBreakCompletionAlarm => 'Alarma de fin de descanso';
 
   @override
   String get settingsTestSound => 'Probar sonido';
+
+  @override
+  String get settingsStopSound => 'Detener';
 
   @override
   String get settingsSoundZen => 'Campana zen';
@@ -2471,6 +2483,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSoundSoft => 'Tono suave';
+
+  @override
+  String get settingsSoundCustomBtn => 'Elegir archivo de audio';
+
+  @override
+  String settingsSoundCustomSelected(String name) {
+    return 'Personalizado: $name';
+  }
+
+  @override
+  String get settingsSoundTooLong =>
+      'El archivo de audio debe durar 30 segundos o menos.';
+
+  @override
+  String get settingsSoundInvalid =>
+      'No se pudo cargar el archivo de audio seleccionado.';
+
+  @override
+  String get settingsAudioTrimTitle => 'Seleccionar segmento de alarma';
+
+  @override
+  String settingsAudioTrimSubtitle(String name, String duration) {
+    return 'Elige hasta 30 segundos de «$name» ($duration).';
+  }
+
+  @override
+  String get settingsAudioTrimStart => 'Inicio';
+
+  @override
+  String get settingsAudioTrimEnd => 'Fin';
+
+  @override
+  String settingsAudioTrimDuration(int seconds) {
+    return 'Segmento: ${seconds}s (máx. 30s)';
+  }
+
+  @override
+  String get settingsAudioTrimLoop => 'Repetir segmento';
+
+  @override
+  String get settingsAudioTrimPlay => 'Reproducir';
+
+  @override
+  String get settingsAudioTrimPause => 'Pausar';
+
+  @override
+  String get settingsAudioTrimSave => 'Usar este segmento';
 
   @override
   String get settingsLiveNotifTitle => 'Notificación en vivo durante la sesión';

@@ -89,6 +89,7 @@ class PomodoroSettingsModel {
   final int dailyGoalHours;
   final int weeklyGoalDays;
   final String completionSound;
+  final String breakCompletionSound;
   final AppThemePreference themePreference;
   final bool use24HourFormat;
   final String weekStartDay;
@@ -111,11 +112,12 @@ class PomodoroSettingsModel {
     int dailyGoalHours = 3,
     int weeklyGoalDays = 5,
     this.completionSound = 'Campana zen',
+    this.breakCompletionSound = 'Tono suave',
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
     this.weekStartDay = 'Lunes',
     this.notifyUnattendedSubjects = true,
-    int unattendedDaysThreshold = 3,
+    int unattendedDaysThreshold = 5,
     int priorityEventNoticeDays = 2,
     this.usePercentageStats = false,
     this.enableSubjectWeeklyGoal = false,
@@ -147,6 +149,7 @@ class PomodoroSettingsModel {
     int? dailyGoalHours,
     int? weeklyGoalDays,
     String? completionSound,
+    String? breakCompletionSound,
     AppThemePreference? themePreference,
     bool? use24HourFormat,
     String? weekStartDay,
@@ -171,13 +174,15 @@ class PomodoroSettingsModel {
       dailyGoalHours: (dailyGoalHours ?? this.dailyGoalHours).clamp(1, 24),
       weeklyGoalDays: (weeklyGoalDays ?? this.weeklyGoalDays).clamp(1, 7),
       completionSound: completionSound ?? this.completionSound,
+      breakCompletionSound: breakCompletionSound ?? this.breakCompletionSound,
       themePreference: themePreference ?? this.themePreference,
       use24HourFormat: use24HourFormat ?? this.use24HourFormat,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       notifyUnattendedSubjects:
           notifyUnattendedSubjects ?? this.notifyUnattendedSubjects,
       unattendedDaysThreshold:
-          unattendedDaysThreshold ?? this.unattendedDaysThreshold,
+          (unattendedDaysThreshold ?? this.unattendedDaysThreshold)
+              .clamp(1, 30),
       priorityEventNoticeDays: (priorityEventNoticeDays ?? this.priorityEventNoticeDays).clamp(1, 14),
       usePercentageStats: usePercentageStats ?? this.usePercentageStats,
       enableSubjectWeeklyGoal:
@@ -200,6 +205,7 @@ class PomodoroSettingsModel {
     'dailyGoalHours': dailyGoalHours,
     'weeklyGoalDays': weeklyGoalDays,
     'completionSound': completionSound,
+    'breakCompletionSound': breakCompletionSound,
     'themePreference': themePreference.name,
     'use24HourFormat': use24HourFormat,
     'weekStartDay': weekStartDay,
@@ -224,6 +230,8 @@ class PomodoroSettingsModel {
         dailyGoalHours: json['dailyGoalHours'] as int? ?? 3,
         weeklyGoalDays: json['weeklyGoalDays'] as int? ?? 5,
         completionSound: json['completionSound'] as String? ?? 'Campana zen',
+        breakCompletionSound:
+            json['breakCompletionSound'] as String? ?? 'Tono suave',
         themePreference: AppThemePreference.values.firstWhere(
           (t) => t.name == json['themePreference'],
           orElse: () => AppThemePreference.system,
@@ -233,7 +241,7 @@ class PomodoroSettingsModel {
         notifyUnattendedSubjects:
             json['notifyUnattendedSubjects'] as bool? ?? true,
         unattendedDaysThreshold:
-            json['unattendedDaysThreshold'] as int? ?? 3,
+            json['unattendedDaysThreshold'] as int? ?? 5,
         priorityEventNoticeDays:
             json['priorityEventNoticeDays'] as int? ?? 2,
         usePercentageStats: json['usePercentageStats'] as bool? ?? false,

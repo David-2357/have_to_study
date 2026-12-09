@@ -19,7 +19,7 @@ class PomodoroDao {
     }
     final extraRow = await _db
         .customSelect(
-          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code '
+          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code, break_completion_sound '
           'FROM pomodoro_settings_entries WHERE id = 1',
         )
         .getSingleOrNull();
@@ -28,6 +28,9 @@ class PomodoroDao {
         (extraRow?.readNullable<int>('persistent_pomodoro_notification') ?? 1) !=
             0;
     final languageCode = extraRow?.readNullable<String>('language_code');
+    final breakCompletionSound =
+        extraRow?.readNullable<String>('break_completion_sound') ??
+            'Tono suave';
 
     return PomodoroSettingsModel(
       focusMinutes: row.focusMinutes,
@@ -40,6 +43,7 @@ class PomodoroDao {
       dailyGoalHours: row.dailyGoalHours,
       weeklyGoalDays: weeklyGoalDays,
       completionSound: row.completionSound,
+      breakCompletionSound: breakCompletionSound,
       themePreference: AppThemePreference.values.firstWhere(
         (t) => t.name == row.themePreference,
         orElse: () => AppThemePreference.system,
@@ -82,12 +86,13 @@ class PomodoroDao {
     );
     await _db.customStatement(
       'UPDATE pomodoro_settings_entries '
-      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ? '
+      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ?, break_completion_sound = ? '
       'WHERE id = 1',
       [
         settings.weeklyGoalDays,
         settings.persistentPomodoroNotification ? 1 : 0,
         settings.languageCode,
+        settings.breakCompletionSound,
       ],
     );
   }

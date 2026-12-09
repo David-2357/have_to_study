@@ -278,6 +278,7 @@
   "homeNoSessionsToday": "No sessions today",
   "homeCompletedToday": "Completed today",
   "homeCompletedAtTime": "Completed at {time}",
+  "homeStopAlarmBtn": "Stop alarm",
   "@homeCompletedAtTime": {
     "placeholders": {
       "time": {
@@ -1085,6 +1086,7 @@
   "createEventDueDateLabel": "Due date",
   "createEventDueTimeLabel": "Due time",
   "createEventStudyGoal": "Study goal",
+  "createEventNoStudyGoalSub": "No study time goal",
   "createEventEstPomos": "~{count} estimated pomodoros",
   "@createEventEstPomos": {
     "placeholders": {
@@ -1844,11 +1846,50 @@
   "settingsKeepAwakeTitle": "Prevent screen lock",
   "settingsKeepAwakeSub": "Keeps the timer dial visible during the cycle",
   "settingsSoundsSection": "Sounds & Notifications",
-  "settingsCompletionAlarm": "Completion alarm",
+  "settingsCompletionAlarm": "Pomodoro end alarm",
+  "settingsBreakCompletionAlarm": "Break end alarm",
   "settingsTestSound": "Test sound",
+  "settingsStopSound": "Stop",
   "settingsSoundZen": "Zen bell",
   "settingsSoundBowl": "Tibetan bowl",
   "settingsSoundSoft": "Soft tone",
+  "settingsSoundCustomBtn": "Choose audio file",
+  "settingsSoundCustomSelected": "Custom: {name}",
+  "@settingsSoundCustomSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSoundTooLong": "Audio file must be 30 seconds or shorter.",
+  "settingsSoundInvalid": "Could not load the selected audio file.",
+  "settingsAudioTrimTitle": "Select alarm segment",
+  "settingsAudioTrimSubtitle": "Choose up to 30 seconds from \"{name}\" ({duration}).",
+  "@settingsAudioTrimSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAudioTrimStart": "Start",
+  "settingsAudioTrimEnd": "End",
+  "settingsAudioTrimDuration": "Segment: {seconds}s (max 30s)",
+  "@settingsAudioTrimDuration": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAudioTrimLoop": "Repeat segment",
+  "settingsAudioTrimPlay": "Play",
+  "settingsAudioTrimPause": "Pause",
+  "settingsAudioTrimSave": "Use this segment",
   "settingsLiveNotifTitle": "Live notification during session",
   "settingsLiveNotifSub": "Shows the active task and timer pinned in the notification bar",
   "settingsUnattendedTitle": "Unattended subject alert",

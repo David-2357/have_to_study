@@ -1,10 +1,12 @@
 ﻿import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
@@ -24,6 +26,7 @@ import '../../../shared/widgets/responsive_content.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../pomodoro/domain/pomodoro_models.dart';
 import '../domain/settings_models.dart';
+import 'audio_segment_picker_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -626,71 +629,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l10n.settingsCompletionAlarm,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        AppChip(
-                          label: l10n.settingsTestSound,
-                          icon: Icons.play_circle_fill_rounded,
-                          variant: AppChipVariant.primary,
-                          iconSize: 16,
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            AudioFeedbackService().playTone(settings.completionSound);
-                          },
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.circular(12),
-                          textStyle: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: ['Campana zen', 'Cuenco tibetano', 'Tono suave'].map((sound) {
-                        final isSelected = settings.completionSound == sound;
-                        final soundLabel = sound == 'Campana zen'
-                            ? l10n.settingsSoundZen
-                            : (sound == 'Cuenco tibetano'
-                                ? l10n.settingsSoundBowl
-                                : l10n.settingsSoundSoft);
-                        return Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                notifier.updateSettings(settings.copyWith(completionSound: sound));
-                                AudioFeedbackService().playTone(sound);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isSelected ? AppColors.primary : colors.surfaceVariant,
-                                foregroundColor: isSelected ? Colors.white : colors.textPrimary,
-                                minimumSize: const Size(0, 40),
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                              ),
-                              child: Text(
-                                soundLabel,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
+                    _buildAlarmSoundSelector(
+                      alarmId: 'focus_alarm',
+                      title: l10n.settingsCompletionAlarm,
+                      currentSound: settings.completionSound,
+                      onSelectSound: (sound) {
+                        notifier.updateSettings(
+                          settings.copyWith(completionSound: sound),
                         );
-                      }).toList(),
+                      },
+                      onPickCustom: () => _pickCustomAlarmSound(
+                        settings,
+                        notifier,
+                        isBreakAlarm: false,
+                      ),
+                    ),
+                    const Divider(height: 28),
+                    _buildAlarmSoundSelector(
+                      alarmId: 'break_alarm',
+                      title: l10n.settingsBreakCompletionAlarm,
+                      currentSound: settings.breakCompletionSound,
+                      onSelectSound: (sound) {
+                        notifier.updateSettings(
+                          settings.copyWith(breakCompletionSound: sound),
+                        );
+                      },
+                      onPickCustom: () => _pickCustomAlarmSound(
+                        settings,
+                        notifier,
+                        isBreakAlarm: true,
+                      ),
                     ),
                     const Divider(height: 28),
                     _buildSettingSwitchRow(
@@ -1610,11 +1578,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : AppColors.primaryLight,
                 title: l10n.settingsDebugPomoFocusTitle,
                 subtitle: l10n.settingsDebugPomoFocusSub(
-                  settings.completionSound == 'Campana zen'
-                      ? l10n.settingsSoundZen
-                      : (settings.completionSound == 'Cuenco tibetano'
-                          ? l10n.settingsSoundBowl
-                          : l10n.settingsSoundSoft),
+                  AudioFeedbackService.isCustomSound(settings.completionSound)
+                      ? AudioFeedbackService.customFileName(
+                          settings.completionSound,
+                        )
+                      : (settings.completionSound == 'Campana zen'
+                          ? l10n.settingsSoundZen
+                          : (settings.completionSound == 'Cuenco tibetano'
+                              ? l10n.settingsSoundBowl
+                              : l10n.settingsSoundSoft)),
                   sampleSubjectName,
                 ),
                 onTap: () async {
@@ -1645,7 +1617,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   HapticFeedback.lightImpact();
                   if (!_debugDelayedAlert) {
                     await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
+                        .playCompletionAlert(settings.breakCompletionSound);
                   }
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.shortBreak,
@@ -1668,7 +1640,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   HapticFeedback.lightImpact();
                   if (!_debugDelayedAlert) {
                     await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
+                        .playCompletionAlert(settings.breakCompletionSound);
                   }
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.longBreak,
@@ -2112,6 +2084,240 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _buildStepper(value: value, onDecrement: onDecrement, onIncrement: onIncrement),
       ],
     );
+  }
+
+  Widget _buildAlarmSoundSelector({
+    required String alarmId,
+    required String title,
+    required String currentSound,
+    required ValueChanged<String> onSelectSound,
+    required VoidCallback onPickCustom,
+  }) {
+    final l10n = context.l10n;
+    final isCustom = AudioFeedbackService.isCustomSound(currentSound);
+    final customName = AudioFeedbackService.customFileName(currentSound);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ValueListenableBuilder<String?>(
+              valueListenable: AudioFeedbackService().activeSoundNotifier,
+              builder: (context, activeSound, _) {
+                final isPlaying = activeSound == alarmId;
+                return AppChip(
+                  label: isPlaying
+                      ? l10n.settingsStopSound
+                      : l10n.settingsTestSound,
+                  icon: isPlaying
+                      ? Icons.stop_circle_rounded
+                      : Icons.play_circle_fill_rounded,
+                  variant:
+                      isPlaying ? AppChipVariant.error : AppChipVariant.primary,
+                  iconSize: 16,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    if (isPlaying) {
+                      AudioFeedbackService().stop();
+                    } else {
+                      AudioFeedbackService()
+                          .playTone(currentSound, sourceId: alarmId);
+                    }
+                  },
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  borderRadius: BorderRadius.circular(12),
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: ['Campana zen', 'Cuenco tibetano', 'Tono suave'].map((sound) {
+            final isSelected = currentSound == sound;
+            final soundLabel = sound == 'Campana zen'
+                ? l10n.settingsSoundZen
+                : (sound == 'Cuenco tibetano'
+                    ? l10n.settingsSoundBowl
+                    : l10n.settingsSoundSoft);
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ElevatedButton(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    onSelectSound(sound);
+                    AudioFeedbackService().playTone(sound, sourceId: alarmId);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        isSelected ? AppColors.primary : colors.surfaceVariant,
+                    foregroundColor:
+                        isSelected ? Colors.white : colors.textPrimary,
+                    minimumSize: const Size(0, 40),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  child: Text(
+                    soundLabel,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: onPickCustom,
+            icon: Icon(
+              isCustom ? Icons.music_note_rounded : Icons.audio_file_outlined,
+              size: 18,
+              color: isCustom
+                  ? Colors.white
+                  : AppColors.primaryAdaptive(colors.isDark),
+            ),
+            label: Text(
+              isCustom
+                  ? l10n.settingsSoundCustomSelected(customName)
+                  : l10n.settingsSoundCustomBtn,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: isCustom ? AppColors.primary : null,
+              foregroundColor: isCustom ? Colors.white : colors.textPrimary,
+              side: BorderSide(
+                color: isCustom ? AppColors.primary : colors.border,
+              ),
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickCustomAlarmSound(
+    PomodoroSettingsModel settings,
+    SettingsNotifier notifier, {
+    required bool isBreakAlarm,
+  }) async {
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.audio,
+      );
+      final pickedPath = result.firstOrNull?.path;
+      if (pickedPath == null || !mounted) return;
+
+      final duration =
+          await AudioFeedbackService().getAudioDuration(pickedPath);
+      if (!mounted) return;
+
+      int? startMs;
+      int? endMs;
+      bool cameFromTrimmer = false;
+      if (duration != null &&
+          duration > AudioFeedbackService.customSoundTrimThreshold) {
+        final segment =
+            await Navigator.of(context).push<({int startMs, int endMs})>(
+          MaterialPageRoute(
+            builder: (_) => AudioSegmentPickerScreen(
+              filePath: pickedPath,
+              fileName: p.basename(pickedPath),
+              totalDuration: duration,
+            ),
+          ),
+        );
+        if (segment == null || !mounted) return;
+        startMs = segment.startMs;
+        endMs = segment.endMs;
+        cameFromTrimmer = true;
+      }
+
+      final appDir = await getApplicationDocumentsDirectory();
+      final subFolder = isBreakAlarm ? 'break' : 'focus';
+      final soundsDir =
+          Directory(p.join(appDir.path, 'custom_sounds', subFolder));
+      if (await soundsDir.exists()) {
+        await for (final entity in soundsDir.list()) {
+          if (entity is File) {
+            try {
+              await entity.delete();
+            } catch (_) {}
+          }
+        }
+      } else {
+        await soundsDir.create(recursive: true);
+      }
+
+      final destFile = File(p.join(soundsDir.path, p.basename(pickedPath)));
+      await File(pickedPath).copy(destFile.path);
+      final customValue = AudioFeedbackService.encodeCustomSound(
+        destFile.path,
+        startMs: startMs,
+        endMs: endMs,
+      );
+      await notifier.updateSettings(
+        isBreakAlarm
+            ? settings.copyWith(breakCompletionSound: customValue)
+            : settings.copyWith(completionSound: customValue),
+      );
+      if (!cameFromTrimmer) {
+        await AudioFeedbackService().playTone(
+          customValue,
+          sourceId: isBreakAlarm ? 'break_alarm' : 'focus_alarm',
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.settingsSoundInvalid),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    }
   }
 
   Widget _buildSettingSwitchRow({

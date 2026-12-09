@@ -73,7 +73,7 @@ class PomodoroSettingsEntries extends Table {
   BoolColumn get use24HourFormat => boolean().withDefault(const Constant(true))();
   TextColumn get weekStartDay => text().withDefault(const Constant('Lunes'))();
   BoolColumn get notifyUnattendedSubjects => boolean().withDefault(const Constant(true))();
-  IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(3))();
+  IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(5))();
   IntColumn get priorityEventNoticeDays => integer().withDefault(const Constant(2))();
   BoolColumn get usePercentageStats => boolean().withDefault(const Constant(false))();
   BoolColumn get enableSubjectWeeklyGoal => boolean().withDefault(const Constant(false))();
