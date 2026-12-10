@@ -3675,7 +3675,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsChartWeekShort.
   ///
   /// In en, this message translates to:
-  /// **'Wk {week}'**
+  /// **'Week {week}'**
   String statsChartWeekShort(int week);
 
   /// No description provided for @profileDefaultName.

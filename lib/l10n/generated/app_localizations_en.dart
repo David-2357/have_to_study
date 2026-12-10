@@ -2196,7 +2196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsChartWeekShort(int week) {
-    return 'Wk $week';
+    return 'Week $week';
   }
 
   @override

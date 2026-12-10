@@ -1681,7 +1681,7 @@
       }
     }
   },
-  "statsChartWeekShort": "Wk {week}",
+  "statsChartWeekShort": "Week {week}",
   "@statsChartWeekShort": {
     "placeholders": {
       "week": {
