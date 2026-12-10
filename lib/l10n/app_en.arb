@@ -1924,6 +1924,14 @@
   "settingsFirstBackupPending": "First backup pending",
   "settingsCreateLocalBackup": "Create local backup",
   "settingsSnapshotSaved": "Snapshot saved on device",
+  "settingsSnapshotSavedCount": "{count, plural, =1{1 snapshot saved on device (max 5)} other{{count} snapshots saved on device (max 5)}}",
+  "@settingsSnapshotSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsCreateLocalBackupSub": "Create an internal restore point on your phone",
   "settingsLocalBackupCreated": "Local backup created ({date}).",
   "@settingsLocalBackupCreated": {
@@ -1934,7 +1942,7 @@
     }
   },
   "settingsRestoreLocalTitle": "Restore Local Backup",
-  "settingsRestoreLocalBody": "Data will be restored from the latest saved local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?",
+  "settingsRestoreLocalBody": "Data will be restored from the selected local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?",
   "@settingsRestoreLocalBody": {
     "placeholders": {
       "date": {
@@ -1947,8 +1955,21 @@
   },
   "settingsRestoreAction": "Restore",
   "settingsLocalRestoredSnackbar": "Local backup restored successfully!",
-  "settingsRestoreLocalTile": "Restore local backup",
-  "settingsRestoreLocalSub": "Restore the latest snapshot saved in the app",
+  "settingsRestoreLocalTile": "Restore latest backup",
+  "settingsRestoreLocalSub": "Restore the most recent snapshot saved in the app",
+  "settingsChooseBackupTile": "Choose backup to restore",
+  "settingsChooseBackupSub": "Select from your saved local backups ({count}/5)",
+  "@settingsChooseBackupSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsChooseBackupEmptySub": "No local backups saved yet",
+  "settingsChooseBackupSheetTitle": "Choose backup to restore",
+  "settingsChooseBackupSheetSubtitle": "The 5 most recent local backups are kept",
+  "settingsLatestBackupBadge": "Latest",
   "settingsExportJsonTile": "Export as JSON file (.json)",
   "settingsExportJsonSub": "Export subjects, tasks, and sessions in portable JSON format",
   "settingsImportJsonTile": "Import from JSON file (.json)",

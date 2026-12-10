@@ -4338,6 +4338,12 @@ abstract class AppLocalizations {
   /// **'Snapshot saved on device'**
   String get settingsSnapshotSaved;
 
+  /// No description provided for @settingsSnapshotSavedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 snapshot saved on device (max 5)} other{{count} snapshots saved on device (max 5)}}'**
+  String settingsSnapshotSavedCount(int count);
+
   /// No description provided for @settingsCreateLocalBackupSub.
   ///
   /// In en, this message translates to:
@@ -4359,7 +4365,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestoreLocalBody.
   ///
   /// In en, this message translates to:
-  /// **'Data will be restored from the latest saved local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?'**
+  /// **'Data will be restored from the selected local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?'**
   String settingsRestoreLocalBody(String date, String file);
 
   /// No description provided for @settingsRestoreAction.
@@ -4377,14 +4383,50 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestoreLocalTile.
   ///
   /// In en, this message translates to:
-  /// **'Restore local backup'**
+  /// **'Restore latest backup'**
   String get settingsRestoreLocalTile;
 
   /// No description provided for @settingsRestoreLocalSub.
   ///
   /// In en, this message translates to:
-  /// **'Restore the latest snapshot saved in the app'**
+  /// **'Restore the most recent snapshot saved in the app'**
   String get settingsRestoreLocalSub;
+
+  /// No description provided for @settingsChooseBackupTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup to restore'**
+  String get settingsChooseBackupTile;
+
+  /// No description provided for @settingsChooseBackupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from your saved local backups ({count}/5)'**
+  String settingsChooseBackupSub(int count);
+
+  /// No description provided for @settingsChooseBackupEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'No local backups saved yet'**
+  String get settingsChooseBackupEmptySub;
+
+  /// No description provided for @settingsChooseBackupSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup to restore'**
+  String get settingsChooseBackupSheetTitle;
+
+  /// No description provided for @settingsChooseBackupSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The 5 most recent local backups are kept'**
+  String get settingsChooseBackupSheetSubtitle;
+
+  /// No description provided for @settingsLatestBackupBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get settingsLatestBackupBadge;
 
   /// No description provided for @settingsExportJsonTile.
   ///

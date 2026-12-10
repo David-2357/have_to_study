@@ -40,7 +40,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _autoBackupEnabled = true;
   int _autoBackupDays = 20;
   DateTime? _lastAutoBackupDate;
-  File? _localBackupFile;
+  List<LocalBackupEntry> _localBackups = const [];
   bool _debugDelayedAlert = false;
 
   @override
@@ -53,13 +53,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final enabled = await BackupService.isAutoBackupEnabled();
     final days = await BackupService.getAutoBackupDays();
     final lastDate = await BackupService.getLastAutoBackupDate();
-    final file = await BackupService.getLocalBackupFile();
+    final backups = await BackupService.getLocalBackups();
     if (mounted) {
       setState(() {
         _autoBackupEnabled = enabled;
         _autoBackupDays = days;
         _lastAutoBackupDate = lastDate;
-        _localBackupFile = file;
+        _localBackups = backups;
       });
     }
   }
@@ -95,25 +95,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _handleRestoreLocalBackup() async {
-    final file = _localBackupFile ?? await BackupService.getLocalBackupFile();
-    if (file == null || !await file.exists()) {
-      if (mounted) {
-        await AppErrorModal.showFromException(
-          context,
-          const AppException(
-            AppErrorCode.bkp204,
-            origin: AppErrorOrigin.settings,
-          ),
-          StackTrace.current,
-          origin: AppErrorOrigin.settings,
-        );
+  Future<void> _showNoLocalBackupsError() async {
+    if (!mounted) return;
+    await AppErrorModal.showFromException(
+      context,
+      const AppException(
+        AppErrorCode.bkp204,
+        origin: AppErrorOrigin.settings,
+      ),
+      StackTrace.current,
+      origin: AppErrorOrigin.settings,
+    );
+  }
+
+  Future<void> _handleRestoreLocalBackup([LocalBackupEntry? targetEntry]) async {
+    LocalBackupEntry? entry = targetEntry;
+    if (entry == null) {
+      final backups = await BackupService.getLocalBackups();
+      if (backups.isNotEmpty) {
+        entry = backups.first;
       }
+    }
+
+    if (entry == null || !await entry.file.exists()) {
+      await _showNoLocalBackupsError();
       return;
     }
 
-    final lastModified = await file.lastModified();
-    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(lastModified);
+    final selectedEntry = entry;
+    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(selectedEntry.createdAt);
 
     if (!mounted) return;
     final l10n = context.l10n;
@@ -129,7 +139,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           content: Text(
             l10n.settingsRestoreLocalBody(
               formattedDate,
-              p.basename(file.path),
+              selectedEntry.fileName,
             ),
           ),
           actions: [
@@ -141,7 +151,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 try {
-                  await BackupService.restoreFromLocalBackup(ref);
+                  await BackupService.restoreFromLocalBackupFile(
+                    ref,
+                    selectedEntry.file,
+                  );
+                  await _loadBackupSettings();
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -157,7 +171,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     st,
                     origin: AppErrorOrigin.settings,
                     fallbackCode: AppErrorCode.bkp207,
-                    onRetry: _handleRestoreLocalBackup,
+                    onRetry: () => _handleRestoreLocalBackup(selectedEntry),
                   );
                 }
               },
@@ -171,6 +185,153 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       },
     );
+  }
+
+  Future<void> _handleChooseLocalBackup() async {
+    final backups = await BackupService.getLocalBackups();
+    if (backups.isEmpty) {
+      await _showNoLocalBackupsError();
+      return;
+    }
+    if (!mounted) return;
+
+    final l10n = context.l10n;
+    final selected = await showModalBottomSheet<LocalBackupEntry>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.settingsChooseBackupSheetTitle,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsChooseBackupSheetSubtitle,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: backups.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, index) {
+                      final entry = backups[index];
+                      final isLatest = index == 0;
+                      final dateLabel = DateFormat(
+                        'dd/MM/yyyy · HH:mm:ss',
+                      ).format(entry.createdAt);
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        leading: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: colors.isDark
+                                ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
+                                : const Color(0xFFEEF2FF),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.restore_rounded,
+                            color: colors.isDark
+                                ? const Color(0xFF818CF8)
+                                : const Color(0xFF4F46E5),
+                            size: 20,
+                          ),
+                        ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                dateLabel,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            if (isLatest)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  l10n.settingsLatestBackupBadge,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        subtitle: Text(
+                          entry.fileName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: colors.textSecondary,
+                        ),
+                        onTap: () => Navigator.of(sheetCtx).pop(entry),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (selected != null && mounted) {
+      await _handleRestoreLocalBackup(selected);
+    }
   }
 
   Future<void> _handleExportJson() async {
@@ -1013,8 +1174,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        _localBackupFile != null
-                            ? l10n.settingsSnapshotSaved
+                        _localBackups.isNotEmpty
+                            ? l10n.settingsSnapshotSavedCount(_localBackups.length)
                             : l10n.settingsCreateLocalBackupSub,
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
@@ -1024,7 +1185,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                     const Divider(height: 1),
 
-                    // --- 3. RESTAURAR COPIA LOCAL (MANTENIDA) ---
+                    // --- 3. RESTAURAR ÚLTIMA COPIA LOCAL ---
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
@@ -1049,7 +1210,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
-                      onTap: _handleRestoreLocalBackup,
+                      onTap: () => _handleRestoreLocalBackup(),
+                    ),
+
+                    const Divider(height: 1),
+
+                    // --- 3b. ELEGIR COPIA LOCAL PARA RESTAURAR ---
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colors.isDark
+                              ? const Color(0xFF0284C7).withValues(alpha: 0.22)
+                              : const Color(0xFFF0F9FF),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.history_rounded,
+                          color: colors.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                          size: 20,
+                        ),
+                      ),
+                      title: Text(
+                        l10n.settingsChooseBackupTile,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        _localBackups.isNotEmpty
+                            ? l10n.settingsChooseBackupSub(_localBackups.length)
+                            : l10n.settingsChooseBackupEmptySub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
+                      trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
+                      onTap: _handleChooseLocalBackup,
                     ),
 
                     const Divider(height: 1),
