@@ -1582,7 +1582,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create or activate a subject in Studies to schedule deliverables and exams on the calendar.';
 
   @override
-  String get calendarAddOnThisDay => 'Add activity on this day';
+  String get calendarAddOnThisDay => 'Add activity this day';
 
   @override
   String get createEventInactiveTitle => 'Subject inactive';
@@ -3446,5 +3446,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String createSubjectYearOfYear(String year) {
     return 'Academic year $year';
+  }
+
+  @override
+  String get calendarLegendReminder => 'Reminder';
+
+  @override
+  String get calendarAddReminder => 'Add reminder';
+
+  @override
+  String get calendarRemindersSection => 'Reminders';
+
+  @override
+  String get calendarActivitiesSection => 'Activities';
+
+  @override
+  String get reminderCreateTitle => 'New reminder';
+
+  @override
+  String get reminderEditTitle => 'Edit reminder';
+
+  @override
+  String get reminderFieldTitleLabel => 'Title';
+
+  @override
+  String get reminderFieldTitleHint =>
+      'e.g., Bring lab coat or review chapter 3';
+
+  @override
+  String get reminderFieldTitleRequired => 'Please enter a title';
+
+  @override
+  String get reminderFieldSubjectLabel => 'Subject (optional)';
+
+  @override
+  String get reminderNoSubject => 'No subject';
+
+  @override
+  String get reminderFieldDateLabel => 'Date';
+
+  @override
+  String get reminderDeleteTitle => 'Delete reminder?';
+
+  @override
+  String get reminderDeleteBody =>
+      'This reminder and its scheduled notification will be removed.';
+
+  @override
+  String get reminderBadgeLabel => 'Reminder';
+
+  @override
+  String get reminderNotifOneDayBefore => 'Notifies 1 day before';
+
+  @override
+  String get settingsDebugReminderTitle => 'Reminder notification';
+
+  @override
+  String get settingsDebugReminderSub =>
+      'Simulates the 1-day-before reminder alert';
+
+  @override
+  String reminderUndoDeleted(String title) {
+    return 'Reminder \"$title\" deleted';
   }
 }

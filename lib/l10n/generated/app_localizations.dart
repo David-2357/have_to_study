@@ -2715,7 +2715,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarAddOnThisDay.
   ///
   /// In en, this message translates to:
-  /// **'Add activity on this day'**
+  /// **'Add activity this day'**
   String get calendarAddOnThisDay;
 
   /// No description provided for @createEventInactiveTitle.
@@ -5759,6 +5759,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Academic year {year}'**
   String createSubjectYearOfYear(String year);
+
+  /// No description provided for @calendarLegendReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get calendarLegendReminder;
+
+  /// No description provided for @calendarAddReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get calendarAddReminder;
+
+  /// No description provided for @calendarRemindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get calendarRemindersSection;
+
+  /// No description provided for @calendarActivitiesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get calendarActivitiesSection;
+
+  /// No description provided for @reminderCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get reminderCreateTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderFieldTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reminderFieldTitleLabel;
+
+  /// No description provided for @reminderFieldTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Bring lab coat or review chapter 3'**
+  String get reminderFieldTitleHint;
+
+  /// No description provided for @reminderFieldTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get reminderFieldTitleRequired;
+
+  /// No description provided for @reminderFieldSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (optional)'**
+  String get reminderFieldSubjectLabel;
+
+  /// No description provided for @reminderNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'No subject'**
+  String get reminderNoSubject;
+
+  /// No description provided for @reminderFieldDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reminderFieldDateLabel;
+
+  /// No description provided for @reminderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder?'**
+  String get reminderDeleteTitle;
+
+  /// No description provided for @reminderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder and its scheduled notification will be removed.'**
+  String get reminderDeleteBody;
+
+  /// No description provided for @reminderBadgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderBadgeLabel;
+
+  /// No description provided for @reminderNotifOneDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifies 1 day before'**
+  String get reminderNotifOneDayBefore;
+
+  /// No description provided for @settingsDebugReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder notification'**
+  String get settingsDebugReminderTitle;
+
+  /// No description provided for @settingsDebugReminderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulates the 1-day-before reminder alert'**
+  String get settingsDebugReminderSub;
+
+  /// No description provided for @reminderUndoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder \"{title}\" deleted'**
+  String reminderUndoDeleted(String title);
 }
 
 class _AppLocalizationsDelegate

@@ -1588,7 +1588,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea o activa una asignatura en Estudios para programar entregas y exámenes en el calendario.';
 
   @override
-  String get calendarAddOnThisDay => 'Añadir actividad en este día';
+  String get calendarAddOnThisDay => 'Añadir actividad este día';
 
   @override
   String get createEventInactiveTitle => 'Asignatura no activa';
@@ -3475,5 +3475,67 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String createSubjectYearOfYear(String year) {
     return 'Curso académico $year';
+  }
+
+  @override
+  String get calendarLegendReminder => 'Recordatorio';
+
+  @override
+  String get calendarAddReminder => 'Añadir recordatorio';
+
+  @override
+  String get calendarRemindersSection => 'Recordatorios';
+
+  @override
+  String get calendarActivitiesSection => 'Actividades';
+
+  @override
+  String get reminderCreateTitle => 'Nuevo recordatorio';
+
+  @override
+  String get reminderEditTitle => 'Editar recordatorio';
+
+  @override
+  String get reminderFieldTitleLabel => 'Título';
+
+  @override
+  String get reminderFieldTitleHint =>
+      'Ej., Traer bata de laboratorio o repasar tema 3';
+
+  @override
+  String get reminderFieldTitleRequired => 'Introduce un título';
+
+  @override
+  String get reminderFieldSubjectLabel => 'Asignatura (opcional)';
+
+  @override
+  String get reminderNoSubject => 'Sin asignatura';
+
+  @override
+  String get reminderFieldDateLabel => 'Fecha';
+
+  @override
+  String get reminderDeleteTitle => '¿Eliminar recordatorio?';
+
+  @override
+  String get reminderDeleteBody =>
+      'Se eliminará este recordatorio y su notificación programada.';
+
+  @override
+  String get reminderBadgeLabel => 'Recordatorio';
+
+  @override
+  String get reminderNotifOneDayBefore => 'Aviso 1 día antes';
+
+  @override
+  String get settingsDebugReminderTitle => 'Notificación de recordatorio';
+
+  @override
+  String get settingsDebugReminderSub =>
+      'Simula la alerta de recordatorio 1 día antes';
+
+  @override
+  String reminderUndoDeleted(String title) {
+    return 'Recordatorio \"$title\" eliminado';
   }
 }

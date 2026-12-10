@@ -25,6 +25,7 @@ import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../pomodoro/domain/pomodoro_models.dart';
+import '../../reminders/domain/reminder_model.dart';
 import '../domain/settings_models.dart';
 import 'audio_segment_picker_screen.dart';
 
@@ -1954,6 +1955,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugPriorityTitle);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.notifications_active_outlined,
+                accent: AppColors.warningAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: l10n.settingsDebugReminderTitle,
+                subtitle: l10n.settingsDebugReminderSub,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final reminders = ref.read(remindersProvider);
+                  final sampleReminder = reminders.firstOrNull ??
+                      ReminderModel(
+                        id: 'debug-reminder',
+                        title: 'Repasar apuntes de laboratorio',
+                        subjectId: subjects.firstOrNull?.id,
+                        date: DateTime.now().add(const Duration(days: 1)),
+                      );
+                  final reminderSubjectName = sampleReminder.subjectId == null
+                      ? null
+                      : subjects
+                          .where((s) => s.id == sampleReminder.subjectId)
+                          .firstOrNull
+                          ?.name;
+                  await NotificationService().debugTriggerReminderAlert(
+                    reminder: sampleReminder,
+                    subjectName: reminderSubjectName,
+                    delay: delay,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered(l10n.settingsDebugReminderTitle);
                 },
               ),
               const Divider(height: 1),

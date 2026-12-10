@@ -1071,7 +1071,7 @@
   "calendarClearDayTitle": "Clear day",
   "calendarClearDayDesc": "There are no deliverables or exams scheduled for this date.",
   "calendarNeedSubjectDesc": "Create or activate a subject in Studies to schedule deliverables and exams on the calendar.",
-  "calendarAddOnThisDay": "Add activity on this day",
+  "calendarAddOnThisDay": "Add activity this day",
   "createEventInactiveTitle": "Subject inactive",
   "createEventNeedSubjectTitle": "You need an active subject",
   "createEventInactiveDesc": "You can only edit activities belonging to active subjects.",
@@ -2378,6 +2378,32 @@
   "@createSubjectYearOfYear": {
     "placeholders": {
       "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarLegendReminder": "Reminder",
+  "calendarAddReminder": "Add reminder",
+  "calendarRemindersSection": "Reminders",
+  "calendarActivitiesSection": "Activities",
+  "reminderCreateTitle": "New reminder",
+  "reminderEditTitle": "Edit reminder",
+  "reminderFieldTitleLabel": "Title",
+  "reminderFieldTitleHint": "e.g., Bring lab coat or review chapter 3",
+  "reminderFieldTitleRequired": "Please enter a title",
+  "reminderFieldSubjectLabel": "Subject (optional)",
+  "reminderNoSubject": "No subject",
+  "reminderFieldDateLabel": "Date",
+  "reminderDeleteTitle": "Delete reminder?",
+  "reminderDeleteBody": "This reminder and its scheduled notification will be removed.",
+  "reminderBadgeLabel": "Reminder",
+  "reminderNotifOneDayBefore": "Notifies 1 day before",
+  "settingsDebugReminderTitle": "Reminder notification",
+  "settingsDebugReminderSub": "Simulates the 1-day-before reminder alert",
+  "reminderUndoDeleted": "Reminder \"{title}\" deleted",
+  "@reminderUndoDeleted": {
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }
