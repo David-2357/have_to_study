@@ -11,10 +11,12 @@ import '../data/database/daos/academic_events_dao.dart';
 import '../data/database/daos/focus_sessions_dao.dart';
 import '../data/database/daos/pomodoro_dao.dart';
 import '../data/database/daos/profile_dao.dart';
+import '../data/database/daos/reminders_dao.dart';
 import '../data/database/daos/subjects_dao.dart';
 import '../features/academic_events/domain/academic_event_model.dart';
 import '../features/pomodoro/domain/pomodoro_models.dart';
 import '../features/profile/domain/profile_model.dart';
+import '../features/reminders/domain/reminder_model.dart';
 import '../features/settings/domain/settings_models.dart';
 import '../features/subjects/domain/subject_model.dart';
 import '../shared/utils/time_utils.dart';
@@ -811,6 +813,126 @@ final academicEventsProvider =
         (ref) {
   final dao = ref.watch(academicEventsDaoProvider);
   return AcademicEventsNotifier(dao, [], ref);
+});
+
+final remindersDaoProvider = Provider<RemindersDao>((ref) {
+  return RemindersDao(ref.watch(appDatabaseProvider));
+});
+
+class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
+  final RemindersDao _dao;
+  final Ref? _ref;
+
+  RemindersNotifier(
+    this._dao,
+    List<ReminderModel> initial, [
+    this._ref,
+  ]) : super(initial) {
+    Future.microtask(rescheduleAllNotifications);
+  }
+
+  NotificationService get _notifications =>
+      _ref?.read(notificationServiceProvider) ?? NotificationService();
+
+  void _syncNotificationForReminder(ReminderModel reminder) {
+    final ref = _ref;
+    if (ref == null) return;
+    final subjects = ref.read(subjectsProvider);
+    final subjectName = reminder.subjectId == null
+        ? null
+        : subjects.where((s) => s.id == reminder.subjectId).firstOrNull?.name;
+    _notifications.scheduleReminderNotification(
+      reminder: reminder,
+      subjectName: subjectName,
+    );
+  }
+
+  void rescheduleAllNotifications() {
+    if (_ref == null || !mounted) return;
+    for (final reminder in state) {
+      _syncNotificationForReminder(reminder);
+    }
+  }
+
+  Future<ReminderModel> createReminder({
+    required String title,
+    String? subjectId,
+    required DateTime date,
+  }) async {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) {
+      throw ArgumentError('Reminder title cannot be empty.');
+    }
+    final cleanSubjectId =
+        (subjectId != null && subjectId.trim().isNotEmpty) ? subjectId : null;
+    final reminder = ReminderModel(
+      id: const Uuid().v4(),
+      title: trimmedTitle,
+      subjectId: cleanSubjectId,
+      date: date,
+    );
+    await _dao.insertReminder(reminder);
+    if (!mounted) return reminder;
+    state = [...state, reminder]
+      ..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(reminder);
+    return reminder;
+  }
+
+  Future<void> updateReminder(ReminderModel updated) async {
+    final trimmedTitle = updated.title.trim();
+    if (trimmedTitle.isEmpty) {
+      throw ArgumentError('Reminder title cannot be empty.');
+    }
+    final cleanSubjectId =
+        (updated.subjectId != null && updated.subjectId!.trim().isNotEmpty)
+            ? updated.subjectId
+            : null;
+    final normalized = ReminderModel(
+      id: updated.id,
+      title: trimmedTitle,
+      subjectId: cleanSubjectId,
+      date: updated.date,
+    );
+    await _dao.updateReminder(normalized);
+    if (!mounted) return;
+    state = [
+      for (final r in state)
+        if (r.id == normalized.id) normalized else r,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(normalized);
+  }
+
+  Future<void> deleteReminder(String id) async {
+    await _dao.deleteReminder(id);
+    if (!mounted) return;
+    state = state.where((r) => r.id != id).toList();
+    await _notifications.cancelReminderNotification(id);
+  }
+
+  Future<void> restoreReminder(ReminderModel reminder) async {
+    if (state.any((r) => r.id == reminder.id)) return;
+    await _dao.insertReminder(reminder);
+    if (!mounted) return;
+    state = [...state, reminder]
+      ..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(reminder);
+  }
+
+  Future<void> reload() async {
+    final items = await _dao.getAllReminders();
+    if (!mounted) return;
+    state = items;
+    rescheduleAllNotifications();
+  }
+}
+
+final remindersProvider =
+    StateNotifierProvider<RemindersNotifier, List<ReminderModel>>((ref) {
+  final dao = ref.watch(remindersDaoProvider);
+  final notifier = RemindersNotifier(dao, const [], ref);
+  Future.microtask(notifier.reload);
+  return notifier;
 });
 
 final studiesActiveTabProvider = StateProvider<int>((ref) => 0);

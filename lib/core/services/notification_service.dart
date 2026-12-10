@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
+import '../../features/reminders/domain/reminder_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/utils/time_utils.dart';
@@ -27,6 +28,7 @@ class NotificationService {
   static const int _debugPomodoroTestId = 9901;
   static const int _debugUnattendedTestId = 9902;
   static const int _debugPriorityEventTestId = 9903;
+  static const int _debugReminderTestId = 9904;
 
   static const String pomodoroChannelId = 'pomodoro_timer_channel';
   static const String pomodoroChannelName = 'Temporizador Pomodoro';
@@ -76,6 +78,29 @@ class NotificationService {
       'Asignaturas Desatendidas';
   static const String unattendedSubjectsChannelDesc =
       'Alertas para asignaturas activas que llevan días sin sesiones de estudio';
+
+  static const String remindersChannelId = 'calendar_reminders_channel';
+  static const String remindersChannelName = 'Recordatorios';
+  static const String remindersChannelDesc =
+      'Recordatorios programados en el calendario';
+
+  static const NotificationDetails _reminderDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      remindersChannelId,
+      remindersChannelName,
+      channelDescription: remindersChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      icon: '@mipmap/ic_launcher',
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    ),
+  );
 
   static const NotificationDetails _pomodoroDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -244,12 +269,23 @@ class NotificationService {
           showBadge: false,
         );
 
+        const remindersChannel = AndroidNotificationChannel(
+          remindersChannelId,
+          remindersChannelName,
+          description: remindersChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+
         await androidImplementation?.createNotificationChannel(channel);
         await androidImplementation?.createNotificationChannel(priorityChannel);
         await androidImplementation?.createNotificationChannel(
           unattendedChannel,
         );
         await androidImplementation?.createNotificationChannel(ongoingChannel);
+        await androidImplementation?.createNotificationChannel(remindersChannel);
       }
 
       _isInitialized = true;
@@ -704,6 +740,142 @@ class NotificationService {
     }
   }
 
+  int _reminderNotificationId(String reminderId) {
+    return 3000000 + (reminderId.hashCode.abs() % 1000000);
+  }
+
+  int _reminderSameDayNotificationId(String reminderId) {
+    return 4000000 + (reminderId.hashCode.abs() % 1000000);
+  }
+
+  /// Computes the local notification timestamp for a reminder:
+  /// always fixed at 09:00 AM exactly one day before [reminderDate].
+  /// Returns `null` if that timestamp is in the past (not strictly after [now]).
+  static DateTime? computeReminderNotificationTime(
+    DateTime reminderDate, {
+    DateTime? now,
+  }) {
+    final localDate = reminderDate.toLocal();
+    final scheduled = DateTime(
+      localDate.year,
+      localDate.month,
+      localDate.day - 1,
+      9,
+      0,
+    );
+    final reference = now ?? DateTime.now();
+    if (!scheduled.isAfter(reference)) {
+      return null;
+    }
+    return scheduled;
+  }
+
+  /// Computes the same-day morning notification timestamp for a reminder:
+  /// fixed at 09:00 AM on [reminderDate].
+  /// Returns `null` if that timestamp is in the past (not strictly after [now]).
+  static DateTime? computeReminderSameDayNotificationTime(
+    DateTime reminderDate, {
+    DateTime? now,
+  }) {
+    final localDate = reminderDate.toLocal();
+    final scheduled = DateTime(
+      localDate.year,
+      localDate.month,
+      localDate.day,
+      9,
+      0,
+    );
+    final reference = now ?? DateTime.now();
+    if (!scheduled.isAfter(reference)) {
+      return null;
+    }
+    return scheduled;
+  }
+
+  ({String title, String body}) _buildReminderCopy({
+    required ReminderModel reminder,
+    String? subjectName,
+    bool isSameDay = false,
+  }) {
+    final isSpanish = _l10n.localeName.startsWith('es');
+    final timingLabel = isSameDay
+        ? (isSpanish ? 'Recordatorio para hoy' : 'Reminder today')
+        : (isSpanish ? 'Recordatorio para mañana' : 'Reminder tomorrow');
+    final cleanSubject = subjectName?.trim();
+    final body = (cleanSubject != null && cleanSubject.isNotEmpty)
+        ? '$timingLabel · $cleanSubject'
+        : timingLabel;
+    final prefix = isSpanish ? 'Recuerda' : 'Remember';
+    return (title: '$prefix, ${reminder.title}', body: body);
+  }
+
+  Future<void> scheduleReminderNotification({
+    required ReminderModel reminder,
+    String? subjectName,
+  }) async {
+    if (!await _ensurePluginReady()) return;
+
+    await cancelReminderNotification(reminder.id);
+
+    final dayBeforeDate = computeReminderNotificationTime(reminder.date);
+    if (dayBeforeDate != null) {
+      final (:title, :body) = _buildReminderCopy(
+        reminder: reminder,
+        subjectName: subjectName,
+        isSameDay: false,
+      );
+      try {
+        await _zonedScheduleWithFallback(
+          id: _reminderNotificationId(reminder.id),
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(dayBeforeDate, tz.local),
+          notificationDetails: _reminderDetails,
+        );
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al programar notificación de recordatorio (día anterior): $e',
+        );
+      }
+    }
+
+    final sameDayDate = computeReminderSameDayNotificationTime(reminder.date);
+    if (sameDayDate != null) {
+      final (:title, :body) = _buildReminderCopy(
+        reminder: reminder,
+        subjectName: subjectName,
+        isSameDay: true,
+      );
+      try {
+        await _zonedScheduleWithFallback(
+          id: _reminderSameDayNotificationId(reminder.id),
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime.from(sameDayDate, tz.local),
+          notificationDetails: _reminderDetails,
+        );
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al programar notificación de recordatorio (mismo día): $e',
+        );
+      }
+    }
+  }
+
+  Future<void> cancelReminderNotification(String reminderId) async {
+    if (!_isInitialized || !_isSupportedPlatform) return;
+    try {
+      await _notificationsPlugin.cancel(id: _reminderNotificationId(reminderId));
+      await _notificationsPlugin.cancel(
+        id: _reminderSameDayNotificationId(reminderId),
+      );
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] Error al cancelar notificación de recordatorio: $e',
+      );
+    }
+  }
+
   Future<void> _debugDispatch({
     required int id,
     required String title,
@@ -800,6 +972,27 @@ class NotificationService {
       title: title,
       body: body,
       details: _priorityEventDetails,
+      delay: delay,
+      isUnlocked: isUnlocked,
+    );
+  }
+
+  Future<void> debugTriggerReminderAlert({
+    required ReminderModel reminder,
+    String? subjectName,
+    Duration? delay,
+    bool isUnlocked = false,
+  }) async {
+    if (!kDebugMode && !isUnlocked) return;
+    final (:title, :body) = _buildReminderCopy(
+      reminder: reminder,
+      subjectName: subjectName,
+    );
+    await _debugDispatch(
+      id: _debugReminderTestId,
+      title: title,
+      body: body,
+      details: _reminderDetails,
       delay: delay,
       isUnlocked: isUnlocked,
     );
