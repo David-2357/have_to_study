@@ -108,7 +108,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final typeColor = event.type.displayForegroundColor(colors.isDark);
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
-    final usePercentageStats = settings.usePercentageStats;
 
     final focusMinutes = settings.focusMinutes > 0 ? settings.focusMinutes : 25;
     final pomodoroSeconds = focusMinutes * 60;
@@ -195,11 +194,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     }
 
     final String prepSummaryLabel;
-    if (usePercentageStats) {
-      prepSummaryLabel = isGoalReached
-          ? l10n.eventCardPercentPrepared(100)
-          : l10n.eventCardPercentShort(progressPercent);
-    } else if (isGoalReached) {
+    if (isGoalReached) {
       prepSummaryLabel = l10n.eventCardTargetAchieved(
         TimeUtils.formatDurationHoursMinutes(targetSeconds),
       );
@@ -677,33 +672,22 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   const SizedBox(width: 8),
                                   _buildMetricPill(
                                     title: l10n.eventCardRemaining,
-                                    val: usePercentageStats
-                                        ? '${(100 - progressPercent).clamp(0, 100)}%'
-                                        : TimeUtils.formatDurationHoursMinutes(
-                                            (targetSeconds - dedicatedSeconds)
-                                                .clamp(0, 999999),
-                                          ),
+                                    val: TimeUtils.formatDurationHoursMinutes(
+                                      (targetSeconds - dedicatedSeconds)
+                                          .clamp(0, 999999),
+                                    ),
                                     sub: isGoalReached
                                         ? l10n.eventCardGoalAchieved
-                                        : (usePercentageStats
-                                            ? l10n.eventCardToComplete
-                                            : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos'),
+                                        : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos',
                                   ),
                                   const SizedBox(width: 8),
                                   _buildMetricPill(
-                                    title: usePercentageStats
-                                        ? l10n.eventCardProgressTitle
-                                        : l10n.eventCardGoalTitle,
-                                    val: usePercentageStats
-                                        ? '$progressPercent%'
-                                        : TimeUtils.formatDurationHoursMinutes(
-                                            targetSeconds,
-                                          ),
-                                    sub: usePercentageStats
-                                        ? l10n.eventCardSessionsCount(
-                                            eventSessions.length,
-                                          )
-                                        : '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
+                                    title: l10n.eventCardGoalTitle,
+                                    val: TimeUtils.formatDurationHoursMinutes(
+                                      targetSeconds,
+                                    ),
+                                    sub:
+                                        '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
                                   ),
                                 ] else ...[
                                   const SizedBox(width: 8),

@@ -109,7 +109,7 @@ class PomodoroSettingsModel {
     this.autoStartBreaks = false,
     this.autoStartFocus = false,
     this.preventScreenLock = true,
-    int dailyGoalHours = 3,
+    int dailyGoalHours = 2,
     int weeklyGoalDays = 5,
     this.completionSound = 'Campana zen',
     this.breakCompletionSound = 'Tono suave',
@@ -227,7 +227,7 @@ class PomodoroSettingsModel {
         autoStartBreaks: json['autoStartBreaks'] as bool? ?? false,
         autoStartFocus: json['autoStartFocus'] as bool? ?? false,
         preventScreenLock: json['preventScreenLock'] as bool? ?? true,
-        dailyGoalHours: json['dailyGoalHours'] as int? ?? 3,
+        dailyGoalHours: json['dailyGoalHours'] as int? ?? 2,
         weeklyGoalDays: json['weeklyGoalDays'] as int? ?? 5,
         completionSound: json['completionSound'] as String? ?? 'Campana zen',
         breakCompletionSound:

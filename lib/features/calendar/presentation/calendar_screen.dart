@@ -264,8 +264,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                   localDue.day == localDay.day;
                             }).toList();
                           },
+                          rowHeight: 56,
                           calendarStyle: CalendarStyle(
                             outsideDaysVisible: true,
+                            cellMargin: const EdgeInsets.all(4),
                             outsideTextStyle: TextStyle(
                               color: colors.textMuted,
                               fontSize: 13,
@@ -304,6 +306,35 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             ),
                           ),
                           calendarBuilders: CalendarBuilders(
+                            selectedBuilder: (context, date, focusedDay) {
+                              final hasPending = events.any((e) {
+                                if (e.isCompleted) return false;
+                                final localDue = e.dueAt.toLocal();
+                                final localDay = date.toLocal();
+                                return localDue.year == localDay.year &&
+                                    localDue.month == localDay.month &&
+                                    localDue.day == localDay.day;
+                              });
+                              return Container(
+                                margin: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                padding: hasPending
+                                    ? const EdgeInsets.only(bottom: 8)
+                                    : EdgeInsets.zero,
+                                child: Text(
+                                  '${date.day}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              );
+                            },
                             markerBuilder: (context, date, dayEvents) {
                               final pendingDayEvents = dayEvents
                                   .where((e) => !e.isCompleted)
@@ -312,28 +343,45 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 return const SizedBox.shrink();
                               }
 
+                              final isSelected = isSameDay(_selectedDay, date);
+
+                              final dots = Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: pendingDayEvents.take(3).map((e) {
+                                  return Container(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 1.5,
+                                    ),
+                                    width: 5,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: e.type == EventType.exam
+                                          ? AppColors.exam
+                                          : (e.type == EventType.assignment
+                                              ? AppColors.teal
+                                              : AppColors.indigo),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  );
+                                }).toList(),
+                              );
+
                               return Positioned(
-                                bottom: 4,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: pendingDayEvents.take(3).map((e) {
-                                    return Container(
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 1.5,
-                                      ),
-                                      width: 5,
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        color: e.type == EventType.exam
-                                            ? AppColors.exam
-                                            : (e.type == EventType.assignment
-                                                ? AppColors.teal
-                                                : AppColors.indigo),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
+                                bottom: isSelected ? 8 : 5,
+                                child: isSelected
+                                    ? Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.surface,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: dots,
+                                      )
+                                    : dots,
                               );
                             },
                           ),

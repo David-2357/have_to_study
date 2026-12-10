@@ -30,6 +30,21 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   int _weekOffset = 0; // 0 = semana actual, -1 = anterior, etc.
   int _monthOffset = 0; // 0 = mes actual, -1 = anterior, etc.
 
+  void _stepPeriodOffset(int delta, {bool? isWeeklyOverride}) {
+    final isWeekly = isWeeklyOverride ?? (_selectedPeriod == 0);
+    if (!isWeekly && _selectedPeriod != 1 && isWeeklyOverride == null) return;
+    final current = isWeekly ? _weekOffset : _monthOffset;
+    if (delta > 0 && current >= 0) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (isWeekly) {
+        _weekOffset = (_weekOffset + delta).clamp(-520, 0);
+      } else {
+        _monthOffset = (_monthOffset + delta).clamp(-120, 0);
+      }
+    });
+  }
+
   static String _capitalize(String s) =>
       s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
@@ -619,7 +634,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     } else if (_selectedPeriod == 1) {
       activeBucketSeconds = monthWeekSecs;
       activeAxisLabels = monthWeekShortLabels;
-      activeRowLabels = monthWeekTooltipLabels;
+      activeRowLabels =
+          usePercentageStats ? monthWeekShortLabels : monthWeekTooltipLabels;
       activeTooltipLabels = monthWeekTooltipLabels;
       highlightedIndex =
           isCurrentMonth ? ((today.day - 1) ~/ 7).clamp(0, 3) : -1;
@@ -670,8 +686,20 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 32),
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: (_selectedPeriod == 0 || _selectedPeriod == 1)
+              ? (details) {
+                  final velocity = details.primaryVelocity ?? 0;
+                  if (velocity > 220) {
+                    _stepPeriodOffset(-1);
+                  } else if (velocity < -220) {
+                    _stepPeriodOffset(1);
+                  }
+                }
+              : null,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 32),
           child: ResponsiveContent(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1125,6 +1153,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
@@ -1171,16 +1200,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       rangeSubtitle = offset == 0 ? l10n.statsCurrentMonth : null;
     }
 
-    void step(int delta) {
-      HapticFeedback.selectionClick();
-      setState(() {
-        if (isWeekly) {
-          _weekOffset = (_weekOffset + delta).clamp(-520, 0);
-        } else {
-          _monthOffset = (_monthOffset + delta).clamp(-120, 0);
-        }
-      });
-    }
+    void step(int delta) => _stepPeriodOffset(delta, isWeeklyOverride: isWeekly);
 
     void resetToCurrent() {
       HapticFeedback.selectionClick();
@@ -1936,7 +1956,11 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
               ...List.generate(percentages.length, (i) {
                 final pct = percentages[i];
                 final isCurrent = i == highlightedIndex;
-                final isWideLabel = rowLabels[i].length > 5;
+                final len = rowLabels[i].length;
+                final double minLabelWidth =
+                    len > 8 ? 84 : (len > 5 ? 52 : 44);
+                final double maxLabelWidth =
+                    len > 8 ? 140 : (len > 5 ? 68 : 54);
                 return Padding(
                   padding: EdgeInsets.only(
                     bottom: i == percentages.length - 1 ? 0 : 10,
@@ -1954,8 +1978,8 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       const SizedBox(width: 8),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          minWidth: isWideLabel ? 84 : 44,
-                          maxWidth: isWideLabel ? 140 : 54,
+                          minWidth: minLabelWidth,
+                          maxWidth: maxLabelWidth,
                         ),
                         child: Text(
                           rowLabels[i],
