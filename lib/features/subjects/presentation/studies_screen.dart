@@ -26,6 +26,7 @@ class StudiesScreen extends ConsumerStatefulWidget {
 class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   AppColorTheme get colors => context.colors;
   int get _selectedTab => ref.watch(studiesActiveTabProvider);
+  PageController? _pageController;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   int _subjectFilter = 0; // 0: Activas, 1: Con entregas, 2: Archivadas, 3: Próximas, 4: Finalizadas sin resolver
@@ -36,10 +37,29 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
 
   final Set<String> _expandedEvents = {};
 
+  PageController get _controller => _pageController ??= PageController(
+        initialPage: ref.read(studiesActiveTabProvider),
+      );
+
   @override
   void dispose() {
+    _pageController?.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _selectTab(int tab) {
+    if (_selectedTab != tab) {
+      ref.read(studiesActiveTabProvider.notifier).state = tab;
+    }
+    final ctrl = _controller;
+    if (ctrl.hasClients && ctrl.page?.round() != tab) {
+      ctrl.animateToPage(
+        tab,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   void _clearFilters() {
@@ -57,6 +77,18 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    ref.listen<int>(studiesActiveTabProvider, (_, nextTab) {
+      final ctrl = _pageController;
+      if (ctrl != null &&
+          ctrl.hasClients &&
+          ctrl.page?.round() != nextTab) {
+        ctrl.animateToPage(
+          nextTab,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
     final subjects = ref.watch(subjectsProvider);
     final events = ref.watch(academicEventsProvider);
     final sessions = ref.watch(focusSessionsProvider);
@@ -117,105 +149,134 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             )
           : null,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: showCreationFab ? 92 : 32),
-          child: ResponsiveContent(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppHeader(
-                  subtitle: _selectedTab == 0
-                      ? context.l10n.studiesActiveSubjectsSubtitle(activeCount)
-                      : context.l10n
-                          .studiesPendingActivitiesSubtitle(pendingEvents.length),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final hideTabIcons = constraints.maxWidth < 310;
-                      final l10n = context.l10n;
-                      return AppSegmentedControl<int>(
-                        selected: _selectedTab,
-                        onChanged: (tab) => ref
-                            .read(studiesActiveTabProvider.notifier)
-                            .state = tab,
-                        segments: [
-                          AppSegment(
-                            value: 0,
-                            label: l10n.studiesTabSubjects,
-                            icon: hideTabIcons ? null : Icons.menu_book_rounded,
-                            badge: '$activeCount',
-                          ),
-                          AppSegment(
-                            value: 1,
-                            label: l10n.studiesTabActivities,
-                            icon: hideTabIcons
-                                ? null
-                                : Icons.assignment_outlined,
-                            badge: '${pendingEvents.length}',
-                          ),
-                        ],
-                      );
-                    },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ResponsiveContent(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppHeader(
+                    subtitle: _selectedTab == 0
+                        ? context.l10n.studiesActiveSubjectsSubtitle(activeCount)
+                        : context.l10n
+                            .studiesPendingActivitiesSubtitle(pendingEvents.length),
                   ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (val) => setState(() => _searchQuery = val),
-                    decoration: InputDecoration(
-                      hintText: _selectedTab == 0
-                          ? context.l10n.studiesSearchSubjectsHint
-                          : context.l10n.studiesSearchEventsHint,
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: colors.textMuted,
-                        size: 20,
-                      ),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              tooltip: context.l10n.studiesClearSearch,
-                              icon: Icon(
-                                Icons.close_rounded,
-                                color: colors.textSecondary,
-                                size: 18,
-                              ),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            )
-                          : null,
-                      fillColor: colors.surface,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final hideTabIcons = constraints.maxWidth < 310;
+                        final l10n = context.l10n;
+                        return AppSegmentedControl<int>(
+                          selected: _selectedTab,
+                          onChanged: _selectTab,
+                          segments: [
+                            AppSegment(
+                              value: 0,
+                              label: l10n.studiesTabSubjects,
+                              icon:
+                                  hideTabIcons ? null : Icons.menu_book_rounded,
+                              badge: '$activeCount',
+                            ),
+                            AppSegment(
+                              value: 1,
+                              label: l10n.studiesTabActivities,
+                              icon: hideTabIcons
+                                  ? null
+                                  : Icons.assignment_outlined,
+                              badge: '${pendingEvents.length}',
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                ),
-
-                const SizedBox(height: 12),
-
-                if (_selectedTab == 0)
-                  _buildSubjectFilterChips(subjects, activeEvents)
-                else
-                  _buildEventFilterChips(activeEvents),
-
-                const SizedBox(height: 16),
-
-                if (_selectedTab == 0)
-                  _buildSubjectsList(
-                    context,
-                    subjects,
-                    activeEvents,
-                    sessions,
-                    settings.weekStartDay,
-                  )
-                else
-                  _buildEventsList(context, activeEvents, activeSubjects),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (val) => setState(() => _searchQuery = val),
+                      decoration: InputDecoration(
+                        hintText: _selectedTab == 0
+                            ? context.l10n.studiesSearchSubjectsHint
+                            : context.l10n.studiesSearchEventsHint,
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          color: colors.textMuted,
+                          size: 20,
+                        ),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                tooltip: context.l10n.studiesClearSearch,
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  color: colors.textSecondary,
+                                  size: 18,
+                                ),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _searchQuery = '');
+                                },
+                              )
+                            : null,
+                        fillColor: colors.surface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
-          ),
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                onPageChanged: (index) {
+                  if (_selectedTab != index) {
+                    ref.read(studiesActiveTabProvider.notifier).state = index;
+                  }
+                },
+                children: [
+                  SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: showCreationFab ? 92 : 32),
+                    child: ResponsiveContent(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildSubjectFilterChips(subjects, activeEvents),
+                          const SizedBox(height: 16),
+                          _buildSubjectsList(
+                            context,
+                            subjects,
+                            activeEvents,
+                            sessions,
+                            settings.weekStartDay,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: showCreationFab ? 92 : 32),
+                    child: ResponsiveContent(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildEventFilterChips(activeEvents),
+                          const SizedBox(height: 16),
+                          _buildEventsList(
+                            context,
+                            activeEvents,
+                            activeSubjects,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
