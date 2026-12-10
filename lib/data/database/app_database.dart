@@ -162,6 +162,19 @@ class AppDatabase extends _$AppDatabase {
           ')',
         );
 
+        await customStatement(
+          'CREATE TABLE IF NOT EXISTS reminders ('
+          'id TEXT NOT NULL PRIMARY KEY, '
+          'title TEXT NOT NULL, '
+          'subject_id TEXT NULL REFERENCES subjects(id) ON DELETE SET NULL, '
+          'date_ms INTEGER NOT NULL'
+          ')',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS idx_reminders_date '
+          'ON reminders (date_ms)',
+        );
+
         if (details.wasCreated) {
           await into(pomodoroSettingsEntries).insert(
             const PomodoroSettingsEntriesCompanion(
@@ -213,6 +226,7 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> clearAllData() async {
     await transaction(() async {
+      await customStatement('DELETE FROM reminders');
       await delete(focusSessions).go();
       await delete(academicEvents).go();
       await delete(subjects).go();

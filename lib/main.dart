@@ -14,6 +14,7 @@ import 'data/database/daos/academic_events_dao.dart';
 import 'data/database/daos/focus_sessions_dao.dart';
 import 'data/database/daos/pomodoro_dao.dart';
 import 'data/database/daos/profile_dao.dart';
+import 'data/database/daos/reminders_dao.dart';
 import 'data/demo/demo_data_seeder.dart';
 import 'app/router.dart';
 import 'core/errors/app_error_models.dart';
@@ -124,10 +125,12 @@ void main() async {
   final sessionsDao = FocusSessionsDao(db);
   final pomodoroDao = PomodoroDao(db);
   final profileDao = ProfileDao(db);
+  final remindersDao = RemindersDao(db);
 
   // Carga inicial y recuperación determinista del Pomodoro
   final initialSubjects = await subjectsDao.getAllSubjects();
   final initialEvents = await eventsDao.getAllEvents();
+  final initialReminders = await remindersDao.getAllReminders();
   final initialSessions = await sessionsDao.getAllSessions();
   final initialPomodoroState = await pomodoroDao.getStateWithDeterministicRecovery();
   final initialUnboundedState = await pomodoroDao.getUnboundedStateWithRecovery();
@@ -145,6 +148,7 @@ void main() async {
         appDatabaseProvider.overrideWithValue(db),
         subjectsProvider.overrideWith((ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref)),
         academicEventsProvider.overrideWith((ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref)),
+        remindersProvider.overrideWith((ref) => RemindersNotifier(remindersDao, initialReminders, ref)),
         focusSessionsProvider.overrideWith((ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref)),
         pomodoroProvider.overrideWith((ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState)),
         unboundedSessionProvider.overrideWith(

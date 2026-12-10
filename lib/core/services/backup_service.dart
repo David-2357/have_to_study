@@ -14,10 +14,12 @@ import '../../data/database/daos/academic_events_dao.dart';
 import '../../data/database/daos/focus_sessions_dao.dart';
 import '../../data/database/daos/pomodoro_dao.dart';
 import '../../data/database/daos/profile_dao.dart';
+import '../../data/database/daos/reminders_dao.dart';
 import '../../data/database/daos/subjects_dao.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/profile/domain/profile_model.dart';
+import '../../features/reminders/domain/reminder_model.dart';
 import '../../features/settings/domain/settings_models.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../errors/app_error_models.dart';
@@ -102,6 +104,7 @@ class BackupService {
     final subjects = await SubjectsDao(db).getAllSubjects();
     final events = await AcademicEventsDao(db).getAllEvents();
     final sessions = await FocusSessionsDao(db).getAllSessions();
+    final reminders = await RemindersDao(db).getAllReminders();
     final profile = await ProfileDao(db).getProfile();
     final settings = await PomodoroDao(db).getSettings();
 
@@ -112,6 +115,7 @@ class BackupService {
       'subjects': subjects.map((s) => s.toJson()).toList(),
       'academicEvents': events.map((e) => e.toJson()).toList(),
       'focusSessions': sessions.map((s) => s.toJson()).toList(),
+      'reminders': reminders.map((r) => r.toJson()).toList(),
       'profile': profile.toJson(),
       'settings': settings.toJson(),
     };
@@ -132,6 +136,7 @@ class BackupService {
       'subjects',
       'academicEvents',
       'focusSessions',
+      'reminders',
       'profile',
       'settings',
     };
@@ -152,7 +157,7 @@ class BackupService {
       );
     }
 
-    for (final listKey in ['subjects', 'academicEvents', 'focusSessions']) {
+    for (final listKey in ['subjects', 'academicEvents', 'focusSessions', 'reminders']) {
       if (decoded[listKey] != null) {
         if (decoded[listKey] is! List) {
           throw AppFormatException(
@@ -233,14 +238,26 @@ class BackupService {
           )
         : null;
 
+    final remindersList = (decoded['reminders'] is List)
+        ? (decoded['reminders'] as List)
+            .map(
+              (item) => ReminderModel.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ),
+            )
+            .toList()
+        : <ReminderModel>[];
+
     final subjectsDao = SubjectsDao(db);
     final eventsDao = AcademicEventsDao(db);
     final sessionsDao = FocusSessionsDao(db);
+    final remindersDao = RemindersDao(db);
     final profileDao = ProfileDao(db);
     final pomodoroDao = PomodoroDao(db);
 
     try {
       await db.transaction(() async {
+        await db.customStatement('DELETE FROM reminders');
         await db.delete(db.focusSessions).go();
         await db.delete(db.academicEvents).go();
         await db.delete(db.subjects).go();
@@ -249,6 +266,19 @@ class BackupService {
         for (final s in subjectsList) {
           await subjectsDao.insertSubject(s);
           validSubjectIds.add(s.id);
+        }
+
+        for (final r in remindersList) {
+          final safeSubjectId =
+              (r.subjectId != null && validSubjectIds.contains(r.subjectId))
+                  ? r.subjectId
+                  : null;
+          await remindersDao.insertReminder(
+            r.copyWith(
+              subjectId: safeSubjectId,
+              clearSubject: safeSubjectId == null,
+            ),
+          );
         }
 
         final validEventIds = <String>{};
@@ -315,6 +345,7 @@ class BackupService {
     await ref.read(settingsProvider.notifier).reload();
     await ref.read(subjectsProvider.notifier).reload();
     await ref.read(academicEventsProvider.notifier).reload();
+    await ref.read(remindersProvider.notifier).reload();
     await ref.read(focusSessionsProvider.notifier).reload();
     await ref.read(profileProvider.notifier).reload();
     await ref.read(pomodoroProvider.notifier).reload();
