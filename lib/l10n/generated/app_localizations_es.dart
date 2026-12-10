@@ -2603,6 +2603,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSnapshotSaved => 'Instantánea guardada en el dispositivo';
 
   @override
+  String settingsSnapshotSavedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copias guardadas en el dispositivo (máx. 5)',
+      one: '1 copia guardada en el dispositivo (máx. 5)',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsCreateLocalBackupSub =>
       'Crea un punto de respaldo interno en tu teléfono';
 
@@ -2616,7 +2627,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsRestoreLocalBody(String date, String file) {
-    return 'Se restaurarán los datos desde la última copia de seguridad local guardada:\n\n• Fecha: $date\n• Archivo: $file\n\n¿Deseas sobreescribir los datos actuales?';
+    return 'Se restaurarán los datos desde la copia de seguridad local seleccionada:\n\n• Fecha: $date\n• Archivo: $file\n\n¿Deseas sobreescribir los datos actuales?';
   }
 
   @override
@@ -2627,11 +2638,33 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Copia de seguridad local restaurada exitosamente!';
 
   @override
-  String get settingsRestoreLocalTile => 'Restaurar copia de seguridad local';
+  String get settingsRestoreLocalTile => 'Restaurar última copia';
 
   @override
   String get settingsRestoreLocalSub =>
-      'Restaura la última instantánea guardada en la app';
+      'Restaura la instantánea más reciente guardada en la app';
+
+  @override
+  String get settingsChooseBackupTile => 'Elegir copia para restaurar';
+
+  @override
+  String settingsChooseBackupSub(int count) {
+    return 'Selecciona una de tus copias locales guardadas ($count/5)';
+  }
+
+  @override
+  String get settingsChooseBackupEmptySub =>
+      'Aún no hay copias locales guardadas';
+
+  @override
+  String get settingsChooseBackupSheetTitle => 'Elegir copia para restaurar';
+
+  @override
+  String get settingsChooseBackupSheetSubtitle =>
+      'Se conservan las 5 copias locales más recientes';
+
+  @override
+  String get settingsLatestBackupBadge => 'Más reciente';
 
   @override
   String get settingsExportJsonTile => 'Exportar como archivo JSON (.json)';

@@ -2588,6 +2588,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSnapshotSaved => 'Snapshot saved on device';
 
   @override
+  String settingsSnapshotSavedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count snapshots saved on device (max 5)',
+      one: '1 snapshot saved on device (max 5)',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsCreateLocalBackupSub =>
       'Create an internal restore point on your phone';
 
@@ -2601,7 +2612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsRestoreLocalBody(String date, String file) {
-    return 'Data will be restored from the latest saved local backup:\n\n• Date: $date\n• File: $file\n\nDo you want to overwrite current data?';
+    return 'Data will be restored from the selected local backup:\n\n• Date: $date\n• File: $file\n\nDo you want to overwrite current data?';
   }
 
   @override
@@ -2612,11 +2623,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Local backup restored successfully!';
 
   @override
-  String get settingsRestoreLocalTile => 'Restore local backup';
+  String get settingsRestoreLocalTile => 'Restore latest backup';
 
   @override
   String get settingsRestoreLocalSub =>
-      'Restore the latest snapshot saved in the app';
+      'Restore the most recent snapshot saved in the app';
+
+  @override
+  String get settingsChooseBackupTile => 'Choose backup to restore';
+
+  @override
+  String settingsChooseBackupSub(int count) {
+    return 'Select from your saved local backups ($count/5)';
+  }
+
+  @override
+  String get settingsChooseBackupEmptySub => 'No local backups saved yet';
+
+  @override
+  String get settingsChooseBackupSheetTitle => 'Choose backup to restore';
+
+  @override
+  String get settingsChooseBackupSheetSubtitle =>
+      'The 5 most recent local backups are kept';
+
+  @override
+  String get settingsLatestBackupBadge => 'Latest';
 
   @override
   String get settingsExportJsonTile => 'Export as JSON file (.json)';

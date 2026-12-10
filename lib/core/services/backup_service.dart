@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -24,7 +25,21 @@ import '../providers.dart';
 import '../../l10n/l10n.dart';
 import 'notification_service.dart';
 
+class LocalBackupEntry {
+  final File file;
+  final DateTime createdAt;
+
+  const LocalBackupEntry({
+    required this.file,
+    required this.createdAt,
+  });
+
+  String get fileName => p.basename(file.path);
+}
+
 class BackupService {
+  static const int maxLocalBackups = 5;
+  static const String localBackupPrefix = 'have_to_study_local_backup_';
   static const String localBackupFileName = 'have_to_study_local_backup.json';
   static const String keyAutoBackupEnabled = 'auto_backup_enabled';
   static const String keyAutoBackupDays = 'auto_backup_days';
@@ -309,12 +324,89 @@ class BackupService {
   // ==========================================
   // COPIAS DE SEGURIDAD LOCALES
   // ==========================================
+  static final RegExp _backupTimestampPattern = RegExp(
+    r'^have_to_study_local_backup_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_(\d{3})(?:_\d+)?\.json$',
+  );
+
+  static bool _isLocalBackupFileName(String name) {
+    return name == localBackupFileName ||
+        (name.startsWith(localBackupPrefix) && name.endsWith('.json'));
+  }
+
+  static DateTime? _parseBackupTimestamp(String fileName) {
+    final match = _backupTimestampPattern.firstMatch(fileName);
+    if (match == null) return null;
+    return DateTime(
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+      int.parse(match.group(3)!),
+      int.parse(match.group(4)!),
+      int.parse(match.group(5)!),
+      int.parse(match.group(6)!),
+      int.parse(match.group(7)!),
+    );
+  }
+
+  @visibleForTesting
+  static Future<List<LocalBackupEntry>> listLocalBackupsInDirectory(
+    Directory dir,
+  ) async {
+    if (!await dir.exists()) return const [];
+    final entries = <LocalBackupEntry>[];
+    await for (final entity in dir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final name = p.basename(entity.path);
+      if (!_isLocalBackupFileName(name)) continue;
+      final createdAt = _parseBackupTimestamp(name) ?? await entity.lastModified();
+      entries.add(LocalBackupEntry(file: entity, createdAt: createdAt));
+    }
+    entries.sort((a, b) {
+      final dateCmp = b.createdAt.compareTo(a.createdAt);
+      if (dateCmp != 0) return dateCmp;
+      return b.fileName.compareTo(a.fileName);
+    });
+    return entries;
+  }
+
+  @visibleForTesting
+  static Future<File> saveLocalBackupToDirectory(
+    Directory dir,
+    String jsonStr, {
+    DateTime? now,
+  }) async {
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    final timestamp = now ?? DateTime.now();
+    final stamp = DateFormat('yyyyMMdd_HHmmss_SSS').format(timestamp);
+    var fileName = '$localBackupPrefix$stamp.json';
+    var file = File(p.join(dir.path, fileName));
+    var collision = 1;
+    while (await file.exists()) {
+      fileName = '$localBackupPrefix${stamp}_$collision.json';
+      file = File(p.join(dir.path, fileName));
+      collision++;
+    }
+    await file.writeAsString(jsonStr);
+
+    final backups = await listLocalBackupsInDirectory(dir);
+    if (backups.length > maxLocalBackups) {
+      for (final oldEntry in backups.skip(maxLocalBackups)) {
+        try {
+          if (await oldEntry.file.exists()) {
+            await oldEntry.file.delete();
+          }
+        } catch (_) {}
+      }
+    }
+    return file;
+  }
+
   static Future<File> createLocalBackup(WidgetRef ref) async {
     try {
       final jsonStr = await getBackupJsonString(ref);
       final appDir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(appDir.path, localBackupFileName));
-      await file.writeAsString(jsonStr);
+      final file = await saveLocalBackupToDirectory(appDir, jsonStr);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -332,20 +424,25 @@ class BackupService {
     }
   }
 
-  static Future<File?> getLocalBackupFile() async {
+  static Future<List<LocalBackupEntry>> getLocalBackups() async {
     try {
       final appDir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(appDir.path, localBackupFileName));
-      if (await file.exists()) {
-        return file;
-      }
-    } catch (_) {}
-    return null;
+      return await listLocalBackupsInDirectory(appDir);
+    } catch (_) {
+      return const [];
+    }
   }
 
-  static Future<void> restoreFromLocalBackup(WidgetRef ref) async {
-    final file = await getLocalBackupFile();
-    if (file == null || !await file.exists()) {
+  static Future<File?> getLocalBackupFile() async {
+    final backups = await getLocalBackups();
+    return backups.isEmpty ? null : backups.first.file;
+  }
+
+  static Future<void> restoreFromLocalBackupFile(
+    WidgetRef ref,
+    File file,
+  ) async {
+    if (!await file.exists()) {
       throw const AppException(
         AppErrorCode.bkp204,
         origin: AppErrorOrigin.settings,
@@ -362,6 +459,17 @@ class BackupService {
       );
     }
     await restoreFromJsonString(ref, jsonStr);
+  }
+
+  static Future<void> restoreFromLocalBackup(WidgetRef ref) async {
+    final file = await getLocalBackupFile();
+    if (file == null) {
+      throw const AppException(
+        AppErrorCode.bkp204,
+        origin: AppErrorOrigin.settings,
+      );
+    }
+    await restoreFromLocalBackupFile(ref, file);
   }
 
   // ==========================================
