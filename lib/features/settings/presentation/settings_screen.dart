@@ -50,6 +50,121 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _loadBackupSettings();
   }
 
+  String _formatReminderHour(int hour, bool use24HourFormat) {
+    final sample = DateTime(2026, 1, 1, hour.clamp(0, 23), 0);
+    return DateFormat(use24HourFormat ? 'HH:mm' : 'h:mm a').format(sample);
+  }
+
+  Widget _buildReminderHourChip(
+    BuildContext sheetCtx, {
+    required int hour,
+    required bool isSelected,
+    required bool use24HourFormat,
+  }) {
+    return Material(
+      color: isSelected ? AppColors.primary : colors.surfaceVariant,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : colors.border,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.of(sheetCtx).pop(hour),
+        child: Center(
+          child: Text(
+            _formatReminderHour(hour, use24HourFormat),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+              color: isSelected ? Colors.white : colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSelectReminderHour(
+    PomodoroSettingsModel settings,
+    SettingsNotifier notifier,
+  ) async {
+    final l10n = context.l10n;
+    final columns = settings.use24HourFormat ? 4 : 3;
+    final selectedHour = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.settingsReminderHourDialogTitle,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsReminderHourSub,
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                ),
+                const SizedBox(height: 16),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent: 44,
+                  children: [
+                    for (var hour = 0; hour < 24; hour++)
+                      _buildReminderHourChip(
+                        sheetCtx,
+                        hour: hour,
+                        isSelected: hour == settings.reminderNotificationHour,
+                        use24HourFormat: settings.use24HourFormat,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selectedHour != null &&
+        selectedHour != settings.reminderNotificationHour) {
+      HapticFeedback.lightImpact();
+      await notifier.updateSettings(
+        settings.copyWith(reminderNotificationHour: selectedHour),
+      );
+    }
+  }
+
   Future<void> _loadBackupSettings() async {
     final enabled = await BackupService.isAutoBackupEnabled();
     final days = await BackupService.getAutoBackupDays();
@@ -959,6 +1074,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         );
                       }).toList(),
+                    ),
+                    const Divider(height: 28),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.settingsReminderHourTitle,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.settingsReminderHourSub,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              _handleSelectReminderHour(settings, notifier),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.schedule_rounded,
+                            size: 16,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                          ),
+                          label: Text(
+                            _formatReminderHour(
+                              settings.reminderNotificationHour,
+                              settings.use24HourFormat,
+                            ),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

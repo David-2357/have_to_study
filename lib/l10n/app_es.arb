@@ -961,5 +961,8 @@
   "reminderNotifOneDayBefore": "Aviso 1 día antes",
   "settingsDebugReminderTitle": "Notificación de recordatorio",
   "settingsDebugReminderSub": "Simula la alerta de recordatorio 1 día antes",
-  "reminderUndoDeleted": "Recordatorio \"{title}\" eliminado"
+  "reminderUndoDeleted": "Recordatorio \"{title}\" eliminado",
+  "settingsReminderHourTitle": "Hora de los recordatorios",
+  "settingsReminderHourSub": "Hora para los avisos del calendario (1 día antes y el mismo día)",
+  "settingsReminderHourDialogTitle": "Selecciona la hora de aviso"
 }

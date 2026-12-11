@@ -99,6 +99,7 @@ class PomodoroSettingsModel {
   final bool usePercentageStats;
   final bool enableSubjectWeeklyGoal;
   final bool persistentPomodoroNotification;
+  final int reminderNotificationHour;
   final String? languageCode;
 
   PomodoroSettingsModel({
@@ -116,12 +117,13 @@ class PomodoroSettingsModel {
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
     this.weekStartDay = 'Lunes',
-    this.notifyUnattendedSubjects = true,
+    this.notifyUnattendedSubjects = false,
     int unattendedDaysThreshold = 5,
     int priorityEventNoticeDays = 2,
     this.usePercentageStats = false,
     this.enableSubjectWeeklyGoal = false,
     this.persistentPomodoroNotification = true,
+    int reminderNotificationHour = 9,
     String? languageCode,
   })  : languageCode = (languageCode == 'en' || languageCode == 'es')
             ? languageCode
@@ -133,7 +135,8 @@ class PomodoroSettingsModel {
         dailyGoalHours = dailyGoalHours.clamp(1, 24),
         weeklyGoalDays = weeklyGoalDays.clamp(1, 7),
         unattendedDaysThreshold = unattendedDaysThreshold.clamp(1, 30),
-        priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14);
+        priorityEventNoticeDays = priorityEventNoticeDays.clamp(1, 14),
+        reminderNotificationHour = reminderNotificationHour.clamp(0, 23);
 
   AppLanguagePreference get languagePreference =>
       AppLanguagePreference.fromCode(languageCode);
@@ -159,6 +162,7 @@ class PomodoroSettingsModel {
     bool? usePercentageStats,
     bool? enableSubjectWeeklyGoal,
     bool? persistentPomodoroNotification,
+    int? reminderNotificationHour,
     String? languageCode,
     bool clearLanguageCode = false,
   }) {
@@ -189,6 +193,9 @@ class PomodoroSettingsModel {
           enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
       persistentPomodoroNotification: persistentPomodoroNotification ??
           this.persistentPomodoroNotification,
+      reminderNotificationHour:
+          (reminderNotificationHour ?? this.reminderNotificationHour)
+              .clamp(0, 23),
       languageCode:
           clearLanguageCode ? null : (languageCode ?? this.languageCode),
     );
@@ -215,6 +222,7 @@ class PomodoroSettingsModel {
     'usePercentageStats': usePercentageStats,
     'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
     'persistentPomodoroNotification': persistentPomodoroNotification,
+    'reminderNotificationHour': reminderNotificationHour,
     if (languageCode != null) 'languageCode': languageCode,
   };
 
@@ -239,7 +247,7 @@ class PomodoroSettingsModel {
         use24HourFormat: json['use24HourFormat'] as bool? ?? true,
         weekStartDay: json['weekStartDay'] as String? ?? 'Lunes',
         notifyUnattendedSubjects:
-            json['notifyUnattendedSubjects'] as bool? ?? true,
+            json['notifyUnattendedSubjects'] as bool? ?? false,
         unattendedDaysThreshold:
             json['unattendedDaysThreshold'] as int? ?? 5,
         priorityEventNoticeDays:
@@ -249,6 +257,8 @@ class PomodoroSettingsModel {
             json['enableSubjectWeeklyGoal'] as bool? ?? false,
         persistentPomodoroNotification:
             json['persistentPomodoroNotification'] as bool? ?? true,
+        reminderNotificationHour:
+            json['reminderNotificationHour'] as int? ?? 9,
         languageCode: json['languageCode'] as String?,
       );
 }

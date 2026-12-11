@@ -19,7 +19,7 @@ class PomodoroDao {
     }
     final extraRow = await _db
         .customSelect(
-          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code, break_completion_sound '
+          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code, break_completion_sound, reminder_notification_hour '
           'FROM pomodoro_settings_entries WHERE id = 1',
         )
         .getSingleOrNull();
@@ -31,6 +31,8 @@ class PomodoroDao {
     final breakCompletionSound =
         extraRow?.readNullable<String>('break_completion_sound') ??
             'Tono suave';
+    final reminderNotificationHour =
+        extraRow?.readNullable<int>('reminder_notification_hour') ?? 9;
 
     return PomodoroSettingsModel(
       focusMinutes: row.focusMinutes,
@@ -56,6 +58,7 @@ class PomodoroDao {
       usePercentageStats: row.usePercentageStats,
       enableSubjectWeeklyGoal: row.enableSubjectWeeklyGoal,
       persistentPomodoroNotification: persistentPomodoroNotification,
+      reminderNotificationHour: reminderNotificationHour,
       languageCode: languageCode,
     );
   }
@@ -86,13 +89,14 @@ class PomodoroDao {
     );
     await _db.customStatement(
       'UPDATE pomodoro_settings_entries '
-      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ?, break_completion_sound = ? '
+      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ?, break_completion_sound = ?, reminder_notification_hour = ? '
       'WHERE id = 1',
       [
         settings.weeklyGoalDays,
         settings.persistentPomodoroNotification ? 1 : 0,
         settings.languageCode,
         settings.breakCompletionSound,
+        settings.reminderNotificationHour,
       ],
     );
   }

@@ -5873,6 +5873,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminder \"{title}\" deleted'**
   String reminderUndoDeleted(String title);
+
+  /// No description provided for @settingsReminderHourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder notification time'**
+  String get settingsReminderHourTitle;
+
+  /// No description provided for @settingsReminderHourSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour for calendar reminder alerts (1 day before & same day)'**
+  String get settingsReminderHourSub;
+
+  /// No description provided for @settingsReminderHourDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select reminder hour'**
+  String get settingsReminderHourDialogTitle;
 }
 
 class _AppLocalizationsDelegate

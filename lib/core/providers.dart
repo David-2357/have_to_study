@@ -841,9 +841,11 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
     final subjectName = reminder.subjectId == null
         ? null
         : subjects.where((s) => s.id == reminder.subjectId).firstOrNull?.name;
+    final notificationHour = ref.read(settingsProvider).reminderNotificationHour;
     _notifications.scheduleReminderNotification(
       reminder: reminder,
       subjectName: subjectName,
+      notificationHour: notificationHour,
     );
   }
 
@@ -1851,6 +1853,8 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
             state.unattendedDaysThreshold != updated.unattendedDaysThreshold;
     final persistentChanged = state.persistentPomodoroNotification !=
         updated.persistentPomodoroNotification;
+    final reminderHourChanged =
+        state.reminderNotificationHour != updated.reminderNotificationHour;
     final languageChanged = state.languageCode != updated.languageCode;
     state = updated;
     if (languageChanged) {
@@ -1870,6 +1874,9 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
       _ref
           ?.read(subjectsProvider.notifier)
           .rescheduleAllUnattendedSubjectNotifications();
+    }
+    if (reminderHourChanged || languageChanged) {
+      _ref?.read(remindersProvider.notifier).rescheduleAllNotifications();
     }
   }
 

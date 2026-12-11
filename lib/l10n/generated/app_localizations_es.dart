@@ -3538,4 +3538,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String reminderUndoDeleted(String title) {
     return 'Recordatorio \"$title\" eliminado';
   }
+
+  @override
+  String get settingsReminderHourTitle => 'Hora de los recordatorios';
+
+  @override
+  String get settingsReminderHourSub =>
+      'Hora para los avisos del calendario (1 día antes y el mismo día)';
+
+  @override
+  String get settingsReminderHourDialogTitle => 'Selecciona la hora de aviso';
 }

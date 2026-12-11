@@ -115,6 +115,15 @@ class AppDatabase extends _$AppDatabase {
             "ADD COLUMN break_completion_sound TEXT NOT NULL DEFAULT 'Tono suave'",
           );
         }
+        final hasReminderNotificationHour = settingsCols.any(
+          (r) => r.read<String>('name') == 'reminder_notification_hour',
+        );
+        if (!hasReminderNotificationHour) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN reminder_notification_hour INTEGER NOT NULL DEFAULT 9',
+          );
+        }
 
         final eventCols = await customSelect(
           "PRAGMA table_info('academic_events')",
@@ -191,7 +200,7 @@ class AppDatabase extends _$AppDatabase {
               themePreference: Value('system'),
               use24HourFormat: Value(true),
               weekStartDay: Value('Lunes'),
-              notifyUnattendedSubjects: Value(true),
+              notifyUnattendedSubjects: Value(false),
               unattendedDaysThreshold: Value(3),
               priorityEventNoticeDays: Value(2),
               usePercentageStats: Value(false),
@@ -252,7 +261,7 @@ class AppDatabase extends _$AppDatabase {
           themePreference: Value('system'),
           use24HourFormat: Value(true),
           weekStartDay: Value('Lunes'),
-          notifyUnattendedSubjects: Value(true),
+          notifyUnattendedSubjects: Value(false),
           unattendedDaysThreshold: Value(3),
           priorityEventNoticeDays: Value(2),
           usePercentageStats: Value(false),
@@ -261,7 +270,7 @@ class AppDatabase extends _$AppDatabase {
       );
       await customStatement(
         'UPDATE pomodoro_settings_entries '
-        'SET weekly_goal_days = 5, persistent_pomodoro_notification = 1, language_code = NULL '
+        'SET weekly_goal_days = 5, persistent_pomodoro_notification = 1, language_code = NULL, reminder_notification_hour = 9 '
         'WHERE id = 1',
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(
