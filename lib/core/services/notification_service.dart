@@ -749,18 +749,20 @@ class NotificationService {
   }
 
   /// Computes the local notification timestamp for a reminder:
-  /// always fixed at 09:00 AM exactly one day before [reminderDate].
+  /// always fixed at [hour]:00 exactly one day before [reminderDate].
   /// Returns `null` if that timestamp is in the past (not strictly after [now]).
   static DateTime? computeReminderNotificationTime(
     DateTime reminderDate, {
+    int hour = 9,
     DateTime? now,
   }) {
     final localDate = reminderDate.toLocal();
+    final safeHour = hour.clamp(0, 23);
     final scheduled = DateTime(
       localDate.year,
       localDate.month,
       localDate.day - 1,
-      9,
+      safeHour,
       0,
     );
     final reference = now ?? DateTime.now();
@@ -771,18 +773,20 @@ class NotificationService {
   }
 
   /// Computes the same-day morning notification timestamp for a reminder:
-  /// fixed at 09:00 AM on [reminderDate].
+  /// fixed at [hour]:00 on [reminderDate].
   /// Returns `null` if that timestamp is in the past (not strictly after [now]).
   static DateTime? computeReminderSameDayNotificationTime(
     DateTime reminderDate, {
+    int hour = 9,
     DateTime? now,
   }) {
     final localDate = reminderDate.toLocal();
+    final safeHour = hour.clamp(0, 23);
     final scheduled = DateTime(
       localDate.year,
       localDate.month,
       localDate.day,
-      9,
+      safeHour,
       0,
     );
     final reference = now ?? DateTime.now();
@@ -812,12 +816,16 @@ class NotificationService {
   Future<void> scheduleReminderNotification({
     required ReminderModel reminder,
     String? subjectName,
+    int notificationHour = 9,
   }) async {
     if (!await _ensurePluginReady()) return;
 
     await cancelReminderNotification(reminder.id);
 
-    final dayBeforeDate = computeReminderNotificationTime(reminder.date);
+    final dayBeforeDate = computeReminderNotificationTime(
+      reminder.date,
+      hour: notificationHour,
+    );
     if (dayBeforeDate != null) {
       final (:title, :body) = _buildReminderCopy(
         reminder: reminder,
@@ -839,7 +847,10 @@ class NotificationService {
       }
     }
 
-    final sameDayDate = computeReminderSameDayNotificationTime(reminder.date);
+    final sameDayDate = computeReminderSameDayNotificationTime(
+      reminder.date,
+      hour: notificationHour,
+    );
     if (sameDayDate != null) {
       final (:title, :body) = _buildReminderCopy(
         reminder: reminder,

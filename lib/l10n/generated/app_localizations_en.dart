@@ -3509,4 +3509,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderUndoDeleted(String title) {
     return 'Reminder \"$title\" deleted';
   }
+
+  @override
+  String get settingsReminderHourTitle => 'Reminder notification time';
+
+  @override
+  String get settingsReminderHourSub =>
+      'Hour for calendar reminder alerts (1 day before & same day)';
+
+  @override
+  String get settingsReminderHourDialogTitle => 'Select reminder hour';
 }

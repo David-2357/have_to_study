@@ -128,7 +128,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       backgroundColor: colors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: const EdgeInsets.only(bottom: 96),
           child: ResponsiveContent(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

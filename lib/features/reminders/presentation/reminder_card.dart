@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
@@ -7,7 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../domain/reminder_model.dart';
 
-class ReminderCard extends StatelessWidget {
+class ReminderCard extends ConsumerWidget {
   final ReminderModel reminder;
   final SubjectModel? subject;
   final VoidCallback onEdit;
@@ -22,15 +24,22 @@ class ReminderCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final l10n = context.l10n;
     final accent = AppColors.warningAdaptive(colors.isDark);
+    final notificationHour = ref.watch(
+      settingsProvider.select((s) => s.reminderNotificationHour),
+    );
     final hasUpcomingNotif =
-        NotificationService.computeReminderNotificationTime(reminder.date) !=
+        NotificationService.computeReminderNotificationTime(
+              reminder.date,
+              hour: notificationHour,
+            ) !=
             null ||
         NotificationService.computeReminderSameDayNotificationTime(
               reminder.date,
+              hour: notificationHour,
             ) !=
             null;
 
