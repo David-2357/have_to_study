@@ -70,6 +70,28 @@ void main() {
         isNull,
       );
     });
+
+    test('respects custom notification hour for both day-before and same-day alerts', () {
+      final reminderDate = DateTime(2026, 12, 15);
+      final now = DateTime(2026, 12, 10, 12, 0);
+
+      expect(
+        NotificationService.computeReminderNotificationTime(
+          reminderDate,
+          hour: 18,
+          now: now,
+        ),
+        DateTime(2026, 12, 14, 18, 0),
+      );
+      expect(
+        NotificationService.computeReminderSameDayNotificationTime(
+          reminderDate,
+          hour: 7,
+          now: now,
+        ),
+        DateTime(2026, 12, 15, 7, 0),
+      );
+    });
   });
 
   group('RemindersDao & RemindersNotifier CRUD', () {
