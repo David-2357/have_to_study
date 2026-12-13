@@ -15,6 +15,7 @@ import '../../../core/providers.dart';
 import '../../../core/services/audio_feedback_service.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pomodoro_models.dart';
+import '../../local_cast/presentation/local_cast_sheet.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../academic_events/presentation/create_event_sheet.dart';
@@ -134,7 +135,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppHeader(subtitle: context.l10n.homeSubtitle),
+                AppHeader(
+                  subtitle: context.l10n.homeSubtitle,
+                  leadingAction: const LocalCastActionButton(),
+                ),
                 const SizedBox(height: 8),
 
                 _buildPomodoroMiniCard(

@@ -939,6 +939,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const Divider(height: 28),
                     _buildSettingSwitchRow(
+                      title: l10n.settingsMuteLocalCastTitle,
+                      subtitle: l10n.settingsMuteLocalCastSub,
+                      value: settings.muteMobileSoundsDuringLocalCast,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(
+                            muteMobileSoundsDuringLocalCast: val,
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 24),
+                    _buildSettingSwitchRow(
                       title: l10n.settingsLiveNotifTitle,
                       subtitle: l10n.settingsLiveNotifSub,
                       value: settings.persistentPomodoroNotification,

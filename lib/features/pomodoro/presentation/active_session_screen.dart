@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../domain/pomodoro_models.dart';
+import '../../local_cast/presentation/local_cast_sheet.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import 'widgets/circular_timer_widget.dart';
@@ -144,6 +145,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             ),
           title: Text(l10n.sessionTitle),
           actions: [
+            const LocalCastActionButton(),
             IconButton(
               icon: const Icon(Icons.swap_horiz_rounded),
               tooltip: l10n.sessionChangeActivityTooltip,
