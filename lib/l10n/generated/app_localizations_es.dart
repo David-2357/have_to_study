@@ -3565,4 +3565,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsReminderHourDialogTitle => 'Selecciona la hora de aviso';
+
+  @override
+  String get localCastTooltip => 'Local Cast';
+
+  @override
+  String get localCastTitle => 'Local Cast';
+
+  @override
+  String get localCastSubtitle =>
+      'Controla tu sesión desde un navegador en la misma Wi-Fi';
+
+  @override
+  String get localCastStartBtn => 'Iniciar Local Cast';
+
+  @override
+  String get localCastStopBtn => 'Detener Local Cast';
+
+  @override
+  String get localCastInactiveDesc =>
+      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 6 dígitos podrán conectarse.';
+
+  @override
+  String get localCastUrlLabel => 'DIRECCIÓN WEB (MISMA WI-FI)';
+
+  @override
+  String get localCastCopyUrlTooltip => 'Copiar dirección';
+
+  @override
+  String get localCastUrlCopied =>
+      'Dirección de Local Cast copiada al portapapeles';
+
+  @override
+  String get localCastPinLabel => 'PIN DE VINCULACIÓN';
+
+  @override
+  String get localCastRotatePinTooltip => 'Nuevo PIN y revocar dispositivos';
+
+  @override
+  String localCastPairedDevicesLabel(int count) {
+    return 'DISPOSITIVOS VINCULADOS ($count)';
+  }
+
+  @override
+  String get localCastNoDevicesYet =>
+      'Abre la dirección superior en un navegador e introduce el PIN para vincular.';
+
+  @override
+  String get localCastConnectedBadge => 'Conectado';
+
+  @override
+  String get localCastOfflineBadge => 'Desconectado';
+
+  @override
+  String get localCastReconnectingBadge => 'Reconectando…';
+
+  @override
+  String get localCastRevokeTooltip => 'Desvincular dispositivo';
+
+  @override
+  String get localCastNoWifiError =>
+      'Conéctate a una red Wi-Fi local para iniciar Local Cast.';
+
+  @override
+  String get localCastStartError =>
+      'No se pudo iniciar el servidor Local Cast en este dispositivo.';
+
+  @override
+  String get settingsMuteLocalCastTitle =>
+      'Silenciar sonidos del móvil en Local Cast';
+
+  @override
+  String get settingsMuteLocalCastSub =>
+      'Desactiva todas las alertas de audio en el teléfono mientras Local Cast esté activo para que suenen solo en el ordenador';
+
+  @override
+  String get goalAchievedDialogTitle => '¡Meta de estudio alcanzada!';
+
+  @override
+  String goalAchievedDialogBody(String goal, String title) {
+    return 'Has alcanzado la meta de estudio de $goal para \"$title\". ¿Quieres marcar esta actividad como completada?';
+  }
+
+  @override
+  String get goalAchievedKeepPendingBtn => 'Mantener pendiente';
+
+  @override
+  String get goalAchievedMarkCompletedBtn => 'Marcar como completada';
 }

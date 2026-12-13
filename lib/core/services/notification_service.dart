@@ -34,6 +34,9 @@ class NotificationService {
   static const String pomodoroChannelName = 'Temporizador Pomodoro';
   static const String pomodoroChannelDesc =
       'Notificaciones y alertas al finalizar tus sesiones de concentración y descansos';
+  static const String pomodoroSilentChannelId = 'pomodoro_timer_silent_channel';
+  static const String pomodoroSilentChannelName =
+      'Temporizador Pomodoro (Silencioso)';
 
   static const MethodChannel _ongoingNativeChannel =
       MethodChannel('com.havetostudy.have_to_study/ongoing_notification');
@@ -44,9 +47,14 @@ class NotificationService {
       'Notificación permanente con el progreso en tiempo real del temporizador activo';
 
   String? _languageCode;
+  bool _pomodoroSoundMuted = false;
 
   void setLanguageCode(String? code) {
     _languageCode = code;
+  }
+
+  void setPomodoroSoundMuted(bool muted) {
+    _pomodoroSoundMuted = muted;
   }
 
   AppLocalizations get _l10n => appLocalizationsForCode(_languageCode);
@@ -64,6 +72,11 @@ class NotificationService {
           }
         }
       });
+      try {
+        _ongoingNativeChannel
+            .invokeMethod<void>('notifyDartReady')
+            .catchError((_) {});
+      } catch (_) {}
     }
   }
 
@@ -121,6 +134,29 @@ class NotificationService {
       interruptionLevel: InterruptionLevel.timeSensitive,
     ),
   );
+
+  static const NotificationDetails _pomodoroSilentDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      pomodoroSilentChannelId,
+      pomodoroSilentChannelName,
+      channelDescription: pomodoroChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: false,
+      enableVibration: false,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.public,
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: false,
+      interruptionLevel: InterruptionLevel.timeSensitive,
+    ),
+  );
+
+  NotificationDetails get _activePomodoroDetails =>
+      _pomodoroSoundMuted ? _pomodoroSilentDetails : _pomodoroDetails;
 
   static const NotificationDetails _priorityEventDetails = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -279,7 +315,19 @@ class NotificationService {
           showBadge: true,
         );
 
+        const silentPomodoroChannel = AndroidNotificationChannel(
+          pomodoroSilentChannelId,
+          pomodoroSilentChannelName,
+          description: pomodoroChannelDesc,
+          importance: Importance.high,
+          playSound: false,
+          enableVibration: false,
+          showBadge: true,
+        );
+
         await androidImplementation?.createNotificationChannel(channel);
+        await androidImplementation
+            ?.createNotificationChannel(silentPomodoroChannel);
         await androidImplementation?.createNotificationChannel(priorityChannel);
         await androidImplementation?.createNotificationChannel(
           unattendedChannel,
@@ -374,7 +422,7 @@ class NotificationService {
         title: title,
         body: body,
         scheduledDate: tzScheduledTime,
-        notificationDetails: _pomodoroDetails,
+        notificationDetails: _activePomodoroDetails,
       );
     } catch (e) {
       debugPrint('[NotificationService] Error al programar notificación: $e');
@@ -440,6 +488,7 @@ class NotificationService {
     required ui.Color subjectColor,
     required ui.Color accentColor,
     required int seconds,
+    int? exactMilliseconds,
     required String pausedTimeText,
     required bool countDown,
     bool isPaused = false,
@@ -457,6 +506,7 @@ class NotificationService {
           'subjectColor': subjectColor.toARGB32(),
           'iconCodePoint': subjectIcon.codePoint,
           'seconds': seconds,
+          'exactMilliseconds': exactMilliseconds,
           'pausedTimeText': pausedTimeText,
           'countDown': countDown,
           'isPaused': isPaused,
@@ -540,7 +590,7 @@ class NotificationService {
         id: pomodoroCompletionNotificationId,
         title: title,
         body: body,
-        notificationDetails: _pomodoroDetails,
+        notificationDetails: _activePomodoroDetails,
       );
     } catch (e) {
       debugPrint(

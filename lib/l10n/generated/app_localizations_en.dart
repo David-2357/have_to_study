@@ -3536,4 +3536,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReminderHourDialogTitle => 'Select reminder hour';
+
+  @override
+  String get localCastTooltip => 'Local Cast';
+
+  @override
+  String get localCastTitle => 'Local Cast';
+
+  @override
+  String get localCastSubtitle =>
+      'Control your session from a browser on the same Wi-Fi';
+
+  @override
+  String get localCastStartBtn => 'Start Local Cast';
+
+  @override
+  String get localCastStopBtn => 'Stop Local Cast';
+
+  @override
+  String get localCastInactiveDesc =>
+      'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.';
+
+  @override
+  String get localCastUrlLabel => 'WEB ADDRESS (SAME WI-FI)';
+
+  @override
+  String get localCastCopyUrlTooltip => 'Copy URL';
+
+  @override
+  String get localCastUrlCopied => 'Local Cast URL copied to clipboard';
+
+  @override
+  String get localCastPinLabel => 'PAIRING PIN';
+
+  @override
+  String get localCastRotatePinTooltip => 'New PIN & revoke devices';
+
+  @override
+  String localCastPairedDevicesLabel(int count) {
+    return 'PAIRED DEVICES ($count)';
+  }
+
+  @override
+  String get localCastNoDevicesYet =>
+      'Open the address above in a browser and enter the PIN to pair.';
+
+  @override
+  String get localCastConnectedBadge => 'Connected';
+
+  @override
+  String get localCastOfflineBadge => 'Offline';
+
+  @override
+  String get localCastReconnectingBadge => 'Reconnecting…';
+
+  @override
+  String get localCastRevokeTooltip => 'Disconnect device';
+
+  @override
+  String get localCastNoWifiError =>
+      'Connect to a local Wi-Fi network to start Local Cast.';
+
+  @override
+  String get localCastStartError =>
+      'Could not start the Local Cast server on this device.';
+
+  @override
+  String get settingsMuteLocalCastTitle =>
+      'Mute mobile sounds during Local Cast';
+
+  @override
+  String get settingsMuteLocalCastSub =>
+      'Disable all audio alerts on this phone while Local Cast is active so sounds play only on your computer';
+
+  @override
+  String get goalAchievedDialogTitle => 'Study goal achieved!';
+
+  @override
+  String goalAchievedDialogBody(String goal, String title) {
+    return 'You have reached the $goal study goal for \"$title\". Would you like to mark this activity as completed?';
+  }
+
+  @override
+  String get goalAchievedKeepPendingBtn => 'Keep pending';
+
+  @override
+  String get goalAchievedMarkCompletedBtn => 'Mark as completed';
 }

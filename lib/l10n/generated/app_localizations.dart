@@ -5915,6 +5915,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select reminder hour'**
   String get settingsReminderHourDialogTitle;
+
+  /// No description provided for @localCastTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast'**
+  String get localCastTooltip;
+
+  /// No description provided for @localCastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast'**
+  String get localCastTitle;
+
+  /// No description provided for @localCastSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control your session from a browser on the same Wi-Fi'**
+  String get localCastSubtitle;
+
+  /// No description provided for @localCastStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Local Cast'**
+  String get localCastStartBtn;
+
+  /// No description provided for @localCastStopBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Local Cast'**
+  String get localCastStopBtn;
+
+  /// No description provided for @localCastInactiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.'**
+  String get localCastInactiveDesc;
+
+  /// No description provided for @localCastUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WEB ADDRESS (SAME WI-FI)'**
+  String get localCastUrlLabel;
+
+  /// No description provided for @localCastCopyUrlTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get localCastCopyUrlTooltip;
+
+  /// No description provided for @localCastUrlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast URL copied to clipboard'**
+  String get localCastUrlCopied;
+
+  /// No description provided for @localCastPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAIRING PIN'**
+  String get localCastPinLabel;
+
+  /// No description provided for @localCastRotatePinTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN & revoke devices'**
+  String get localCastRotatePinTooltip;
+
+  /// No description provided for @localCastPairedDevicesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAIRED DEVICES ({count})'**
+  String localCastPairedDevicesLabel(int count);
+
+  /// No description provided for @localCastNoDevicesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the address above in a browser and enter the PIN to pair.'**
+  String get localCastNoDevicesYet;
+
+  /// No description provided for @localCastConnectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get localCastConnectedBadge;
+
+  /// No description provided for @localCastOfflineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get localCastOfflineBadge;
+
+  /// No description provided for @localCastReconnectingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get localCastReconnectingBadge;
+
+  /// No description provided for @localCastRevokeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect device'**
+  String get localCastRevokeTooltip;
+
+  /// No description provided for @localCastNoWifiError.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a local Wi-Fi network to start Local Cast.'**
+  String get localCastNoWifiError;
+
+  /// No description provided for @localCastStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the Local Cast server on this device.'**
+  String get localCastStartError;
+
+  /// No description provided for @settingsMuteLocalCastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute mobile sounds during Local Cast'**
+  String get settingsMuteLocalCastTitle;
+
+  /// No description provided for @settingsMuteLocalCastSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable all audio alerts on this phone while Local Cast is active so sounds play only on your computer'**
+  String get settingsMuteLocalCastSub;
+
+  /// No description provided for @goalAchievedDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Study goal achieved!'**
+  String get goalAchievedDialogTitle;
+
+  /// No description provided for @goalAchievedDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the {goal} study goal for \"{title}\". Would you like to mark this activity as completed?'**
+  String goalAchievedDialogBody(String goal, String title);
+
+  /// No description provided for @goalAchievedKeepPendingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep pending'**
+  String get goalAchievedKeepPendingBtn;
+
+  /// No description provided for @goalAchievedMarkCompletedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get goalAchievedMarkCompletedBtn;
 }
 
 class _AppLocalizationsDelegate

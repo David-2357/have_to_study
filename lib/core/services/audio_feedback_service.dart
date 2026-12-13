@@ -20,8 +20,18 @@ class AudioFeedbackService {
   StreamSubscription<PlayerState>? _stateSub;
   Timer? _customStopTimer;
   int _playGeneration = 0;
+  bool _mutedByLocalCast = false;
   final ValueNotifier<String?> activeSoundNotifier = ValueNotifier<String?>(null);
   static final Map<String, Uint8List> _wavCache = {};
+
+  bool get isMutedByLocalCast => _mutedByLocalCast;
+
+  void setMutedByLocalCast(bool muted) {
+    _mutedByLocalCast = muted;
+    if (muted) {
+      unawaited(stop());
+    }
+  }
 
   static bool isCustomSound(String sound) => sound.startsWith(customSoundPrefix);
 
@@ -197,10 +207,12 @@ class AudioFeedbackService {
 
   // Reproducir sonido al completar fase de pomodoro
   Future<void> playCompletionAlert(String soundType) async {
+    if (_mutedByLocalCast) return;
     try {
       HapticFeedback.mediumImpact();
       await playTone(soundType);
     } catch (_) {
+      if (_mutedByLocalCast) return;
       try {
         await SystemSound.play(SystemSoundType.alert);
       } catch (_) {}
@@ -209,6 +221,7 @@ class AudioFeedbackService {
 
   // Reproducir tono para previsualización o alerta
   Future<void> playTone(String soundType, {String? sourceId}) async {
+    if (_mutedByLocalCast) return;
     try {
       final gen = ++_playGeneration;
       _customStopTimer?.cancel();

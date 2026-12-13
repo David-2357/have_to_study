@@ -2421,5 +2421,47 @@
   },
   "settingsReminderHourTitle": "Reminder notification time",
   "settingsReminderHourSub": "Hour for calendar reminder alerts (1 day before & same day)",
-  "settingsReminderHourDialogTitle": "Select reminder hour"
+  "settingsReminderHourDialogTitle": "Select reminder hour",
+  "localCastTooltip": "Local Cast",
+  "localCastTitle": "Local Cast",
+  "localCastSubtitle": "Control your session from a browser on the same Wi-Fi",
+  "localCastStartBtn": "Start Local Cast",
+  "localCastStopBtn": "Stop Local Cast",
+  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.",
+  "localCastUrlLabel": "WEB ADDRESS (SAME WI-FI)",
+  "localCastCopyUrlTooltip": "Copy URL",
+  "localCastUrlCopied": "Local Cast URL copied to clipboard",
+  "localCastPinLabel": "PAIRING PIN",
+  "localCastRotatePinTooltip": "New PIN & revoke devices",
+  "localCastPairedDevicesLabel": "PAIRED DEVICES ({count})",
+  "@localCastPairedDevicesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localCastNoDevicesYet": "Open the address above in a browser and enter the PIN to pair.",
+  "localCastConnectedBadge": "Connected",
+  "localCastOfflineBadge": "Offline",
+  "localCastReconnectingBadge": "Reconnecting…",
+  "localCastRevokeTooltip": "Disconnect device",
+  "localCastNoWifiError": "Connect to a local Wi-Fi network to start Local Cast.",
+  "localCastStartError": "Could not start the Local Cast server on this device.",
+  "settingsMuteLocalCastTitle": "Mute mobile sounds during Local Cast",
+  "settingsMuteLocalCastSub": "Disable all audio alerts on this phone while Local Cast is active so sounds play only on your computer",
+  "goalAchievedDialogTitle": "Study goal achieved!",
+  "goalAchievedDialogBody": "You have reached the {goal} study goal for \"{title}\". Would you like to mark this activity as completed?",
+  "@goalAchievedDialogBody": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAchievedKeepPendingBtn": "Keep pending",
+  "goalAchievedMarkCompletedBtn": "Mark as completed"
 }

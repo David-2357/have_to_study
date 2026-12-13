@@ -19,13 +19,17 @@ class PomodoroDao {
     }
     final extraRow = await _db
         .customSelect(
-          'SELECT weekly_goal_days, persistent_pomodoro_notification, language_code, break_completion_sound, reminder_notification_hour '
+          'SELECT weekly_goal_days, persistent_pomodoro_notification, mute_mobile_sounds_during_local_cast, language_code, break_completion_sound, reminder_notification_hour '
           'FROM pomodoro_settings_entries WHERE id = 1',
         )
         .getSingleOrNull();
     final weeklyGoalDays = extraRow?.readNullable<int>('weekly_goal_days') ?? 5;
     final persistentPomodoroNotification =
         (extraRow?.readNullable<int>('persistent_pomodoro_notification') ?? 1) !=
+            0;
+    final muteMobileSoundsDuringLocalCast =
+        (extraRow?.readNullable<int>('mute_mobile_sounds_during_local_cast') ??
+                1) !=
             0;
     final languageCode = extraRow?.readNullable<String>('language_code');
     final breakCompletionSound =
@@ -58,6 +62,7 @@ class PomodoroDao {
       usePercentageStats: row.usePercentageStats,
       enableSubjectWeeklyGoal: row.enableSubjectWeeklyGoal,
       persistentPomodoroNotification: persistentPomodoroNotification,
+      muteMobileSoundsDuringLocalCast: muteMobileSoundsDuringLocalCast,
       reminderNotificationHour: reminderNotificationHour,
       languageCode: languageCode,
     );
@@ -89,11 +94,12 @@ class PomodoroDao {
     );
     await _db.customStatement(
       'UPDATE pomodoro_settings_entries '
-      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, language_code = ?, break_completion_sound = ?, reminder_notification_hour = ? '
+      'SET weekly_goal_days = ?, persistent_pomodoro_notification = ?, mute_mobile_sounds_during_local_cast = ?, language_code = ?, break_completion_sound = ?, reminder_notification_hour = ? '
       'WHERE id = 1',
       [
         settings.weeklyGoalDays,
         settings.persistentPomodoroNotification ? 1 : 0,
+        settings.muteMobileSoundsDuringLocalCast ? 1 : 0,
         settings.languageCode,
         settings.breakCompletionSound,
         settings.reminderNotificationHour,

@@ -124,6 +124,16 @@ class AppDatabase extends _$AppDatabase {
             'ADD COLUMN reminder_notification_hour INTEGER NOT NULL DEFAULT 9',
           );
         }
+        final hasMuteMobileSoundsLocalCast = settingsCols.any(
+          (r) =>
+              r.read<String>('name') == 'mute_mobile_sounds_during_local_cast',
+        );
+        if (!hasMuteMobileSoundsLocalCast) {
+          await customStatement(
+            'ALTER TABLE pomodoro_settings_entries '
+            'ADD COLUMN mute_mobile_sounds_during_local_cast INTEGER NOT NULL DEFAULT 1',
+          );
+        }
 
         final eventCols = await customSelect(
           "PRAGMA table_info('academic_events')",
@@ -270,7 +280,7 @@ class AppDatabase extends _$AppDatabase {
       );
       await customStatement(
         'UPDATE pomodoro_settings_entries '
-        'SET weekly_goal_days = 5, persistent_pomodoro_notification = 1, language_code = NULL, reminder_notification_hour = 9 '
+        'SET weekly_goal_days = 5, persistent_pomodoro_notification = 1, mute_mobile_sounds_during_local_cast = 1, language_code = NULL, reminder_notification_hour = 9 '
         'WHERE id = 1',
       );
       await (update(pomodoroStateEntries)..where((t) => t.id.equals(1))).write(

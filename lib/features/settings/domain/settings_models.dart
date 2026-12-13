@@ -99,6 +99,7 @@ class PomodoroSettingsModel {
   final bool usePercentageStats;
   final bool enableSubjectWeeklyGoal;
   final bool persistentPomodoroNotification;
+  final bool muteMobileSoundsDuringLocalCast;
   final int reminderNotificationHour;
   final String? languageCode;
 
@@ -123,6 +124,7 @@ class PomodoroSettingsModel {
     this.usePercentageStats = false,
     this.enableSubjectWeeklyGoal = false,
     this.persistentPomodoroNotification = true,
+    this.muteMobileSoundsDuringLocalCast = true,
     int reminderNotificationHour = 9,
     String? languageCode,
   })  : languageCode = (languageCode == 'en' || languageCode == 'es')
@@ -162,6 +164,7 @@ class PomodoroSettingsModel {
     bool? usePercentageStats,
     bool? enableSubjectWeeklyGoal,
     bool? persistentPomodoroNotification,
+    bool? muteMobileSoundsDuringLocalCast,
     int? reminderNotificationHour,
     String? languageCode,
     bool clearLanguageCode = false,
@@ -193,6 +196,8 @@ class PomodoroSettingsModel {
           enableSubjectWeeklyGoal ?? this.enableSubjectWeeklyGoal,
       persistentPomodoroNotification: persistentPomodoroNotification ??
           this.persistentPomodoroNotification,
+      muteMobileSoundsDuringLocalCast: muteMobileSoundsDuringLocalCast ??
+          this.muteMobileSoundsDuringLocalCast,
       reminderNotificationHour:
           (reminderNotificationHour ?? this.reminderNotificationHour)
               .clamp(0, 23),
@@ -222,6 +227,7 @@ class PomodoroSettingsModel {
     'usePercentageStats': usePercentageStats,
     'enableSubjectWeeklyGoal': enableSubjectWeeklyGoal,
     'persistentPomodoroNotification': persistentPomodoroNotification,
+    'muteMobileSoundsDuringLocalCast': muteMobileSoundsDuringLocalCast,
     'reminderNotificationHour': reminderNotificationHour,
     if (languageCode != null) 'languageCode': languageCode,
   };
@@ -257,6 +263,8 @@ class PomodoroSettingsModel {
             json['enableSubjectWeeklyGoal'] as bool? ?? false,
         persistentPomodoroNotification:
             json['persistentPomodoroNotification'] as bool? ?? true,
+        muteMobileSoundsDuringLocalCast:
+            json['muteMobileSoundsDuringLocalCast'] as bool? ?? true,
         reminderNotificationHour:
             json['reminderNotificationHour'] as int? ?? 9,
         languageCode: json['languageCode'] as String?,
