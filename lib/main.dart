@@ -22,6 +22,7 @@ import 'core/services/error_reporter_service.dart';
 import 'features/settings/domain/settings_models.dart';
 import 'core/services/notification_service.dart';
 import 'l10n/l10n.dart';
+import 'shared/widgets/activity_goal_achieved_dialog.dart';
 import 'shared/widgets/app_error_modal.dart';
 
 void main() async {
@@ -142,25 +143,48 @@ void main() async {
     initialLocation: '/splash',
   );
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(db),
-        subjectsProvider.overrideWith((ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref)),
-        academicEventsProvider.overrideWith((ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref)),
-        remindersProvider.overrideWith((ref) => RemindersNotifier(remindersDao, initialReminders, ref)),
-        focusSessionsProvider.overrideWith((ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref)),
-        pomodoroProvider.overrideWith((ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState)),
-        unboundedSessionProvider.overrideWith(
-          (ref) => UnboundedSessionNotifier(
-            ref,
-            dao: pomodoroDao,
-            initial: initialUnboundedState,
-          ),
+  final container = ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(db),
+      subjectsProvider.overrideWith(
+        (ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref),
+      ),
+      academicEventsProvider.overrideWith(
+        (ref) => AcademicEventsNotifier(eventsDao, initialEvents, ref),
+      ),
+      remindersProvider.overrideWith(
+        (ref) => RemindersNotifier(remindersDao, initialReminders, ref),
+      ),
+      focusSessionsProvider.overrideWith(
+        (ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref),
+      ),
+      pomodoroProvider.overrideWith(
+        (ref) => PomodoroNotifier(pomodoroDao, ref, initialPomodoroState),
+      ),
+      unboundedSessionProvider.overrideWith(
+        (ref) => UnboundedSessionNotifier(
+          ref,
+          dao: pomodoroDao,
+          initial: initialUnboundedState,
         ),
-        settingsProvider.overrideWith((ref) => SettingsNotifier(pomodoroDao, initialSettings, ref)),
-        profileProvider.overrideWith((ref) => ProfileNotifier(profileDao, initialProfile)),
-      ],
+      ),
+      settingsProvider.overrideWith(
+        (ref) => SettingsNotifier(pomodoroDao, initialSettings, ref),
+      ),
+      profileProvider.overrideWith(
+        (ref) => ProfileNotifier(profileDao, initialProfile),
+      ),
+    ],
+  );
+
+  // Eagerly bootstrap session notifiers so ongoing notification actions and
+  // timer state recovery work immediately even on headless background boots.
+  container.read(pomodoroProvider);
+  container.read(unboundedSessionProvider);
+
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
       child: HaveToStudyApp(router: router),
     ),
   );
@@ -221,7 +245,10 @@ class HaveToStudyApp extends ConsumerWidget {
           value: systemOverlayStyle,
           child: GlobalErrorModalListener(
             navigatorKey: rootNavigatorKey,
-            child: child!,
+            child: GlobalGoalAchievedListener(
+              navigatorKey: rootNavigatorKey,
+              child: child!,
+            ),
           ),
         );
       },

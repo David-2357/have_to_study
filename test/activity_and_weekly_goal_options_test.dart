@@ -186,6 +186,38 @@ void main() {
       final afterStudy =
           await AcademicEventsDao(db).getEventById(homework.id);
       expect(afterStudy?.isCompleted, isFalse);
+      expect(container.read(goalAchievedPromptsProvider), isEmpty);
+
+      // With hasGoal enabled, reaching targetMinutes does not auto-complete,
+      // and instead enqueues a goal-achieved confirmation prompt.
+      final exam = await container
+          .read(academicEventsProvider.notifier)
+          .createEvent(
+            subjectId: 'sub-1',
+            title: 'Calculus Exam',
+            type: EventType.exam,
+            dueAt: now.add(const Duration(days: 3)),
+            targetMinutes: 25,
+          );
+      await FocusSessionsDao(db).insertSession(
+        FocusSessionModel(
+          id: 'sess-exam-1',
+          subjectId: 'sub-1',
+          academicEventId: exam.id,
+          startedAt: now.subtract(const Duration(minutes: 25)),
+          completedAt: now,
+          durationSeconds: 1500,
+        ),
+      );
+      await container
+          .read(academicEventsProvider.notifier)
+          .recordEventStudyTime(exam.id, 1500);
+
+      final examAfterGoal = await AcademicEventsDao(db).getEventById(exam.id);
+      expect(examAfterGoal?.isCompleted, isFalse);
+      final prompts = container.read(goalAchievedPromptsProvider);
+      expect(prompts.length, 1);
+      expect(prompts.single.eventId, exam.id);
     },
   );
 
