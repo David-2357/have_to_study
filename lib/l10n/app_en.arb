@@ -84,10 +84,10 @@
   "phaseShortBreakUpper": "SHORT BREAK",
   "phaseLongBreakUpper": "LONG BREAK",
   "eventTypeExam": "Exam",
-  "eventTypeAssignment": "Project delivery",
+  "eventTypeAssignment": "Project Submission",
   "eventTypeActivity": "Homework",
   "eventTypeExamUpper": "EXAM",
-  "eventTypeAssignmentUpper": "PROJECT DELIVERY",
+  "eventTypeAssignmentUpper": "PROJECT SUBMISSION",
   "eventTypeActivityUpper": "HOMEWORK",
   "splashTagline": "Organize your subjects, deliverables, and focus sessions",
   "onboardingStep1Title": "Step 1 of 2 · Your profile",
@@ -2091,6 +2091,17 @@
   "settingsDebugLongBreakTitle": "Long break end",
   "settingsDebugLongBreakSub": "Alert after completing a full round of cycles",
   "settingsDebugCountdownTitle": "Real countdown at 5s from end",
+  "settingsDebugShortBreakCountdownTitle": "Short break at 5s from end",
+  "homeBlocksAverageSub": "Avg. {duration} per block",
+  "@homeBlocksAverageSub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugLongBreakCountdownTitle": "Long break at 5s from end",
+  "settingsDebugBreakCountdownSub": "Opens active session at 00:05 to test the break end transition",
   "settingsDebugCountdownSub": "Opens active session at 00:05 to test real transition without fake hours",
   "settingsDebugUnattendedTitle": "Unattended subject (with days without study)",
   "settingsDebugUnattendedSub": "Simulates more than {days} days without studying {subject}",

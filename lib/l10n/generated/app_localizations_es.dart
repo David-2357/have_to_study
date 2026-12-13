@@ -2885,6 +2885,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDebugCountdownTitle => 'Cuenta atrás real a 5 s del final';
 
   @override
+  String get settingsDebugShortBreakCountdownTitle =>
+      'Descanso corto a 5 s del final';
+
+  @override
+  String homeBlocksAverageSub(String duration) {
+    return 'Media de $duration por bloque';
+  }
+
+  @override
+  String get settingsDebugLongBreakCountdownTitle =>
+      'Descanso largo a 5 s del final';
+
+  @override
+  String get settingsDebugBreakCountdownSub =>
+      'Abre la sesión activa a 00:05 para probar la transición al terminar el descanso';
+
+  @override
   String get settingsDebugCountdownSub =>
       'Abre la sesión activa en 00:05 para probar transición real sin sumar horas falsas';
 

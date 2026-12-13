@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Project delivery'**
+  /// **'Project Submission'**
   String get eventTypeAssignment;
 
   /// No description provided for @eventTypeActivity.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignmentUpper.
   ///
   /// In en, this message translates to:
-  /// **'PROJECT DELIVERY'**
+  /// **'PROJECT SUBMISSION'**
   String get eventTypeAssignmentUpper;
 
   /// No description provided for @eventTypeActivityUpper.
@@ -4799,6 +4799,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Real countdown at 5s from end'**
   String get settingsDebugCountdownTitle;
+
+  /// No description provided for @settingsDebugShortBreakCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short break at 5s from end'**
+  String get settingsDebugShortBreakCountdownTitle;
+
+  /// No description provided for @homeBlocksAverageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. {duration} per block'**
+  String homeBlocksAverageSub(String duration);
+
+  /// No description provided for @settingsDebugLongBreakCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long break at 5s from end'**
+  String get settingsDebugLongBreakCountdownTitle;
+
+  /// No description provided for @settingsDebugBreakCountdownSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens active session at 00:05 to test the break end transition'**
+  String get settingsDebugBreakCountdownSub;
 
   /// No description provided for @settingsDebugCountdownSub.
   ///
