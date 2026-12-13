@@ -1261,9 +1261,15 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   ),
                   icon: Icons.local_fire_department_rounded,
                   iconColor: AppColors.primary,
-                  progress: goalPercent / 100.0,
-                  subtitle: l10n.homePercentOfDailyGoal(goalPercent),
-                  subtitleColor: tealAdaptive,
+                  subtitle: todayBlocks > 0
+                      ? l10n.homeBlocksAverageSub(
+                          TimeUtils.formatDurationHoursMinutes(
+                            todaySeconds ~/ todayBlocks,
+                          ),
+                        )
+                      : l10n.homeNoSessionsToday,
+                  subtitleColor:
+                      todayBlocks > 0 ? tealAdaptive : colors.textSecondary,
                 ),
                 const SizedBox(width: 12),
                 StatCard(
@@ -1274,9 +1280,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   iconColor: AppColors.info,
                   progress: goalPercent / 100.0,
                   progressColor: AppColors.info,
-                  subtitle: todaySeconds > 0
-                      ? l10n.homeFocusedTime
-                      : l10n.homeNoSessionsToday,
+                  subtitle: l10n.homePercentOfDailyGoal(goalPercent),
                   subtitleColor:
                       todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
                 ),

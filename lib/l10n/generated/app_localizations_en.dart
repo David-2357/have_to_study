@@ -204,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTypeExam => 'Exam';
 
   @override
-  String get eventTypeAssignment => 'Project delivery';
+  String get eventTypeAssignment => 'Project Submission';
 
   @override
   String get eventTypeActivity => 'Homework';
@@ -213,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTypeExamUpper => 'EXAM';
 
   @override
-  String get eventTypeAssignmentUpper => 'PROJECT DELIVERY';
+  String get eventTypeAssignmentUpper => 'PROJECT SUBMISSION';
 
   @override
   String get eventTypeActivityUpper => 'HOMEWORK';
@@ -2864,6 +2864,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDebugCountdownTitle => 'Real countdown at 5s from end';
+
+  @override
+  String get settingsDebugShortBreakCountdownTitle =>
+      'Short break at 5s from end';
+
+  @override
+  String homeBlocksAverageSub(String duration) {
+    return 'Avg. $duration per block';
+  }
+
+  @override
+  String get settingsDebugLongBreakCountdownTitle =>
+      'Long break at 5s from end';
+
+  @override
+  String get settingsDebugBreakCountdownSub =>
+      'Opens active session at 00:05 to test the break end transition';
 
   @override
   String get settingsDebugCountdownSub =>

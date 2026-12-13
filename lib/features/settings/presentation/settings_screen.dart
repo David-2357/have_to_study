@@ -2046,6 +2046,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const Divider(height: 1),
               _buildDebugAlertTile(
+                icon: Icons.free_breakfast_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: l10n.settingsDebugShortBreakCountdownTitle,
+                subtitle: l10n.settingsDebugBreakCountdownSub,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.shortBreak,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.weekend_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: l10n.settingsDebugLongBreakCountdownTitle,
+                subtitle: l10n.settingsDebugBreakCountdownSub,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.longBreak,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
                 icon: Icons.notifications_paused_outlined,
                 accent: warningAccent,
                 tint: colors.isDark
