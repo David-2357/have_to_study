@@ -62,6 +62,7 @@ class _SpyNotificationService implements NotificationService {
     required Color subjectColor,
     required Color accentColor,
     required int seconds,
+    int? exactMilliseconds,
     required String pausedTimeText,
     required bool countDown,
     bool isPaused = false,
