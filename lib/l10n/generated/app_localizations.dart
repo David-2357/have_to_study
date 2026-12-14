@@ -6065,6 +6065,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark as completed'**
   String get goalAchievedMarkCompletedBtn;
+
+  /// No description provided for @settingsDevSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer & Support'**
+  String get settingsDevSection;
+
+  /// No description provided for @settingsDevBio.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m passionate about programming and love turning ideas into real projects, experimenting, and learning.'**
+  String get settingsDevBio;
+
+  /// No description provided for @settingsDevBadgeIndie.
+  ///
+  /// In en, this message translates to:
+  /// **'Indie developer'**
+  String get settingsDevBadgeIndie;
+
+  /// No description provided for @settingsDevPillarFree.
+  ///
+  /// In en, this message translates to:
+  /// **'100% free'**
+  String get settingsDevPillarFree;
+
+  /// No description provided for @settingsDevPillarNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get settingsDevPillarNoAds;
+
+  /// No description provided for @settingsDevPillarOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'100% offline'**
+  String get settingsDevPillarOffline;
+
+  /// No description provided for @settingsDevSupportPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'If Have to Study helps you focus and stay on top of your coursework, buying me a coffee directly helps me build new ideas and updates.'**
+  String get settingsDevSupportPitch;
+
+  /// No description provided for @settingsDevBuyMeACoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee'**
+  String get settingsDevBuyMeACoffee;
+
+  /// No description provided for @settingsDevCopyLinkBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get settingsDevCopyLinkBtn;
+
+  /// No description provided for @settingsDevCopiedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get settingsDevCopiedBtn;
+
+  /// No description provided for @settingsDevLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Support link copied: buymeacoffee.com/david2357'**
+  String get settingsDevLinkCopied;
+
+  /// No description provided for @settingsDevExternalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens buymeacoffee.com/david2357 in your browser'**
+  String get settingsDevExternalHint;
+
+  /// No description provided for @profileSupportBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying Have to Study?'**
+  String get profileSupportBannerTitle;
+
+  /// No description provided for @profileSupportBannerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Built independently by me · Free, offline & ad-free'**
+  String get profileSupportBannerSub;
+
+  /// No description provided for @profileSupportSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Have to Study'**
+  String get profileSupportSheetTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
+import '../../../shared/widgets/support_developer_card.dart';
 import '../domain/profile_model.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -426,6 +427,10 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   );
                 }),
+
+              const SizedBox(height: 18),
+
+              const SupportDeveloperBanner(),
             ],
           ),
         ),

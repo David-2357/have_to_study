@@ -2463,5 +2463,20 @@
     }
   },
   "goalAchievedKeepPendingBtn": "Keep pending",
-  "goalAchievedMarkCompletedBtn": "Mark as completed"
+  "goalAchievedMarkCompletedBtn": "Mark as completed",
+  "settingsDevSection": "Developer & Support",
+  "settingsDevBio": "I'm passionate about programming and love turning ideas into real projects, experimenting, and learning.",
+  "settingsDevBadgeIndie": "Indie developer",
+  "settingsDevPillarFree": "100% free",
+  "settingsDevPillarNoAds": "No ads",
+  "settingsDevPillarOffline": "100% offline",
+  "settingsDevSupportPitch": "If Have to Study helps you focus and stay on top of your coursework, buying me a coffee directly helps me build new ideas and updates.",
+  "settingsDevBuyMeACoffee": "Buy me a coffee",
+  "settingsDevCopyLinkBtn": "Copy link",
+  "settingsDevCopiedBtn": "Copied",
+  "settingsDevLinkCopied": "Support link copied: buymeacoffee.com/david2357",
+  "settingsDevExternalHint": "Opens buymeacoffee.com/david2357 in your browser",
+  "profileSupportBannerTitle": "Enjoying Have to Study?",
+  "profileSupportBannerSub": "Built independently by me · Free, offline & ad-free",
+  "profileSupportSheetTitle": "Support Have to Study"
 }

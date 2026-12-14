@@ -3622,4 +3622,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalAchievedMarkCompletedBtn => 'Mark as completed';
+
+  @override
+  String get settingsDevSection => 'Developer & Support';
+
+  @override
+  String get settingsDevBio =>
+      'I\'m passionate about programming and love turning ideas into real projects, experimenting, and learning.';
+
+  @override
+  String get settingsDevBadgeIndie => 'Indie developer';
+
+  @override
+  String get settingsDevPillarFree => '100% free';
+
+  @override
+  String get settingsDevPillarNoAds => 'No ads';
+
+  @override
+  String get settingsDevPillarOffline => '100% offline';
+
+  @override
+  String get settingsDevSupportPitch =>
+      'If Have to Study helps you focus and stay on top of your coursework, buying me a coffee directly helps me build new ideas and updates.';
+
+  @override
+  String get settingsDevBuyMeACoffee => 'Buy me a coffee';
+
+  @override
+  String get settingsDevCopyLinkBtn => 'Copy link';
+
+  @override
+  String get settingsDevCopiedBtn => 'Copied';
+
+  @override
+  String get settingsDevLinkCopied =>
+      'Support link copied: buymeacoffee.com/david2357';
+
+  @override
+  String get settingsDevExternalHint =>
+      'Opens buymeacoffee.com/david2357 in your browser';
+
+  @override
+  String get profileSupportBannerTitle => 'Enjoying Have to Study?';
+
+  @override
+  String get profileSupportBannerSub =>
+      'Built independently by me · Free, offline & ad-free';
+
+  @override
+  String get profileSupportSheetTitle => 'Support Have to Study';
 }

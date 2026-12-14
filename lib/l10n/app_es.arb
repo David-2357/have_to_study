@@ -993,5 +993,20 @@
   "goalAchievedDialogTitle": "¡Meta de estudio alcanzada!",
   "goalAchievedDialogBody": "Has alcanzado la meta de estudio de {goal} para \"{title}\". ¿Quieres marcar esta actividad como completada?",
   "goalAchievedKeepPendingBtn": "Mantener pendiente",
-  "goalAchievedMarkCompletedBtn": "Marcar como completada"
+  "goalAchievedMarkCompletedBtn": "Marcar como completada",
+  "settingsDevSection": "Desarrollador y apoyo",
+  "settingsDevBio": "Soy un apasionado de la programación al que le encanta transformar ideas en proyectos reales, experimentar y aprender.",
+  "settingsDevBadgeIndie": "Desarrollador indie",
+  "settingsDevPillarFree": "100% gratis",
+  "settingsDevPillarNoAds": "Sin anuncios",
+  "settingsDevPillarOffline": "100% offline",
+  "settingsDevSupportPitch": "Si Have to Study te ayuda a concentrarte y llevar tus estudios al día, invitarme a un café me ayuda directamente a seguir creando nuevas ideas y mejoras.",
+  "settingsDevBuyMeACoffee": "Invítame a un café",
+  "settingsDevCopyLinkBtn": "Copiar enlace",
+  "settingsDevCopiedBtn": "Copiado",
+  "settingsDevLinkCopied": "Enlace copiado: buymeacoffee.com/david2357",
+  "settingsDevExternalHint": "Abre buymeacoffee.com/david2357 en tu navegador",
+  "profileSupportBannerTitle": "¿Te ayuda Have to Study?",
+  "profileSupportBannerSub": "Creada por mí de forma independiente · Gratis y sin anuncios",
+  "profileSupportSheetTitle": "Apoya Have to Study"
 }

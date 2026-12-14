@@ -23,6 +23,7 @@ import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
+import '../../../shared/widgets/support_developer_card.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../pomodoro/domain/pomodoro_models.dart';
 import '../../reminders/domain/reminder_model.dart';
@@ -1751,6 +1752,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
 
+              const SizedBox(height: 24),
+
+              // Información del desarrollador
+              _buildDeveloperSection(context),
+
               const SizedBox(height: 20),
 
               // Footer con Versión
@@ -1794,6 +1800,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     ),
   );
+  }
+
+  Widget _buildDeveloperSection(BuildContext context) {
+    final l10n = context.l10n;
+    final accent = AppColors.primaryAdaptive(colors.isDark);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.favorite_outline_rounded,
+          l10n.settingsDevSection,
+          accent,
+        ),
+        const SizedBox(height: 12),
+        const SupportDeveloperCard(),
+      ],
+    );
   }
 
   Widget _buildDebugDemoSection(

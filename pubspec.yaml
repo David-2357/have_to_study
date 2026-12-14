@@ -29,6 +29,7 @@ dependencies:
   flutter_local_notifications: ^23.0.2
   flutter_timezone: ^5.1.1
   timezone: ^0.11.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -42,3 +43,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/
+    - assets/images/
