@@ -581,7 +581,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionFinishAndExit => 'Terminar y salir';
 
   @override
-  String get sessionCancelDialogTitle => '¿Cancelar sesión de estudio?';
+  String get sessionCancelDialogTitle => '¿Terminar sesión de estudio?';
 
   @override
   String get sessionCancelDialogBody =>
@@ -592,6 +592,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionCancelSessionBtn => 'Cancelar sesión';
+
+  @override
+  String get sessionUnboundedFinishDialogTitle =>
+      '¿Terminar sesión sin límites?';
+
+  @override
+  String get sessionUnboundedFinishBodySaveable =>
+      'Elige si quieres guardar el tiempo estudiado en tus estadísticas o descartar esta sesión.';
+
+  @override
+  String get sessionUnboundedFinishBodyUnderMin =>
+      'Las sesiones de menos de 1 minuto no se pueden registrar en tus estadísticas. Puedes descartar la sesión o continuar estudiando.';
+
+  @override
+  String get sessionUnboundedElapsedLabel => 'Tiempo transcurrido';
+
+  @override
+  String get sessionUnboundedSaveAndExitBtn => 'Guardar y salir';
+
+  @override
+  String get sessionUnboundedDiscardBtn => 'Descartar sesión';
+
+  @override
+  String get sessionPomodoroFinishBodyBreak =>
+      'Estás en un descanso. Si terminas ahora, saldrás del descanso y el temporizador volverá a un nuevo bloque de enfoque.';
 
   @override
   String get sessionStopwatchRunningPill => 'CRONÓMETRO EN MARCHA';

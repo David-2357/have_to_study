@@ -580,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionFinishAndExit => 'Finish and exit';
 
   @override
-  String get sessionCancelDialogTitle => 'Cancel study session?';
+  String get sessionCancelDialogTitle => 'Finish study session?';
 
   @override
   String get sessionCancelDialogBody =>
@@ -591,6 +591,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionCancelSessionBtn => 'Cancel session';
+
+  @override
+  String get sessionUnboundedFinishDialogTitle => 'Finish unbounded session?';
+
+  @override
+  String get sessionUnboundedFinishBodySaveable =>
+      'Choose whether to save your elapsed study time to your statistics or discard this session.';
+
+  @override
+  String get sessionUnboundedFinishBodyUnderMin =>
+      'Sessions shorter than 1 minute cannot be saved to your statistics. You can discard this session or continue studying.';
+
+  @override
+  String get sessionUnboundedElapsedLabel => 'Elapsed time';
+
+  @override
+  String get sessionUnboundedSaveAndExitBtn => 'Save and exit';
+
+  @override
+  String get sessionUnboundedDiscardBtn => 'Discard session';
+
+  @override
+  String get sessionPomodoroFinishBodyBreak =>
+      'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.';
 
   @override
   String get sessionStopwatchRunningPill => 'STOPWATCH RUNNING';

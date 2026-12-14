@@ -230,6 +230,7 @@ object OngoingSessionNotificationHelper {
     }
 
     private fun populateCommonHeader(
+        context: Context,
         views: RemoteViews,
         params: CachedOngoingNotificationParams,
         subjectBitmap: Bitmap
@@ -238,6 +239,15 @@ object OngoingSessionNotificationHelper {
         views.setTextViewText(R.id.notif_subtitle, params.subtitle)
         views.setImageViewBitmap(R.id.notif_subject_icon, subjectBitmap)
         views.setViewVisibility(R.id.notif_subject_icon, View.VISIBLE)
+        views.setOnClickPendingIntent(
+            R.id.btn_close_notif,
+            buildActionPendingIntent(
+                context,
+                107,
+                OngoingNotificationBridge.ACTION_CLOSE_NOTIFICATION,
+                params.sessionKey
+            )
+        )
 
         if (params.isPaused) {
             views.setChronometer(
@@ -273,10 +283,10 @@ object OngoingSessionNotificationHelper {
         )
 
         val collapsed = RemoteViews(context.packageName, R.layout.notif_pomodoro_collapsed)
-        populateCommonHeader(collapsed, params, bitmap)
+        populateCommonHeader(context, collapsed, params, bitmap)
 
         val expanded = RemoteViews(context.packageName, R.layout.notif_pomodoro_expanded)
-        populateCommonHeader(expanded, params, bitmap)
+        populateCommonHeader(context, expanded, params, bitmap)
 
         val primaryBgRes = when (params.sessionKey) {
             "shortBreak" -> R.drawable.bg_notif_btn_short_break

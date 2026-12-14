@@ -354,5 +354,33 @@ void main() {
         expect(spy.shown.last.seconds, pausedState.remainingSeconds);
       },
     );
+
+    test(
+      'closing persistent notification via cross button dismisses notification, pauses active session, and restores on resume',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(() async => db.close());
+        final spy = _SpyNotificationService();
+        final container = await createTestContainer(db, spy);
+        addTearDown(container.dispose);
+
+        final notifier = container.read(pomodoroProvider.notifier);
+        notifier.startFocus();
+        expect(container.read(pomodoroProvider).isRunning, isTrue);
+        expect(spy.isVisible, isTrue);
+
+        spy.simulateAction('close_ongoing|focus');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        expect(container.read(pomodoroProvider).isPaused, isTrue);
+        expect(spy.isVisible, isFalse);
+
+        // Resuming the session brings the persistent notification back.
+        notifier.resume();
+        expect(container.read(pomodoroProvider).isRunning, isTrue);
+        expect(spy.isVisible, isTrue);
+        expect(spy.shown.last.isPaused, isFalse);
+      },
+    );
   });
 }

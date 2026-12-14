@@ -529,6 +529,9 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
             : pomodoro.remainingSeconds,
         'remainingMs': pomodoroNotifier.liveRemainingMilliseconds,
         'totalSeconds': pomodoro.totalSeconds,
+        'segmentStartRemainingSeconds':
+            pomodoro.currentSegmentStartRemainingSeconds ??
+                pomodoro.totalSeconds,
         'currentCycle': pomodoro.currentCycle,
         'cyclesBeforeLongBreak': pomodoro.cyclesBeforeLongBreak,
         'pillLabel': pomoPillLabel,
@@ -565,6 +568,14 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'reset': l10n.sessionReset,
         'saveSession': l10n.sessionSaveSession,
         'finishAndReset': l10n.sessionFinishAndExit,
+        'pomodoroFinishTitle': l10n.sessionCancelDialogTitle,
+        'pomodoroFinishBodyBreak': l10n.sessionPomodoroFinishBodyBreak,
+        'unboundedFinishTitle': l10n.sessionUnboundedFinishDialogTitle,
+        'unboundedFinishBodySaveable': l10n.sessionUnboundedFinishBodySaveable,
+        'unboundedFinishBodyUnderMin': l10n.sessionUnboundedFinishBodyUnderMin,
+        'unboundedSaveAndExit': l10n.sessionUnboundedSaveAndExitBtn,
+        'unboundedDiscard': l10n.sessionUnboundedDiscardBtn,
+        'continueSession': l10n.sessionContinueSession,
         'change': l10n.commonChange,
         'generalFree': l10n.sessionGeneralFree,
         'generalSubjectOnly': l10n.sessionNoSpecificTask,
@@ -642,7 +653,32 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         return null;
 
       case 'cancel_pomodoro':
-        pomoNotifier.cancelSession();
+        final shouldSave =
+            !payload.containsKey('save') || payload['save'] == true;
+        final res = await pomoNotifier.cancelSession(saveProgress: shouldSave);
+        if (shouldSave && res.secondsSaved > 0) {
+          final mins = res.secondsSaved ~/ 60;
+          return (
+            toast: l10n.sessionSavedSummary(mins, res.pomodorosEarned),
+            isError: false,
+          );
+        }
+        return null;
+
+      case 'cancel_unbounded':
+        final shouldSave = payload['save'] == true;
+        if (shouldSave) {
+          final res = await unboundedNotifier.finishAndSave();
+          if (res.secondsSaved > 0) {
+            final mins = res.secondsSaved ~/ 60;
+            return (
+              toast: l10n.sessionSavedSummary(mins, res.pomodorosEarned),
+              isError: false,
+            );
+          }
+          return null;
+        }
+        unboundedNotifier.reset();
         return null;
 
       case 'start_or_resume_unbounded':

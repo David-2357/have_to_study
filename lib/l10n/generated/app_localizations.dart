@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionCancelDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel study session?'**
+  /// **'Finish study session?'**
   String get sessionCancelDialogTitle;
 
   /// No description provided for @sessionCancelDialogBody.
@@ -1159,6 +1159,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel session'**
   String get sessionCancelSessionBtn;
+
+  /// No description provided for @sessionUnboundedFinishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish unbounded session?'**
+  String get sessionUnboundedFinishDialogTitle;
+
+  /// No description provided for @sessionUnboundedFinishBodySaveable.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to save your elapsed study time to your statistics or discard this session.'**
+  String get sessionUnboundedFinishBodySaveable;
+
+  /// No description provided for @sessionUnboundedFinishBodyUnderMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions shorter than 1 minute cannot be saved to your statistics. You can discard this session or continue studying.'**
+  String get sessionUnboundedFinishBodyUnderMin;
+
+  /// No description provided for @sessionUnboundedElapsedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time'**
+  String get sessionUnboundedElapsedLabel;
+
+  /// No description provided for @sessionUnboundedSaveAndExitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and exit'**
+  String get sessionUnboundedSaveAndExitBtn;
+
+  /// No description provided for @sessionUnboundedDiscardBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard session'**
+  String get sessionUnboundedDiscardBtn;
+
+  /// No description provided for @sessionPomodoroFinishBodyBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.'**
+  String get sessionPomodoroFinishBodyBreak;
 
   /// No description provided for @sessionStopwatchRunningPill.
   ///

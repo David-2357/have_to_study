@@ -47,6 +47,132 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     }
   }
 
+  void _exitSessionScreen(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/pomodoro');
+    }
+  }
+
+  Future<void> _handleFinishAndExitPomodoro(
+    BuildContext context, {
+    required SubjectModel? currentSubject,
+    required AcademicEventModel? currentEvent,
+  }) async {
+    HapticFeedback.selectionClick();
+    final notifier = ref.read(pomodoroProvider.notifier);
+    final pomodoro = ref.read(pomodoroProvider);
+    final hasProgress = !pomodoro.isIdle ||
+        pomodoro.remainingSeconds < pomodoro.totalSeconds;
+
+    if (!hasProgress) {
+      await notifier.cancelSession(saveProgress: false);
+      if (!context.mounted) return;
+      _exitSessionScreen(context);
+      return;
+    }
+
+    final choice = await showDialog<_SessionExitChoice>(
+      context: context,
+      builder: (_) => _SessionExitDialog(
+        mode: ActiveSessionMode.pomodoro,
+        currentSubject: currentSubject,
+        currentEvent: currentEvent,
+      ),
+    );
+
+    if (!context.mounted ||
+        choice == null ||
+        choice == _SessionExitChoice.continueSession) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
+
+    if (choice == _SessionExitChoice.saveAndExit) {
+      HapticFeedback.lightImpact();
+      final res = await notifier.cancelSession(saveProgress: true);
+      if (!context.mounted) return;
+      _exitSessionScreen(context);
+      if (res.secondsSaved > 0) {
+        final mins = res.secondsSaved ~/ 60;
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.sessionSavedSummary(mins, res.pomodorosEarned)),
+              duration: const Duration(seconds: 4),
+            ),
+          );
+      }
+    } else if (choice == _SessionExitChoice.discardAndExit) {
+      HapticFeedback.lightImpact();
+      await notifier.cancelSession(saveProgress: false);
+      if (!context.mounted) return;
+      _exitSessionScreen(context);
+    }
+  }
+
+  Future<void> _handleFinishAndExitUnbounded(
+    BuildContext context, {
+    required SubjectModel? currentSubject,
+    required AcademicEventModel? currentEvent,
+  }) async {
+    HapticFeedback.selectionClick();
+    final notifier = ref.read(unboundedSessionProvider.notifier);
+    final unbounded = ref.read(unboundedSessionProvider);
+    final hasProgress =
+        unbounded.hasProgress || notifier.currentElapsedSeconds > 0;
+
+    if (!hasProgress) {
+      notifier.reset();
+      _exitSessionScreen(context);
+      return;
+    }
+
+    final choice = await showDialog<_SessionExitChoice>(
+      context: context,
+      builder: (_) => _SessionExitDialog(
+        mode: ActiveSessionMode.unbounded,
+        currentSubject: currentSubject,
+        currentEvent: currentEvent,
+      ),
+    );
+
+    if (!context.mounted ||
+        choice == null ||
+        choice == _SessionExitChoice.continueSession) {
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
+
+    if (choice == _SessionExitChoice.saveAndExit) {
+      HapticFeedback.lightImpact();
+      final res = await notifier.finishAndSave();
+      if (!context.mounted) return;
+      _exitSessionScreen(context);
+      if (res.secondsSaved > 0) {
+        final mins = res.secondsSaved ~/ 60;
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.sessionSavedSummary(mins, res.pomodorosEarned)),
+              duration: const Duration(seconds: 4),
+            ),
+          );
+      }
+    } else if (choice == _SessionExitChoice.discardAndExit) {
+      HapticFeedback.lightImpact();
+      notifier.reset();
+      _exitSessionScreen(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -401,50 +527,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     ),
                     const SizedBox(height: 8),
                     TextButton.icon(
-                      onPressed: () {
-                        final hasProgress =
-                            pomodoro.remainingSeconds < pomodoro.totalSeconds;
-                        if (hasProgress) {
-                          showDialog(
-                            context: context,
-                            builder: (dialogCtx) => AlertDialog(
-                              title: Text(l10n.sessionCancelDialogTitle),
-                              content: Text(l10n.sessionCancelDialogBody),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialogCtx),
-                                  child: Text(l10n.sessionContinueSession),
-                                ),
-                                ElevatedButton(
-                                  onPressed: () {
-                                    Navigator.pop(dialogCtx);
-                                    ref
-                                        .read(pomodoroProvider.notifier)
-                                        .cancelSession();
-                                    if (context.canPop()) {
-                                      context.pop();
-                                    } else {
-                                      context.go('/pomodoro');
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.danger,
-                                    foregroundColor: Colors.white,
-                                  ),
-                                  child: Text(l10n.sessionCancelSessionBtn),
-                                ),
-                              ],
-                            ),
-                          );
-                        } else {
-                          ref.read(pomodoroProvider.notifier).cancelSession();
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go('/pomodoro');
-                          }
-                        }
-                      },
+                      onPressed: () => _handleFinishAndExitPomodoro(
+                        context,
+                        currentSubject: currentSubject,
+                        currentEvent: currentEvent,
+                      ),
                       icon: Icon(
                         Icons.close_rounded,
                         size: 16,
@@ -686,6 +773,24 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  _handleFinishAndExitUnbounded(
+                                context,
+                                currentSubject: currentSubject,
+                                currentEvent: currentEvent,
+                              ),
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: colors.textSecondary,
+                              ),
+                              label: Text(
+                                l10n.sessionFinishAndExit,
+                                style: TextStyle(color: colors.textSecondary),
+                              ),
+                            ),
                           ],
                         );
                       },
@@ -906,6 +1011,327 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         ),
       ),
       ),
+    );
+  }
+}
+
+enum _SessionExitChoice {
+  saveAndExit,
+  discardAndExit,
+  continueSession,
+}
+
+class _SessionExitDialog extends ConsumerWidget {
+  final ActiveSessionMode mode;
+  final SubjectModel? currentSubject;
+  final AcademicEventModel? currentEvent;
+
+  const _SessionExitDialog({
+    required this.mode,
+    required this.currentSubject,
+    required this.currentEvent,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final isPomodoro = mode == ActiveSessionMode.pomodoro;
+
+    final pomodoro = ref.watch(pomodoroProvider);
+    final unbounded = ref.watch(unboundedSessionProvider);
+
+    final bool isRunning;
+    final bool isBreak;
+    final int elapsed;
+
+    if (isPomodoro) {
+      isRunning = pomodoro.isRunning;
+      isBreak = pomodoro.phase != PomodoroPhase.focus;
+      if (isBreak) {
+        elapsed =
+            (pomodoro.totalSeconds - pomodoro.remainingSeconds).clamp(0, 86400);
+      } else {
+        final segStart = pomodoro.currentSegmentStartRemainingSeconds ??
+            pomodoro.totalSeconds;
+        elapsed = (segStart - pomodoro.remainingSeconds).clamp(0, 86400);
+      }
+    } else {
+      isRunning = unbounded.isRunning;
+      isBreak = false;
+      elapsed = unbounded.elapsedSeconds;
+    }
+
+    final canSave = !isBreak && elapsed >= 60;
+
+    final hours = elapsed ~/ 3600;
+    final mins = (elapsed % 3600) ~/ 60;
+    final secs = elapsed % 60;
+    final formattedTime = hours > 0
+        ? '${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}'
+        : '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+
+    final pomoUnitSecs =
+        (settings.focusMinutes > 0 ? settings.focusMinutes : 25) * 60;
+    final pomosEarned = isPomodoro ? 0 : (elapsed / pomoUnitSecs).round();
+
+    final Color accent;
+    final Color accentTint;
+    final IconData headerIcon;
+
+    if (isPomodoro) {
+      accent = pomodoro.phase.displayForegroundColor(colors.isDark);
+      accentTint = pomodoro.phase.displayBackgroundColor(colors.isDark);
+      headerIcon =
+          isBreak ? Icons.coffee_outlined : Icons.timer_outlined;
+    } else {
+      accent = colors.isDark ? AppColors.infoOnDark : AppColors.info;
+      accentTint = colors.isDark
+          ? AppColors.info.withValues(alpha: 0.22)
+          : AppColors.infoLight;
+      headerIcon = Icons.all_inclusive_rounded;
+    }
+
+    final dangerAccent = AppColors.dangerAdaptive(colors.isDark);
+    final String targetLabel;
+    final Color targetColor;
+    if (isBreak) {
+      targetLabel = pomodoro.phase.localizedLabel(l10n);
+      targetColor = accent;
+    } else {
+      targetLabel = currentEvent != null
+          ? currentEvent!.title
+          : (currentSubject?.name ?? l10n.sessionGeneralFree);
+      targetColor = currentSubject?.displayColor(colors.isDark) ?? accent;
+    }
+
+    final String dialogTitle = isPomodoro
+        ? l10n.sessionCancelDialogTitle
+        : l10n.sessionUnboundedFinishDialogTitle;
+    final String dialogBody = isBreak
+        ? l10n.sessionPomodoroFinishBodyBreak
+        : (canSave
+            ? l10n.sessionUnboundedFinishBodySaveable
+            : l10n.sessionUnboundedFinishBodyUnderMin);
+
+    return AlertDialog(
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.border),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: accentTint,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                headerIcon,
+                color: accent,
+                size: 26,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              dialogTitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              dialogBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: colors.surfaceVariant,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: targetColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          targetLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isRunning
+                                ? Icons.timer_outlined
+                                : Icons.pause_circle_outline_rounded,
+                            size: 16,
+                            color: accent,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            formattedTime,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (canSave && !isPomodoro)
+                        AppChip.label(
+                          label: l10n.studiesPomosShort(pomosEarned),
+                          icon: Icons.bolt_rounded,
+                          variant: AppChipVariant.success,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (canSave) ...[
+              ElevatedButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).pop(_SessionExitChoice.saveAndExit),
+                icon: const Icon(Icons.task_alt_rounded, size: 18),
+                label: Text(
+                  l10n.sessionUnboundedSaveAndExitBtn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.success,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 46),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            OutlinedButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pop(_SessionExitChoice.discardAndExit),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 18,
+                color: dangerAccent,
+              ),
+              label: Text(
+                l10n.sessionUnboundedDiscardBtn,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: dangerAccent,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: dangerAccent,
+                side: BorderSide(
+                  color: dangerAccent.withValues(alpha: 0.45),
+                ),
+                backgroundColor: colors.surface,
+                minimumSize: const Size(double.infinity, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            TextButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pop(_SessionExitChoice.continueSession),
+              icon: Icon(
+                Icons.arrow_back_rounded,
+                size: 16,
+                color: colors.textSecondary,
+              ),
+              label: Text(
+                l10n.sessionContinueSession,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(double.infinity, 42),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

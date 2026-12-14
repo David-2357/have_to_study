@@ -195,6 +195,34 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .btn-outline:hover { background: var(--surface-var); }
+  .btn-danger-outline {
+    height: 44px; width: 100%; border-radius: 13px;
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    background: var(--surface); color: var(--danger);
+    font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 0 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-danger-outline:hover { background: var(--surface-var); }
+  .btn-success {
+    width: 100%; height: 46px; border: none; border-radius: 13px;
+    background: var(--success); color: #FFFFFF;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-continue {
+    width: 100%; height: 42px; border: none; border-radius: 12px;
+    background: transparent; color: var(--text);
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-continue:hover { background: var(--surface-var); }
+  .unb-summary {
+    background: var(--surface-var); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; display: flex;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .unb-summary-time { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .unb-summary-sub { font-size: 12px; font-weight: 700; color: var(--text-sec); }
   .btn-link {
     margin-top: 10px; background: none; border: none; color: var(--text-sec);
     font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 10px;
@@ -416,6 +444,26 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       <button id="closeQsModal" class="icon-btn" type="button">✕</button>
     </div>
     <div id="qsBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- UNBOUNDED FINISH MODAL -->
+<div id="unboundedCancelModal" class="backdrop hidden">
+  <div class="modal" style="max-width: 400px;">
+    <div class="modal-head">
+      <div id="unbCancelTitle" class="modal-title">Finish unbounded session?</div>
+      <button id="closeUnbCancelModal" class="icon-btn" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="unbCancelBody" style="font-size: 13px; color: var(--text-sec); line-height: 1.45;"></div>
+      <div class="unb-summary">
+        <div id="unbCancelTarget" class="unb-summary-sub"></div>
+        <div id="unbCancelTime" class="unb-summary-time">00:00</div>
+      </div>
+      <button id="unbSaveExitBtn" class="btn-success" type="button">✓ <span id="lblUnbSaveExit">Save and exit</span></button>
+      <button id="unbDiscardBtn" class="btn-danger-outline" type="button">🗑 <span id="lblUnbDiscard">Discard session</span></button>
+      <button id="unbContinueBtn" class="btn-continue" type="button">← <span id="lblUnbContinue">Continue session</span></button>
+    </div>
   </div>
 </div>
 
@@ -688,6 +736,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     $('appView').classList.add('hidden');
     $('activityModal').classList.add('hidden');
     $('settingsModal').classList.add('hidden');
+    $('unboundedCancelModal').classList.add('hidden');
     $('pairView').classList.remove('hidden');
     $('pairError').textContent = errMsg;
   }
@@ -992,6 +1041,9 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     const liveMs = computeLiveMilliseconds();
     const liveSec = computeLiveSeconds();
     $('dialTime').textContent = formatMMSS(liveSec);
+    if (!$('unboundedCancelModal').classList.contains('hidden')) {
+      syncSessionCancelModal(liveSec);
+    }
     refreshDocumentTitle(liveSec);
 
     if (s.mode === 'pomodoro') {
@@ -1086,7 +1138,8 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       secBtn.style.color = 'var(--success)';
       $('lblSecondary').textContent = str.saveSession;
 
-      $('cancelPomodoroBtn').classList.add('hidden');
+      $('cancelPomodoroBtn').classList.remove('hidden');
+      $('lblCancelPomodoro').textContent = str.finishAndReset;
     }
 
     renderDialOnly();
@@ -1373,10 +1426,95 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     }
   };
 
+  function syncSessionCancelModal(liveSecOverride) {
+    if (!latestState) return;
+    const s = latestState;
+    const str = s.strings || {};
+    const isPomo = s.mode === 'pomodoro';
+    const liveVal = typeof liveSecOverride === 'number' ? liveSecOverride : computeLiveSeconds();
+
+    let elapsed = 0;
+    let isBreak = false;
+    if (isPomo) {
+      const p = s.pomodoro || {};
+      isBreak = p.phase !== 'focus';
+      if (isBreak) {
+        elapsed = Math.max(0, (p.totalSeconds || 0) - liveVal);
+      } else {
+        const segStart = typeof p.segmentStartRemainingSeconds === 'number'
+          ? p.segmentStartRemainingSeconds
+          : (p.totalSeconds || 0);
+        elapsed = Math.max(0, segStart - liveVal);
+      }
+    } else {
+      elapsed = liveVal;
+    }
+
+    const canSave = !isBreak && elapsed >= 60;
+    $('unbCancelTitle').textContent = isPomo
+      ? (str.pomodoroFinishTitle || 'Cancel study session?')
+      : (str.unboundedFinishTitle || 'Finish unbounded session?');
+    $('unbCancelBody').textContent = isBreak
+      ? (str.pomodoroFinishBodyBreak || 'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.')
+      : (canSave
+          ? (str.unboundedFinishBodySaveable || 'Choose whether to save your elapsed study time or discard this session.')
+          : (str.unboundedFinishBodyUnderMin || 'Sessions shorter than 1 minute cannot be saved. You can discard this session or continue studying.'));
+    const targetName = isBreak
+      ? (s.pomodoro?.pillLabel || 'Break')
+      : (s.activeEvent
+          ? s.activeEvent.title
+          : (s.activeSubject ? s.activeSubject.name : (str.generalFree || 'Free session')));
+    $('unbCancelTarget').textContent = targetName;
+    $('unbCancelTime').textContent = formatMMSS(elapsed);
+    $('lblUnbSaveExit').textContent = str.unboundedSaveAndExit || 'Save and exit';
+    $('lblUnbDiscard').textContent = str.unboundedDiscard || 'Discard session';
+    $('lblUnbContinue').textContent = str.continueSession || 'Continue session';
+    $('unbSaveExitBtn').classList.toggle('hidden', !canSave);
+  }
+
   $('cancelPomodoroBtn').onclick = () => {
     stopCompletionAlarm(true);
-    sendCommand('cancel_pomodoro');
+    if (!latestState) return;
+    const sec = computeLiveSeconds();
+    if (latestState.mode === 'pomodoro') {
+      const p = latestState.pomodoro || {};
+      const hasProgress = p.status !== 'idle' || sec < (p.totalSeconds || 0);
+      if (!hasProgress) {
+        sendCommand('cancel_pomodoro', { save: false });
+        return;
+      }
+      syncSessionCancelModal(sec);
+      $('unboundedCancelModal').classList.remove('hidden');
+      return;
+    }
+    const hasProgress = latestState.unbounded.isRunning || sec > 0;
+    if (!hasProgress) {
+      sendCommand('cancel_unbounded', { save: false });
+      return;
+    }
+    syncSessionCancelModal(sec);
+    $('unboundedCancelModal').classList.remove('hidden');
   };
+
+  $('unbSaveExitBtn').onclick = () => {
+    $('unboundedCancelModal').classList.add('hidden');
+    if (!latestState) return;
+    sendCommand(
+      latestState.mode === 'pomodoro' ? 'cancel_pomodoro' : 'cancel_unbounded',
+      { save: true }
+    );
+  };
+  $('unbDiscardBtn').onclick = () => {
+    $('unboundedCancelModal').classList.add('hidden');
+    if (!latestState) return;
+    sendCommand(
+      latestState.mode === 'pomodoro' ? 'cancel_pomodoro' : 'cancel_unbounded',
+      { save: false }
+    );
+  };
+  $('unbContinueBtn').onclick = () => $('unboundedCancelModal').classList.add('hidden');
+  $('closeUnbCancelModal').onclick = () => $('unboundedCancelModal').classList.add('hidden');
+  $('unboundedCancelModal').onclick = (e) => { if (e.target === $('unboundedCancelModal')) $('unboundedCancelModal').classList.add('hidden'); };
 
   $('changeActivityBtn').onclick = () => {
     renderActivityModalList();
