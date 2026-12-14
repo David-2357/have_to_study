@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -21,57 +22,8 @@ class SessionHistoryWidget extends ConsumerStatefulWidget {
 }
 
 class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
+  static const int _compactPreviewLimit = 6;
   bool _showOnlyToday = true;
-
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    FocusSessionModel session,
-    SubjectModel? subject,
-    AcademicEventModel? event,
-  ) async {
-    final l10n = context.l10n;
-    final durationStr =
-        TimeUtils.formatDurationHoursMinutes(session.durationSeconds);
-    final subjectName = subject?.name ?? l10n.historyFreeSubject;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.historyDeleteDialogTitle),
-        content: Text(
-          l10n.historyDeleteDialogBody(durationStr, subjectName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.danger,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      await ref.read(focusSessionsProvider.notifier).deleteSession(session.id);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.historyDeletedSnackbar),
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +35,6 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
     final use24Hour = ref.watch(settingsProvider).use24HourFormat;
 
     final now = DateTime.now();
-
     final todaySessions = allSessions.where((s) {
       final local = s.completedAt.toLocal();
       return local.year == now.year &&
@@ -94,6 +45,19 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
     final displayedSessions = _showOnlyToday ? todaySessions : allSessions;
     final totalSeconds =
         displayedSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+
+    final hasMoreThanPreview = displayedSessions.length > _compactPreviewLimit;
+    final previewSessions = hasMoreThanPreview
+        ? displayedSessions.take(_compactPreviewLimit).toList()
+        : displayedSessions;
+
+    final groupedSections = _groupSessionsByDay(
+      sessions: previewSessions,
+      now: now,
+      localeName: l10n.localeName,
+      todayLabel: l10n.commonToday,
+      yesterdayLabel: l10n.commonYesterday,
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -161,7 +125,8 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
-                  mainAxisSize: stackFilter ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisSize:
+                      stackFilter ? MainAxisSize.max : MainAxisSize.min,
                   children: [
                     if (stackFilter)
                       Expanded(
@@ -253,214 +218,71 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
                 ),
               ),
             )
-          else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: displayedSessions.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final session = displayedSessions[index];
-                final subject = session.subjectId != null
-                    ? subjects
-                        .where((s) => s.id == session.subjectId)
-                        .firstOrNull
-                    : null;
-                final event = session.academicEventId != null
-                    ? events
-                        .where((e) => e.id == session.academicEventId)
-                        .firstOrNull
-                    : null;
-
-                final subjectColor = subject?.displayColor(colors.isDark) ??
-                    AppColors.primaryAdaptive(colors.isDark);
-                final subjectName = subject?.name ?? l10n.sessionGeneralFree;
-                final subjectCode = subject?.code ?? '';
-
-                final startTimeStr = TimeUtils.formatTime(
-                  session.startedAt,
+          else ...[
+            for (var sIdx = 0; sIdx < groupedSections.length; sIdx++) ...[
+              if (sIdx > 0) const SizedBox(height: 14),
+              if (!_showOnlyToday) ...[
+                _DayGroupHeader(group: groupedSections[sIdx]),
+                const SizedBox(height: 8),
+              ],
+              for (var i = 0;
+                  i < groupedSections[sIdx].sessions.length;
+                  i++) ...[
+                if (i > 0) const SizedBox(height: 8),
+                _SessionHistoryItemCard(
+                  session: groupedSections[sIdx].sessions[i],
+                  subjects: subjects,
+                  events: events,
                   use24Hour: use24Hour,
-                  locale: l10n.localeName,
-                );
-                final endTimeStr = TimeUtils.formatTime(
-                  session.completedAt,
-                  use24Hour: use24Hour,
-                  locale: l10n.localeName,
-                );
-
-                final localCompleted = session.completedAt.toLocal();
-                final isToday = localCompleted.year == now.year &&
-                    localCompleted.month == now.month &&
-                    localCompleted.day == now.day;
-                final dateHeaderStr = isToday
-                    ? ''
-                    : '${DateFormat("d MMM", l10n.localeName).format(localCompleted)} · ';
-                final durationStr = TimeUtils.formatDurationHoursMinutes(
-                  session.durationSeconds,
-                );
-
-                return Material(
-                  color: colors.surfaceVariant.withValues(alpha: 0.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: colors.border),
+                  onDelete: (session) => deleteFocusSessionWithUndo(
+                    context: context,
+                    ref: ref,
+                    session: session,
                   ),
-                  child: InkWell(
-                    onTap: () => EditSessionSheet.show(context, session),
-                    borderRadius: BorderRadius.circular(14),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: subjectColor.withValues(
-                                alpha: colors.isDark ? 0.22 : 0.14,
-                              ),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              subject?.iconData ?? Icons.timer_rounded,
-                              color: subjectColor,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  spacing: 5,
-                                  runSpacing: 2,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(
-                                      subjectName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                    if (subjectCode.isNotEmpty) ...[
-                                      Text(
-                                        '·',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: colors.textMuted,
-                                        ),
-                                      ),
-                                      Text(
-                                        subjectCode,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w500,
-                                          color: colors.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                if (event != null)
-                                  Text(
-                                    event.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.textSecondary,
-                                    ),
-                                  ),
-                                const SizedBox(height: 3),
-                                Wrap(
-                                  spacing: 6,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(
-                                      '$dateHeaderStr$startTimeStr – $endTimeStr',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: colors.textSecondary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                    AppChip(
-                                      label: durationStr,
-                                      variant: AppChipVariant.teal,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                      textStyle: const TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                        fontFeatures: [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            color: colors.textSecondary,
-                            tooltip: l10n.historyEditTooltip,
-                            style: IconButton.styleFrom(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
-                            ),
-                            onPressed: () =>
-                                EditSessionSheet.show(context, session),
-                          ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              size: 18,
-                            ),
-                            color: colors.isDark
-                                ? AppColors.dangerOnDark
-                                : AppColors.danger,
-                            tooltip: l10n.historyDeleteTooltip,
-                            style: IconButton.styleFrom(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 36,
-                              minHeight: 36,
-                            ),
-                            onPressed: () => _confirmDelete(
-                              context,
-                              ref,
-                              session,
-                              subject,
-                              event,
-                            ),
-                          ),
-                        ],
-                      ),
+                ),
+              ],
+            ],
+            if (hasMoreThanPreview || (!_showOnlyToday && allSessions.length > 3)) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    _FullSessionHistorySheet.show(
+                      context,
+                      initialTodayOnly: _showOnlyToday && hasMoreThanPreview,
+                    );
+                  },
+                  icon: Icon(
+                    Icons.open_in_full_rounded,
+                    size: 16,
+                    color: AppColors.primaryAdaptive(colors.isDark),
+                  ),
+                  label: Text(
+                    l10n.historyViewAllBtn(
+                      _showOnlyToday && hasMoreThanPreview
+                          ? todaySessions.length
+                          : allSessions.length,
+                    ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryAdaptive(colors.isDark),
                     ),
                   ),
-                );
-              },
-            ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colors.border),
+                    backgroundColor: colors.surfaceVariant.withValues(alpha: 0.45),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ],
       ),
     );
@@ -487,12 +309,712 @@ class _SessionHistoryWidgetState extends ConsumerState<SessionHistoryWidget> {
           ),
           child: Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
               color: isSelected ? colors.textPrimary : colors.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DaySessionGroup {
+  final DateTime day;
+  final String label;
+  final int totalSeconds;
+  final List<FocusSessionModel> sessions;
+
+  const _DaySessionGroup({
+    required this.day,
+    required this.label,
+    required this.totalSeconds,
+    required this.sessions,
+  });
+}
+
+List<_DaySessionGroup> _groupSessionsByDay({
+  required List<FocusSessionModel> sessions,
+  required DateTime now,
+  required String localeName,
+  required String todayLabel,
+  required String yesterdayLabel,
+}) {
+  if (sessions.isEmpty) return const [];
+
+  final today = DateTime(now.year, now.month, now.day);
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
+  final groups = <_DaySessionGroup>[];
+
+  DateTime? currentDay;
+  var currentBucket = <FocusSessionModel>[];
+
+  void flushBucket() {
+    if (currentDay == null || currentBucket.isEmpty) return;
+    final day = currentDay;
+    final String label;
+    if (day == today) {
+      label = todayLabel;
+    } else if (day == yesterday) {
+      label = yesterdayLabel;
+    } else if (day.year == today.year) {
+      final raw = DateFormat('EEE, d MMM', localeName).format(day);
+      label = raw.isEmpty ? raw : '${raw[0].toUpperCase()}${raw.substring(1)}';
+    } else {
+      final raw = DateFormat('d MMM yyyy', localeName).format(day);
+      label = raw.isEmpty ? raw : '${raw[0].toUpperCase()}${raw.substring(1)}';
+    }
+    final totalSecs =
+        currentBucket.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    groups.add(
+      _DaySessionGroup(
+        day: day,
+        label: label,
+        totalSeconds: totalSecs,
+        sessions: List<FocusSessionModel>.unmodifiable(currentBucket),
+      ),
+    );
+  }
+
+  for (final session in sessions) {
+    final local = session.completedAt.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    if (currentDay != day) {
+      flushBucket();
+      currentDay = day;
+      currentBucket = [session];
+    } else {
+      currentBucket.add(session);
+    }
+  }
+  flushBucket();
+
+  return groups;
+}
+
+class _DayGroupHeader extends StatelessWidget {
+  final _DaySessionGroup group;
+
+  const _DayGroupHeader({required this.group});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            group.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: colors.textSecondary,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          l10n.historyBlocksSummary(
+            group.sessions.length,
+            TimeUtils.formatDurationHoursMinutes(group.totalSeconds),
+          ),
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: colors.textMuted,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SessionHistoryItemCard extends StatelessWidget {
+  final FocusSessionModel session;
+  final List<SubjectModel> subjects;
+  final List<AcademicEventModel> events;
+  final bool use24Hour;
+  final void Function(FocusSessionModel session) onDelete;
+
+  const _SessionHistoryItemCard({
+    required this.session,
+    required this.subjects,
+    required this.events,
+    required this.use24Hour,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+
+    final subject = session.subjectId != null
+        ? subjects.where((s) => s.id == session.subjectId).firstOrNull
+        : null;
+    final event = session.academicEventId != null
+        ? events.where((e) => e.id == session.academicEventId).firstOrNull
+        : null;
+
+    final subjectColor = subject?.displayColor(colors.isDark) ??
+        AppColors.primaryAdaptive(colors.isDark);
+    final subjectName = subject?.name ?? l10n.sessionGeneralFree;
+    final subjectCode = subject?.code ?? '';
+
+    final startTimeStr = TimeUtils.formatTime(
+      session.startedAt,
+      use24Hour: use24Hour,
+      locale: l10n.localeName,
+    );
+    final endTimeStr = TimeUtils.formatTime(
+      session.completedAt,
+      use24Hour: use24Hour,
+      locale: l10n.localeName,
+    );
+    final durationStr = TimeUtils.formatDurationHoursMinutes(
+      session.durationSeconds,
+    );
+
+    return Material(
+      color: colors.surfaceVariant.withValues(alpha: 0.55),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colors.border),
+      ),
+      child: InkWell(
+        onTap: () => EditSessionSheet.show(context, session),
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: subjectColor.withValues(
+                    alpha: colors.isDark ? 0.22 : 0.14,
+                  ),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  subject?.iconData ?? Icons.timer_rounded,
+                  color: subjectColor,
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: subjectName,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                        children: [
+                          if (subjectCode.isNotEmpty)
+                            TextSpan(
+                              text: ' · $subjectCode',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (event != null) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: event.type
+                                  .displayForegroundColor(colors.isDark),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              event.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textSecondary,
+                                decoration: event.isCompleted
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '$startTimeStr – $endTimeStr',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textSecondary,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                        AppChip(
+                          label: durationStr,
+                          variant: AppChipVariant.teal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                          textStyle: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 18,
+                  color: AppColors.dangerAdaptive(colors.isDark),
+                ),
+                tooltip: l10n.historyDeleteTooltip,
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                constraints: const BoxConstraints(
+                  minWidth: 34,
+                  minHeight: 36,
+                ),
+                onPressed: () => onDelete(session),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: colors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-height browsable and filterable session history bottom sheet.
+class _FullSessionHistorySheet extends ConsumerStatefulWidget {
+  final bool initialTodayOnly;
+
+  const _FullSessionHistorySheet({
+    required this.initialTodayOnly,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    bool initialTodayOnly = false,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) =>
+          _FullSessionHistorySheet(initialTodayOnly: initialTodayOnly),
+    );
+  }
+
+  @override
+  ConsumerState<_FullSessionHistorySheet> createState() =>
+      _FullSessionHistorySheetState();
+}
+
+class _FullSessionHistorySheetState
+    extends ConsumerState<_FullSessionHistorySheet> {
+  static const String _freeSessionFilterKey = '__free__';
+
+  late bool _todayOnly;
+  String? _selectedSubjectFilter; // null = All, '__free__' = Free session, else subjectId
+
+  @override
+  void initState() {
+    super.initState();
+    _todayOnly = widget.initialTodayOnly;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final allSessions = ref.watch(focusSessionsProvider);
+    final subjects = ref.watch(subjectsProvider);
+    final events = ref.watch(academicEventsProvider);
+    final use24Hour = ref.watch(settingsProvider).use24HourFormat;
+    final now = DateTime.now();
+
+    final dateFiltered = _todayOnly
+        ? allSessions.where((s) {
+            final local = s.completedAt.toLocal();
+            return local.year == now.year &&
+                local.month == now.month &&
+                local.day == now.day;
+          }).toList()
+        : allSessions;
+
+    // Collect distinct subjects represented in the date-filtered list
+    final hasFreeSessions = dateFiltered.any(
+      (s) =>
+          s.subjectId == null ||
+          !subjects.any((sub) => sub.id == s.subjectId),
+    );
+    final usedSubjectIds = <String>{
+      for (final s in dateFiltered)
+        if (s.subjectId != null) s.subjectId!,
+    };
+    final representedSubjects = subjects
+        .where((sub) => usedSubjectIds.contains(sub.id))
+        .toList();
+
+    final effectiveFilter = (_selectedSubjectFilter == _freeSessionFilterKey &&
+                !hasFreeSessions) ||
+            (_selectedSubjectFilter != null &&
+                _selectedSubjectFilter != _freeSessionFilterKey &&
+                !usedSubjectIds.contains(_selectedSubjectFilter))
+        ? null
+        : _selectedSubjectFilter;
+
+    final filteredSessions = effectiveFilter == null
+        ? dateFiltered
+        : (effectiveFilter == _freeSessionFilterKey
+            ? dateFiltered
+                .where(
+                  (s) =>
+                      s.subjectId == null ||
+                      !subjects.any((sub) => sub.id == s.subjectId),
+                )
+                .toList()
+            : dateFiltered
+                .where((s) => s.subjectId == effectiveFilter)
+                .toList());
+
+    final totalSeconds =
+        filteredSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
+
+    final groups = _groupSessionsByDay(
+      sessions: filteredSessions,
+      now: now,
+      localeName: l10n.localeName,
+      todayLabel: l10n.commonToday,
+      yesterdayLabel: l10n.commonYesterday,
+    );
+
+    final showSubjectFilterBar =
+        (representedSubjects.length + (hasFreeSessions ? 1 : 0)) > 1;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.86,
+      minChildSize: 0.5,
+      maxChildSize: 0.96,
+      expand: false,
+      builder: (sheetCtx, scrollController) {
+        return Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(
+              top: BorderSide(color: colors.border),
+              left: BorderSide(color: colors.border),
+              right: BorderSide(color: colors.border),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 36,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: colors.border,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.historyTitle,
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.historyBlocksSummary(
+                                    filteredSessions.length,
+                                    TimeUtils.formatDurationHoursMinutes(
+                                      totalSeconds,
+                                    ),
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: colors.textSecondary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.commonClose,
+                            onPressed: () => Navigator.of(sheetCtx).pop(),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _SubjectFilterPill(
+                              label: l10n.commonToday,
+                              isSelected: _todayOnly,
+                              onTap: () => setState(() => _todayOnly = true),
+                            ),
+                            const SizedBox(width: 6),
+                            _SubjectFilterPill(
+                              label: l10n.historyFilterAll(allSessions.length),
+                              isSelected: !_todayOnly,
+                              onTap: () => setState(() => _todayOnly = false),
+                            ),
+                            if (showSubjectFilterBar) ...[
+                              Container(
+                                width: 1,
+                                height: 18,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 8),
+                                color: colors.border,
+                              ),
+                              _SubjectFilterPill(
+                                label: l10n.historyFilterAllSubjects,
+                                isSelected: effectiveFilter == null,
+                                onTap: () => setState(
+                                  () => _selectedSubjectFilter = null,
+                                ),
+                              ),
+                              for (final sub in representedSubjects) ...[
+                                const SizedBox(width: 6),
+                                _SubjectFilterPill(
+                                  label: sub.name,
+                                  dotColor: sub.displayColor(colors.isDark),
+                                  isSelected: effectiveFilter == sub.id,
+                                  onTap: () => setState(
+                                    () => _selectedSubjectFilter = sub.id,
+                                  ),
+                                ),
+                              ],
+                              if (hasFreeSessions) ...[
+                                const SizedBox(width: 6),
+                                _SubjectFilterPill(
+                                  label: l10n.historyFreeSubject,
+                                  isSelected:
+                                      effectiveFilter == _freeSessionFilterKey,
+                                  onTap: () => setState(
+                                    () => _selectedSubjectFilter =
+                                        _freeSessionFilterKey,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: groups.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              effectiveFilter != null
+                                  ? l10n.historyNoSubjectFilterResults
+                                  : (_todayOnly
+                                      ? l10n.historyEmptyToday
+                                      : l10n.historyEmptyAll),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: scrollController,
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+                          itemCount: groups.length,
+                          itemBuilder: (ctx, gIdx) {
+                            final group = groups[gIdx];
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                bottom: gIdx < groups.length - 1 ? 16 : 0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _DayGroupHeader(group: group),
+                                  const SizedBox(height: 8),
+                                  for (var i = 0;
+                                      i < group.sessions.length;
+                                      i++) ...[
+                                    if (i > 0) const SizedBox(height: 8),
+                                    _SessionHistoryItemCard(
+                                      session: group.sessions[i],
+                                      subjects: subjects,
+                                      events: events,
+                                      use24Hour: use24Hour,
+                                      onDelete: (session) =>
+                                          deleteFocusSessionWithUndo(
+                                        context: context,
+                                        ref: ref,
+                                        session: session,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SubjectFilterPill extends StatelessWidget {
+  final String label;
+  final Color? dotColor;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _SubjectFilterPill({
+    required this.label,
+    this.dotColor,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Material(
+      color: isSelected ? AppColors.primary : colors.surfaceVariant,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : colors.border,
+        ),
+      ),
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dotColor != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.white : dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? Colors.white : colors.textPrimary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

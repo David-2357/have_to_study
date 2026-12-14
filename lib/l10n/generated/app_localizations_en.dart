@@ -708,35 +708,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyDeleteTooltip => 'Delete session';
 
   @override
-  String get editSessionTitle => 'Edit Pomodoro';
+  String historyViewAllBtn(int count) {
+    return 'View all ($count)';
+  }
 
   @override
-  String get editSessionDurationLabel => 'BLOCK DURATION';
+  String get historyShowLessBtn => 'Show less';
+
+  @override
+  String get historyFilterAllSubjects => 'All subjects';
+
+  @override
+  String get historyNoSubjectFilterResults =>
+      'No sessions recorded for this subject yet.';
+
+  @override
+  String get editSessionTitle => 'Edit session';
+
+  @override
+  String get editSessionDurationLabel => 'Session duration';
 
   @override
   String get editSessionMinutesSuffix => 'minutes';
 
   @override
-  String get editSessionSubjectLabel => 'SUBJECT';
+  String get editSessionSubjectLabel => 'Subject';
 
   @override
   String get editSessionGeneralNone => 'General / No subject';
 
   @override
-  String get editSessionActivityLabel => 'ACTIVITY';
+  String get editSessionActivityLabel => 'Linked activity';
 
   @override
   String get editSessionFreeNoActivity => 'Free session (no specific activity)';
 
   @override
-  String get editSessionCompletedAtLabel => 'COMPLETION DATE & TIME';
+  String get editSessionCompletedAtLabel => 'Date & completion time';
+
+  @override
+  String get editSessionDateLabel => 'Date';
+
+  @override
+  String get editSessionEndTimeLabel => 'End time';
+
+  @override
+  String editSessionTimePreview(String range) {
+    return 'Time range: $range';
+  }
 
   @override
   String get editSessionInvalidDuration =>
       'Please enter a valid duration in minutes.';
 
   @override
-  String get editSessionSaved => 'Pomodoro updated successfully.';
+  String get editSessionSaved => 'Session updated successfully.';
 
   @override
   String get quickSettingsTitle => 'Pomodoro settings';
@@ -1751,7 +1777,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eventCardLastDay => 'Last day';
+  String get eventCardLastDay => 'Last studied';
+
+  @override
+  String get eventCardStudied => 'Dedicated';
 
   @override
   String get eventCardRemaining => 'Remaining';

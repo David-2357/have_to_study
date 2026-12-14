@@ -435,16 +435,37 @@
   "historyDeletedSnackbar": "Session removed from history",
   "historyEditTooltip": "Edit session",
   "historyDeleteTooltip": "Delete session",
-  "editSessionTitle": "Edit Pomodoro",
-  "editSessionDurationLabel": "BLOCK DURATION",
+  "historyViewAllBtn": "View all ({count})",
+  "@historyViewAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyShowLessBtn": "Show less",
+  "historyFilterAllSubjects": "All subjects",
+  "historyNoSubjectFilterResults": "No sessions recorded for this subject yet.",
+  "editSessionTitle": "Edit session",
+  "editSessionDurationLabel": "Session duration",
   "editSessionMinutesSuffix": "minutes",
-  "editSessionSubjectLabel": "SUBJECT",
+  "editSessionSubjectLabel": "Subject",
   "editSessionGeneralNone": "General / No subject",
-  "editSessionActivityLabel": "ACTIVITY",
+  "editSessionActivityLabel": "Linked activity",
   "editSessionFreeNoActivity": "Free session (no specific activity)",
-  "editSessionCompletedAtLabel": "COMPLETION DATE & TIME",
+  "editSessionCompletedAtLabel": "Date & completion time",
+  "editSessionDateLabel": "Date",
+  "editSessionEndTimeLabel": "End time",
+  "editSessionTimePreview": "Time range: {range}",
+  "@editSessionTimePreview": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "editSessionInvalidDuration": "Please enter a valid duration in minutes.",
-  "editSessionSaved": "Pomodoro updated successfully.",
+  "editSessionSaved": "Session updated successfully.",
   "quickSettingsTitle": "Pomodoro settings",
   "quickSettingsSubtitle": "Block duration, breaks, and cycles",
   "quickSettingsFocusTitle": "Study session",
@@ -1181,7 +1202,8 @@
       }
     }
   },
-  "eventCardLastDay": "Last day",
+  "eventCardLastDay": "Last studied",
+  "eventCardStudied": "Dedicated",
   "eventCardRemaining": "Remaining",
   "eventCardGoalAchieved": "Goal achieved",
   "eventCardToComplete": "Remaining",

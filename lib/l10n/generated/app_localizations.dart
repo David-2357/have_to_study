@@ -1346,16 +1346,40 @@ abstract class AppLocalizations {
   /// **'Delete session'**
   String get historyDeleteTooltip;
 
+  /// No description provided for @historyViewAllBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'View all ({count})'**
+  String historyViewAllBtn(int count);
+
+  /// No description provided for @historyShowLessBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get historyShowLessBtn;
+
+  /// No description provided for @historyFilterAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All subjects'**
+  String get historyFilterAllSubjects;
+
+  /// No description provided for @historyNoSubjectFilterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions recorded for this subject yet.'**
+  String get historyNoSubjectFilterResults;
+
   /// No description provided for @editSessionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Pomodoro'**
+  /// **'Edit session'**
   String get editSessionTitle;
 
   /// No description provided for @editSessionDurationLabel.
   ///
   /// In en, this message translates to:
-  /// **'BLOCK DURATION'**
+  /// **'Session duration'**
   String get editSessionDurationLabel;
 
   /// No description provided for @editSessionMinutesSuffix.
@@ -1367,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionSubjectLabel.
   ///
   /// In en, this message translates to:
-  /// **'SUBJECT'**
+  /// **'Subject'**
   String get editSessionSubjectLabel;
 
   /// No description provided for @editSessionGeneralNone.
@@ -1379,7 +1403,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionActivityLabel.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVITY'**
+  /// **'Linked activity'**
   String get editSessionActivityLabel;
 
   /// No description provided for @editSessionFreeNoActivity.
@@ -1391,8 +1415,26 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionCompletedAtLabel.
   ///
   /// In en, this message translates to:
-  /// **'COMPLETION DATE & TIME'**
+  /// **'Date & completion time'**
   String get editSessionCompletedAtLabel;
+
+  /// No description provided for @editSessionDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get editSessionDateLabel;
+
+  /// No description provided for @editSessionEndTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get editSessionEndTimeLabel;
+
+  /// No description provided for @editSessionTimePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range: {range}'**
+  String editSessionTimePreview(String range);
 
   /// No description provided for @editSessionInvalidDuration.
   ///
@@ -1403,7 +1445,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionSaved.
   ///
   /// In en, this message translates to:
-  /// **'Pomodoro updated successfully.'**
+  /// **'Session updated successfully.'**
   String get editSessionSaved;
 
   /// No description provided for @quickSettingsTitle.
@@ -2997,8 +3039,14 @@ abstract class AppLocalizations {
   /// No description provided for @eventCardLastDay.
   ///
   /// In en, this message translates to:
-  /// **'Last day'**
+  /// **'Last studied'**
   String get eventCardLastDay;
+
+  /// No description provided for @eventCardStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated'**
+  String get eventCardStudied;
 
   /// No description provided for @eventCardRemaining.
   ///

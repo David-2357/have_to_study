@@ -661,47 +661,51 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            Row(
-                              children: [
-                                _buildMetricPill(
-                                  title: l10n.eventCardLastDay,
-                                  val: lastSessionDateStr,
-                                  sub: lastSessionSubStr,
-                                ),
-                                if (event.hasGoal) ...[
-                                  const SizedBox(width: 8),
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
                                   _buildMetricPill(
-                                    title: l10n.eventCardRemaining,
-                                    val: TimeUtils.formatDurationHoursMinutes(
-                                      (targetSeconds - dedicatedSeconds)
-                                          .clamp(0, 999999),
-                                    ),
-                                    sub: isGoalReached
-                                        ? l10n.eventCardGoalAchieved
-                                        : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos',
+                                    title: l10n.eventCardLastDay,
+                                    val: lastSessionDateStr,
+                                    sub: lastSessionSubStr,
                                   ),
-                                  const SizedBox(width: 8),
-                                  _buildMetricPill(
-                                    title: l10n.eventCardGoalTitle,
-                                    val: TimeUtils.formatDurationHoursMinutes(
-                                      targetSeconds,
+                                  if (event.hasGoal) ...[
+                                    const SizedBox(width: 8),
+                                    _buildMetricPill(
+                                      title: l10n.eventCardStudied,
+                                      val: TimeUtils.formatDurationHoursMinutes(
+                                        dedicatedSeconds,
+                                      ),
+                                      sub: l10n.eventCardSessionsCount(
+                                        eventSessions.length,
+                                      ),
                                     ),
-                                    sub:
-                                        '~${(event.targetMinutes / focusMinutes).toStringAsFixed(1).replaceAll('.0', '')} pomos',
-                                  ),
-                                ] else ...[
-                                  const SizedBox(width: 8),
-                                  _buildMetricPill(
-                                    title: l10n.subjectDetailCardDedicated,
-                                    val: TimeUtils.formatDurationHoursMinutes(
-                                      actualSessionsSecs,
+                                    const SizedBox(width: 8),
+                                    _buildMetricPill(
+                                      title: l10n.eventCardRemaining,
+                                      val: TimeUtils.formatDurationHoursMinutes(
+                                        (targetSeconds - dedicatedSeconds)
+                                            .clamp(0, 999999),
+                                      ),
+                                      sub: isGoalReached
+                                          ? l10n.eventCardGoalAchieved
+                                          : '${((targetSeconds - dedicatedSeconds).clamp(0, 999999) / pomodoroSeconds).toStringAsFixed(1)} pomos',
                                     ),
-                                    sub: l10n.eventCardSessionsCount(
-                                      eventSessions.length,
+                                  ] else ...[
+                                    const SizedBox(width: 8),
+                                    _buildMetricPill(
+                                      title: l10n.eventCardStudied,
+                                      val: TimeUtils.formatDurationHoursMinutes(
+                                        actualSessionsSecs,
+                                      ),
+                                      sub: l10n.eventCardSessionsCount(
+                                        eventSessions.length,
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                             if (subject.isActive) ...[
                               const SizedBox(height: 14),
@@ -851,7 +855,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
   Widget _buildMetricPill({
     required String title,
     required String val,
-    required String sub,
+    String? sub,
   }) {
     return Expanded(
       child: Container(
@@ -862,6 +866,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               title,
@@ -885,16 +890,17 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(
-              sub,
-              style: TextStyle(
-                fontSize: 10,
-                color: colors.textSecondary,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            if (sub != null)
+              Text(
+                sub,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: colors.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
           ],
         ),
       ),

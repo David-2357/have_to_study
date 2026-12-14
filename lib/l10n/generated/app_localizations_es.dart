@@ -710,36 +710,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyDeleteTooltip => 'Eliminar sesión';
 
   @override
-  String get editSessionTitle => 'Editar Pomodoro';
+  String historyViewAllBtn(int count) {
+    return 'Ver todas ($count)';
+  }
 
   @override
-  String get editSessionDurationLabel => 'DURACIÓN DEL BLOQUE';
+  String get historyShowLessBtn => 'Mostrar menos';
+
+  @override
+  String get historyFilterAllSubjects => 'Todas las asignaturas';
+
+  @override
+  String get historyNoSubjectFilterResults =>
+      'Aún no hay sesiones registradas para esta asignatura.';
+
+  @override
+  String get editSessionTitle => 'Editar sesión';
+
+  @override
+  String get editSessionDurationLabel => 'Duración de la sesión';
 
   @override
   String get editSessionMinutesSuffix => 'minutos';
 
   @override
-  String get editSessionSubjectLabel => 'ASIGNATURA';
+  String get editSessionSubjectLabel => 'Asignatura';
 
   @override
   String get editSessionGeneralNone => 'General / Sin asignatura';
 
   @override
-  String get editSessionActivityLabel => 'ACTIVIDAD';
+  String get editSessionActivityLabel => 'Actividad vinculada';
 
   @override
   String get editSessionFreeNoActivity =>
       'Sesión libre (sin actividad específica)';
 
   @override
-  String get editSessionCompletedAtLabel => 'FECHA Y HORA DE FINALIZACIÓN';
+  String get editSessionCompletedAtLabel => 'Fecha y hora de finalización';
+
+  @override
+  String get editSessionDateLabel => 'Fecha';
+
+  @override
+  String get editSessionEndTimeLabel => 'Hora de fin';
+
+  @override
+  String editSessionTimePreview(String range) {
+    return 'Horario: $range';
+  }
 
   @override
   String get editSessionInvalidDuration =>
       'Por favor introduce una duración válida en minutos.';
 
   @override
-  String get editSessionSaved => 'Pomodoro actualizado correctamente.';
+  String get editSessionSaved => 'Sesión actualizada correctamente.';
 
   @override
   String get quickSettingsTitle => 'Ajustes de Pomodoro';
@@ -1758,7 +1784,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get eventCardLastDay => 'Último día';
+  String get eventCardLastDay => 'Último estudio';
+
+  @override
+  String get eventCardStudied => 'Dedicado';
 
   @override
   String get eventCardRemaining => 'Restante';

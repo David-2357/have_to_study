@@ -2116,6 +2116,27 @@ class FocusSessionsNotifier extends StateNotifier<List<FocusSessionModel>> {
     }
   }
 
+  Future<void> restoreSession(FocusSessionModel session) async {
+    if (state.any((s) => s.id == session.id)) return;
+    await _dao.insertSession(session);
+    state = [...state, session]
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+
+    final ref = _ref;
+    if (ref != null) {
+      if (session.subjectId != null) {
+        await ref
+            .read(subjectsProvider.notifier)
+            .syncSubjectStats(session.subjectId!);
+      }
+      if (session.academicEventId != null) {
+        await ref
+            .read(academicEventsProvider.notifier)
+            .recordEventStudyTime(session.academicEventId!, 0);
+      }
+    }
+  }
+
   Future<void> updateSession(FocusSessionModel updated) async {
     final oldSession = state.where((s) => s.id == updated.id).firstOrNull;
     if (oldSession == null) return;
