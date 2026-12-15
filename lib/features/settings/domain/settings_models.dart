@@ -113,7 +113,7 @@ class PomodoroSettingsModel {
     this.preventScreenLock = true,
     int dailyGoalHours = 2,
     int weeklyGoalDays = 5,
-    this.completionSound = 'Campana zen',
+    this.completionSound = 'Cuenco tibetano',
     this.breakCompletionSound = 'Tono suave',
     this.themePreference = AppThemePreference.system,
     this.use24HourFormat = true,
@@ -243,7 +243,7 @@ class PomodoroSettingsModel {
         preventScreenLock: json['preventScreenLock'] as bool? ?? true,
         dailyGoalHours: json['dailyGoalHours'] as int? ?? 2,
         weeklyGoalDays: json['weeklyGoalDays'] as int? ?? 5,
-        completionSound: json['completionSound'] as String? ?? 'Campana zen',
+        completionSound: json['completionSound'] as String? ?? 'Cuenco tibetano',
         breakCompletionSound:
             json['breakCompletionSound'] as String? ?? 'Tono suave',
         themePreference: AppThemePreference.values.firstWhere(

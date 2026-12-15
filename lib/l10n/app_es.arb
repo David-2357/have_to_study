@@ -693,7 +693,7 @@
   "settingsTestSound": "Probar sonido",
   "settingsStopSound": "Detener",
   "settingsSoundZen": "Campana zen",
-  "settingsSoundBowl": "Cuenco tibetano",
+  "settingsSoundBowl": "Campanilla",
   "settingsSoundSoft": "Tono suave",
   "settingsSoundCustomBtn": "Elegir archivo de audio",
   "settingsSoundCustomSelected": "Personalizado: {name}",

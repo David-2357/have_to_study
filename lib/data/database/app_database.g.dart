@@ -2290,7 +2290,7 @@ class $PomodoroSettingsEntriesTable extends PomodoroSettingsEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('Campana zen'),
+    defaultValue: const Constant('Cuenco tibetano'),
   );
   static const VerificationMeta _themePreferenceMeta = const VerificationMeta(
     'themePreference',

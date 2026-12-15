@@ -1914,7 +1914,7 @@
   "settingsTestSound": "Test sound",
   "settingsStopSound": "Stop",
   "settingsSoundZen": "Zen bell",
-  "settingsSoundBowl": "Tibetan bowl",
+  "settingsSoundBowl": "Chime",
   "settingsSoundSoft": "Soft tone",
   "settingsSoundCustomBtn": "Choose audio file",
   "settingsSoundCustomSelected": "Custom: {name}",

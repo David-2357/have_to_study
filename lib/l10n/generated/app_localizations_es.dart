@@ -2561,7 +2561,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSoundZen => 'Campana zen';
 
   @override
-  String get settingsSoundBowl => 'Cuenco tibetano';
+  String get settingsSoundBowl => 'Campanilla';
 
   @override
   String get settingsSoundSoft => 'Tono suave';

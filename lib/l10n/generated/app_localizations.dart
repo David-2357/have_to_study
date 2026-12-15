@@ -4263,7 +4263,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSoundBowl.
   ///
   /// In en, this message translates to:
-  /// **'Tibetan bowl'**
+  /// **'Chime'**
   String get settingsSoundBowl;
 
   /// No description provided for @settingsSoundSoft.

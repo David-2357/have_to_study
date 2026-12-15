@@ -2547,7 +2547,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSoundZen => 'Zen bell';
 
   @override
-  String get settingsSoundBowl => 'Tibetan bowl';
+  String get settingsSoundBowl => 'Chime';
 
   @override
   String get settingsSoundSoft => 'Soft tone';
