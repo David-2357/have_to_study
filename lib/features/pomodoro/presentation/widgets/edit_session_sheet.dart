@@ -19,11 +19,12 @@ Future<void> deleteFocusSessionWithUndo({
   required BuildContext context,
   required WidgetRef ref,
   required FocusSessionModel session,
+  ScaffoldMessengerState? messengerOverride,
   VoidCallback? onDeletedBeforeToast,
 }) async {
   HapticFeedback.lightImpact();
   final notifier = ref.read(focusSessionsProvider.notifier);
-  final messenger = ScaffoldMessenger.maybeOf(context);
+  final messenger = messengerOverride ?? ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
 
   await notifier.deleteSession(session.id);
@@ -52,19 +53,30 @@ Future<void> deleteFocusSessionWithUndo({
 /// Bottom sheet for editing a recorded focus session.
 class EditSessionSheet extends ConsumerStatefulWidget {
   final FocusSessionModel session;
+  final ScaffoldMessengerState? messengerOverride;
 
   const EditSessionSheet({
     super.key,
     required this.session,
+    this.messengerOverride,
   });
 
-  static Future<void> show(BuildContext context, FocusSessionModel session) {
+  static Future<void> show(
+    BuildContext context,
+    FocusSessionModel session, {
+    ScaffoldMessengerState? messengerOverride,
+  }) {
+    final resolvedMessenger =
+        messengerOverride ?? ScaffoldMessenger.maybeOf(context);
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => EditSessionSheet(session: session),
+      builder: (_) => EditSessionSheet(
+        session: session,
+        messengerOverride: resolvedMessenger,
+      ),
     );
   }
 
@@ -446,7 +458,8 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
         clearEvent: _selectedEventId == null,
       );
 
-      final messenger = ScaffoldMessenger.maybeOf(context);
+      final messenger =
+          widget.messengerOverride ?? ScaffoldMessenger.maybeOf(context);
       await ref.read(focusSessionsProvider.notifier).updateSession(updated);
 
       if (mounted) {
@@ -475,6 +488,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
       context: context,
       ref: ref,
       session: widget.session,
+      messengerOverride: widget.messengerOverride,
       onDeletedBeforeToast: () {
         if (mounted) {
           Navigator.of(context).pop();

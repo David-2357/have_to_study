@@ -613,8 +613,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionUnboundedDiscardBtn => 'Discard session';
 
   @override
-  String get sessionPomodoroFinishBodyBreak =>
-      'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.';
+  String sessionPomodoroFinishBodyBreak(int nextCycle, int totalCycles) {
+    return 'You are currently on a break. Ending now will stop the break and leave Cycle $nextCycle of $totalCycles ready in focus mode.';
+  }
+
+  @override
+  String get sessionBreakFinishDialogTitle => 'End break and exit?';
+
+  @override
+  String sessionBreakRemainingLabel(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get sessionBreakEndAndExitBtn => 'End break and exit';
+
+  @override
+  String get sessionBreakContinueBtn => 'Continue break';
+
+  @override
+  String sessionBreakNextCycleChip(int nextCycle, int totalCycles) {
+    return 'Next: Cycle $nextCycle of $totalCycles';
+  }
 
   @override
   String get sessionStopwatchRunningPill => 'STOPWATCH RUNNING';

@@ -444,6 +444,7 @@ class _SessionHistoryItemCard extends StatelessWidget {
   final List<AcademicEventModel> events;
   final bool use24Hour;
   final void Function(FocusSessionModel session) onDelete;
+  final ScaffoldMessengerState? messengerOverride;
 
   const _SessionHistoryItemCard({
     required this.session,
@@ -451,6 +452,7 @@ class _SessionHistoryItemCard extends StatelessWidget {
     required this.events,
     required this.use24Hour,
     required this.onDelete,
+    this.messengerOverride,
   });
 
   @override
@@ -491,7 +493,11 @@ class _SessionHistoryItemCard extends StatelessWidget {
         side: BorderSide(color: colors.border),
       ),
       child: InkWell(
-        onTap: () => EditSessionSheet.show(context, session),
+        onTap: () => EditSessionSheet.show(
+          context,
+          session,
+          messengerOverride: messengerOverride,
+        ),
         borderRadius: BorderRadius.circular(14),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
@@ -673,6 +679,8 @@ class _FullSessionHistorySheetState
     extends ConsumerState<_FullSessionHistorySheet> {
   static const String _freeSessionFilterKey = '__free__';
 
+  final GlobalKey<ScaffoldMessengerState> _sheetMessengerKey =
+      GlobalKey<ScaffoldMessengerState>();
   late bool _todayOnly;
   String? _selectedSubjectFilter; // null = All, '__free__' = Free session, else subjectId
 
@@ -757,201 +765,225 @@ class _FullSessionHistorySheetState
       maxChildSize: 0.96,
       expand: false,
       builder: (sheetCtx, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(
-              top: BorderSide(color: colors.border),
-              left: BorderSide(color: colors.border),
-              right: BorderSide(color: colors.border),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: ScaffoldMessenger(
+            key: _sheetMessengerKey,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
+                  border: Border(
+                    top: BorderSide(color: colors.border),
+                    left: BorderSide(color: colors.border),
+                    right: BorderSide(color: colors.border),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 36,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: colors.border,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.historyTitle,
-                                  style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                    color: colors.textPrimary,
-                                  ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 36,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: colors.border,
+                                  borderRadius: BorderRadius.circular(2),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  l10n.historyBlocksSummary(
-                                    filteredSessions.length,
-                                    TimeUtils.formatDurationHoursMinutes(
-                                      totalSeconds,
-                                    ),
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: colors.textSecondary,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.historyTitle,
+                                        style: TextStyle(
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w800,
+                                          color: colors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        l10n.historyBlocksSummary(
+                                          filteredSessions.length,
+                                          TimeUtils.formatDurationHoursMinutes(
+                                            totalSeconds,
+                                          ),
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: colors.textSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: l10n.commonClose,
-                            onPressed: () => Navigator.of(sheetCtx).pop(),
-                            icon: Icon(
-                              Icons.close_rounded,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _SubjectFilterPill(
-                              label: l10n.commonToday,
-                              isSelected: _todayOnly,
-                              onTap: () => setState(() => _todayOnly = true),
-                            ),
-                            const SizedBox(width: 6),
-                            _SubjectFilterPill(
-                              label: l10n.historyFilterAll(allSessions.length),
-                              isSelected: !_todayOnly,
-                              onTap: () => setState(() => _todayOnly = false),
-                            ),
-                            if (showSubjectFilterBar) ...[
-                              Container(
-                                width: 1,
-                                height: 18,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                color: colors.border,
-                              ),
-                              _SubjectFilterPill(
-                                label: l10n.historyFilterAllSubjects,
-                                isSelected: effectiveFilter == null,
-                                onTap: () => setState(
-                                  () => _selectedSubjectFilter = null,
-                                ),
-                              ),
-                              for (final sub in representedSubjects) ...[
-                                const SizedBox(width: 6),
-                                _SubjectFilterPill(
-                                  label: sub.name,
-                                  dotColor: sub.displayColor(colors.isDark),
-                                  isSelected: effectiveFilter == sub.id,
-                                  onTap: () => setState(
-                                    () => _selectedSubjectFilter = sub.id,
+                                IconButton(
+                                  tooltip: l10n.commonClose,
+                                  onPressed: () => Navigator.of(sheetCtx).pop(),
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ],
-                              if (hasFreeSessions) ...[
-                                const SizedBox(width: 6),
-                                _SubjectFilterPill(
-                                  label: l10n.historyFreeSubject,
-                                  isSelected:
-                                      effectiveFilter == _freeSessionFilterKey,
-                                  onTap: () => setState(
-                                    () => _selectedSubjectFilter =
-                                        _freeSessionFilterKey,
+                            ),
+                            const SizedBox(height: 10),
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  _SubjectFilterPill(
+                                    label: l10n.commonToday,
+                                    isSelected: _todayOnly,
+                                    onTap: () =>
+                                        setState(() => _todayOnly = true),
                                   ),
-                                ),
-                              ],
-                            ],
+                                  const SizedBox(width: 6),
+                                  _SubjectFilterPill(
+                                    label: l10n
+                                        .historyFilterAll(allSessions.length),
+                                    isSelected: !_todayOnly,
+                                    onTap: () =>
+                                        setState(() => _todayOnly = false),
+                                  ),
+                                  if (showSubjectFilterBar) ...[
+                                    Container(
+                                      width: 1,
+                                      height: 18,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      color: colors.border,
+                                    ),
+                                    _SubjectFilterPill(
+                                      label: l10n.historyFilterAllSubjects,
+                                      isSelected: effectiveFilter == null,
+                                      onTap: () => setState(
+                                        () => _selectedSubjectFilter = null,
+                                      ),
+                                    ),
+                                    for (final sub in representedSubjects) ...[
+                                      const SizedBox(width: 6),
+                                      _SubjectFilterPill(
+                                        label: sub.name,
+                                        dotColor:
+                                            sub.displayColor(colors.isDark),
+                                        isSelected: effectiveFilter == sub.id,
+                                        onTap: () => setState(
+                                          () => _selectedSubjectFilter = sub.id,
+                                        ),
+                                      ),
+                                    ],
+                                    if (hasFreeSessions) ...[
+                                      const SizedBox(width: 6),
+                                      _SubjectFilterPill(
+                                        label: l10n.historyFreeSubject,
+                                        isSelected: effectiveFilter ==
+                                            _freeSessionFilterKey,
+                                        onTap: () => setState(
+                                          () => _selectedSubjectFilter =
+                                              _freeSessionFilterKey,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ],
+                              ),
+                            ),
                           ],
                         ),
+                      ),
+                      const Divider(height: 1),
+                      Expanded(
+                        child: groups.isEmpty
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Text(
+                                    effectiveFilter != null
+                                        ? l10n.historyNoSubjectFilterResults
+                                        : (_todayOnly
+                                            ? l10n.historyEmptyToday
+                                            : l10n.historyEmptyAll),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : ListView.builder(
+                                controller: scrollController,
+                                padding:
+                                    const EdgeInsets.fromLTRB(20, 14, 20, 28),
+                                itemCount: groups.length,
+                                itemBuilder: (ctx, gIdx) {
+                                  final group = groups[gIdx];
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom:
+                                          gIdx < groups.length - 1 ? 16 : 0,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _DayGroupHeader(group: group),
+                                        const SizedBox(height: 8),
+                                        for (var i = 0;
+                                            i < group.sessions.length;
+                                            i++) ...[
+                                          if (i > 0) const SizedBox(height: 8),
+                                          _SessionHistoryItemCard(
+                                            session: group.sessions[i],
+                                            subjects: subjects,
+                                            events: events,
+                                            use24Hour: use24Hour,
+                                            messengerOverride:
+                                                _sheetMessengerKey.currentState,
+                                            onDelete: (session) =>
+                                                deleteFocusSessionWithUndo(
+                                              context: ctx,
+                                              ref: ref,
+                                              session: session,
+                                              messengerOverride:
+                                                  _sheetMessengerKey
+                                                      .currentState,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   ),
                 ),
-                const Divider(height: 1),
-                Expanded(
-                  child: groups.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              effectiveFilter != null
-                                  ? l10n.historyNoSubjectFilterResults
-                                  : (_todayOnly
-                                      ? l10n.historyEmptyToday
-                                      : l10n.historyEmptyAll),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          controller: scrollController,
-                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-                          itemCount: groups.length,
-                          itemBuilder: (ctx, gIdx) {
-                            final group = groups[gIdx];
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                bottom: gIdx < groups.length - 1 ? 16 : 0,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _DayGroupHeader(group: group),
-                                  const SizedBox(height: 8),
-                                  for (var i = 0;
-                                      i < group.sessions.length;
-                                      i++) ...[
-                                    if (i > 0) const SizedBox(height: 8),
-                                    _SessionHistoryItemCard(
-                                      session: group.sessions[i],
-                                      subjects: subjects,
-                                      events: events,
-                                      use24Hour: use24Hour,
-                                      onDelete: (session) =>
-                                          deleteFocusSessionWithUndo(
-                                        context: context,
-                                        ref: ref,
-                                        session: session,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
+              ),
             ),
           ),
         );

@@ -1199,8 +1199,38 @@ abstract class AppLocalizations {
   /// No description provided for @sessionPomodoroFinishBodyBreak.
   ///
   /// In en, this message translates to:
-  /// **'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.'**
-  String get sessionPomodoroFinishBodyBreak;
+  /// **'You are currently on a break. Ending now will stop the break and leave Cycle {nextCycle} of {totalCycles} ready in focus mode.'**
+  String sessionPomodoroFinishBodyBreak(int nextCycle, int totalCycles);
+
+  /// No description provided for @sessionBreakFinishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End break and exit?'**
+  String get sessionBreakFinishDialogTitle;
+
+  /// No description provided for @sessionBreakRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String sessionBreakRemainingLabel(String time);
+
+  /// No description provided for @sessionBreakEndAndExitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'End break and exit'**
+  String get sessionBreakEndAndExitBtn;
+
+  /// No description provided for @sessionBreakContinueBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue break'**
+  String get sessionBreakContinueBtn;
+
+  /// No description provided for @sessionBreakNextCycleChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Cycle {nextCycle} of {totalCycles}'**
+  String sessionBreakNextCycleChip(int nextCycle, int totalCycles);
 
   /// No description provided for @sessionStopwatchRunningPill.
   ///

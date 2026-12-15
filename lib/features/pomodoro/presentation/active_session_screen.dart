@@ -47,6 +47,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     }
   }
 
+  static const int _minSecondsForExitConfirmation = 10;
+
   void _exitSessionScreen(BuildContext context) {
     if (context.canPop()) {
       context.pop();
@@ -63,10 +65,25 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     HapticFeedback.selectionClick();
     final notifier = ref.read(pomodoroProvider.notifier);
     final pomodoro = ref.read(pomodoroProvider);
-    final hasProgress = !pomodoro.isIdle ||
-        pomodoro.remainingSeconds < pomodoro.totalSeconds;
+    final isBreak = pomodoro.phase != PomodoroPhase.focus;
+    final liveRem = pomodoro.isRunning
+        ? notifier.liveRemainingSeconds
+        : pomodoro.remainingSeconds;
+    final elapsedSeconds = isBreak
+        ? (pomodoro.totalSeconds - liveRem).clamp(0, 86400)
+        : notifier.currentUnsavedFocusElapsedSeconds;
 
-    if (!hasProgress) {
+    if (!isBreak &&
+        (pomodoro.isIdle || elapsedSeconds < _minSecondsForExitConfirmation)) {
+      HapticFeedback.lightImpact();
+      await notifier.cancelSession(saveProgress: false);
+      if (!context.mounted) return;
+      _exitSessionScreen(context);
+      return;
+    }
+
+    if (isBreak && pomodoro.isIdle && elapsedSeconds == 0) {
+      HapticFeedback.lightImpact();
       await notifier.cancelSession(saveProgress: false);
       if (!context.mounted) return;
       _exitSessionScreen(context);
@@ -122,11 +139,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   }) async {
     HapticFeedback.selectionClick();
     final notifier = ref.read(unboundedSessionProvider.notifier);
-    final unbounded = ref.read(unboundedSessionProvider);
-    final hasProgress =
-        unbounded.hasProgress || notifier.currentElapsedSeconds > 0;
+    final elapsedSeconds = notifier.currentElapsedSeconds;
 
-    if (!hasProgress) {
+    if (elapsedSeconds < _minSecondsForExitConfirmation) {
+      HapticFeedback.lightImpact();
       notifier.reset();
       _exitSessionScreen(context);
       return;
@@ -1045,14 +1061,17 @@ class _SessionExitDialog extends ConsumerWidget {
     final bool isRunning;
     final bool isBreak;
     final int elapsed;
+    final int breakRemaining;
 
     if (isPomodoro) {
       isRunning = pomodoro.isRunning;
       isBreak = pomodoro.phase != PomodoroPhase.focus;
       if (isBreak) {
+        breakRemaining = pomodoro.remainingSeconds.clamp(0, 86400);
         elapsed =
             (pomodoro.totalSeconds - pomodoro.remainingSeconds).clamp(0, 86400);
       } else {
+        breakRemaining = 0;
         final segStart = pomodoro.currentSegmentStartRemainingSeconds ??
             pomodoro.totalSeconds;
         elapsed = (segStart - pomodoro.remainingSeconds).clamp(0, 86400);
@@ -1060,21 +1079,37 @@ class _SessionExitDialog extends ConsumerWidget {
     } else {
       isRunning = unbounded.isRunning;
       isBreak = false;
+      breakRemaining = 0;
       elapsed = unbounded.elapsedSeconds;
     }
 
     final canSave = !isBreak && elapsed >= 60;
 
-    final hours = elapsed ~/ 3600;
-    final mins = (elapsed % 3600) ~/ 60;
-    final secs = elapsed % 60;
-    final formattedTime = hours > 0
-        ? '${hours.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}'
-        : '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+    String formatClock(int totalSecs) {
+      final h = totalSecs ~/ 3600;
+      final m = (totalSecs % 3600) ~/ 60;
+      final s = totalSecs % 60;
+      return h > 0
+          ? '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}'
+          : '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+    }
+
+    final formattedTime = isBreak
+        ? l10n.sessionBreakRemainingLabel(formatClock(breakRemaining))
+        : formatClock(elapsed);
 
     final pomoUnitSecs =
         (settings.focusMinutes > 0 ? settings.focusMinutes : 25) * 60;
     final pomosEarned = isPomodoro ? 0 : (elapsed / pomoUnitSecs).round();
+
+    final int nextFocusCycle = pomodoro.phase == PomodoroPhase.longBreak
+        ? 1
+        : (pomodoro.phase == PomodoroPhase.shortBreak
+            ? (pomodoro.currentCycle + 1)
+            : pomodoro.currentCycle);
+    final int totalCycles = settings.cyclesBeforeLongBreak > 0
+        ? settings.cyclesBeforeLongBreak
+        : pomodoro.cyclesBeforeLongBreak;
 
     final Color accent;
     final Color accentTint;
@@ -1083,8 +1118,7 @@ class _SessionExitDialog extends ConsumerWidget {
     if (isPomodoro) {
       accent = pomodoro.phase.displayForegroundColor(colors.isDark);
       accentTint = pomodoro.phase.displayBackgroundColor(colors.isDark);
-      headerIcon =
-          isBreak ? Icons.coffee_outlined : Icons.timer_outlined;
+      headerIcon = isBreak ? Icons.coffee_rounded : Icons.timer_outlined;
     } else {
       accent = colors.isDark ? AppColors.infoOnDark : AppColors.info;
       accentTint = colors.isDark
@@ -1106,11 +1140,13 @@ class _SessionExitDialog extends ConsumerWidget {
       targetColor = currentSubject?.displayColor(colors.isDark) ?? accent;
     }
 
-    final String dialogTitle = isPomodoro
-        ? l10n.sessionCancelDialogTitle
-        : l10n.sessionUnboundedFinishDialogTitle;
+    final String dialogTitle = isBreak
+        ? l10n.sessionBreakFinishDialogTitle
+        : (isPomodoro
+            ? l10n.sessionCancelDialogTitle
+            : l10n.sessionUnboundedFinishDialogTitle);
     final String dialogBody = isBreak
-        ? l10n.sessionPomodoroFinishBodyBreak
+        ? l10n.sessionPomodoroFinishBodyBreak(nextFocusCycle, totalCycles)
         : (canSave
             ? l10n.sessionUnboundedFinishBodySaveable
             : l10n.sessionUnboundedFinishBodyUnderMin);
@@ -1209,7 +1245,9 @@ class _SessionExitDialog extends ConsumerWidget {
                         children: [
                           Icon(
                             isRunning
-                                ? Icons.timer_outlined
+                                ? (isBreak
+                                    ? Icons.hourglass_bottom_rounded
+                                    : Icons.timer_outlined)
                                 : Icons.pause_circle_outline_rounded,
                             size: 16,
                             color: accent,
@@ -1218,7 +1256,7 @@ class _SessionExitDialog extends ConsumerWidget {
                           Text(
                             formattedTime,
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: isBreak ? 15.5 : 18,
                               fontWeight: FontWeight.w900,
                               color: colors.textPrimary,
                               fontFeatures: const [
@@ -1228,7 +1266,16 @@ class _SessionExitDialog extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      if (canSave && !isPomodoro)
+                      if (isBreak)
+                        AppChip.label(
+                          label: l10n.sessionBreakNextCycleChip(
+                            nextFocusCycle,
+                            totalCycles,
+                          ),
+                          icon: Icons.bolt_rounded,
+                          variant: AppChipVariant.primary,
+                        )
+                      else if (canSave && !isPomodoro)
                         AppChip.label(
                           label: l10n.studiesPomosShort(pomosEarned),
                           icon: Icons.bolt_rounded,
@@ -1247,13 +1294,13 @@ class _SessionExitDialog extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (canSave) ...[
+            if (isBreak) ...[
               ElevatedButton.icon(
-                onPressed: () =>
-                    Navigator.of(context).pop(_SessionExitChoice.saveAndExit),
-                icon: const Icon(Icons.task_alt_rounded, size: 18),
+                onPressed: () => Navigator.of(context)
+                    .pop(_SessionExitChoice.discardAndExit),
+                icon: const Icon(Icons.exit_to_app_rounded, size: 18),
                 label: Text(
-                  l10n.sessionUnboundedSaveAndExitBtn,
+                  l10n.sessionBreakEndAndExitBtn,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1262,7 +1309,7 @@ class _SessionExitDialog extends ConsumerWidget {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.success,
+                  backgroundColor: pomodoro.phase.color,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   minimumSize: const Size(double.infinity, 46),
@@ -1271,64 +1318,116 @@ class _SessionExitDialog extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-            ],
-            OutlinedButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pop(_SessionExitChoice.discardAndExit),
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                size: 18,
-                color: dangerAccent,
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context)
+                    .pop(_SessionExitChoice.continueSession),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 16,
+                  color: colors.textSecondary,
+                ),
+                label: Text(
+                  l10n.sessionBreakContinueBtn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 42),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
-              label: Text(
-                l10n.sessionUnboundedDiscardBtn,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+            ] else ...[
+              if (canSave) ...[
+                ElevatedButton.icon(
+                  onPressed: () =>
+                      Navigator.of(context).pop(_SessionExitChoice.saveAndExit),
+                  icon: const Icon(Icons.task_alt_rounded, size: 18),
+                  label: Text(
+                    l10n.sessionUnboundedSaveAndExitBtn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    minimumSize: const Size(double.infinity, 46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context)
+                    .pop(_SessionExitChoice.discardAndExit),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 18,
                   color: dangerAccent,
                 ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: dangerAccent,
-                side: BorderSide(
-                  color: dangerAccent.withValues(alpha: 0.45),
+                label: Text(
+                  l10n.sessionUnboundedDiscardBtn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: dangerAccent,
+                  ),
                 ),
-                backgroundColor: colors.surface,
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pop(_SessionExitChoice.continueSession),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                size: 16,
-                color: colors.textSecondary,
-              ),
-              label: Text(
-                l10n.sessionContinueSession,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: dangerAccent,
+                  side: BorderSide(
+                    color: dangerAccent.withValues(alpha: 0.45),
+                  ),
+                  backgroundColor: colors.surface,
+                  minimumSize: const Size(double.infinity, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
                 ),
               ),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(double.infinity, 42),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context)
+                    .pop(_SessionExitChoice.continueSession),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 16,
+                  color: colors.textSecondary,
+                ),
+                label: Text(
+                  l10n.sessionContinueSession,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 42),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ],

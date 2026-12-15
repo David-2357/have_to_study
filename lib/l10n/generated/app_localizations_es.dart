@@ -615,8 +615,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionUnboundedDiscardBtn => 'Descartar sesión';
 
   @override
-  String get sessionPomodoroFinishBodyBreak =>
-      'Estás en un descanso. Si terminas ahora, saldrás del descanso y el temporizador volverá a un nuevo bloque de enfoque.';
+  String sessionPomodoroFinishBodyBreak(int nextCycle, int totalCycles) {
+    return 'Estás en un descanso. Si terminas ahora, finalizará el descanso y quedará listo el Ciclo $nextCycle de $totalCycles en modo enfoque.';
+  }
+
+  @override
+  String get sessionBreakFinishDialogTitle => '¿Terminar descanso y salir?';
+
+  @override
+  String sessionBreakRemainingLabel(String time) {
+    return 'Quedan $time';
+  }
+
+  @override
+  String get sessionBreakEndAndExitBtn => 'Terminar descanso y salir';
+
+  @override
+  String get sessionBreakContinueBtn => 'Continuar descanso';
+
+  @override
+  String sessionBreakNextCycleChip(int nextCycle, int totalCycles) {
+    return 'Siguiente: Ciclo $nextCycle de $totalCycles';
+  }
 
   @override
   String get sessionStopwatchRunningPill => 'CRONÓMETRO EN MARCHA';

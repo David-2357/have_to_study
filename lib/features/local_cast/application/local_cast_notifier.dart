@@ -569,7 +569,18 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'saveSession': l10n.sessionSaveSession,
         'finishAndReset': l10n.sessionFinishAndExit,
         'pomodoroFinishTitle': l10n.sessionCancelDialogTitle,
-        'pomodoroFinishBodyBreak': l10n.sessionPomodoroFinishBodyBreak,
+        'breakFinishTitle': l10n.sessionBreakFinishDialogTitle,
+        'pomodoroFinishBodyBreak': l10n.sessionPomodoroFinishBodyBreak(
+          pomodoro.phase == PomodoroPhase.longBreak
+              ? 1
+              : (pomodoro.phase == PomodoroPhase.shortBreak
+                  ? (pomodoro.currentCycle + 1)
+                  : pomodoro.currentCycle),
+          settings.cyclesBeforeLongBreak,
+        ),
+        'breakRemainingTemplate': l10n.sessionBreakRemainingLabel('{time}'),
+        'breakEndAndExit': l10n.sessionBreakEndAndExitBtn,
+        'breakContinue': l10n.sessionBreakContinueBtn,
         'unboundedFinishTitle': l10n.sessionUnboundedFinishDialogTitle,
         'unboundedFinishBodySaveable': l10n.sessionUnboundedFinishBodySaveable,
         'unboundedFinishBodyUnderMin': l10n.sessionUnboundedFinishBodyUnderMin,

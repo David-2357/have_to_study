@@ -1802,6 +1802,12 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       }
     }
 
+    final wasLongBreak = state.phase == PomodoroPhase.longBreak;
+    final wasShortBreak = state.phase == PomodoroPhase.shortBreak;
+    final nextCycleOnCancel = wasLongBreak
+        ? 1
+        : (wasShortBreak ? (state.currentCycle + 1) : state.currentCycle);
+
     final settings = _ref.read(settingsProvider);
     final focusSeconds = settings.focusMinutes * 60;
     state = state.copyWith(
@@ -1809,6 +1815,8 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       status: PomodoroStatus.idle,
       remainingSeconds: focusSeconds,
       totalSeconds: focusSeconds,
+      currentCycle: nextCycleOnCancel,
+      cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
       clearCurrentSegment: true,
     );
     await _dao.persistState(state: state, lastResumedAt: null);

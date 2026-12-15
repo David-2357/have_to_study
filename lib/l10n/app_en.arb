@@ -336,7 +336,39 @@
   "sessionUnboundedElapsedLabel": "Elapsed time",
   "sessionUnboundedSaveAndExitBtn": "Save and exit",
   "sessionUnboundedDiscardBtn": "Discard session",
-  "sessionPomodoroFinishBodyBreak": "You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.",
+  "sessionPomodoroFinishBodyBreak": "You are currently on a break. Ending now will stop the break and leave Cycle {nextCycle} of {totalCycles} ready in focus mode.",
+  "@sessionPomodoroFinishBodyBreak": {
+    "placeholders": {
+      "nextCycle": {
+        "type": "int"
+      },
+      "totalCycles": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionBreakFinishDialogTitle": "End break and exit?",
+  "sessionBreakRemainingLabel": "{time} left",
+  "@sessionBreakRemainingLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionBreakEndAndExitBtn": "End break and exit",
+  "sessionBreakContinueBtn": "Continue break",
+  "sessionBreakNextCycleChip": "Next: Cycle {nextCycle} of {totalCycles}",
+  "@sessionBreakNextCycleChip": {
+    "placeholders": {
+      "nextCycle": {
+        "type": "int"
+      },
+      "totalCycles": {
+        "type": "int"
+      }
+    }
+  },
   "sessionStopwatchRunningPill": "STOPWATCH RUNNING",
   "sessionStopwatchPausedPill": "STOPWATCH PAUSED",
   "sessionUnboundedPill": "UNBOUNDED SESSION",

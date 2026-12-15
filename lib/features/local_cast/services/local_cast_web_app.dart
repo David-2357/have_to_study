@@ -1434,11 +1434,13 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     const liveVal = typeof liveSecOverride === 'number' ? liveSecOverride : computeLiveSeconds();
 
     let elapsed = 0;
+    let breakRem = 0;
     let isBreak = false;
     if (isPomo) {
       const p = s.pomodoro || {};
       isBreak = p.phase !== 'focus';
       if (isBreak) {
+        breakRem = Math.max(0, liveVal);
         elapsed = Math.max(0, (p.totalSeconds || 0) - liveVal);
       } else {
         const segStart = typeof p.segmentStartRemainingSeconds === 'number'
@@ -1451,11 +1453,13 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     }
 
     const canSave = !isBreak && elapsed >= 60;
-    $('unbCancelTitle').textContent = isPomo
-      ? (str.pomodoroFinishTitle || 'Cancel study session?')
-      : (str.unboundedFinishTitle || 'Finish unbounded session?');
+    $('unbCancelTitle').textContent = isBreak
+      ? (str.breakFinishTitle || 'End break and exit?')
+      : (isPomo
+          ? (str.pomodoroFinishTitle || 'Finish study session?')
+          : (str.unboundedFinishTitle || 'Finish unbounded session?'));
     $('unbCancelBody').textContent = isBreak
-      ? (str.pomodoroFinishBodyBreak || 'You are currently on a break. Ending now will exit the break and return your timer to a fresh focus session.')
+      ? (str.pomodoroFinishBodyBreak || 'You are currently on a break. Ending now will stop the break and prepare your next focus cycle.')
       : (canSave
           ? (str.unboundedFinishBodySaveable || 'Choose whether to save your elapsed study time or discard this session.')
           : (str.unboundedFinishBodyUnderMin || 'Sessions shorter than 1 minute cannot be saved. You can discard this session or continue studying.'));
@@ -1465,10 +1469,19 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
           ? s.activeEvent.title
           : (s.activeSubject ? s.activeSubject.name : (str.generalFree || 'Free session')));
     $('unbCancelTarget').textContent = targetName;
-    $('unbCancelTime').textContent = formatMMSS(elapsed);
+    if (isBreak) {
+      const tmpl = str.breakRemainingTemplate || '{time} left';
+      $('unbCancelTime').textContent = tmpl.replace('{time}', formatMMSS(breakRem));
+    } else {
+      $('unbCancelTime').textContent = formatMMSS(elapsed);
+    }
     $('lblUnbSaveExit').textContent = str.unboundedSaveAndExit || 'Save and exit';
-    $('lblUnbDiscard').textContent = str.unboundedDiscard || 'Discard session';
-    $('lblUnbContinue').textContent = str.continueSession || 'Continue session';
+    $('lblUnbDiscard').textContent = isBreak
+      ? (str.breakEndAndExit || 'End break and exit')
+      : (str.unboundedDiscard || 'Discard session');
+    $('lblUnbContinue').textContent = isBreak
+      ? (str.breakContinue || 'Continue break')
+      : (str.continueSession || 'Continue session');
     $('unbSaveExitBtn').classList.toggle('hidden', !canSave);
   }
 
@@ -1478,8 +1491,15 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     const sec = computeLiveSeconds();
     if (latestState.mode === 'pomodoro') {
       const p = latestState.pomodoro || {};
-      const hasProgress = p.status !== 'idle' || sec < (p.totalSeconds || 0);
-      if (!hasProgress) {
+      const isBreak = p.phase !== 'focus';
+      const segStart = typeof p.segmentStartRemainingSeconds === 'number'
+        ? p.segmentStartRemainingSeconds
+        : (p.totalSeconds || 0);
+      const elapsed = isBreak
+        ? Math.max(0, (p.totalSeconds || 0) - sec)
+        : Math.max(0, segStart - sec);
+      if ((!isBreak && (p.status === 'idle' || elapsed < 10)) ||
+          (isBreak && p.status === 'idle' && elapsed === 0)) {
         sendCommand('cancel_pomodoro', { save: false });
         return;
       }
@@ -1487,8 +1507,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       $('unboundedCancelModal').classList.remove('hidden');
       return;
     }
-    const hasProgress = latestState.unbounded.isRunning || sec > 0;
-    if (!hasProgress) {
+    if (sec < 10) {
       sendCommand('cancel_unbounded', { save: false });
       return;
     }
