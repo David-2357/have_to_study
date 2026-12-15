@@ -62,7 +62,7 @@ class BackupService {
 
   static Future<int> getAutoBackupDays() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(keyAutoBackupDays) ?? 20;
+    return prefs.getInt(keyAutoBackupDays) ?? 10;
   }
 
   static Future<void> setAutoBackupDays(int days) async {

@@ -40,7 +40,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   AppColorTheme get colors => context.colors;
   bool _autoBackupEnabled = true;
-  int _autoBackupDays = 20;
+  int _autoBackupDays = 10;
   DateTime? _lastAutoBackupDate;
   List<LocalBackupEntry> _localBackups = const [];
   bool _debugDelayedAlert = false;
