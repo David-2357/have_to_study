@@ -251,7 +251,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final suffixLabel = isUnboundedCard
         ? l10n.homeUnboundedPomosSuffix((elapsed / pomoUnitSecs).round())
         : (pomodoro.phase == PomodoroPhase.longBreak
-            ? l10n.homeLongBreakSuffix
+            ? (pomodoro.isPaused ? l10n.homeLongBreakSuffix : '')
             : l10n.homeCycleSuffix(
                 pomodoro.currentCycle,
                 pomodoro.cyclesBeforeLongBreak,
@@ -324,7 +324,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ),
                               ),
                             ),
-                            if (MediaQuery.sizeOf(context).width >= 350) ...[
+                            if (suffixLabel.isNotEmpty &&
+                                MediaQuery.sizeOf(context).width >= 350) ...[
                               const SizedBox(width: 4),
                               Flexible(
                                 flex: 2,
