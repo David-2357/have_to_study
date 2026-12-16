@@ -3012,6 +3012,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   // 3. Recargar notifiers para reflejar el estado limpio
                   await ref.read(subjectsProvider.notifier).reload();
                   await ref.read(academicEventsProvider.notifier).reload();
+                  await ref.read(remindersProvider.notifier).reload();
                   await ref.read(focusSessionsProvider.notifier).reload();
                   await ref.read(settingsProvider.notifier).reload();
                   await ref.read(profileProvider.notifier).reload();
