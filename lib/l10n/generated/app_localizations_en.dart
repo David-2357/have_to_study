@@ -223,10 +223,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Organize your subjects, deliverables, and focus sessions';
 
   @override
-  String get onboardingStep1Title => 'Step 1 of 2 · Your profile';
+  String get onboardingStep1Title => 'Step 1 of 3 · Your profile';
 
   @override
-  String get onboardingStep2Title => 'Step 2 of 2 · Your subjects';
+  String get onboardingStep2Title => 'Step 2 of 3 · Your subjects';
+
+  @override
+  String get onboardingStep3Title => 'Step 3 of 3 · Preferences';
 
   @override
   String get onboardingPreviousStep => 'Previous step';
@@ -288,6 +291,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingAddMoreLater => 'Add more subjects later';
+
+  @override
+  String get onboardingContinueSettings => 'Continue to preferences';
+
+  @override
+  String get onboardingSettingsTitle => 'Personalize your experience';
+
+  @override
+  String get onboardingSettingsSubtitle =>
+      'Choose how you\'d like the app to work. Sensible defaults are already set for you.';
+
+  @override
+  String get onboardingSettingsLaterNote =>
+      'All of these settings can be changed at any time later in Settings.';
+
+  @override
+  String get onboardingDailyGoalTitle => 'Daily study goal';
+
+  @override
+  String get onboardingDailyGoalDesc =>
+      'Your target study time per day to track daily progress and statistics.';
+
+  @override
+  String get onboardingAutoStartFocusTitle => 'Automatically start Pomodoros';
+
+  @override
+  String get onboardingAutoStartFocusDesc =>
+      'Begins the next study session automatically as soon as a break finishes.';
+
+  @override
+  String get onboardingAutoStartBreaksTitle => 'Automatically start breaks';
+
+  @override
+  String get onboardingAutoStartBreaksDesc =>
+      'Starts your short or long break automatically when a study block ends.';
+
+  @override
+  String get onboardingUnattendedTitle => 'Unattended subject notifications';
+
+  @override
+  String get onboardingUnattendedDesc =>
+      'Alerts you when an active subject hasn\'t been studied for several days.';
+
+  @override
+  String get onboardingBackupFreqTitle => 'Backup frequency';
+
+  @override
+  String get onboardingBackupFreqDesc =>
+      'How often automatic local backups are saved, in days. Up to 5 are kept and they take up very little space.';
+
+  @override
+  String onboardingBackupDaysValue(int days) {
+    return 'Every ${days}d';
+  }
+
+  @override
+  String get onboardingThemeTitle => 'App theme';
+
+  @override
+  String get onboardingThemeDesc =>
+      'Pick light mode, dark mode, or follow your device\'s system theme.';
 
   @override
   String get presetMath => 'Mathematics';
@@ -1542,6 +1606,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iconAudiovisual => 'Audiovisual';
 
   @override
+  String get iconSystems => 'Systems';
+
+  @override
+  String get iconAstronomy => 'Astronomy';
+
+  @override
+  String get iconNetworks => 'Networks';
+
+  @override
+  String get iconElectronics => 'Electronics';
+
+  @override
+  String get iconPhilosophy => 'Philosophy';
+
+  @override
+  String get iconEcology => 'Ecology';
+
+  @override
+  String get iconPerformingArts => 'Performing Arts';
+
+  @override
   String closureAppliedSnackbar(int passed, int continues, int archived) {
     return 'Closure applied: $passed passed, $continues continuing, $archived archived.';
   }
@@ -2419,40 +2504,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get avatarGrad => 'Graduate';
+  String get avatarGrad => 'Teacher';
 
   @override
   String get avatarCode => 'Developer';
 
   @override
-  String get avatarZen => 'Zen Calm';
+  String get avatarZen => 'Doctor';
 
   @override
   String get avatarBooks => 'Reader';
 
   @override
-  String get avatarRocket => 'Productive';
+  String get avatarRocket => 'Engineer';
 
   @override
-  String get avatarScience => 'Science';
+  String get avatarScience => 'Scientist';
 
   @override
-  String get avatarCoffee => 'Study Coffee';
+  String get avatarCoffee => 'Chef';
 
   @override
-  String get avatarMusic => 'Lo-Fi Music';
+  String get avatarMusic => 'Musician';
 
   @override
-  String get avatarArt => 'Creative';
+  String get avatarArt => 'Designer';
 
   @override
-  String get avatarFire => 'Active Streak';
+  String get avatarFire => 'Architect';
 
   @override
-  String get avatarLaptop => 'Digital Study';
+  String get avatarLaptop => 'Lawyer';
 
   @override
-  String get avatarStar => 'Top Honors';
+  String get avatarStar => 'Psychologist';
 
   @override
   String get settingsGoalsSection => 'Goals & Statistics';
