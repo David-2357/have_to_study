@@ -3261,7 +3261,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorModalSendSupport => 'Send to support';
 
   @override
-  String get errorModalSendCode => 'Send code';
+  String get errorModalSendCode => 'Send error';
+
+  @override
+  String get errorSummaryCode => 'Code';
+
+  @override
+  String get errorSummaryCategory => 'Category';
+
+  @override
+  String get errorSummaryModule => 'Module';
+
+  @override
+  String get errorSummaryException => 'Exception';
+
+  @override
+  String get errorSummaryLocation => 'Location';
+
+  @override
+  String get errorSummaryDate => 'Date';
 
   @override
   String errorModalShareSubject(String code) {
@@ -3843,4 +3861,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSupportSheetTitle => 'Support Have to Study';
+
+  @override
+  String get settingsFeedbackTileTitle => 'Send feedback or report a bug';
+
+  @override
+  String get settingsFeedbackTileSub =>
+      'Report issues, suggest improvements, or share feedback via email';
+
+  @override
+  String get feedbackScreenTitle => 'Send feedback';
+
+  @override
+  String get feedbackScreenSubtitle =>
+      'Help improve Have to Study by reporting a bug or sharing an idea.';
+
+  @override
+  String get feedbackCategoryLabel => 'Feedback type';
+
+  @override
+  String get feedbackTypeBug => 'Bug';
+
+  @override
+  String get feedbackTypeSuggestion => 'Suggestion';
+
+  @override
+  String get feedbackTypeOther => 'Other';
+
+  @override
+  String get feedbackEmailTagBug => 'Bug Report';
+
+  @override
+  String get feedbackEmailTagSuggestion => 'Suggestion';
+
+  @override
+  String get feedbackEmailTagOther => 'Other Feedback';
+
+  @override
+  String get feedbackAttachedErrorTitle => 'Error report attached';
+
+  @override
+  String feedbackAttachedErrorSub(String code) {
+    return 'Diagnostic details for $code are pre-filled below. Feel free to add what you were doing.';
+  }
+
+  @override
+  String get feedbackSubjectLabel => 'Subject';
+
+  @override
+  String get feedbackSubjectHintBug => 'Briefly summarize what went wrong...';
+
+  @override
+  String get feedbackSubjectHintSuggestion =>
+      'What would you like to see improved?';
+
+  @override
+  String get feedbackSubjectHintOther => 'What is your message about?';
+
+  @override
+  String get feedbackSubjectRequired => 'Please enter a subject.';
+
+  @override
+  String get feedbackDescriptionLabel => 'Detailed description';
+
+  @override
+  String get feedbackDescriptionHintBug =>
+      'Describe what happened and the steps to reproduce it...';
+
+  @override
+  String get feedbackDescriptionHintSuggestion =>
+      'Explain your idea and how it would help your study workflow...';
+
+  @override
+  String get feedbackDescriptionHintOther => 'Write your feedback in detail...';
+
+  @override
+  String get feedbackDescriptionRequired => 'Please enter a description.';
+
+  @override
+  String feedbackErrorPrefillPrompt(String summary) {
+    return 'What I was doing when it happened:\n\n\n--- Error Diagnostics ---\n$summary';
+  }
+
+  @override
+  String get feedbackEmailLabel => 'Email for follow-up (optional)';
+
+  @override
+  String get feedbackEmailHint => 'you@example.com';
+
+  @override
+  String get feedbackEmailHelper =>
+      'Optional — only include if you\'d like a reply. No account is required.';
+
+  @override
+  String get feedbackEmailInvalid =>
+      'Enter a valid email address or leave this field blank.';
+
+  @override
+  String get feedbackTechInfoTitle => 'Technical info included in the email';
+
+  @override
+  String get feedbackTechInfoRecipient => 'Recipient';
+
+  @override
+  String get feedbackTechInfoAppVersion => 'App version';
+
+  @override
+  String get feedbackTechInfoPlatform => 'Platform';
+
+  @override
+  String get feedbackTechInfoOsVersion => 'OS version';
+
+  @override
+  String get feedbackPrivacyNotice =>
+      'Nothing is sent automatically. Tapping below opens your email app with a pre-filled draft so you can review and send it yourself. No study data or personal records are collected.';
+
+  @override
+  String get feedbackSubmitBtn => 'Open in email app';
+
+  @override
+  String get feedbackEmailBodyCategory => 'Type';
+
+  @override
+  String get feedbackEmailBodySubject => 'Subject';
+
+  @override
+  String get feedbackEmailBodyReplyEmail => 'Follow-up email';
+
+  @override
+  String get feedbackEmailBodyDescription => 'Description';
+
+  @override
+  String get feedbackEmailBodyTechHeader => 'Technical Information';
+
+  @override
+  String get feedbackEmailOpenedSnack =>
+      'Draft opened in your email app. Send it when ready.';
+
+  @override
+  String feedbackFallbackShareSnack(String email) {
+    return 'No email app could be opened directly. Choose an app to send your message to $email.';
+  }
+
+  @override
+  String feedbackFallbackCopiedSnack(String email) {
+    return 'No email or share app available. Feedback copied to clipboard (send to $email).';
+  }
 }

@@ -8,11 +8,12 @@ import '../../core/theme/app_colors.dart';
 import '../../l10n/l10n.dart';
 import 'app_chip.dart';
 
-/// Shared Buy Me a Coffee URL and developer assets.
+/// Shared Buy Me a Coffee URL, public support email, and developer assets.
 abstract final class DeveloperSupportInfo {
   static const String developerName = 'David2357';
   static const String avatarAsset = 'assets/images/developer_david2357.jpg';
   static const String buyMeACoffeeUrl = 'https://buymeacoffee.com/david2357';
+  static const String supportEmail = 'david2357.support@gmail.com';
 }
 
 /// Opens the developer's Buy Me a Coffee page in an external browser,

@@ -20,10 +20,10 @@ import '../../../core/services/notification_service.dart';
 import '../../../data/demo/demo_data_seeder.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
-import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/support_developer_card.dart';
+import '../../feedback/presentation/feedback_screen.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../pomodoro/domain/pomodoro_models.dart';
 import '../../reminders/domain/reminder_model.dart';
@@ -43,7 +43,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _autoBackupDays = 10;
   DateTime? _lastAutoBackupDate;
   List<LocalBackupEntry> _localBackups = const [];
-  bool _debugDelayedAlert = false;
 
   @override
   void initState() {
@@ -1841,7 +1840,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final sampleSubjectName = activeSubjects.isNotEmpty
         ? activeSubjects.first.name
         : 'Estructura de Datos';
-    final delay = _debugDelayedAlert ? const Duration(seconds: 5) : null;
 
     final l10n = context.l10n;
     void notifyTriggered(String label) {
@@ -1850,11 +1848,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(
-              _debugDelayedAlert
-                  ? l10n.settingsDebugScheduledToast(label)
-                  : l10n.settingsDebugTriggeredToast(label),
-            ),
+            content: Text(l10n.settingsDebugTriggeredToast(label)),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
           ),
@@ -1933,52 +1927,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.settingsDebugAlertsTitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _debugDelayedAlert
-                          ? l10n.settingsDebugAlertsDelayedSub
-                          : l10n.settingsDebugAlertsInstantSub,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    AppSegmentedControl<bool>(
-                      selected: _debugDelayedAlert,
-                      onChanged: (val) =>
-                          setState(() => _debugDelayedAlert = val),
-                      segments: [
-                        AppSegment(
-                          value: false,
-                          label: l10n.settingsDebugInstant,
-                          icon: Icons.bolt_rounded,
-                        ),
-                        AppSegment(
-                          value: true,
-                          label: l10n.settingsDebugIn5s,
-                          icon: Icons.schedule_send_rounded,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
               _buildDebugAlertTile(
                 icon: Icons.check_circle_outline_rounded,
                 accent: primaryAccent,
@@ -2000,14 +1948,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.completionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.focus,
                     subjectName: sampleSubjectName,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugPomoFocusTitle);
@@ -2024,13 +1969,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: l10n.settingsDebugShortBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.breakCompletionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.breakCompletionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.shortBreak,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugShortBreakTitle);
@@ -2047,13 +1989,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: l10n.settingsDebugLongBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.breakCompletionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.breakCompletionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.longBreak,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugLongBreakTitle);
@@ -2144,7 +2083,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: sampleSubjectName,
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: true,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugUnattendedTitle);
@@ -2166,7 +2104,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: sampleSubjectName,
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: false,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugNoSessionTitle);
@@ -2210,7 +2147,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: eventSubjectName,
                     noticeDays: settings.priorityEventNoticeDays,
                     use24HourFormat: settings.use24HourFormat,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugPriorityTitle);
@@ -2244,7 +2180,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   await NotificationService().debugTriggerReminderAlert(
                     reminder: sampleReminder,
                     subjectName: reminderSubjectName,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugReminderTitle);
@@ -2374,6 +2309,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colors.isDark
+                        ? AppColors.info.withValues(alpha: 0.20)
+                        : AppColors.infoLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.rate_review_outlined,
+                    color: infoAccent,
+                    size: 20,
+                  ),
+                ),
+                title: Text(
+                  l10n.settingsFeedbackTileTitle,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    l10n.settingsFeedbackTileSub,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: colors.textSecondary,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 19,
+                  color: colors.textSecondary,
+                ),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  FeedbackScreen.open(context);
+                },
+              ),
+              const Divider(height: 1),
               if (reports.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),

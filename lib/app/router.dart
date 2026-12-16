@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'main_navigation_scaffold.dart';
+import '../core/errors/app_error_models.dart';
 import '../core/services/error_reporter_service.dart';
+import '../features/feedback/domain/feedback_models.dart';
+import '../features/feedback/presentation/feedback_screen.dart';
 import '../features/pomodoro/presentation/pomodoro_screen.dart';
 import '../features/pomodoro/presentation/active_session_screen.dart';
 import '../features/subjects/presentation/studies_screen.dart';
@@ -126,6 +129,24 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
         builder: (context, state) {
           final onlyExpired = state.uri.queryParameters['onlyExpired'] == 'true';
           return CourseClosureScreen(onlyExpired: onlyExpired);
+        },
+      ),
+      GoRoute(
+        path: '/feedback',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final rawType = state.uri.queryParameters['type'];
+          final initialType = switch (rawType) {
+            'suggestion' => FeedbackType.suggestion,
+            'other' => FeedbackType.other,
+            _ => FeedbackType.bug,
+          };
+          final report =
+              state.extra is AppErrorReport ? state.extra as AppErrorReport : null;
+          return FeedbackScreen(
+            initialType: initialType,
+            errorReport: report,
+          );
         },
       ),
     ],

@@ -25,10 +25,11 @@ HaveToStudy helps students organize their academic schedule, track study time, a
   - Total study hours, daily goal efficiency, and Pomodoros completed across weekly, monthly, and historical views.
   - Optional percentage-only relative mode for Inicio and Estadísticas: compares relative pace against previous periods, shows proximity to the daily goal, and renders 100% stacked distributions across days of the week and subjects without displaying accumulated study time.
   - Time distribution across subjects and peak study hour analysis.
-- **Data & Backups**:
+- **Data, Backups & Local Feedback**:
   - Local SQLite persistence powered by Drift (schema v3 with automatic migration).
   - Automated periodic local backups (configurable interval).
   - Transactional JSON export/import with system share dialog integration.
+  - Local-only bug report and feedback form (`mailto:` draft generation with `share_plus` fallback and pre-filled `HTS-*` diagnostics from error alerts).
 
 ## Tech Stack
 
@@ -82,6 +83,7 @@ lib/
 ├── features/
 │   ├── academic_events/  # Assignment and exam management
 │   ├── calendar/         # Monthly calendar and scheduling
+│   ├── feedback/         # Local in-app bug report and feedback form
 │   ├── onboarding/       # Initial setup walkthrough
 │   ├── pomodoro/         # Pomodoro timer and unbounded session screens
 │   ├── profile/          # User profile and stats

@@ -2,11 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../core/errors/app_error_models.dart';
 import '../../core/services/error_reporter_service.dart';
 import '../../core/theme/app_color_theme.dart';
 import '../../core/theme/app_colors.dart';
+import '../../features/feedback/domain/feedback_models.dart';
+import '../../features/feedback/presentation/feedback_screen.dart';
 import '../../l10n/l10n.dart';
 
 /// Modal reutilizable de incidencias y diagnóstico para Have to Study.
@@ -100,7 +101,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
 
   Future<void> _copyFullDiagnostic() async {
     await Clipboard.setData(
-      ClipboardData(text: widget.report.toSupportSummary()),
+      ClipboardData(text: widget.report.toSupportSummary(l10n: context.l10n)),
     );
     HapticFeedback.lightImpact();
     if (!mounted) return;
@@ -111,20 +112,13 @@ class _AppErrorModalState extends State<AppErrorModal> {
     _resetCopyFeedbackLater();
   }
 
-  Future<void> _shareDiagnostic() async {
+  Future<void> _openFeedbackReport() async {
     HapticFeedback.lightImpact();
-    final l10n = context.l10n;
-    final summary = widget.report.toSupportSummary();
-    try {
-      await SharePlus.instance.share(
-        ShareParams(
-          subject: l10n.errorModalShareSubject(widget.report.fullCode),
-          text: l10n.errorModalShareBody(summary),
-        ),
-      );
-    } catch (_) {
-      await _copyFullDiagnostic();
-    }
+    await FeedbackScreen.open(
+      context,
+      initialType: FeedbackType.bug,
+      errorReport: widget.report,
+    );
   }
 
   void _resetCopyFeedbackLater() {
@@ -433,9 +427,9 @@ class _AppErrorModalState extends State<AppErrorModal> {
                                     ),
                                   ),
                                   OutlinedButton.icon(
-                                    onPressed: _shareDiagnostic,
+                                    onPressed: _openFeedbackReport,
                                     icon: const Icon(
-                                      Icons.ios_share_rounded,
+                                      Icons.bug_report_outlined,
                                       size: 15,
                                     ),
                                     label: Text(
@@ -517,7 +511,7 @@ class _AppErrorModalState extends State<AppErrorModal> {
                     ] else ...[
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: _shareDiagnostic,
+                          onPressed: _openFeedbackReport,
                           icon: const Icon(Icons.send_outlined, size: 16),
                           label: Text(
                             l10n.errorModalSendCode,

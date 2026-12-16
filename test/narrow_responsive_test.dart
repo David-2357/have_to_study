@@ -17,6 +17,7 @@ import 'package:have_to_study/data/database/daos/subjects_dao.dart';
 import 'package:have_to_study/data/demo/demo_data_seeder.dart';
 import 'package:have_to_study/features/academic_events/presentation/create_event_sheet.dart';
 import 'package:have_to_study/features/calendar/presentation/calendar_screen.dart';
+import 'package:have_to_study/features/feedback/presentation/feedback_screen.dart';
 import 'package:have_to_study/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:have_to_study/features/pomodoro/presentation/active_session_screen.dart';
 import 'package:have_to_study/features/pomodoro/presentation/pomodoro_screen.dart';
@@ -175,6 +176,7 @@ void main() {
         const CreateSubjectScreen(),
         const SubjectDetailScreen(subjectId: 'demo-sub-eda'),
         const OnboardingScreen(),
+        const FeedbackScreen(),
         const Scaffold(body: CreateEventSheet()),
         const Scaffold(body: PomodoroQuickSettingsSheet()),
       ];
