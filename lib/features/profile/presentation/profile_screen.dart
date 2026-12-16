@@ -367,7 +367,7 @@ class ProfileScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      '${sub.code.isNotEmpty ? "${sub.code} · " : ""}${l10n.profileAccumulatedHours(sub.totalStudySeconds ~/ 3600)}',
+                                      '${sub.code.isNotEmpty ? "${sub.code} · " : ""}${l10n.profileCyclesCount(sub.completedPomodoros)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -393,7 +393,7 @@ class ProfileScreen extends ConsumerWidget {
                                 child: Row(
                                   children: [
                                     Icon(
-                                      Icons.timer_outlined,
+                                      Icons.access_time_rounded,
                                       size: 12,
                                       color: colors.isDark
                                           ? const Color(0xFF818CF8)
@@ -401,12 +401,15 @@ class ProfileScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      l10n.profileCyclesCount(
-                                        sub.completedPomodoros,
+                                      TimeUtils.formatDurationHoursMinutes(
+                                        sub.totalStudySeconds,
                                       ),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                         color: colors.isDark
                                             ? const Color(0xFF818CF8)
                                             : const Color(0xFF4F46E5),
