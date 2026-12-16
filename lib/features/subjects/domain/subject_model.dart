@@ -95,7 +95,7 @@ class SubjectModel {
       case 'book':
         return Icons.menu_book_rounded;
       case 'code':
-        return Icons.code_rounded;
+        return Icons.integration_instructions_rounded;
       case 'science':
       case 'flask':
         return Icons.science_rounded;
@@ -137,14 +137,28 @@ class SubjectModel {
         return Icons.rocket_launch_rounded;
       case 'architecture':
       case 'engineering':
-        return Icons.architecture_rounded;
+        return Icons.precision_manufacturing_rounded;
       case 'fitness':
       case 'sports':
         return Icons.fitness_center_rounded;
       case 'history':
-        return Icons.history_edu_rounded;
+        return Icons.hourglass_bottom_rounded;
       case 'camera':
         return Icons.camera_alt_rounded;
+      case 'terminal':
+        return Icons.terminal_rounded;
+      case 'astronomy':
+        return Icons.nights_stay_rounded;
+      case 'network':
+        return Icons.lan_rounded;
+      case 'electronics':
+        return Icons.electrical_services_rounded;
+      case 'philosophy':
+        return Icons.lightbulb_outline_rounded;
+      case 'ecology':
+        return Icons.eco_rounded;
+      case 'drama':
+        return Icons.theater_comedy_rounded;
       default:
         return Icons.school_rounded;
     }

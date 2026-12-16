@@ -515,14 +515,20 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Step 1 of 2 · Your profile'**
+  /// **'Step 1 of 3 · Your profile'**
   String get onboardingStep1Title;
 
   /// No description provided for @onboardingStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Step 2 of 2 · Your subjects'**
+  /// **'Step 2 of 3 · Your subjects'**
   String get onboardingStep2Title;
+
+  /// No description provided for @onboardingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3 of 3 · Preferences'**
+  String get onboardingStep3Title;
 
   /// No description provided for @onboardingPreviousStep.
   ///
@@ -625,6 +631,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more subjects later'**
   String get onboardingAddMoreLater;
+
+  /// No description provided for @onboardingContinueSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to preferences'**
+  String get onboardingContinueSettings;
+
+  /// No description provided for @onboardingSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize your experience'**
+  String get onboardingSettingsTitle;
+
+  /// No description provided for @onboardingSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you\'d like the app to work. Sensible defaults are already set for you.'**
+  String get onboardingSettingsSubtitle;
+
+  /// No description provided for @onboardingSettingsLaterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'All of these settings can be changed at any time later in Settings.'**
+  String get onboardingSettingsLaterNote;
+
+  /// No description provided for @onboardingDailyGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily study goal'**
+  String get onboardingDailyGoalTitle;
+
+  /// No description provided for @onboardingDailyGoalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your target study time per day to track daily progress and statistics.'**
+  String get onboardingDailyGoalDesc;
+
+  /// No description provided for @onboardingAutoStartFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start Pomodoros'**
+  String get onboardingAutoStartFocusTitle;
+
+  /// No description provided for @onboardingAutoStartFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Begins the next study session automatically as soon as a break finishes.'**
+  String get onboardingAutoStartFocusDesc;
+
+  /// No description provided for @onboardingAutoStartBreaksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start breaks'**
+  String get onboardingAutoStartBreaksTitle;
+
+  /// No description provided for @onboardingAutoStartBreaksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts your short or long break automatically when a study block ends.'**
+  String get onboardingAutoStartBreaksDesc;
+
+  /// No description provided for @onboardingUnattendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended subject notifications'**
+  String get onboardingUnattendedTitle;
+
+  /// No description provided for @onboardingUnattendedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts you when an active subject hasn\'t been studied for several days.'**
+  String get onboardingUnattendedDesc;
+
+  /// No description provided for @onboardingBackupFreqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup frequency'**
+  String get onboardingBackupFreqTitle;
+
+  /// No description provided for @onboardingBackupFreqDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How often automatic local backups are saved, in days. Up to 5 are kept and they take up very little space.'**
+  String get onboardingBackupFreqDesc;
+
+  /// No description provided for @onboardingBackupDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days}d'**
+  String onboardingBackupDaysValue(int days);
+
+  /// No description provided for @onboardingThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App theme'**
+  String get onboardingThemeTitle;
+
+  /// No description provided for @onboardingThemeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick light mode, dark mode, or follow your device\'s system theme.'**
+  String get onboardingThemeDesc;
 
   /// No description provided for @presetMath.
   ///
@@ -2670,6 +2778,48 @@ abstract class AppLocalizations {
   /// **'Audiovisual'**
   String get iconAudiovisual;
 
+  /// No description provided for @iconSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Systems'**
+  String get iconSystems;
+
+  /// No description provided for @iconAstronomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Astronomy'**
+  String get iconAstronomy;
+
+  /// No description provided for @iconNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks'**
+  String get iconNetworks;
+
+  /// No description provided for @iconElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get iconElectronics;
+
+  /// No description provided for @iconPhilosophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Philosophy'**
+  String get iconPhilosophy;
+
+  /// No description provided for @iconEcology.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecology'**
+  String get iconEcology;
+
+  /// No description provided for @iconPerformingArts.
+  ///
+  /// In en, this message translates to:
+  /// **'Performing Arts'**
+  String get iconPerformingArts;
+
   /// No description provided for @closureAppliedSnackbar.
   ///
   /// In en, this message translates to:
@@ -4035,7 +4185,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarGrad.
   ///
   /// In en, this message translates to:
-  /// **'Graduate'**
+  /// **'Teacher'**
   String get avatarGrad;
 
   /// No description provided for @avatarCode.
@@ -4047,7 +4197,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarZen.
   ///
   /// In en, this message translates to:
-  /// **'Zen Calm'**
+  /// **'Doctor'**
   String get avatarZen;
 
   /// No description provided for @avatarBooks.
@@ -4059,49 +4209,49 @@ abstract class AppLocalizations {
   /// No description provided for @avatarRocket.
   ///
   /// In en, this message translates to:
-  /// **'Productive'**
+  /// **'Engineer'**
   String get avatarRocket;
 
   /// No description provided for @avatarScience.
   ///
   /// In en, this message translates to:
-  /// **'Science'**
+  /// **'Scientist'**
   String get avatarScience;
 
   /// No description provided for @avatarCoffee.
   ///
   /// In en, this message translates to:
-  /// **'Study Coffee'**
+  /// **'Chef'**
   String get avatarCoffee;
 
   /// No description provided for @avatarMusic.
   ///
   /// In en, this message translates to:
-  /// **'Lo-Fi Music'**
+  /// **'Musician'**
   String get avatarMusic;
 
   /// No description provided for @avatarArt.
   ///
   /// In en, this message translates to:
-  /// **'Creative'**
+  /// **'Designer'**
   String get avatarArt;
 
   /// No description provided for @avatarFire.
   ///
   /// In en, this message translates to:
-  /// **'Active Streak'**
+  /// **'Architect'**
   String get avatarFire;
 
   /// No description provided for @avatarLaptop.
   ///
   /// In en, this message translates to:
-  /// **'Digital Study'**
+  /// **'Lawyer'**
   String get avatarLaptop;
 
   /// No description provided for @avatarStar.
   ///
   /// In en, this message translates to:
-  /// **'Top Honors'**
+  /// **'Psychologist'**
   String get avatarStar;
 
   /// No description provided for @settingsGoalsSection.

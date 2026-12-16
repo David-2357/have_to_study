@@ -223,10 +223,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Organiza tus asignaturas, entregas y sesiones de enfoque';
 
   @override
-  String get onboardingStep1Title => 'Paso 1 de 2 · Tu perfil';
+  String get onboardingStep1Title => 'Paso 1 de 3 · Tu perfil';
 
   @override
-  String get onboardingStep2Title => 'Paso 2 de 2 · Tus asignaturas';
+  String get onboardingStep2Title => 'Paso 2 de 3 · Tus asignaturas';
+
+  @override
+  String get onboardingStep3Title => 'Paso 3 de 3 · Preferencias';
 
   @override
   String get onboardingPreviousStep => 'Paso anterior';
@@ -289,6 +292,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingAddMoreLater => 'Agregar más asignaturas después';
+
+  @override
+  String get onboardingContinueSettings => 'Continuar a preferencias';
+
+  @override
+  String get onboardingSettingsTitle => 'Personaliza tu experiencia';
+
+  @override
+  String get onboardingSettingsSubtitle =>
+      'Ajusta cómo quieres que funcione la app. Ya tienes valores recomendados por defecto.';
+
+  @override
+  String get onboardingSettingsLaterNote =>
+      'Todos estos ajustes se pueden cambiar en cualquier momento desde Ajustes.';
+
+  @override
+  String get onboardingDailyGoalTitle => 'Meta diaria de estudio';
+
+  @override
+  String get onboardingDailyGoalDesc =>
+      'Tu objetivo de horas de estudio al día para seguir tu progreso y estadísticas.';
+
+  @override
+  String get onboardingAutoStartFocusTitle =>
+      'Iniciar Pomodoros automáticamente';
+
+  @override
+  String get onboardingAutoStartFocusDesc =>
+      'Empieza la siguiente sesión de estudio automáticamente al terminar un descanso.';
+
+  @override
+  String get onboardingAutoStartBreaksTitle =>
+      'Iniciar descansos automáticamente';
+
+  @override
+  String get onboardingAutoStartBreaksDesc =>
+      'Empieza tu descanso corto o largo automáticamente al terminar un bloque de estudio.';
+
+  @override
+  String get onboardingUnattendedTitle => 'Avisos de asignaturas desatendidas';
+
+  @override
+  String get onboardingUnattendedDesc =>
+      'Te avisa si llevas varios días sin estudiar una asignatura activa.';
+
+  @override
+  String get onboardingBackupFreqTitle => 'Frecuencia de copias de seguridad';
+
+  @override
+  String get onboardingBackupFreqDesc =>
+      'Cada cuántos días se crea una copia local automática. Se guardan hasta 5 y ocupan muy poco espacio.';
+
+  @override
+  String onboardingBackupDaysValue(int days) {
+    return 'Cada $days d';
+  }
+
+  @override
+  String get onboardingThemeTitle => 'Tema de la app';
+
+  @override
+  String get onboardingThemeDesc =>
+      'Elige entre modo claro, oscuro o seguir la apariencia del sistema.';
 
   @override
   String get presetMath => 'Matemáticas';
@@ -1548,6 +1614,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconAudiovisual => 'Audiovisual';
 
   @override
+  String get iconSystems => 'Sistemas';
+
+  @override
+  String get iconAstronomy => 'Astronomía';
+
+  @override
+  String get iconNetworks => 'Redes';
+
+  @override
+  String get iconElectronics => 'Electrónica';
+
+  @override
+  String get iconPhilosophy => 'Filosofía';
+
+  @override
+  String get iconEcology => 'Ecología';
+
+  @override
+  String get iconPerformingArts => 'Artes Escénicas';
+
+  @override
   String closureAppliedSnackbar(int passed, int continues, int archived) {
     return 'Cierre aplicado: $passed aprobadas, $continues continúan, $archived archivadas.';
   }
@@ -2431,40 +2518,40 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get avatarGrad => 'Graduado';
+  String get avatarGrad => 'Profesor';
 
   @override
   String get avatarCode => 'Desarrollador';
 
   @override
-  String get avatarZen => 'Calma Zen';
+  String get avatarZen => 'Médico';
 
   @override
   String get avatarBooks => 'Lector';
 
   @override
-  String get avatarRocket => 'Productivo';
+  String get avatarRocket => 'Ingeniero';
 
   @override
-  String get avatarScience => 'Ciencia';
+  String get avatarScience => 'Científico';
 
   @override
-  String get avatarCoffee => 'Café de Estudio';
+  String get avatarCoffee => 'Chef';
 
   @override
-  String get avatarMusic => 'Música Lo-Fi';
+  String get avatarMusic => 'Músico';
 
   @override
-  String get avatarArt => 'Creativo';
+  String get avatarArt => 'Diseñador';
 
   @override
-  String get avatarFire => 'Racha Activa';
+  String get avatarFire => 'Arquitecto';
 
   @override
-  String get avatarLaptop => 'Estudio Digital';
+  String get avatarLaptop => 'Abogado';
 
   @override
-  String get avatarStar => 'Sobresaliente';
+  String get avatarStar => 'Psicólogo';
 
   @override
   String get settingsGoalsSection => 'Metas y Estadísticas';
