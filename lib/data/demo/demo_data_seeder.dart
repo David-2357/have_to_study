@@ -612,6 +612,7 @@ class DemoDataSeeder {
     await ref.read(settingsProvider.notifier).reload();
     await ref.read(subjectsProvider.notifier).reload();
     await ref.read(academicEventsProvider.notifier).reload();
+    await ref.read(remindersProvider.notifier).reload();
     await ref.read(focusSessionsProvider.notifier).reload();
     await ref.read(profileProvider.notifier).reload();
     await ref.read(pomodoroProvider.notifier).reload();
