@@ -57,6 +57,7 @@ Foundational services, error classification, state notifiers, and design system 
   - `audio_feedback_service.dart`: Sound effect generation and playback for timer events.
   - `backup_service.dart`: Automated local backups and transactional JSON export, restore, and file sharing.
   - `error_reporter_service.dart`: Global error capture, modal deduplication, and persistent local diagnostic history for beta support.
+  - `feedback_service.dart`: Local-only feedback delivery preparing RFC-6068 `mailto:` drafts with `share_plus` and clipboard fallbacks.
   - `notification_service.dart`: Scheduled and immediate local device notifications for Pomodoro, priority deliverables, and unattended subjects.
 - `theme/`:
   - `app_colors.dart`: Static brand tokens, status colors, and event milestone palettes.
@@ -77,6 +78,7 @@ Local data persistence using Drift and SQLite, plus debug-only development fixtu
 Autonomous feature modules grouped by business capability. Each feature directory contains its domain models and presentation screens/widgets:
 - `academic_events/`: Management of homework, deliverables, and exams (`create_event_sheet.dart`).
 - `calendar/`: Monthly calendar view with scheduled activity indicators (`calendar_screen.dart`).
+- `feedback/`: Local bug reporting and feedback form (`feedback_models.dart`, `feedback_screen.dart`).
 - `onboarding/`: First-run tutorial and student profile setup flow (`onboarding_screen.dart`).
 - `pomodoro/`: Focus tracking timers, including standard Pomodoro and continuous Unbounded sessions (`active_session_screen.dart`, `pomodoro_screen.dart`, `pomodoro_quick_settings_sheet.dart`).
 - `profile/`: Student profile details, avatar selector, and academic status (`profile_screen.dart`).
