@@ -139,6 +139,20 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
         return l10n.iconHistory;
       case 'camera':
         return l10n.iconAudiovisual;
+      case 'terminal':
+        return l10n.iconSystems;
+      case 'astronomy':
+        return l10n.iconAstronomy;
+      case 'network':
+        return l10n.iconNetworks;
+      case 'electronics':
+        return l10n.iconElectronics;
+      case 'philosophy':
+        return l10n.iconPhilosophy;
+      case 'ecology':
+        return l10n.iconEcology;
+      case 'drama':
+        return l10n.iconPerformingArts;
       default:
         return key;
     }
@@ -147,7 +161,7 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
   final List<Map<String, dynamic>> _icons = const [
     {'key': 'sigma', 'icon': Icons.functions},
     {'key': 'book', 'icon': Icons.menu_book_rounded},
-    {'key': 'code', 'icon': Icons.code_rounded},
+    {'key': 'code', 'icon': Icons.integration_instructions_rounded},
     {'key': 'flask', 'icon': Icons.science_rounded},
     {'key': 'pencil', 'icon': Icons.edit_rounded},
     {'key': 'gear', 'icon': Icons.psychology_rounded},
@@ -163,10 +177,17 @@ class _CreateSubjectScreenState extends ConsumerState<CreateSubjectScreen> {
     {'key': 'biotech', 'icon': Icons.biotech_rounded},
     {'key': 'desktop', 'icon': Icons.computer_rounded},
     {'key': 'rocket', 'icon': Icons.rocket_launch_rounded},
-    {'key': 'architecture', 'icon': Icons.architecture_rounded},
+    {'key': 'architecture', 'icon': Icons.precision_manufacturing_rounded},
     {'key': 'fitness', 'icon': Icons.fitness_center_rounded},
-    {'key': 'history', 'icon': Icons.history_edu_rounded},
+    {'key': 'history', 'icon': Icons.hourglass_bottom_rounded},
     {'key': 'camera', 'icon': Icons.camera_alt_rounded},
+    {'key': 'terminal', 'icon': Icons.terminal_rounded},
+    {'key': 'astronomy', 'icon': Icons.nights_stay_rounded},
+    {'key': 'network', 'icon': Icons.lan_rounded},
+    {'key': 'electronics', 'icon': Icons.electrical_services_rounded},
+    {'key': 'philosophy', 'icon': Icons.lightbulb_outline_rounded},
+    {'key': 'ecology', 'icon': Icons.eco_rounded},
+    {'key': 'drama', 'icon': Icons.theater_comedy_rounded},
   ];
 
   final List<int> _colors = const [
