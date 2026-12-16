@@ -197,6 +197,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         filteredSessions.fold<int>(0, (sum, s) => sum + s.durationSeconds);
     final totalCycles = filteredSessions.length;
     final dailyGoalSeconds = settings.dailyGoalHours * 3600;
+    final todaySeconds = sessions.where((s) {
+      final completed = s.completedAt.toLocal();
+      return completed.year == now.year &&
+          completed.month == now.month &&
+          completed.day == now.day;
+    }).fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    final todayReachedDailyGoal =
+        dailyGoalSeconds > 0 && todaySeconds >= dailyGoalSeconds;
 
     final startsSunday = settings.weekStartDay.toLowerCase() == 'domingo';
     final dayShortNames = _dayShortNames(startsSunday, locale);
@@ -744,6 +752,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     completedDaysInPeriod: periodCompletedDaysCount,
                     targetDaysInPeriod: targetDaysInPeriod,
                     dailyGoalHours: settings.dailyGoalHours,
+                    todayReachedDailyGoal: todayReachedDailyGoal,
                     hasPeriodActivity: totalCycles > 0,
                     tealAdaptive: tealAdaptive,
                   )
@@ -810,9 +819,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                     : '$efficiencyPercent%',
                                 subtitle: totalCycles > 0
                                     ? (_selectedPeriod == 2
-                                        ? l10n.statsDailyGoalMetSubtitle(
-                                            settings.dailyGoalHours,
-                                          )
+                                        ? (todayReachedDailyGoal
+                                            ? l10n.statsDailyGoalMetSubtitle(
+                                                settings.dailyGoalHours,
+                                              )
+                                            : l10n.statsDailyGoalSubtitle(
+                                                settings.dailyGoalHours,
+                                              ))
                                         : l10n.statsDaysInGoal(
                                             periodCompletedDaysCount,
                                             targetDaysInPeriod,
@@ -823,7 +836,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                     : Icons.bolt_rounded,
                                 iconColor: AppColors.purple,
                                 subtitleColor: (_selectedPeriod == 2
-                                            ? periodCompletedDaysCount > 0
+                                            ? todayReachedDailyGoal
                                             : efficiencyPercent > 0)
                                     ? tealAdaptive
                                     : colors.textSecondary,
@@ -1516,13 +1529,16 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     required int completedDaysInPeriod,
     required int targetDaysInPeriod,
     required int dailyGoalHours,
+    required bool todayReachedDailyGoal,
     required bool hasPeriodActivity,
     required Color tealAdaptive,
   }) {
     final l10n = context.l10n;
     final complianceSub = hasPeriodActivity
         ? (isGlobal
-            ? l10n.statsDailyGoalMetSubtitle(dailyGoalHours)
+            ? (todayReachedDailyGoal
+                ? l10n.statsDailyGoalMetSubtitle(dailyGoalHours)
+                : l10n.statsDailyGoalSubtitle(dailyGoalHours))
             : l10n.statsDaysInGoal(completedDaysInPeriod, targetDaysInPeriod))
         : l10n.statsNoSessionsInPeriod;
 

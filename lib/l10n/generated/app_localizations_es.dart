@@ -948,6 +948,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studiesClearSearch => 'Limpiar búsqueda';
 
   @override
+  String studiesFilterAllSubjects(int count) {
+    return 'Todas ($count)';
+  }
+
+  @override
   String studiesFilterActive(int count) {
     return 'Activas ($count)';
   }
@@ -1037,13 +1042,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea una nueva asignatura para este periodo o reactiva alguna de las secciones inferiores.';
 
   @override
+  String get studiesSectionActive => 'Activas';
+
+  @override
   String get studiesSectionExpired => 'Finalizadas sin resolver';
 
   @override
-  String get studiesSectionPaused => 'En pausa / Inactivas';
+  String get studiesSectionPaused => 'Inactivas';
 
   @override
-  String get studiesSectionPassed => 'Finalizadas / Aprobadas';
+  String get studiesSectionPassed => 'Aprobadas';
 
   @override
   String get studiesSectionUpcoming => 'Pendientes de empezar';
@@ -1191,7 +1199,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get subjectDetailArchived => 'Asignatura archivada';
+  String get subjectDetailArchived => 'Asignatura desactivada';
 
   @override
   String get subjectDetailUnmarkPassed => 'Desmarcar aprobada';
@@ -1200,10 +1208,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subjectDetailMarkPassed => 'Marcar como aprobada';
 
   @override
-  String get subjectDetailUnarchive => 'Desarchivar';
+  String get subjectDetailUnarchive => 'Reactivar';
 
   @override
-  String get subjectDetailArchive => 'Archivar';
+  String get subjectDetailArchive => 'Desactivar';
 
   @override
   String get subjectDetailDeleteSubject => 'Eliminar asignatura';
@@ -1588,7 +1596,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closureArchiveInfo =>
-      'Esta asignatura se archivará. Podrás consultarla y restaurarla en cualquier momento desde Estudios.';
+      'Esta asignatura se desactivará. Podrás consultarla y restaurarla en cualquier momento desde Estudios.';
 
   @override
   String closureNextTermRange(String start, String end) {
@@ -2965,6 +2973,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String homeBlocksAverageSub(String duration) {
     return 'Media de $duration por bloque';
+  }
+
+  @override
+  String homeBlocksGlobalAverageSub(String duration) {
+    return 'Media global: $duration';
   }
 
   @override

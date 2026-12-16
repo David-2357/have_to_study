@@ -1198,7 +1198,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     progress: (goalPercent / 100.0).clamp(0.0, 1.0),
                     subtitle: dailyGoalSub,
                     subtitleColor:
-                        todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
+                        goalPercent >= 100 ? tealAdaptive : colors.textSecondary,
                   ),
                   const SizedBox(width: 12),
                   StatCard(
@@ -1264,8 +1264,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       ],
                     ),
                   ),
-                  icon: Icons.local_fire_department_rounded,
-                  iconColor: AppColors.primary,
+                  icon: Icons.check_circle_outline_rounded,
+                  iconColor: AppColors.teal,
                   subtitle: todayBlocks > 0
                       ? l10n.homeBlocksAverageSub(
                           TimeUtils.formatDurationHoursMinutes(
@@ -1273,8 +1273,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           ),
                         )
                       : l10n.homeNoSessionsToday,
-                  subtitleColor:
-                      todayBlocks > 0 ? tealAdaptive : colors.textSecondary,
+                  subtitleColor: colors.textSecondary,
                 ),
                 const SizedBox(width: 12),
                 StatCard(
@@ -1287,7 +1286,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   progressColor: AppColors.info,
                   subtitle: l10n.homePercentOfDailyGoal(goalPercent),
                   subtitleColor:
-                      todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
+                      goalPercent >= 100 ? tealAdaptive : colors.textSecondary,
                 ),
               ],
             ),

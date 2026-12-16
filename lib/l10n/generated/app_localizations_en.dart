@@ -942,6 +942,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studiesClearSearch => 'Clear search';
 
   @override
+  String studiesFilterAllSubjects(int count) {
+    return 'All ($count)';
+  }
+
+  @override
   String studiesFilterActive(int count) {
     return 'Active ($count)';
   }
@@ -1031,13 +1036,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a new subject for this term or reactivate one from the sections below.';
 
   @override
+  String get studiesSectionActive => 'Active';
+
+  @override
   String get studiesSectionExpired => 'Ended unresolved';
 
   @override
-  String get studiesSectionPaused => 'Paused / Inactive';
+  String get studiesSectionPaused => 'Inactive';
 
   @override
-  String get studiesSectionPassed => 'Completed / Passed';
+  String get studiesSectionPassed => 'Passed';
 
   @override
   String get studiesSectionUpcoming => 'Upcoming';
@@ -1185,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get subjectDetailArchived => 'Subject archived';
+  String get subjectDetailArchived => 'Subject deactivated';
 
   @override
   String get subjectDetailUnmarkPassed => 'Unmark passed';
@@ -1194,10 +1202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjectDetailMarkPassed => 'Mark as passed';
 
   @override
-  String get subjectDetailUnarchive => 'Unarchive';
+  String get subjectDetailUnarchive => 'Reactivate';
 
   @override
-  String get subjectDetailArchive => 'Archive';
+  String get subjectDetailArchive => 'Deactivate';
 
   @override
   String get subjectDetailDeleteSubject => 'Delete subject';
@@ -1582,7 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closureArchiveInfo =>
-      'This subject will be archived. You can view and restore it at any time from Studies.';
+      'This subject will be deactivated. You can view and restore it at any time from Studies.';
 
   @override
   String closureNextTermRange(String start, String end) {
@@ -2945,6 +2953,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String homeBlocksAverageSub(String duration) {
     return 'Avg. $duration per block';
+  }
+
+  @override
+  String homeBlocksGlobalAverageSub(String duration) {
+    return 'Global avg. $duration';
   }
 
   @override

@@ -250,8 +250,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   children: [
                     Icon(
                       subject.isArchived
-                          ? Icons.unarchive_outlined
-                          : Icons.archive_outlined,
+                          ? Icons.play_circle_outline_rounded
+                          : Icons.pause_circle_outline_rounded,
                       size: 18,
                       color: colors.textSecondary,
                     ),

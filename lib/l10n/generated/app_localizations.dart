@@ -1718,6 +1718,12 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get studiesClearSearch;
 
+  /// No description provided for @studiesFilterAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String studiesFilterAllSubjects(int count);
+
   /// No description provided for @studiesFilterActive.
   ///
   /// In en, this message translates to:
@@ -1844,6 +1850,12 @@ abstract class AppLocalizations {
   /// **'Create a new subject for this term or reactivate one from the sections below.'**
   String get studiesNoActiveDesc;
 
+  /// No description provided for @studiesSectionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get studiesSectionActive;
+
   /// No description provided for @studiesSectionExpired.
   ///
   /// In en, this message translates to:
@@ -1853,13 +1865,13 @@ abstract class AppLocalizations {
   /// No description provided for @studiesSectionPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused / Inactive'**
+  /// **'Inactive'**
   String get studiesSectionPaused;
 
   /// No description provided for @studiesSectionPassed.
   ///
   /// In en, this message translates to:
-  /// **'Completed / Passed'**
+  /// **'Passed'**
   String get studiesSectionPassed;
 
   /// No description provided for @studiesSectionUpcoming.
@@ -2099,7 +2111,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailArchived.
   ///
   /// In en, this message translates to:
-  /// **'Subject archived'**
+  /// **'Subject deactivated'**
   String get subjectDetailArchived;
 
   /// No description provided for @subjectDetailUnmarkPassed.
@@ -2117,13 +2129,13 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailUnarchive.
   ///
   /// In en, this message translates to:
-  /// **'Unarchive'**
+  /// **'Reactivate'**
   String get subjectDetailUnarchive;
 
   /// No description provided for @subjectDetailArchive.
   ///
   /// In en, this message translates to:
-  /// **'Archive'**
+  /// **'Deactivate'**
   String get subjectDetailArchive;
 
   /// No description provided for @subjectDetailDeleteSubject.
@@ -2733,7 +2745,7 @@ abstract class AppLocalizations {
   /// No description provided for @closureArchiveInfo.
   ///
   /// In en, this message translates to:
-  /// **'This subject will be archived. You can view and restore it at any time from Studies.'**
+  /// **'This subject will be deactivated. You can view and restore it at any time from Studies.'**
   String get closureArchiveInfo;
 
   /// No description provided for @closureNextTermRange.
@@ -4931,6 +4943,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Avg. {duration} per block'**
   String homeBlocksAverageSub(String duration);
+
+  /// No description provided for @homeBlocksGlobalAverageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Global avg. {duration}'**
+  String homeBlocksGlobalAverageSub(String duration);
 
   /// No description provided for @settingsDebugLongBreakCountdownTitle.
   ///
