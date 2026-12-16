@@ -3285,7 +3285,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorModalSendSupport => 'Enviar a soporte';
 
   @override
-  String get errorModalSendCode => 'Enviar código';
+  String get errorModalSendCode => 'Enviar error';
+
+  @override
+  String get errorSummaryCode => 'Código';
+
+  @override
+  String get errorSummaryCategory => 'Categoría';
+
+  @override
+  String get errorSummaryModule => 'Módulo';
+
+  @override
+  String get errorSummaryException => 'Excepción';
+
+  @override
+  String get errorSummaryLocation => 'Ubicación';
+
+  @override
+  String get errorSummaryDate => 'Fecha';
 
   @override
   String errorModalShareSubject(String code) {
@@ -3876,4 +3894,152 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileSupportSheetTitle => 'Apoya Have to Study';
+
+  @override
+  String get settingsFeedbackTileTitle => 'Enviar comentarios o reportar fallo';
+
+  @override
+  String get settingsFeedbackTileSub =>
+      'Reporta errores, sugiere mejoras o envía comentarios por correo';
+
+  @override
+  String get feedbackScreenTitle => 'Enviar comentarios';
+
+  @override
+  String get feedbackScreenSubtitle =>
+      'Ayuda a mejorar Have to Study reportando un fallo o compartiendo una sugerencia.';
+
+  @override
+  String get feedbackCategoryLabel => 'Tipo de mensaje';
+
+  @override
+  String get feedbackTypeBug => 'Fallo';
+
+  @override
+  String get feedbackTypeSuggestion => 'Mejora';
+
+  @override
+  String get feedbackTypeOther => 'Otro';
+
+  @override
+  String get feedbackEmailTagBug => 'Reporte de fallo';
+
+  @override
+  String get feedbackEmailTagSuggestion => 'Sugerencia de mejora';
+
+  @override
+  String get feedbackEmailTagOther => 'Otro comentario';
+
+  @override
+  String get feedbackAttachedErrorTitle => 'Diagnóstico de error adjunto';
+
+  @override
+  String feedbackAttachedErrorSub(String code) {
+    return 'Los detalles técnicos de $code ya están rellenados abajo. Puedes añadir qué estabas haciendo.';
+  }
+
+  @override
+  String get feedbackSubjectLabel => 'Asunto';
+
+  @override
+  String get feedbackSubjectHintBug => 'Resume brevemente qué falló...';
+
+  @override
+  String get feedbackSubjectHintSuggestion =>
+      '¿Qué te gustaría mejorar o añadir?';
+
+  @override
+  String get feedbackSubjectHintOther => '¿Sobre qué trata tu comentario?';
+
+  @override
+  String get feedbackSubjectRequired => 'Introduce un asunto.';
+
+  @override
+  String get feedbackDescriptionLabel => 'Descripción detallada';
+
+  @override
+  String get feedbackDescriptionHintBug =>
+      'Explica qué ocurrió y los pasos para reproducirlo...';
+
+  @override
+  String get feedbackDescriptionHintSuggestion =>
+      'Cuéntanos tu idea y cómo ayudaría en tu estudio...';
+
+  @override
+  String get feedbackDescriptionHintOther =>
+      'Escribe tu mensaje con detalle...';
+
+  @override
+  String get feedbackDescriptionRequired => 'Introduce una descripción.';
+
+  @override
+  String feedbackErrorPrefillPrompt(String summary) {
+    return 'Qué estaba haciendo cuando ocurrió:\n\n\n--- Diagnóstico del error ---\n$summary';
+  }
+
+  @override
+  String get feedbackEmailLabel => 'Correo de contacto (opcional)';
+
+  @override
+  String get feedbackEmailHint => 'tu@correo.com';
+
+  @override
+  String get feedbackEmailHelper =>
+      'Opcional — indícalo solo si quieres recibir respuesta. No hace falta cuenta.';
+
+  @override
+  String get feedbackEmailInvalid =>
+      'Introduce un correo válido o deja este campo vacío.';
+
+  @override
+  String get feedbackTechInfoTitle =>
+      'Información técnica incluida en el correo';
+
+  @override
+  String get feedbackTechInfoRecipient => 'Destinatario';
+
+  @override
+  String get feedbackTechInfoAppVersion => 'Versión de la app';
+
+  @override
+  String get feedbackTechInfoPlatform => 'Plataforma';
+
+  @override
+  String get feedbackTechInfoOsVersion => 'Versión del sistema';
+
+  @override
+  String get feedbackPrivacyNotice =>
+      'No se envía nada automáticamente. Al pulsar abajo se abrirá tu aplicación de correo con un borrador preparado para que lo revises y lo envíes tú mismo. No se recopilan datos de estudio ni información sensible.';
+
+  @override
+  String get feedbackSubmitBtn => 'Abrir en mi app de correo';
+
+  @override
+  String get feedbackEmailBodyCategory => 'Tipo';
+
+  @override
+  String get feedbackEmailBodySubject => 'Asunto';
+
+  @override
+  String get feedbackEmailBodyReplyEmail => 'Correo de respuesta';
+
+  @override
+  String get feedbackEmailBodyDescription => 'Descripción';
+
+  @override
+  String get feedbackEmailBodyTechHeader => 'Información técnica';
+
+  @override
+  String get feedbackEmailOpenedSnack =>
+      'Borrador abierto en tu aplicación de correo. Envíalo cuando quieras.';
+
+  @override
+  String feedbackFallbackShareSnack(String email) {
+    return 'No se pudo abrir una app de correo directamente. Elige una aplicación para enviar tu mensaje a $email.';
+  }
+
+  @override
+  String feedbackFallbackCopiedSnack(String email) {
+    return 'No hay aplicación de correo disponible. Mensaje copiado al portapapeles (enviar a $email).';
+  }
 }

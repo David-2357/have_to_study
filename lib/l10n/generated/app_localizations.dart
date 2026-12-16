@@ -5445,8 +5445,44 @@ abstract class AppLocalizations {
   /// No description provided for @errorModalSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Send error'**
   String get errorModalSendCode;
+
+  /// No description provided for @errorSummaryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get errorSummaryCode;
+
+  /// No description provided for @errorSummaryCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get errorSummaryCategory;
+
+  /// No description provided for @errorSummaryModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Module'**
+  String get errorSummaryModule;
+
+  /// No description provided for @errorSummaryException.
+  ///
+  /// In en, this message translates to:
+  /// **'Exception'**
+  String get errorSummaryException;
+
+  /// No description provided for @errorSummaryLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get errorSummaryLocation;
+
+  /// No description provided for @errorSummaryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get errorSummaryDate;
 
   /// No description provided for @errorModalShareSubject.
   ///
@@ -6443,6 +6479,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support Have to Study'**
   String get profileSupportSheetTitle;
+
+  /// No description provided for @settingsFeedbackTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback or report a bug'**
+  String get settingsFeedbackTileTitle;
+
+  /// No description provided for @settingsFeedbackTileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Report issues, suggest improvements, or share feedback via email'**
+  String get settingsFeedbackTileSub;
+
+  /// No description provided for @feedbackScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackScreenTitle;
+
+  /// No description provided for @feedbackScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve Have to Study by reporting a bug or sharing an idea.'**
+  String get feedbackScreenSubtitle;
+
+  /// No description provided for @feedbackCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback type'**
+  String get feedbackCategoryLabel;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get feedbackTypeSuggestion;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @feedbackEmailTagBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug Report'**
+  String get feedbackEmailTagBug;
+
+  /// No description provided for @feedbackEmailTagSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get feedbackEmailTagSuggestion;
+
+  /// No description provided for @feedbackEmailTagOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Feedback'**
+  String get feedbackEmailTagOther;
+
+  /// No description provided for @feedbackAttachedErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error report attached'**
+  String get feedbackAttachedErrorTitle;
+
+  /// No description provided for @feedbackAttachedErrorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic details for {code} are pre-filled below. Feel free to add what you were doing.'**
+  String feedbackAttachedErrorSub(String code);
+
+  /// No description provided for @feedbackSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get feedbackSubjectLabel;
+
+  /// No description provided for @feedbackSubjectHintBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly summarize what went wrong...'**
+  String get feedbackSubjectHintBug;
+
+  /// No description provided for @feedbackSubjectHintSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to see improved?'**
+  String get feedbackSubjectHintSuggestion;
+
+  /// No description provided for @feedbackSubjectHintOther.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your message about?'**
+  String get feedbackSubjectHintOther;
+
+  /// No description provided for @feedbackSubjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a subject.'**
+  String get feedbackSubjectRequired;
+
+  /// No description provided for @feedbackDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed description'**
+  String get feedbackDescriptionLabel;
+
+  /// No description provided for @feedbackDescriptionHintBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened and the steps to reproduce it...'**
+  String get feedbackDescriptionHintBug;
+
+  /// No description provided for @feedbackDescriptionHintSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain your idea and how it would help your study workflow...'**
+  String get feedbackDescriptionHintSuggestion;
+
+  /// No description provided for @feedbackDescriptionHintOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your feedback in detail...'**
+  String get feedbackDescriptionHintOther;
+
+  /// No description provided for @feedbackDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a description.'**
+  String get feedbackDescriptionRequired;
+
+  /// No description provided for @feedbackErrorPrefillPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What I was doing when it happened:\n\n\n--- Error Diagnostics ---\n{summary}'**
+  String feedbackErrorPrefillPrompt(String summary);
+
+  /// No description provided for @feedbackEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email for follow-up (optional)'**
+  String get feedbackEmailLabel;
+
+  /// No description provided for @feedbackEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get feedbackEmailHint;
+
+  /// No description provided for @feedbackEmailHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — only include if you\'d like a reply. No account is required.'**
+  String get feedbackEmailHelper;
+
+  /// No description provided for @feedbackEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address or leave this field blank.'**
+  String get feedbackEmailInvalid;
+
+  /// No description provided for @feedbackTechInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical info included in the email'**
+  String get feedbackTechInfoTitle;
+
+  /// No description provided for @feedbackTechInfoRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get feedbackTechInfoRecipient;
+
+  /// No description provided for @feedbackTechInfoAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get feedbackTechInfoAppVersion;
+
+  /// No description provided for @feedbackTechInfoPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get feedbackTechInfoPlatform;
+
+  /// No description provided for @feedbackTechInfoOsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'OS version'**
+  String get feedbackTechInfoOsVersion;
+
+  /// No description provided for @feedbackPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent automatically. Tapping below opens your email app with a pre-filled draft so you can review and send it yourself. No study data or personal records are collected.'**
+  String get feedbackPrivacyNotice;
+
+  /// No description provided for @feedbackSubmitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in email app'**
+  String get feedbackSubmitBtn;
+
+  /// No description provided for @feedbackEmailBodyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get feedbackEmailBodyCategory;
+
+  /// No description provided for @feedbackEmailBodySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get feedbackEmailBodySubject;
+
+  /// No description provided for @feedbackEmailBodyReplyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up email'**
+  String get feedbackEmailBodyReplyEmail;
+
+  /// No description provided for @feedbackEmailBodyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get feedbackEmailBodyDescription;
+
+  /// No description provided for @feedbackEmailBodyTechHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical Information'**
+  String get feedbackEmailBodyTechHeader;
+
+  /// No description provided for @feedbackEmailOpenedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft opened in your email app. Send it when ready.'**
+  String get feedbackEmailOpenedSnack;
+
+  /// No description provided for @feedbackFallbackShareSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app could be opened directly. Choose an app to send your message to {email}.'**
+  String feedbackFallbackShareSnack(String email);
+
+  /// No description provided for @feedbackFallbackCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'No email or share app available. Feedback copied to clipboard (send to {email}).'**
+  String feedbackFallbackCopiedSnack(String email);
 }
 
 class _AppLocalizationsDelegate
