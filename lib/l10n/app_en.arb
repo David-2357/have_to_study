@@ -587,6 +587,14 @@
   "studiesSearchSubjectsHint": "Search by name or code...",
   "studiesSearchEventsHint": "Search exam, project, or homework...",
   "studiesClearSearch": "Clear search",
+  "studiesFilterAllSubjects": "All ({count})",
+  "@studiesFilterAllSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "studiesFilterActive": "Active ({count})",
   "@studiesFilterActive": {
     "placeholders": {
@@ -685,9 +693,10 @@
   "studiesNoActiveTitle": "No active subjects",
   "studiesNoSearchActiveDesc": "Try another term or clear the search.",
   "studiesNoActiveDesc": "Create a new subject for this term or reactivate one from the sections below.",
+  "studiesSectionActive": "Active",
   "studiesSectionExpired": "Ended unresolved",
-  "studiesSectionPaused": "Paused / Inactive",
-  "studiesSectionPassed": "Completed / Passed",
+  "studiesSectionPaused": "Inactive",
+  "studiesSectionPassed": "Passed",
   "studiesSectionUpcoming": "Upcoming",
   "studiesNoPaused": "No paused subjects.",
   "studiesNoPassed": "You haven't marked any subjects as passed yet.",
@@ -814,11 +823,11 @@
       }
     }
   },
-  "subjectDetailArchived": "Subject archived",
+  "subjectDetailArchived": "Subject deactivated",
   "subjectDetailUnmarkPassed": "Unmark passed",
   "subjectDetailMarkPassed": "Mark as passed",
-  "subjectDetailUnarchive": "Unarchive",
-  "subjectDetailArchive": "Archive",
+  "subjectDetailUnarchive": "Reactivate",
+  "subjectDetailArchive": "Deactivate",
   "subjectDetailDeleteSubject": "Delete subject",
   "subjectDetailEndsOn": "Ends: {date}",
   "@subjectDetailEndsOn": {
@@ -1070,7 +1079,7 @@
   "closureDecisionContinues": "Continues",
   "closureDecisionNoContinues": "Ends",
   "closurePassedInfo": "This subject will be marked as passed. You can review its statistics and history at any time from Studies.",
-  "closureArchiveInfo": "This subject will be archived. You can view and restore it at any time from Studies.",
+  "closureArchiveInfo": "This subject will be deactivated. You can view and restore it at any time from Studies.",
   "closureNextTermRange": "Next term: {start} – {end}",
   "@closureNextTermRange": {
     "placeholders": {
@@ -2155,6 +2164,14 @@
   "settingsDebugShortBreakCountdownTitle": "Short break at 5s from end",
   "homeBlocksAverageSub": "Avg. {duration} per block",
   "@homeBlocksAverageSub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBlocksGlobalAverageSub": "Global avg. {duration}",
+  "@homeBlocksGlobalAverageSub": {
     "placeholders": {
       "duration": {
         "type": "String"

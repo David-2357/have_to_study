@@ -603,7 +603,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               const SizedBox(width: 8),
               _buildDecisionButton(
                 title: context.l10n.subjectDetailArchive,
-                icon: Icons.archive_outlined,
+                icon: Icons.pause_circle_outline_rounded,
                 selected: decision == SubjectClosureDecision.archived,
                 activeColor: isDark ? const Color(0xFF475569) : Colors.grey.shade700,
                 onTap: () {

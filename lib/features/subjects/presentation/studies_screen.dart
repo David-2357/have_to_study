@@ -31,6 +31,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
   String _searchQuery = '';
   int _subjectFilter = 0; // 0: Activas, 1: Con entregas, 2: Archivadas, 3: Próximas, 4: Finalizadas sin resolver
   int _eventFilter = 0; // 0: Todos, 1: Exámenes, 2: Entregas, 3: Deberes
+  bool _isUpcomingExpanded = false;
   bool _isInactiveExpanded = false;
   bool _isCompletedExpanded = false;
   bool _isPendingResolutionExpanded = true;
@@ -293,18 +294,13 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     final expiredPending = subjects
         .where((s) => s.isExpired && !s.isArchived && !s.isPassed)
         .toList();
-    final withEvents = active
-        .where(
-          (s) => events.any((e) => e.subjectId == s.id && !e.isCompleted),
-        )
-        .length;
     final archived = subjects.where((s) => s.isArchived).length;
     final passed = subjects.where((s) => s.isPassed).length;
 
     final l10n = context.l10n;
     final chips = [
       {'label': l10n.studiesFilterActive(active.length), 'index': 0},
-      {'label': l10n.studiesFilterWithEvents(withEvents), 'index': 1},
+      {'label': l10n.studiesFilterAllSubjects(subjects.length), 'index': 6},
       if (upcoming.isNotEmpty)
         {'label': l10n.studiesFilterUpcoming(upcoming.length), 'index': 3},
       if (expiredPending.isNotEmpty)
@@ -436,13 +432,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
     List<SubjectModel> filteredExpiredPending = expiredPendingList;
     List<SubjectModel> singleFiltered = [];
 
-    if (_subjectFilter == 1) {
-      singleFiltered = activeList
-          .where(
-            (s) => events.any((e) => e.subjectId == s.id && !e.isCompleted),
-          )
-          .toList();
-    } else if (_subjectFilter == 2) {
+    if (_subjectFilter == 2) {
       singleFiltered = subjects.where((s) => s.isArchived).toList();
     } else if (_subjectFilter == 3) {
       singleFiltered = upcomingList;
@@ -450,6 +440,21 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       singleFiltered = expiredPendingList;
     } else if (_subjectFilter == 5) {
       singleFiltered = subjects.where((s) => s.isPassed).toList();
+    } else if (_subjectFilter == 6) {
+      singleFiltered = List<SubjectModel>.from(subjects)
+        ..sort((a, b) {
+          final aStart = a.startDate;
+          final bStart = b.startDate;
+          if (aStart == null && bStart == null) {
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          }
+          if (aStart == null) return 1;
+          if (bStart == null) return -1;
+          final cmp = bStart.compareTo(aStart);
+          return cmp != 0
+              ? cmp
+              : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
     }
 
     if (_searchQuery.isNotEmpty) {
@@ -554,27 +559,14 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
                 startOfWeek,
               ),
             ),
-          if (filteredUpcoming.isNotEmpty) ...[
-            _buildUpcomingSectionHeader(filteredUpcoming.length),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: filteredUpcoming.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) => _buildSubjectCard(
-                context,
-                filteredUpcoming[index],
-                events,
-                startOfWeek,
-              ),
-            ),
-          ],
+        ] else if (_subjectFilter == 6) ...[
+          _buildAllSubjectsSections(
+            context,
+            singleFiltered,
+            events,
+            startOfWeek,
+          ),
         ] else ...[
-          if (_subjectFilter == 3)
-            _buildUpcomingSectionHeader(singleFiltered.length),
-          if (_subjectFilter == 4)
-            _buildExpiredSectionHeader(singleFiltered.length),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -589,12 +581,39 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             ),
           ),
         ],
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            children: [
-              if (filteredExpiredPending.isNotEmpty) ...[
+        if (_subjectFilter == 0 && _searchQuery.isEmpty) ...[
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                if (filteredUpcoming.isNotEmpty) ...[
+                  _buildCollapsibleSection(
+                    title: l10n.studiesSectionUpcoming,
+                    count: filteredUpcoming.length,
+                    icon: Icons.schedule_rounded,
+                    iconColor: AppColors.indigo,
+                    isExpanded: _isUpcomingExpanded,
+                    onToggle: () => setState(() {
+                      _isUpcomingExpanded = !_isUpcomingExpanded;
+                    }),
+                    children: filteredUpcoming
+                        .map(
+                          (subject) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _buildSubjectCard(
+                              context,
+                              subject,
+                              events,
+                              startOfWeek,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (filteredExpiredPending.isNotEmpty) ...[
                 _buildCollapsibleSection(
                   title: l10n.studiesSectionExpired,
                   count: filteredExpiredPending.length,
@@ -1001,59 +1020,113 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
             ],
           ),
         ),
+        ],
       ],
     );
   }
 
-  Widget _buildUpcomingSectionHeader(int count) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-      child: Row(
-        children: [
-          Icon(
-            Icons.schedule_rounded,
-            size: 18,
-            color: colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
+  Widget _buildAllSubjectsSections(
+    BuildContext context,
+    List<SubjectModel> sortedSubjects,
+    List<AcademicEventModel> events,
+    DateTime startOfWeek,
+  ) {
+    final l10n = context.l10n;
+    final sections = [
+      (
+        title: l10n.studiesSectionActive,
+        icon: Icons.school_rounded,
+        iconColor: AppColors.primary,
+        chipVariant: AppChipVariant.primary,
+        items: sortedSubjects.where((s) => s.isActive).toList(),
+      ),
+      (
+        title: l10n.studiesSectionUpcoming,
+        icon: Icons.schedule_rounded,
+        iconColor: colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
+        chipVariant: AppChipVariant.info,
+        items: sortedSubjects
+            .where((s) => s.isUpcoming && !s.isArchived && !s.isPassed)
+            .toList(),
+      ),
+      (
+        title: l10n.studiesSectionPaused,
+        icon: Icons.pause_circle_outline_rounded,
+        iconColor: colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
+        chipVariant: AppChipVariant.info,
+        items: sortedSubjects.where((s) => s.isArchived).toList(),
+      ),
+      (
+        title: l10n.studiesSectionPassed,
+        icon: Icons.verified_outlined,
+        iconColor: colors.isDark ? AppColors.tealOnDark : AppColors.teal,
+        chipVariant: AppChipVariant.teal,
+        items: sortedSubjects
+            .where((s) => s.isPassed && !s.isArchived)
+            .toList(),
+      ),
+      (
+        title: l10n.studiesSectionExpired,
+        icon: Icons.history_edu_rounded,
+        iconColor: colors.isDark ? AppColors.warningOnDark : AppColors.warning,
+        chipVariant: AppChipVariant.warning,
+        items: sortedSubjects
+            .where((s) => s.isExpired && !s.isArchived && !s.isPassed)
+            .toList(),
+      ),
+    ].where((section) => section.items.isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < sections.length; i++) ...[
+          _buildSectionHeader(
+            title: sections[i].title,
+            count: sections[i].items.length,
+            icon: sections[i].icon,
+            iconColor: sections[i].iconColor,
+            chipVariant: sections[i].chipVariant,
+            topPadding: i == 0 ? 4 : 20,
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              context.l10n.studiesSectionUpcoming,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: colors.textPrimary,
-              ),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: sections[i].items.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) => _buildSubjectCard(
+              context,
+              sections[i].items[index],
+              events,
+              startOfWeek,
             ),
           ),
-          const SizedBox(width: 8),
-          AppChip(
-            label: '$count',
-            variant: AppChipVariant.info,
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            borderRadius: BorderRadius.circular(8),
-          ),
         ],
-      ),
+      ],
     );
   }
 
-  Widget _buildExpiredSectionHeader(int count) {
+  Widget _buildSectionHeader({
+    required String title,
+    required int count,
+    required IconData icon,
+    required Color iconColor,
+    required AppChipVariant chipVariant,
+    double topPadding = 20,
+  }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      padding: EdgeInsets.fromLTRB(20, topPadding, 20, 12),
       child: Row(
         children: [
           Icon(
-            Icons.history_edu_rounded,
+            icon,
             size: 18,
-            color: colors.isDark ? AppColors.warningOnDark : AppColors.warning,
+            color: iconColor,
           ),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              context.l10n.studiesSectionExpired,
+              title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -1066,7 +1139,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
           const SizedBox(width: 8),
           AppChip(
             label: '$count',
-            variant: AppChipVariant.warning,
+            variant: chipVariant,
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             borderRadius: BorderRadius.circular(8),
           ),
