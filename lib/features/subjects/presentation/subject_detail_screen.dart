@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/academic_event_card.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/subject_status.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
@@ -110,7 +111,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
       );
     }
 
-    final subColor = subject.displayColor(colors.isDark);
+    final status = subject.status;
+    final subColor = status == SubjectStatus.inactive
+        ? colors.textMuted
+        : subject.displayColor(colors.isDark);
     final subjectEvents =
         events.where((e) => e.subjectId == subject.id).toList();
     final pendingEvents =
@@ -229,11 +233,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                     Icon(
                       subject.isPassed
                           ? Icons.replay_rounded
-                          : Icons.verified_outlined,
+                          : SubjectStatus.passed.icon,
                       size: 18,
-                      color: colors.isDark
-                          ? AppColors.tealOnDark
-                          : AppColors.teal,
+                      color: SubjectStatus.passed.accent(colors),
                     ),
                     const SizedBox(width: 10),
                     Text(
@@ -412,46 +414,41 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Builder(
-                            builder: (context) {
-                              final String statusText;
-                              final IconData statusIcon;
-                              final AppChipVariant statusVariant;
-
-                              if (subject.isPassed) {
-                                statusText = l10n.studiesStatusPassed;
-                                statusIcon = Icons.verified_rounded;
-                                statusVariant = AppChipVariant.success;
-                              } else if (subject.isArchived) {
-                                statusText = l10n.studiesStatusPaused;
-                                statusIcon = Icons.pause_circle_outline_rounded;
-                                statusVariant = AppChipVariant.neutral;
-                              } else if (subject.isUpcoming) {
-                                statusText = l10n.subjectDetailStatusUpcoming;
-                                statusIcon = Icons.schedule_rounded;
-                                statusVariant = AppChipVariant.info;
-                              } else if (subject.isExpired) {
-                                statusText = l10n.subjectDetailStatusExpired;
-                                statusIcon = Icons.warning_amber_rounded;
-                                statusVariant = AppChipVariant.warning;
-                              } else {
-                                statusText = l10n.subjectDetailStatusActive;
-                                statusIcon = Icons.check_circle_outline_rounded;
-                                statusVariant = AppChipVariant.success;
-                              }
-
-                              return AppChip(
-                                label: statusText,
-                                icon: statusIcon,
-                                variant: statusVariant,
-                                iconSize: 12,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              );
-                            },
+                          Semantics(
+                            button: true,
+                            label:
+                                '${l10n.subjectStatusSheetTitle}: ${status.label(l10n, subject)}',
+                            child: AppChip(
+                              variant: status.chipVariant,
+                              icon: status.icon,
+                              iconSize: 13,
+                              padding: const EdgeInsets.fromLTRB(9, 4, 6, 4),
+                              borderRadius: BorderRadius.circular(9),
+                              onTap: () => _openStatusSheet(context, subject),
+                              content: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      status.label(l10n, subject),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: status.accent(colors),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 15,
+                                    color: status.accent(colors),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -812,52 +809,120 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
     );
   }
 
+  Future<void> _setSubjectActive(
+    BuildContext context,
+    SubjectModel subject,
+  ) async {
+    final l10n = context.l10n;
+    final notifier = ref.read(subjectsProvider.notifier);
+    if (subject.isArchived && subject.isPassed) {
+      await notifier.updateSubject(
+        subject.copyWith(isArchived: false, isPassed: false),
+      );
+    } else if (subject.isArchived) {
+      await notifier.toggleArchive(subject.id);
+    } else if (subject.isPassed) {
+      await notifier.togglePassed(subject.id);
+    } else {
+      return;
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.studiesReactivatedActiveSnackbar(subject.name)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void _openStatusSheet(BuildContext context, SubjectModel subject) {
+    final l10n = context.l10n;
+    showSubjectStatusSheet(
+      context: context,
+      subject: subject,
+      onSetActive: () => _setSubjectActive(context, subject),
+      onSetPassed: () async {
+        final notifier = ref.read(subjectsProvider.notifier);
+        if (subject.isArchived) {
+          await notifier.updateSubject(
+            subject.copyWith(isPassed: true, isArchived: false),
+          );
+        } else if (!subject.isPassed) {
+          await notifier.togglePassed(subject.id);
+        }
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.subjectDetailMarkedPassed(subject.name))),
+          );
+        }
+      },
+      onSetInactive: () async {
+        final notifier = ref.read(subjectsProvider.notifier);
+        if (subject.isPassed) {
+          await notifier.updateSubject(
+            subject.copyWith(isArchived: true, isPassed: false),
+          );
+        } else if (!subject.isArchived) {
+          await notifier.toggleArchive(subject.id);
+        }
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.subjectDetailArchived)),
+          );
+        }
+      },
+      onEditDates: () => context.push('/create-subject?id=${subject.id}'),
+      onResolveEnded: () => context.push('/course-closure?onlyExpired=true'),
+    );
+  }
+
   Widget _buildReadOnlyBanner(BuildContext context, SubjectModel subject) {
     final l10n = context.l10n;
-    final IconData icon;
-    final Color fg;
-    final Color bg;
-    final Color border;
+    final status = subject.status;
+    final icon = status.icon;
+    final fg = status.accent(colors);
+    final bg = status.containerBg(colors);
+    final border = status.containerBorder(colors);
+
     final String title;
     final String subtitle;
+    final IconData actionIcon;
+    final String actionLabel;
+    final VoidCallback onAction;
 
-    if (subject.isPassed) {
-      icon = Icons.verified_rounded;
-      fg = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
-      bg = colors.isDark
-          ? AppColors.teal.withValues(alpha: 0.16)
-          : AppColors.tealLight;
-      border = fg.withValues(alpha: 0.35);
-      title = l10n.subjectDetailReadOnlyPassedTitle;
-      subtitle = l10n.subjectDetailReadOnlyPassedSub;
-    } else if (subject.isArchived) {
-      icon = Icons.pause_circle_outline_rounded;
-      fg = colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
-      bg = colors.isDark
-          ? AppColors.indigo.withValues(alpha: 0.16)
-          : AppColors.indigoLight;
-      border = fg.withValues(alpha: 0.35);
-      title = l10n.subjectDetailReadOnlyPausedTitle;
-      subtitle = l10n.subjectDetailReadOnlyPausedSub;
-    } else if (subject.isUpcoming) {
-      icon = Icons.schedule_rounded;
-      fg = colors.isDark ? AppColors.infoOnDark : AppColors.info;
-      bg = colors.isDark
-          ? AppColors.info.withValues(alpha: 0.16)
-          : AppColors.infoLight;
-      border = fg.withValues(alpha: 0.35);
-      title = l10n.subjectDetailReadOnlyUpcomingTitle;
-      subtitle = l10n.subjectDetailReadOnlyUpcomingSub;
-    } else {
-      icon = Icons.history_edu_rounded;
-      fg = colors.isDark ? AppColors.warningOnDark : AppColors.warning;
-      bg = colors.isDark
-          ? AppColors.warning.withValues(alpha: 0.16)
-          : AppColors.warningLight;
-      border = fg.withValues(alpha: 0.35);
-      title = l10n.subjectDetailReadOnlyExpiredTitle;
-      subtitle = l10n.subjectDetailReadOnlyExpiredSub;
+    switch (status) {
+      case SubjectStatus.passed:
+        title = l10n.subjectDetailReadOnlyPassedTitle;
+        subtitle = l10n.subjectDetailReadOnlyPassedSub;
+        actionIcon = Icons.replay_rounded;
+        actionLabel = l10n.subjectDetailUnmarkPassed;
+        onAction = () => _setSubjectActive(context, subject);
+      case SubjectStatus.inactive:
+        title = l10n.subjectDetailReadOnlyPausedTitle;
+        subtitle = l10n.subjectDetailReadOnlyPausedSub;
+        actionIcon = Icons.play_circle_outline_rounded;
+        actionLabel = l10n.studiesReactivate;
+        onAction = () => _setSubjectActive(context, subject);
+      case SubjectStatus.upcoming:
+        title = l10n.subjectDetailReadOnlyUpcomingTitle;
+        subtitle = l10n.subjectDetailReadOnlyUpcomingSub;
+        actionIcon = Icons.edit_calendar_rounded;
+        actionLabel = l10n.subjectStatusActionEditDates;
+        onAction = () => context.push('/create-subject?id=${subject.id}');
+      case SubjectStatus.ended:
+      case SubjectStatus.active:
+        title = l10n.subjectDetailReadOnlyExpiredTitle;
+        subtitle = l10n.subjectDetailReadOnlyExpiredSub;
+        actionIcon = Icons.tune_rounded;
+        actionLabel = l10n.studiesResolveCourse;
+        onAction = () => context.push('/course-closure?onlyExpired=true');
     }
+
+    final titleColor =
+        status == SubjectStatus.inactive ? colors.textPrimary : fg;
+    final ctaColor =
+        status == SubjectStatus.inactive ? colors.textPrimary : fg;
 
     return Container(
       width: double.infinity,
@@ -887,7 +952,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: fg,
+                        color: titleColor,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -896,7 +961,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.35,
-                        color: colors.textPrimary.withValues(alpha: 0.85),
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -904,52 +969,30 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
               ),
             ],
           ),
-          if (subject.isArchived || subject.isPassed) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () async {
-                  if (subject.isArchived) {
-                    await ref
-                        .read(subjectsProvider.notifier)
-                        .toggleArchive(subject.id);
-                  } else {
-                    await ref
-                        .read(subjectsProvider.notifier)
-                        .togglePassed(subject.id);
-                  }
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          l10n.studiesReactivatedActiveSnackbar(subject.name),
-                        ),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  }
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: fg,
-                  minimumSize: const Size(0, 36),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                foregroundColor: ctaColor,
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
                 ),
-                icon: const Icon(Icons.replay_rounded, size: 15),
-                label: Text(
-                  l10n.subjectDetailReactivateActive,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+              ),
+              icon: Icon(actionIcon, size: 15),
+              label: Text(
+                actionLabel,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );

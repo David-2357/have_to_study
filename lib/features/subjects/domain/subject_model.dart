@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class SubjectModel {
   final String id;
@@ -55,6 +56,65 @@ class SubjectModel {
 
   bool get isInCurrentPeriod => !isUpcoming && !isExpired;
   bool get isActive => !isArchived && !isPassed && isInCurrentPeriod;
+
+  static int compareUpcomingByStartDateAsc(SubjectModel a, SubjectModel b) {
+    final aStart = a.startDate;
+    final bStart = b.startDate;
+    if (aStart == null && bStart == null) {
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    }
+    if (aStart == null) return 1;
+    if (bStart == null) return -1;
+    final cmp = aStart.compareTo(bStart);
+    return cmp != 0
+        ? cmp
+        : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
+
+  /// Returns a start-date-accurate label for upcoming subjects:
+  /// - "Next term" for subjects starting in the next semester
+  /// - "Next year" for subjects starting next year (beyond the next semester)
+  /// - "In X years" for subjects starting 2+ years from now
+  String localizedUpcomingLabel(AppLocalizations l10n, {DateTime? now}) {
+    final start = startDate?.toLocal();
+    if (start == null) return l10n.studiesStatusUpcoming;
+    final ref = (now ?? DateTime.now()).toLocal();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final startDay = DateTime(start.year, start.month, start.day);
+    final daysAhead = startDay.difference(today).inDays;
+
+    final bool inNextAcademicSemester;
+    if (today.month >= 9) {
+      inNextAcademicSemester = startDay.year == today.year + 1 &&
+          startDay.month >= 2 &&
+          startDay.month <= 8;
+    } else if (today.month == 1) {
+      inNextAcademicSemester = startDay.year == today.year &&
+          startDay.month >= 2 &&
+          startDay.month <= 8;
+    } else {
+      inNextAcademicSemester =
+          (startDay.year == today.year && startDay.month >= 9) ||
+              (startDay.year == today.year + 1 && startDay.month == 1);
+    }
+
+    if (daysAhead <= 185 || inNextAcademicSemester) {
+      return l10n.studiesStatusUpcoming;
+    }
+
+    final monthsAhead = (startDay.year - today.year) * 12 +
+        (startDay.month - today.month) -
+        (startDay.day < today.day ? 1 : 0);
+    final yearDiff = startDay.year - today.year;
+    final years = monthsAhead >= 24
+        ? monthsAhead ~/ 12
+        : (yearDiff >= 2 && monthsAhead >= 18 ? yearDiff : 1);
+
+    if (years >= 2) {
+      return l10n.studiesStatusInYears(years);
+    }
+    return l10n.studiesStatusNextYear;
+  }
 
   Color get color => Color(colorValue);
 

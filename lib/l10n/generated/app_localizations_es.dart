@@ -1045,7 +1045,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studiesFilterArchived(int count) {
-    return 'Archivadas ($count)';
+    return 'Inactivas ($count)';
   }
 
   @override
@@ -1194,10 +1194,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studiesStatusPassed => 'Aprobada';
 
   @override
-  String get studiesStatusPaused => 'En pausa';
+  String get studiesStatusPaused => 'Inactiva';
 
   @override
-  String get studiesStatusUpcoming => 'Próximo curso';
+  String get subjectStatusActiveShort => 'Activa';
+
+  @override
+  String get subjectStatusFamilyUpcoming => 'Próxima';
+
+  @override
+  String get subjectStatusSheetTitle => 'Estado de la asignatura';
+
+  @override
+  String get subjectStatusSheetAutoNote =>
+      'Los estados Próxima y Finalizada se asignan automáticamente según las fechas de inicio y fin.';
+
+  @override
+  String get subjectStatusDescActive =>
+      'Disponible en sesiones Pomodoro, entregas del calendario y recordatorios.';
+
+  @override
+  String get subjectStatusDescUpcoming =>
+      'Programada para un próximo periodo. Se activará automáticamente en su fecha de inicio.';
+
+  @override
+  String get subjectStatusDescEnded =>
+      'Su fecha de fin ya pasó. Decide si continúa, fue aprobada o queda inactiva.';
+
+  @override
+  String get subjectStatusDescInactive =>
+      'Oculta de Pomodoro, listas activas y avisos, conservando todo su historial.';
+
+  @override
+  String get subjectStatusDescPassed =>
+      'Asignatura superada conservada en modo consulta para estadísticas e historial.';
+
+  @override
+  String get subjectStatusActionSetActive => 'Marcar como activa';
+
+  @override
+  String get subjectStatusActionEditDates => 'Editar fechas del periodo';
+
+  @override
+  String get subjectStatusActionResolve => 'Resolver fin de periodo';
+
+  @override
+  String studiesCaptionUpcoming(String date, int days) {
+    return 'Empieza el $date · en $days d';
+  }
+
+  @override
+  String get studiesCaptionInactive =>
+      'Oculta de las listas activas · reactívala cuando quieras';
+
+  @override
+  String get studiesCaptionPassed =>
+      'Completada · se conserva como historial de consulta';
+
+  @override
+  String get studiesStatusUpcoming => 'Próximo semestre';
+
+  @override
+  String get studiesStatusNextYear => 'Próximo año';
+
+  @override
+  String studiesStatusInYears(int years) {
+    return 'En $years años';
+  }
 
   @override
   String get studiesStatusEnded => 'Finalizada';
@@ -1391,11 +1454,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subjectDetailReadOnlyPausedTitle =>
-      'Asignatura en pausa · Modo consulta';
+      'Asignatura inactiva · Modo consulta';
 
   @override
   String get subjectDetailReadOnlyPausedSub =>
-      'Nuevas actividades y sesiones Pomodoro desactivadas mientras esté en pausa.';
+      'Oculta de nuevas actividades, avisos y sesiones Pomodoro mientras esté inactiva.';
 
   @override
   String get subjectDetailReadOnlyUpcomingTitle =>
@@ -1670,6 +1733,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closureDecisionPassed => 'Aprobada';
+
+  @override
+  String get closureResultLabel => 'Resultado:';
 
   @override
   String get closureDecisionContinues => 'Sigue';
