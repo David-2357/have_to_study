@@ -926,7 +926,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Evita el bloqueo mientras el reloj corre';
 
   @override
-  String get selectActivityTitle => 'Seleccionar asignatura o actividad';
+  String get selectActivityTitle => 'Cambiar actividad';
 
   @override
   String get selectActivityMidSessionHint =>
@@ -963,14 +963,14 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'actividades pendientes',
-      one: 'actividad pendiente',
+      other: 'pendientes',
+      one: 'pendiente',
     );
     return '$count $_temp0';
   }
 
   @override
-  String get selectActivityNoPending => 'Sin entregas pendientes';
+  String get selectActivityNoPending => 'Sin pendientes';
 
   @override
   String selectActivityContinuingIn(String title) {
@@ -989,6 +989,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectActivityGeneralOption => 'General sin entrega específica';
+
+  @override
+  String get selectActivitySearchHint => 'Buscar actividad o asignatura...';
+
+  @override
+  String get selectActivityFilterAll => 'Todas';
+
+  @override
+  String get selectActivityFilterGeneral => 'Estudio libre';
+
+  @override
+  String get selectActivitySectionDueSoon => 'Próximas entregas';
+
+  @override
+  String get selectActivitySectionSubjects => 'Por asignatura';
+
+  @override
+  String get selectActivitySectionActivities => 'Actividades pendientes';
+
+  @override
+  String get selectActivityStudySubjectBtn => 'Pulsa aquí para estudio libre';
+
+  @override
+  String get selectActivityOverdueShort => 'Vencida';
+
+  @override
+  String get selectActivityNoSearchResultsTitle => 'Sin coincidencias';
+
+  @override
+  String get selectActivityNoSearchResultsDesc =>
+      'Prueba con otro término de búsqueda o limpia el filtro.';
+
+  @override
+  String selectActivityProgressSummary(String studied, String target) {
+    return '$studied / $target';
+  }
+
+  @override
+  String selectActivityDedicatedSummary(String studied) {
+    return '$studied dedicados';
+  }
 
   @override
   String get studiesNewSubject => 'Nueva asignatura';

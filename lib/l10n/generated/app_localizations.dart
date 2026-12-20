@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectActivityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select subject or activity'**
+  /// **'Change activity'**
   String get selectActivityTitle;
 
   /// No description provided for @selectActivityMidSessionHint.
@@ -1775,13 +1775,13 @@ abstract class AppLocalizations {
   /// No description provided for @selectActivityPendingCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} {count, plural, =1{pending activity} other{pending activities}}'**
+  /// **'{count} remaining'**
   String selectActivityPendingCount(int count);
 
   /// No description provided for @selectActivityNoPending.
   ///
   /// In en, this message translates to:
-  /// **'No pending deliverables'**
+  /// **'None remaining'**
   String get selectActivityNoPending;
 
   /// No description provided for @selectActivityContinuingIn.
@@ -1807,6 +1807,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General without specific deliverable'**
   String get selectActivityGeneralOption;
+
+  /// No description provided for @selectActivitySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search activity or subject...'**
+  String get selectActivitySearchHint;
+
+  /// No description provided for @selectActivityFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get selectActivityFilterAll;
+
+  /// No description provided for @selectActivityFilterGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Free study'**
+  String get selectActivityFilterGeneral;
+
+  /// No description provided for @selectActivitySectionDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get selectActivitySectionDueSoon;
+
+  /// No description provided for @selectActivitySectionSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get selectActivitySectionSubjects;
+
+  /// No description provided for @selectActivitySectionActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending activities'**
+  String get selectActivitySectionActivities;
+
+  /// No description provided for @selectActivityStudySubjectBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Press here to free study'**
+  String get selectActivityStudySubjectBtn;
+
+  /// No description provided for @selectActivityOverdueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get selectActivityOverdueShort;
+
+  /// No description provided for @selectActivityNoSearchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching activities'**
+  String get selectActivityNoSearchResultsTitle;
+
+  /// No description provided for @selectActivityNoSearchResultsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search term or clear the filter.'**
+  String get selectActivityNoSearchResultsDesc;
+
+  /// No description provided for @selectActivityProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{studied} / {target}'**
+  String selectActivityProgressSummary(String studied, String target);
+
+  /// No description provided for @selectActivityDedicatedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{studied} studied'**
+  String selectActivityDedicatedSummary(String studied);
 
   /// No description provided for @studiesNewSubject.
   ///

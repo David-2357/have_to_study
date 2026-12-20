@@ -916,7 +916,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prevent screen lock while timer runs';
 
   @override
-  String get selectActivityTitle => 'Select subject or activity';
+  String get selectActivityTitle => 'Change activity';
 
   @override
   String get selectActivityMidSessionHint =>
@@ -949,17 +949,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String selectActivityPendingCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'pending activities',
-      one: 'pending activity',
-    );
-    return '$count $_temp0';
+    return '$count remaining';
   }
 
   @override
-  String get selectActivityNoPending => 'No pending deliverables';
+  String get selectActivityNoPending => 'None remaining';
 
   @override
   String selectActivityContinuingIn(String title) {
@@ -979,6 +973,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get selectActivityGeneralOption =>
       'General without specific deliverable';
+
+  @override
+  String get selectActivitySearchHint => 'Search activity or subject...';
+
+  @override
+  String get selectActivityFilterAll => 'All';
+
+  @override
+  String get selectActivityFilterGeneral => 'Free study';
+
+  @override
+  String get selectActivitySectionDueSoon => 'Due soon';
+
+  @override
+  String get selectActivitySectionSubjects => 'By subject';
+
+  @override
+  String get selectActivitySectionActivities => 'Pending activities';
+
+  @override
+  String get selectActivityStudySubjectBtn => 'Press here to free study';
+
+  @override
+  String get selectActivityOverdueShort => 'Overdue';
+
+  @override
+  String get selectActivityNoSearchResultsTitle => 'No matching activities';
+
+  @override
+  String get selectActivityNoSearchResultsDesc =>
+      'Try another search term or clear the filter.';
+
+  @override
+  String selectActivityProgressSummary(String studied, String target) {
+    return '$studied / $target';
+  }
+
+  @override
+  String selectActivityDedicatedSummary(String studied) {
+    return '$studied studied';
+  }
 
   @override
   String get studiesNewSubject => 'New subject';

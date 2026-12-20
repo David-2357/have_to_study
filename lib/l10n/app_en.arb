@@ -545,7 +545,7 @@
   "quickSettingsAutoFocusSub": "Start next cycle after break",
   "quickSettingsKeepAwakeTitle": "Keep screen awake",
   "quickSettingsKeepAwakeSub": "Prevent screen lock while timer runs",
-  "selectActivityTitle": "Select subject or activity",
+  "selectActivityTitle": "Change activity",
   "selectActivityMidSessionHint": "Accumulated time will be saved to the current activity and you will continue with the remaining minutes.",
   "selectActivityIdleHint": "Link your session to a specific deliverable or study freely by subject.",
   "selectActivityNewActivity": "New activity",
@@ -561,7 +561,7 @@
       }
     }
   },
-  "selectActivityPendingCount": "{count} {count, plural, =1{pending activity} other{pending activities}}",
+  "selectActivityPendingCount": "{count} remaining",
   "@selectActivityPendingCount": {
     "placeholders": {
       "count": {
@@ -569,7 +569,7 @@
       }
     }
   },
-  "selectActivityNoPending": "No pending deliverables",
+  "selectActivityNoPending": "None remaining",
   "selectActivityContinuingIn": "Continuing in: {title}",
   "@selectActivityContinuingIn": {
     "placeholders": {
@@ -595,6 +595,35 @@
     }
   },
   "selectActivityGeneralOption": "General without specific deliverable",
+  "selectActivitySearchHint": "Search activity or subject...",
+  "selectActivityFilterAll": "All",
+  "selectActivityFilterGeneral": "Free study",
+  "selectActivitySectionDueSoon": "Due soon",
+  "selectActivitySectionSubjects": "By subject",
+  "selectActivitySectionActivities": "Pending activities",
+  "selectActivityStudySubjectBtn": "Press here to free study",
+  "selectActivityOverdueShort": "Overdue",
+  "selectActivityNoSearchResultsTitle": "No matching activities",
+  "selectActivityNoSearchResultsDesc": "Try another search term or clear the filter.",
+  "selectActivityProgressSummary": "{studied} / {target}",
+  "@selectActivityProgressSummary": {
+    "placeholders": {
+      "studied": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityDedicatedSummary": "{studied} studied",
+  "@selectActivityDedicatedSummary": {
+    "placeholders": {
+      "studied": {
+        "type": "String"
+      }
+    }
+  },
   "studiesNewSubject": "New subject",
   "studiesNewActivity": "New activity",
   "studiesActiveSubjectsSubtitle": "{count} {count, plural, =1{active subject} other{active subjects}}",
