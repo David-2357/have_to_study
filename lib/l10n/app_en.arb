@@ -511,7 +511,13 @@
   "editSessionActivityLabel": "Linked activity",
   "editSessionFreeNoActivity": "Free session (no specific activity)",
   "editSessionCompletedAtLabel": "Date & completion time",
+  "editSessionStartAtLabel": "Start date & time",
   "editSessionDateLabel": "Date",
+  "editSessionTimeLabel": "Start & end time",
+  "editSessionSplitDatesTooltip": "Use separate start and end dates",
+  "editSessionMergeDatesTooltip": "Use same date for start and end",
+  "editSessionSplitDatesBtn": "Different days",
+  "editSessionMergeDatesBtn": "Same day",
   "editSessionEndTimeLabel": "End time",
   "editSessionTimePreview": "Time range: {range}",
   "@editSessionTimePreview": {
@@ -2697,6 +2703,30 @@
   "@feedbackFallbackCopiedSnack": {
     "placeholders": {
       "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishRunning": "Est. finish {time}",
+  "@sessionEstFinishRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishPaused": "If resumed now · finishes {time}",
+  "@sessionEstFinishPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishIdle": "If started now · finishes {time}",
+  "@sessionEstFinishIdle": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

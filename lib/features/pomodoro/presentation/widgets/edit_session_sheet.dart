@@ -86,24 +86,53 @@ class EditSessionSheet extends ConsumerStatefulWidget {
 
 class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
   late final TextEditingController _durationMinutesController;
+  late final int _initialMinutes;
   String? _selectedSubjectId;
   String? _selectedEventId;
+  late DateTime _startedAt;
   late DateTime _completedAt;
+  late bool _splitDates;
   bool _isSaving = false;
 
   static const List<int> _quickMinutes = [15, 25, 30, 45, 50, 60, 90];
 
+  bool _isSameCalendarDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
   @override
   void initState() {
     super.initState();
-    final initialMinutes =
+    _initialMinutes =
         (widget.session.durationSeconds / 60).round().clamp(1, 999);
     _durationMinutesController =
-        TextEditingController(text: initialMinutes.toString());
+        TextEditingController(text: _initialMinutes.toString());
     _selectedSubjectId = widget.session.subjectId;
     _selectedEventId = widget.session.academicEventId;
+    _startedAt = widget.session.startedAt.toLocal();
     _completedAt = widget.session.completedAt.toLocal();
+    _splitDates = !_isSameCalendarDay(_startedAt, _completedAt);
   }
+
+  int _durationSecondsFor(int durationMinutes) {
+    return durationMinutes == _initialMinutes
+        ? widget.session.durationSeconds
+        : (durationMinutes * 60);
+  }
+
+  /// Keeps [_startedAt] untouched unless the `start..end` span is shorter than
+  /// the selected study duration, in which case start is shifted backward.
+  DateTime _resolveStartedAtFor(int durationMinutes) {
+    final minSpan = Duration(seconds: _durationSecondsFor(durationMinutes));
+    if (minSpan.inSeconds <= 0) return _startedAt;
+    if (_completedAt.difference(_startedAt) < minSpan) {
+      return _completedAt.subtract(minSpan);
+    }
+    return _startedAt;
+  }
+
+  int get _currentDurationMinutes =>
+      (int.tryParse(_durationMinutesController.text.trim()) ?? _initialMinutes)
+          .clamp(1, 999);
 
   @override
   void dispose() {
@@ -132,24 +161,25 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
         int.tryParse(_durationMinutesController.text.trim()) ?? 25;
     final next = (current + delta).clamp(1, 999);
     _durationMinutesController.text = next.toString();
-    setState(() {});
+    setState(() {
+      _startedAt = _resolveStartedAtFor(next);
+    });
   }
 
-  Future<void> _pickDate() async {
+  Future<DateTime?> _showLocalizedDatePicker(DateTime initial) async {
     await _dismissKeyboardAndSettle();
-    if (!mounted) return;
+    if (!mounted) return null;
     final l10n = context.l10n;
     final activeLocale = Localizations.localeOf(context);
-    final minDate =
-        _completedAt.isBefore(DateTime(2020)) ? _completedAt : DateTime(2020);
+    final minDate = initial.isBefore(DateTime(2020)) ? initial : DateTime(2020);
     final maxDate =
-        _completedAt.isAfter(DateTime.now().add(const Duration(days: 365)))
-            ? _completedAt
+        initial.isAfter(DateTime.now().add(const Duration(days: 365)))
+            ? initial
             : DateTime.now().add(const Duration(days: 365));
 
-    final pickedDate = await showDatePicker(
+    return showDatePicker(
       context: context,
-      initialDate: _completedAt,
+      initialDate: initial,
       firstDate: minDate,
       lastDate: maxDate,
       locale: activeLocale,
@@ -168,29 +198,18 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
         );
       },
     );
-
-    if (pickedDate == null || !mounted) return;
-    setState(() {
-      _completedAt = DateTime(
-        pickedDate.year,
-        pickedDate.month,
-        pickedDate.day,
-        _completedAt.hour,
-        _completedAt.minute,
-      );
-    });
   }
 
-  Future<void> _pickTime() async {
+  Future<TimeOfDay?> _showLocalizedTimePicker(DateTime initial) async {
     await _dismissKeyboardAndSettle();
-    if (!mounted) return;
+    if (!mounted) return null;
     final l10n = context.l10n;
     final activeLocale = Localizations.localeOf(context);
     final use24Hour = ref.read(settingsProvider).use24HourFormat;
 
-    final pickedTime = await showTimePicker(
+    return showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_completedAt),
+      initialTime: TimeOfDay.fromDateTime(initial),
       helpText: l10n.pickerSelectTime,
       cancelText: l10n.pickerCancel,
       confirmText: l10n.pickerAccept,
@@ -209,7 +228,81 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
         );
       },
     );
+  }
 
+  Future<void> _pickSharedDate() async {
+    final pickedDate = await _showLocalizedDatePicker(_completedAt);
+    if (pickedDate == null || !mounted) return;
+    setState(() {
+      _startedAt = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        _startedAt.hour,
+        _startedAt.minute,
+      );
+      _completedAt = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        _completedAt.hour,
+        _completedAt.minute,
+      );
+      final adjustedStart = _resolveStartedAtFor(_currentDurationMinutes);
+      _startedAt = adjustedStart;
+      if (!_isSameCalendarDay(_startedAt, _completedAt)) {
+        _splitDates = true;
+      }
+    });
+  }
+
+  Future<void> _pickStartDate() async {
+    final pickedDate = await _showLocalizedDatePicker(_startedAt);
+    if (pickedDate == null || !mounted) return;
+    setState(() {
+      _startedAt = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        _startedAt.hour,
+        _startedAt.minute,
+      );
+      _startedAt = _resolveStartedAtFor(_currentDurationMinutes);
+    });
+  }
+
+  Future<void> _pickStartTime() async {
+    final pickedTime = await _showLocalizedTimePicker(_startedAt);
+    if (pickedTime == null || !mounted) return;
+    setState(() {
+      _startedAt = DateTime(
+        _startedAt.year,
+        _startedAt.month,
+        _startedAt.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      );
+      _startedAt = _resolveStartedAtFor(_currentDurationMinutes);
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final pickedDate = await _showLocalizedDatePicker(_completedAt);
+    if (pickedDate == null || !mounted) return;
+    setState(() {
+      _completedAt = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        _completedAt.hour,
+        _completedAt.minute,
+      );
+      _startedAt = _resolveStartedAtFor(_currentDurationMinutes);
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final pickedTime = await _showLocalizedTimePicker(_completedAt);
     if (pickedTime == null || !mounted) return;
     setState(() {
       _completedAt = DateTime(
@@ -219,6 +312,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
         pickedTime.hour,
         pickedTime.minute,
       );
+      _startedAt = _resolveStartedAtFor(_currentDurationMinutes);
     });
   }
 
@@ -444,9 +538,10 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isSaving = true);
     try {
-      final newDurationSeconds = parsedMinutes * 60;
-      final newStartedAt =
-          _completedAt.subtract(Duration(seconds: newDurationSeconds));
+      final newDurationSeconds = parsedMinutes == _initialMinutes
+          ? widget.session.durationSeconds
+          : (parsedMinutes * 60);
+      final newStartedAt = _resolveStartedAtFor(parsedMinutes);
 
       final updated = widget.session.copyWith(
         durationSeconds: newDurationSeconds,
@@ -570,8 +665,7 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
     final currentDurationMins =
         (int.tryParse(_durationMinutesController.text.trim()) ?? 0).clamp(0, 999);
-    final previewStartedAt =
-        _completedAt.subtract(Duration(minutes: currentDurationMins));
+    final previewStartedAt = _resolveStartedAtFor(currentDurationMins);
     final startStr = TimeUtils.formatTime(
       previewStartedAt,
       use24Hour: use24Hour,
@@ -590,6 +684,8 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
     final datePattern =
         l10n.localeName.startsWith('es') ? 'd MMM yyyy' : 'MMM d, yyyy';
+    final formattedStartDate =
+        DateFormat(datePattern, l10n.localeName).format(previewStartedAt);
     final formattedDate =
         DateFormat(datePattern, l10n.localeName).format(_completedAt);
 
@@ -828,7 +924,9 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
                           HapticFeedback.selectionClick();
                           FocusManager.instance.primaryFocus?.unfocus();
                           _durationMinutesController.text = mins.toString();
-                          setState(() {});
+                          setState(() {
+                            _startedAt = _resolveStartedAtFor(mins);
+                          });
                         },
                         borderRadius: BorderRadius.circular(10),
                         child: Padding(
@@ -956,71 +1054,317 @@ class _EditSessionSheetState extends ConsumerState<EditSessionSheet> {
 
                 const SizedBox(height: 16),
 
-                // 4. Independent Date & End Time selectors
-                _fieldLabel(l10n.editSessionCompletedAtLabel),
-                const SizedBox(height: 6),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final dateSelector = _selectorField(
-                      onTap: _pickDate,
-                      leading: Icon(
-                        Icons.calendar_today_rounded,
-                        size: 16,
-                        color: primaryAdaptive,
-                      ),
-                      trailingIcon: Icons.edit_calendar_rounded,
-                      child: Text(
-                        formattedDate,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
+                // 4. Unified same-day Date + Times (default) or separated Start/End dates
+                if (!_splitDates) ...[
+                  _fieldLabel(l10n.editSessionDateLabel),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _selectorField(
+                          onTap: _pickSharedDate,
+                          leading: Icon(
+                            Icons.calendar_today_rounded,
+                            size: 16,
+                            color: primaryAdaptive,
+                          ),
+                          trailingIcon: Icons.edit_calendar_rounded,
+                          child: Text(
+                            formattedDate,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
-                    );
-
-                    final timeSelector = _selectorField(
-                      onTap: _pickTime,
-                      leading: Icon(
-                        Icons.access_time_rounded,
-                        size: 17,
-                        color: primaryAdaptive,
-                      ),
-                      trailingIcon: Icons.schedule_rounded,
-                      child: Text(
-                        endStr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: l10n.editSessionSplitDatesTooltip,
+                        child: Material(
+                          color: colors.surfaceVariant,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(color: colors.border),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _splitDates = true);
+                            },
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.call_split_rounded,
+                                      size: 16,
+                                      color: primaryAdaptive,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      l10n.editSessionSplitDatesBtn,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: primaryAdaptive,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    );
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _fieldLabel(l10n.editSessionTimeLabel),
+                  const SizedBox(height: 6),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final startTimeSelector = _selectorField(
+                        onTap: _pickStartTime,
+                        leading: Icon(
+                          Icons.access_time_rounded,
+                          size: 17,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.schedule_rounded,
+                        child: Text(
+                          startStr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      );
 
-                    if (constraints.maxWidth < 290) {
-                      return Column(
+                      final endTimeSelector = _selectorField(
+                        onTap: _pickTime,
+                        leading: Icon(
+                          Icons.access_time_rounded,
+                          size: 17,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.schedule_rounded,
+                        child: Text(
+                          endStr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      );
+
+                      if (constraints.maxWidth < 250) {
+                        return Column(
+                          children: [
+                            startTimeSelector,
+                            const SizedBox(height: 8),
+                            endTimeSelector,
+                          ],
+                        );
+                      }
+
+                      return Row(
                         children: [
-                          dateSelector,
-                          const SizedBox(height: 8),
-                          timeSelector,
+                          Expanded(child: startTimeSelector),
+                          const SizedBox(width: 8),
+                          Expanded(child: endTimeSelector),
                         ],
                       );
-                    }
+                    },
+                  ),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(child: _fieldLabel(l10n.editSessionStartAtLabel)),
+                      if (_isSameCalendarDay(_startedAt, _completedAt))
+                        Tooltip(
+                          message: l10n.editSessionMergeDatesTooltip,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _splitDates = false);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.call_merge_rounded,
+                                    size: 15,
+                                    color: primaryAdaptive,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.editSessionMergeDatesBtn,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: primaryAdaptive,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final startDateSelector = _selectorField(
+                        onTap: _pickStartDate,
+                        leading: Icon(
+                          Icons.calendar_today_rounded,
+                          size: 16,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.edit_calendar_rounded,
+                        child: Text(
+                          formattedStartDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      );
 
-                    return Row(
-                      children: [
-                        Expanded(flex: 6, child: dateSelector),
-                        const SizedBox(width: 8),
-                        Expanded(flex: 5, child: timeSelector),
-                      ],
-                    );
-                  },
-                ),
+                      final startTimeSelector = _selectorField(
+                        onTap: _pickStartTime,
+                        leading: Icon(
+                          Icons.access_time_rounded,
+                          size: 17,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.schedule_rounded,
+                        child: Text(
+                          startStr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      );
+
+                      if (constraints.maxWidth < 290) {
+                        return Column(
+                          children: [
+                            startDateSelector,
+                            const SizedBox(height: 8),
+                            startTimeSelector,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(flex: 6, child: startDateSelector),
+                          const SizedBox(width: 8),
+                          Expanded(flex: 5, child: startTimeSelector),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _fieldLabel(l10n.editSessionCompletedAtLabel),
+                  const SizedBox(height: 6),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final dateSelector = _selectorField(
+                        onTap: _pickDate,
+                        leading: Icon(
+                          Icons.calendar_today_rounded,
+                          size: 16,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.edit_calendar_rounded,
+                        child: Text(
+                          formattedDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      );
+
+                      final timeSelector = _selectorField(
+                        onTap: _pickTime,
+                        leading: Icon(
+                          Icons.access_time_rounded,
+                          size: 17,
+                          color: primaryAdaptive,
+                        ),
+                        trailingIcon: Icons.schedule_rounded,
+                        child: Text(
+                          endStr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      );
+
+                      if (constraints.maxWidth < 290) {
+                        return Column(
+                          children: [
+                            dateSelector,
+                            const SizedBox(height: 8),
+                            timeSelector,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(flex: 6, child: dateSelector),
+                          const SizedBox(width: 8),
+                          Expanded(flex: 5, child: timeSelector),
+                        ],
+                      );
+                    },
+                  ),
+                ],
 
                 const SizedBox(height: 24),
 

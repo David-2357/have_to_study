@@ -528,6 +528,9 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
             ? pomodoroNotifier.liveRemainingSeconds
             : pomodoro.remainingSeconds,
         'remainingMs': pomodoroNotifier.liveRemainingMilliseconds,
+        'targetEndEpochMs': pomodoro.isRunning
+            ? pomodoroNotifier.targetEndAt?.millisecondsSinceEpoch
+            : null,
         'totalSeconds': pomodoro.totalSeconds,
         'segmentStartRemainingSeconds':
             pomodoro.currentSegmentStartRemainingSeconds ??
@@ -556,6 +559,8 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'shortBreakMinutes': settings.shortBreakMinutes,
         'longBreakMinutes': settings.longBreakMinutes,
         'cyclesBeforeLongBreak': settings.cyclesBeforeLongBreak,
+        'use24HourFormat': settings.use24HourFormat,
+        'locale': l10n.localeName,
       },
       'activeSubject': activeSubjectJson,
       'activeEvent': activeEventJson,
@@ -611,6 +616,9 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'tabTypeUnbounded': l10n.sessionModeUnbounded,
         'pomosEach': pomosTemplate,
         'stopAlarm': l10n.homeStopAlarmBtn,
+        'estFinishRunning': l10n.sessionEstFinishRunning('{time}'),
+        'estFinishPaused': l10n.sessionEstFinishPaused('{time}'),
+        'estFinishIdle': l10n.sessionEstFinishIdle('{time}'),
       },
     };
   }
