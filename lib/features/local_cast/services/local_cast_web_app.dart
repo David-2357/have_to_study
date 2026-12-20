@@ -171,10 +171,16 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   }
   .dial-sub { font-size: 12.5px; font-weight: 600; color: var(--text-sec); margin-top: 6px; }
 
-  .cycles-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cycles-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .cycle-pill { height: 8px; width: 9px; border-radius: 4px; background: var(--surface-var); transition: width 0.2s, background 0.2s; }
   .cycle-pill.done { background: var(--teal); }
   .cycle-pill.curr { width: 24px; background: var(--primary); }
+  .est-finish-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface-var); color: var(--text-sec); border: 1px solid var(--border);
+    font-variant-numeric: tabular-nums; margin-bottom: 18px;
+  }
 
   /* Buttons */
   .btn-primary {
@@ -389,6 +395,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
         </div>
 
         <div id="cyclesRow" class="cycles-row"></div>
+        <div id="estFinishPill" class="est-finish-pill hidden"></div>
 
         <button id="primaryActionBtn" class="btn-primary" type="button">Start</button>
 
@@ -1008,6 +1015,12 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     const nowPerf = performance.now();
     if (latestState.mode === 'pomodoro') {
       if (latestState.pomodoro.status !== 'running' || pomoTargetEndPerf === null) {
+        const nowWallMs = Date.now();
+        const msToNextMinute = 60000 - (nowWallMs % 60000) + 25;
+        dialTickTimer = setTimeout(() => {
+          renderDialOnly();
+          scheduleNextDialTick();
+        }, Math.min(60050, Math.max(250, msToNextMinute)));
         return;
       }
       const remMs = Math.max(0, pomoTargetEndPerf - nowPerf);
@@ -1034,6 +1047,51 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     }
   }
 
+  function formatEstClockTime(epochMs, use24Hour, locale) {
+    const dt = new Date(epochMs);
+    if (use24Hour !== false) {
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return hh + ':' + mm;
+    }
+    try {
+      return dt.toLocaleTimeString(locale || undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    } catch (_) {
+      const h24 = dt.getHours();
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return h12 + ':' + mm + (h24 < 12 ? ' AM' : ' PM');
+    }
+  }
+
+  function updateEstFinishPill(liveMs) {
+    const el = $('estFinishPill');
+    if (!el || !latestState) return;
+    const s = latestState;
+    if (s.mode !== 'pomodoro' || !s.pomodoro) {
+      el.classList.add('hidden');
+      return;
+    }
+    const p = s.pomodoro;
+    const str = s.strings || {};
+    const use24 = s.settings ? s.settings.use24HourFormat !== false : true;
+    const loc = s.settings ? s.settings.locale : undefined;
+    const targetEpochMs = Date.now() + Math.max(0, liveMs);
+    const formatted = formatEstClockTime(targetEpochMs, use24, loc);
+    let tpl = str.estFinishRunning || 'Est. finish {time}';
+    if (p.status === 'paused') {
+      tpl = str.estFinishPaused || tpl;
+    } else if (p.status !== 'running') {
+      tpl = str.estFinishIdle || tpl;
+    }
+    el.textContent = '🏁 ' + tpl.replace('{time}', formatted);
+    el.classList.remove('hidden');
+  }
+
   function renderDialOnly() {
     if (!latestState) return;
     const s = latestState;
@@ -1045,6 +1103,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       syncSessionCancelModal(liveSec);
     }
     refreshDocumentTitle(liveSec);
+    updateEstFinishPill(liveMs);
 
     if (s.mode === 'pomodoro') {
       const totalMs = Math.max(1000, s.pomodoro.totalSeconds * 1000);

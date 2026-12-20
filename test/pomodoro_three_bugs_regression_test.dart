@@ -419,4 +419,36 @@ void main() {
     await tester.pump();
     expect(find.text('EN PAUSA'), findsOneWidget);
   });
+
+  testWidgets(
+    'ActiveSessionScreen displays estimated completion time and updates label across idle, running, and paused states',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async => db.close());
+
+      final container = await createContainerFromDb(db);
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(wrap(container, const ActiveSessionScreen()));
+      await tester.pumpAndSettle();
+
+      final estPillFinder =
+          find.byKey(const ValueKey('pomodoro_estimated_finish_pill'));
+      expect(estPillFinder, findsOneWidget);
+      expect(find.textContaining('Si inicias ahora · fin '), findsOneWidget);
+
+      // Start focus -> shows running estimated finish time matching targetEndAt
+      container.read(pomodoroProvider.notifier).startFocus();
+      await tester.pump();
+
+      final targetEnd = container.read(pomodoroProvider.notifier).targetEndAt;
+      expect(targetEnd, isNotNull);
+      expect(find.textContaining('Fin estimado '), findsOneWidget);
+
+      // Pause focus -> switches to paused resume estimate
+      container.read(pomodoroProvider.notifier).pause();
+      await tester.pump();
+      expect(find.textContaining('Si reanudas ahora · fin '), findsOneWidget);
+    },
+  );
 }

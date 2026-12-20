@@ -177,9 +177,60 @@ class AppDatabase extends _$AppDatabase {
           'elapsed_seconds INTEGER NOT NULL DEFAULT 0, '
           'active_subject_id TEXT NULL, '
           'active_event_id TEXT NULL, '
-          'last_resumed_at_ms INTEGER NULL'
+          'last_resumed_at_ms INTEGER NULL, '
+          'elapsed_ms INTEGER NULL, '
+          'session_started_at_ms INTEGER NULL'
           ')',
         );
+        final unboundedCols = await customSelect(
+          "PRAGMA table_info('unbounded_session_entries')",
+        ).get();
+        if (!unboundedCols.any((r) => r.read<String>('name') == 'elapsed_ms')) {
+          await customStatement(
+            'ALTER TABLE unbounded_session_entries '
+            'ADD COLUMN elapsed_ms INTEGER NULL',
+          );
+        }
+        if (!unboundedCols
+            .any((r) => r.read<String>('name') == 'session_started_at_ms')) {
+          await customStatement(
+            'ALTER TABLE unbounded_session_entries '
+            'ADD COLUMN session_started_at_ms INTEGER NULL',
+          );
+        }
+
+        final pomoStateCols = await customSelect(
+          "PRAGMA table_info('pomodoro_state_entries')",
+        ).get();
+        if (!pomoStateCols
+            .any((r) => r.read<String>('name') == 'phase_started_at_ms')) {
+          await customStatement(
+            'ALTER TABLE pomodoro_state_entries '
+            'ADD COLUMN phase_started_at_ms INTEGER NULL',
+          );
+        }
+        if (!pomoStateCols.any(
+          (r) => r.read<String>('name') == 'current_segment_started_at_ms',
+        )) {
+          await customStatement(
+            'ALTER TABLE pomodoro_state_entries '
+            'ADD COLUMN current_segment_started_at_ms INTEGER NULL',
+          );
+        }
+        if (!pomoStateCols
+            .any((r) => r.read<String>('name') == 'remaining_ms')) {
+          await customStatement(
+            'ALTER TABLE pomodoro_state_entries '
+            'ADD COLUMN remaining_ms INTEGER NULL',
+          );
+        }
+        if (!pomoStateCols
+            .any((r) => r.read<String>('name') == 'last_resumed_at_ms')) {
+          await customStatement(
+            'ALTER TABLE pomodoro_state_entries '
+            'ADD COLUMN last_resumed_at_ms INTEGER NULL',
+          );
+        }
 
         await customStatement(
           'CREATE TABLE IF NOT EXISTS reminders ('
@@ -296,6 +347,11 @@ class AppDatabase extends _$AppDatabase {
           currentSegmentStartRemainingSeconds: Value(null),
           lastResumedAt: Value(null),
         ),
+      );
+      await customStatement(
+        'UPDATE pomodoro_state_entries '
+        'SET phase_started_at_ms = NULL, current_segment_started_at_ms = NULL, remaining_ms = NULL, last_resumed_at_ms = NULL '
+        'WHERE id = 1',
       );
       await customStatement('DELETE FROM unbounded_session_entries');
     });

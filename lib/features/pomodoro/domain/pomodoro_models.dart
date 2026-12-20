@@ -89,6 +89,10 @@ class PomodoroStateModel {
   final String? activeSubjectId;
   final String? activeEventId;
   final int? currentSegmentStartRemainingSeconds;
+  final DateTime? phaseStartedAt;
+  final DateTime? currentSegmentStartedAt;
+  final int? remainingMilliseconds;
+  final DateTime? targetEndAt;
   final DateTime? expiredInBackgroundAt;
 
   PomodoroStateModel({
@@ -101,6 +105,10 @@ class PomodoroStateModel {
     this.activeSubjectId,
     this.activeEventId,
     this.currentSegmentStartRemainingSeconds,
+    this.phaseStartedAt,
+    this.currentSegmentStartedAt,
+    this.remainingMilliseconds,
+    this.targetEndAt,
     this.expiredInBackgroundAt,
   });
 
@@ -113,6 +121,19 @@ class PomodoroStateModel {
     return (remainingSeconds / totalSeconds).clamp(0.0, 1.0);
   }
 
+  /// Exact wall-clock completion estimate assuming the timer runs continuously
+  /// from [now] without further pauses. Returns `null` when idle.
+  DateTime? estimatedCompletionAt([DateTime? now]) {
+    if (isIdle) return null;
+    if (isRunning && targetEndAt != null) {
+      return targetEndAt;
+    }
+    final reference = now ?? DateTime.now();
+    final remMs = remainingMilliseconds ??
+        ((remainingSeconds < 0 ? 0 : remainingSeconds) * 1000);
+    return reference.add(Duration(milliseconds: remMs < 0 ? 0 : remMs));
+  }
+
   PomodoroStateModel copyWith({
     PomodoroPhase? phase,
     PomodoroStatus? status,
@@ -123,10 +144,17 @@ class PomodoroStateModel {
     String? activeSubjectId,
     String? activeEventId,
     int? currentSegmentStartRemainingSeconds,
+    DateTime? phaseStartedAt,
+    DateTime? currentSegmentStartedAt,
+    int? remainingMilliseconds,
+    DateTime? targetEndAt,
     DateTime? expiredInBackgroundAt,
     bool clearActiveSubject = false,
     bool clearActiveEvent = false,
     bool clearCurrentSegment = false,
+    bool clearPhaseStartedAt = false,
+    bool clearRemainingMilliseconds = false,
+    bool clearTargetEndAt = false,
     bool clearExpiredInBackground = true,
   }) {
     return PomodoroStateModel(
@@ -145,6 +173,17 @@ class PomodoroStateModel {
           ? null
           : (currentSegmentStartRemainingSeconds ??
               this.currentSegmentStartRemainingSeconds),
+      phaseStartedAt: clearPhaseStartedAt
+          ? null
+          : (phaseStartedAt ?? this.phaseStartedAt),
+      currentSegmentStartedAt: clearCurrentSegment
+          ? null
+          : (currentSegmentStartedAt ?? this.currentSegmentStartedAt),
+      remainingMilliseconds: clearRemainingMilliseconds
+          ? null
+          : (remainingMilliseconds ?? this.remainingMilliseconds),
+      targetEndAt:
+          clearTargetEndAt ? null : (targetEndAt ?? this.targetEndAt),
       expiredInBackgroundAt: clearExpiredInBackground
           ? expiredInBackgroundAt
           : (expiredInBackgroundAt ?? this.expiredInBackgroundAt),
@@ -213,6 +252,8 @@ enum ActiveSessionMode { pomodoro, unbounded }
 
 class UnboundedSessionState {
   final int elapsedSeconds;
+  final int? elapsedMilliseconds;
+  final DateTime? sessionStartedAt;
   final bool isRunning;
   final String? activeSubjectId;
   final String? activeEventId;
@@ -220,6 +261,8 @@ class UnboundedSessionState {
 
   const UnboundedSessionState({
     this.elapsedSeconds = 0,
+    this.elapsedMilliseconds,
+    this.sessionStartedAt,
     this.isRunning = false,
     this.activeSubjectId,
     this.activeEventId,
@@ -231,15 +274,25 @@ class UnboundedSessionState {
 
   UnboundedSessionState copyWith({
     int? elapsedSeconds,
+    int? elapsedMilliseconds,
+    DateTime? sessionStartedAt,
     bool? isRunning,
     String? activeSubjectId,
     String? activeEventId,
     ActiveSessionMode? selectedMode,
     bool clearActiveSubject = false,
     bool clearActiveEvent = false,
+    bool clearElapsedMilliseconds = false,
+    bool clearSessionStartedAt = false,
   }) {
     return UnboundedSessionState(
       elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
+      elapsedMilliseconds: clearElapsedMilliseconds
+          ? null
+          : (elapsedMilliseconds ?? this.elapsedMilliseconds),
+      sessionStartedAt: clearSessionStartedAt
+          ? null
+          : (sessionStartedAt ?? this.sessionStartedAt),
       isRunning: isRunning ?? this.isRunning,
       activeSubjectId:
           clearActiveSubject ? null : (activeSubjectId ?? this.activeSubjectId),

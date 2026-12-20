@@ -831,7 +831,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editSessionCompletedAtLabel => 'Date & completion time';
 
   @override
+  String get editSessionStartAtLabel => 'Start date & time';
+
+  @override
   String get editSessionDateLabel => 'Date';
+
+  @override
+  String get editSessionTimeLabel => 'Start & end time';
+
+  @override
+  String get editSessionSplitDatesTooltip => 'Use separate start and end dates';
+
+  @override
+  String get editSessionMergeDatesTooltip => 'Use same date for start and end';
+
+  @override
+  String get editSessionSplitDatesBtn => 'Different days';
+
+  @override
+  String get editSessionMergeDatesBtn => 'Same day';
 
   @override
   String get editSessionEndTimeLabel => 'End time';
@@ -4071,5 +4089,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String feedbackFallbackCopiedSnack(String email) {
     return 'No email or share app available. Feedback copied to clipboard (send to $email).';
+  }
+
+  @override
+  String sessionEstFinishRunning(String time) {
+    return 'Est. finish $time';
+  }
+
+  @override
+  String sessionEstFinishPaused(String time) {
+    return 'If resumed now · finishes $time';
+  }
+
+  @override
+  String sessionEstFinishIdle(String time) {
+    return 'If started now · finishes $time';
   }
 }

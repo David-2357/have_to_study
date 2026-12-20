@@ -243,7 +243,13 @@
   "editSessionActivityLabel": "Actividad vinculada",
   "editSessionFreeNoActivity": "Sesión libre (sin actividad específica)",
   "editSessionCompletedAtLabel": "Fecha y hora de finalización",
+  "editSessionStartAtLabel": "Fecha y hora de inicio",
   "editSessionDateLabel": "Fecha",
+  "editSessionTimeLabel": "Hora de inicio y fin",
+  "editSessionSplitDatesTooltip": "Usar fechas distintas de inicio y fin",
+  "editSessionMergeDatesTooltip": "Usar la misma fecha para inicio y fin",
+  "editSessionSplitDatesBtn": "Días distintos",
+  "editSessionMergeDatesBtn": "Mismo día",
   "editSessionEndTimeLabel": "Hora de fin",
   "editSessionTimePreview": "Horario: {range}",
   "editSessionInvalidDuration": "Por favor introduce una duración válida en minutos.",
@@ -1123,5 +1129,8 @@
   "feedbackEmailBodyTechHeader": "Información técnica",
   "feedbackEmailOpenedSnack": "Borrador abierto en tu aplicación de correo. Envíalo cuando quieras.",
   "feedbackFallbackShareSnack": "No se pudo abrir una app de correo directamente. Elige una aplicación para enviar tu mensaje a {email}.",
-  "feedbackFallbackCopiedSnack": "No hay aplicación de correo disponible. Mensaje copiado al portapapeles (enviar a {email})."
+  "feedbackFallbackCopiedSnack": "No hay aplicación de correo disponible. Mensaje copiado al portapapeles (enviar a {email}).",
+  "sessionEstFinishRunning": "Fin estimado {time}",
+  "sessionEstFinishPaused": "Si reanudas ahora · fin {time}",
+  "sessionEstFinishIdle": "Si inicias ahora · fin {time}"
 }

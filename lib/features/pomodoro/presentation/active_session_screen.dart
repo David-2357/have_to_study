@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +30,111 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   AppColorTheme get colors => context.colors;
+  Timer? _clockMinuteRefreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleNextClockMinuteRefresh();
+  }
+
+  @override
+  void dispose() {
+    _clockMinuteRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleNextClockMinuteRefresh() {
+    _clockMinuteRefreshTimer?.cancel();
+    final now = DateTime.now();
+    final msIntoMinute = (now.second * 1000) + now.millisecond;
+    final delayMs = (60000 - msIntoMinute + 30).clamp(200, 60050);
+    _clockMinuteRefreshTimer = Timer(Duration(milliseconds: delayMs), () {
+      if (!mounted) return;
+      final pomo = ref.read(pomodoroProvider);
+      if (!pomo.isRunning) {
+        setState(() {});
+      }
+      _scheduleNextClockMinuteRefresh();
+    });
+  }
+
+  Widget _buildEstimatedCompletionPill({
+    required BuildContext context,
+    required PomodoroStateModel pomodoro,
+    required bool use24HourFormat,
+  }) {
+    final l10n = context.l10n;
+    final pomoNotifier = ref.read(pomodoroProvider.notifier);
+    final now = DateTime.now();
+    final DateTime estimatedEnd = pomodoro.isRunning
+        ? (pomoNotifier.estimatedCompletionAt(now) ??
+            now.add(Duration(seconds: pomodoro.remainingSeconds)))
+        : (pomodoro.isPaused
+            ? (pomoNotifier.estimatedCompletionAt(now) ??
+                now.add(Duration(seconds: pomodoro.remainingSeconds)))
+            : now.add(
+                Duration(
+                  seconds: pomodoro.remainingSeconds > 0
+                      ? pomodoro.remainingSeconds
+                      : pomodoro.totalSeconds,
+                ),
+              ));
+    final formattedEnd = TimeUtils.formatTime(
+      estimatedEnd,
+      use24Hour: use24HourFormat,
+      locale: l10n.localeName,
+    );
+    final String label = pomodoro.isRunning
+        ? l10n.sessionEstFinishRunning(formattedEnd)
+        : (pomodoro.isPaused
+            ? l10n.sessionEstFinishPaused(formattedEnd)
+            : l10n.sessionEstFinishIdle(formattedEnd));
+    final phaseFg = pomodoro.phase.displayForegroundColor(colors.isDark);
+    final fgColor = pomodoro.isRunning ? phaseFg : colors.textSecondary;
+    final bgColor = pomodoro.isRunning
+        ? pomodoro.phase
+            .displayBackgroundColor(colors.isDark)
+            .withValues(alpha: colors.isDark ? 0.85 : 0.7)
+        : colors.surfaceVariant;
+    final borderColor = pomodoro.isRunning
+        ? phaseFg.withValues(alpha: 0.28)
+        : colors.border;
+
+    return Container(
+      key: const ValueKey('pomodoro_estimated_finish_pill'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.flag_outlined,
+            size: 14,
+            color: fgColor,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fgColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _syncSelectedModeWithRunningTimer() {
     if (!mounted) return;
@@ -430,7 +536,13 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 14),
+                    _buildEstimatedCompletionPill(
+                      context: context,
+                      pomodoro: pomodoro,
+                      use24HourFormat: settings.use24HourFormat,
+                    ),
+                    const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(

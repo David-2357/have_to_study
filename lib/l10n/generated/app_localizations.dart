@@ -1556,11 +1556,47 @@ abstract class AppLocalizations {
   /// **'Date & completion time'**
   String get editSessionCompletedAtLabel;
 
+  /// No description provided for @editSessionStartAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date & time'**
+  String get editSessionStartAtLabel;
+
   /// No description provided for @editSessionDateLabel.
   ///
   /// In en, this message translates to:
   /// **'Date'**
   String get editSessionDateLabel;
+
+  /// No description provided for @editSessionTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start & end time'**
+  String get editSessionTimeLabel;
+
+  /// No description provided for @editSessionSplitDatesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use separate start and end dates'**
+  String get editSessionSplitDatesTooltip;
+
+  /// No description provided for @editSessionMergeDatesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use same date for start and end'**
+  String get editSessionMergeDatesTooltip;
+
+  /// No description provided for @editSessionSplitDatesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Different days'**
+  String get editSessionSplitDatesBtn;
+
+  /// No description provided for @editSessionMergeDatesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Same day'**
+  String get editSessionMergeDatesBtn;
 
   /// No description provided for @editSessionEndTimeLabel.
   ///
@@ -6845,6 +6881,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No email or share app available. Feedback copied to clipboard (send to {email}).'**
   String feedbackFallbackCopiedSnack(String email);
+
+  /// No description provided for @sessionEstFinishRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. finish {time}'**
+  String sessionEstFinishRunning(String time);
+
+  /// No description provided for @sessionEstFinishPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'If resumed now · finishes {time}'**
+  String sessionEstFinishPaused(String time);
+
+  /// No description provided for @sessionEstFinishIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'If started now · finishes {time}'**
+  String sessionEstFinishIdle(String time);
 }
 
 class _AppLocalizationsDelegate

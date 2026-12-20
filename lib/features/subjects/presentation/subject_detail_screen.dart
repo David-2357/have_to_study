@@ -1219,12 +1219,9 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          TimeUtils.formatEventDate(
-                            s.completedAt,
-                            includeTime: true,
-                            use24Hour: use24HourFormat,
-                            locale: l10n.localeName,
-                          ),
+                          '${TimeUtils.formatEventDate(s.completedAt, includeTime: false, use24Hour: use24HourFormat, locale: l10n.localeName)} · ${TimeUtils.formatTime(s.startedAt, use24Hour: use24HourFormat, locale: l10n.localeName)} – ${TimeUtils.formatTime(s.completedAt, use24Hour: use24HourFormat, locale: l10n.localeName)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             color: colors.textSecondary,
