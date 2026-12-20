@@ -270,11 +270,14 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             autovalidateMode: _hasAttemptedSubmit
                 ? AutovalidateMode.onUserInteraction
                 : AutovalidateMode.disabled,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                   Text(
                     l10n.feedbackScreenSubtitle,
                     style: TextStyle(
@@ -424,36 +427,45 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
 
                   // 3. Transparent Technical Metadata & Local Privacy Notice
                   _TechnicalInfoPreviewCard(metadata: _metadata),
-                  const SizedBox(height: 20),
-
-                  // 4. Submit CTA (opens user's email client)
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      key: const ValueKey('feedback_submit_button'),
-                      onPressed: _isSubmitting ? null : _handleSubmit,
-                      icon: const Icon(Icons.mail_outline_rounded, size: 19),
-                      label: Text(
-                        l10n.feedbackSubmitBtn,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
+          // 4. Pinned Submit CTA (always visible; opens user's email client)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            decoration: BoxDecoration(
+              color: colors.background,
+              border: Border(top: BorderSide(color: colors.border)),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                key: const ValueKey('feedback_submit_button'),
+                onPressed: _isSubmitting ? null : _handleSubmit,
+                icon: const Icon(Icons.mail_outline_rounded, size: 19),
+                label: Text(
+                  l10n.feedbackSubmitBtn,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
         ),
       ),
     );
