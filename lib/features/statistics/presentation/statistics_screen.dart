@@ -15,6 +15,7 @@ import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
+import '../../academic_events/domain/academic_event_model.dart';
 import '../../subjects/domain/subject_model.dart';
 
 class StatisticsScreen extends ConsumerStatefulWidget {
@@ -118,6 +119,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final locale = l10n.localeName;
     final sessions = ref.watch(focusSessionsProvider);
     final subjects = ref.watch(subjectsProvider);
+    final events = ref.watch(academicEventsProvider);
     final settings = ref.watch(settingsProvider);
     final usePercentageStats = settings.usePercentageStats;
 
@@ -588,6 +590,61 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       subjectDistribution[i]['percent'] = normalizedSubjectPercents[i];
     }
 
+    final eventsById = {for (final e in events) e.id: e};
+    final Map<String, int> activityTypeSecondsMap = {};
+    for (final s in filteredSessions) {
+      final eventId = s.academicEventId;
+      final String key;
+      if (eventId == null || eventId.isEmpty) {
+        key = 'no_activity';
+      } else {
+        final evt = eventsById[eventId];
+        key = evt != null ? evt.type.name : 'deleted_activity';
+      }
+      activityTypeSecondsMap[key] =
+          (activityTypeSecondsMap[key] ?? 0) + s.durationSeconds;
+    }
+
+    final List<Map<String, dynamic>> activityTypeDistribution = [];
+    activityTypeSecondsMap.forEach((key, sec) {
+      if (key == 'no_activity') {
+        activityTypeDistribution.add({
+          'name': l10n.statsNoLinkedActivity,
+          'color': colors.textSecondary,
+          'seconds': sec,
+          'percent': 0,
+        });
+      } else if (key == 'deleted_activity') {
+        activityTypeDistribution.add({
+          'name': l10n.statsDeletedActivity,
+          'color': colors.textMuted,
+          'seconds': sec,
+          'percent': 0,
+        });
+      } else {
+        final type = EventType.values.firstWhere(
+          (t) => t.name == key,
+          orElse: () => EventType.academicActivity,
+        );
+        activityTypeDistribution.add({
+          'name': type.localizedDisplayName(l10n),
+          'color': type.displayForegroundColor(colors.isDark),
+          'seconds': sec,
+          'percent': 0,
+        });
+      }
+    });
+
+    activityTypeDistribution
+        .sort((a, b) => (b['seconds'] as int).compareTo(a['seconds'] as int));
+
+    final normalizedActivityTypePercents = _computeNormalizedPercentages(
+      activityTypeDistribution.map((e) => e['seconds'] as int).toList(),
+    );
+    for (int i = 0; i < activityTypeDistribution.length; i++) {
+      activityTypeDistribution[i]['percent'] = normalizedActivityTypePercents[i];
+    }
+
     final relativeComparison = _buildRelativeComparison(
       selectedPeriod: _selectedPeriod,
       totalSeconds: totalSeconds,
@@ -982,99 +1039,73 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 .toList(),
                           ),
                           const SizedBox(height: 16),
-                          ...subjectDistribution.take(6).map((item) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 10,
-                                        height: 10,
-                                        decoration: BoxDecoration(
-                                          color: item['color'] as Color,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          item['name'] as String,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: colors.textPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                      if (!usePercentageStats) ...[
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          TimeUtils.formatDurationHoursMinutes(
-                                            item['seconds'] as int,
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w800,
-                                            color: colors.textPrimary,
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 7,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: colors.surfaceVariant,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          '${item['percent']}%',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: usePercentageStats
-                                                ? colors.textPrimary
-                                                : colors.textSecondary,
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(4),
-                                    child: LinearProgressIndicator(
-                                      value: (item['percent'] as int) / 100,
-                                      backgroundColor: colors.surfaceVariant,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        item['color'] as Color,
-                                      ),
-                                      minHeight: 6,
-                                    ),
-                                  ),
-                                ],
+                          ...subjectDistribution.take(6).map(
+                                (item) => _buildDistributionItemRow(
+                                  item: item,
+                                  usePercentageStats: usePercentageStats,
+                                ),
                               ),
-                            );
-                          }),
                         ],
                       ],
                     ),
                   ),
                 ),
+
+                if (totalSeconds > 0 && activityTypeDistribution.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.statsActivityTypeDistributionTitle,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            usePercentageStats
+                                ? l10n.statsActivityTypeDistributionPctSub
+                                : l10n.statsActivityTypeDistributionHoursSub,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _buildFullStackedBar(
+                            segments: activityTypeDistribution
+                                .map(
+                                  (item) => (
+                                    percent: item['percent'] as int,
+                                    color: item['color'] as Color,
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                          const SizedBox(height: 16),
+                          ...activityTypeDistribution.map(
+                            (item) => _buildDistributionItemRow(
+                              item: item,
+                              usePercentageStats: usePercentageStats,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
 
                 if (totalSeconds > 0) ...[
                   const SizedBox(height: 20),
@@ -1641,6 +1672,97 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       : colors.textSecondary,
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDistributionItemRow({
+    required Map<String, dynamic> item,
+    required bool usePercentageStats,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: item['color'] as Color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  item['name'] as String,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              if (!usePercentageStats) ...[
+                const SizedBox(width: 8),
+                Text(
+                  TimeUtils.formatDurationHoursMinutes(
+                    item['seconds'] as int,
+                  ),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                    fontFeatures: const [
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '${item['percent']}%',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: usePercentageStats
+                        ? colors.textPrimary
+                        : colors.textSecondary,
+                    fontFeatures: const [
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: (item['percent'] as int) / 100,
+              backgroundColor: colors.surfaceVariant,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                item['color'] as Color,
+              ),
+              minHeight: 6,
             ),
           ),
         ],
