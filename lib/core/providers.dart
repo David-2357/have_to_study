@@ -320,6 +320,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     ref
         .read(academicEventsProvider.notifier)
         .rescheduleAllPriorityNotifications();
+    ref.read(remindersProvider.notifier).rescheduleAllNotifications();
   }
 
   Future<SubjectModel> createSubject({
@@ -410,6 +411,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
           .clearDeletedReferences(deletedSubjectId: id);
       await ref.read(academicEventsProvider.notifier).reload();
       await ref.read(focusSessionsProvider.notifier).reload();
+      await ref.read(remindersProvider.notifier).reload();
     }
   }
 
@@ -926,13 +928,14 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
     final ref = _ref;
     if (ref == null) return;
     final subjects = ref.read(subjectsProvider);
-    final subjectName = reminder.subjectId == null
+    final subject = reminder.subjectId == null
         ? null
-        : subjects.where((s) => s.id == reminder.subjectId).firstOrNull?.name;
+        : subjects.where((s) => s.id == reminder.subjectId).firstOrNull;
     final notificationHour = ref.read(settingsProvider).reminderNotificationHour;
     _notifications.scheduleReminderNotification(
       reminder: reminder,
-      subjectName: subjectName,
+      subjectName: subject?.name,
+      subjectColorValue: subject?.colorValue,
       notificationHour: notificationHour,
     );
   }
@@ -1176,6 +1179,17 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       await syncWithRealTime(lateAutoStart: true);
       _ref.read(unboundedSessionProvider.notifier).syncWithRealTime();
       _syncOngoingNotification();
+      return;
+    }
+
+    if (action == 'closed_on_app_exit') {
+      await syncWithRealTime(lateAutoStart: true);
+      _ref.read(unboundedSessionProvider.notifier).syncWithRealTime();
+      final unboundedNow = _ref.read(unboundedSessionProvider);
+      if (!state.isRunning && !unboundedNow.isRunning) {
+        _ref.read(ongoingNotificationDismissedProvider.notifier).state = true;
+        await _notifications.cancelOngoingSessionNotification();
+      }
       return;
     }
 

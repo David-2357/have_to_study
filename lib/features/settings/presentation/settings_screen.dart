@@ -2171,15 +2171,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         subjectId: subjects.firstOrNull?.id,
                         date: DateTime.now().add(const Duration(days: 1)),
                       );
-                  final reminderSubjectName = sampleReminder.subjectId == null
+                  final reminderSubject = sampleReminder.subjectId == null
                       ? null
                       : subjects
                           .where((s) => s.id == sampleReminder.subjectId)
-                          .firstOrNull
-                          ?.name;
+                          .firstOrNull;
                   await NotificationService().debugTriggerReminderAlert(
                     reminder: sampleReminder,
-                    subjectName: reminderSubjectName,
+                    subjectName: reminderSubject?.name,
+                    subjectColorValue: reminderSubject?.colorValue,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugReminderTitle);
