@@ -8,6 +8,7 @@ import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/subject_status.dart';
 import '../domain/subject_model.dart';
 
 enum SubjectClosureDecision {
@@ -469,17 +470,10 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isExpired
-              ? (isDark ? const Color(0xFFB45309) : const Color(0xFFFCD34D))
+              ? SubjectStatus.ended.containerBorder(colors)
               : colors.border,
           width: isExpired ? 1.5 : 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,7 +531,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                                 isExpired ? Icons.warning_amber_rounded : Icons.event_rounded,
                                 size: 13,
                                 color: isExpired
-                                    ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
+                                    ? AppColors.warningAdaptive(isDark)
                                     : colors.textSecondary,
                               ),
                               const SizedBox(width: 3),
@@ -562,7 +556,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                                     fontSize: 11,
                                     fontWeight: isExpired ? FontWeight.bold : FontWeight.normal,
                                     color: isExpired
-                                        ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706))
+                                        ? AppColors.warningAdaptive(isDark)
                                         : colors.textSecondary,
                                   ),
                                 ),
@@ -583,11 +577,13 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
             children: [
               _buildDecisionButton(
                 title: context.l10n.closureDecisionPassed,
-                icon: Icons.verified_rounded,
+                icon: SubjectStatus.passed.icon,
                 selected: decision == SubjectClosureDecision.passed,
                 activeColor: AppColors.success,
                 onTap: () {
-                  setState(() => _decisions[subject.id] = SubjectClosureDecision.passed);
+                  setState(
+                    () => _decisions[subject.id] = SubjectClosureDecision.passed,
+                  );
                 },
               ),
               const SizedBox(width: 8),
@@ -597,20 +593,37 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                 selected: decision == SubjectClosureDecision.continues,
                 activeColor: AppColors.primary,
                 onTap: () {
-                  setState(() => _decisions[subject.id] = SubjectClosureDecision.continues);
+                  setState(
+                    () =>
+                        _decisions[subject.id] = SubjectClosureDecision.continues,
+                  );
                 },
               ),
               const SizedBox(width: 8),
               _buildDecisionButton(
                 title: context.l10n.subjectDetailArchive,
-                icon: Icons.pause_circle_outline_rounded,
+                icon: SubjectStatus.inactive.icon,
                 selected: decision == SubjectClosureDecision.archived,
-                activeColor: isDark ? const Color(0xFF475569) : Colors.grey.shade700,
+                activeColor: colors.textSecondary,
+                activeForegroundColor: isDark ? colors.background : Colors.white,
                 onTap: () {
-                  setState(() => _decisions[subject.id] = SubjectClosureDecision.archived);
+                  setState(
+                    () =>
+                        _decisions[subject.id] = SubjectClosureDecision.archived,
+                  );
                 },
               ),
             ],
+          ),
+
+          // Resultado: estado en el que quedará la asignatura con esta decisión
+          const SizedBox(height: 12),
+          _buildResultPreview(
+            context,
+            subject,
+            decision,
+            nextStartDate,
+            nextEndDate,
           ),
 
           // Si está aprobada o archivada, mostrar aviso informativo
@@ -736,6 +749,85 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
     );
   }
 
+  Widget _buildResultPreview(
+    BuildContext context,
+    SubjectModel subject,
+    SubjectClosureDecision decision,
+    DateTime nextStart,
+    DateTime nextEnd,
+  ) {
+    final l10n = context.l10n;
+    final SubjectModel preview;
+    switch (decision) {
+      case SubjectClosureDecision.passed:
+        preview = subject.copyWith(isPassed: true, isArchived: false);
+      case SubjectClosureDecision.archived:
+        preview = subject.copyWith(isArchived: true, isPassed: false);
+      case SubjectClosureDecision.continues:
+        preview = subject.copyWith(
+          isPassed: false,
+          isArchived: false,
+          startDate: nextStart,
+          endDate: nextEnd,
+        );
+    }
+    final currentStatus = subject.status;
+    final resultStatus = preview.status;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.border),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            l10n.closureResultLabel,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: colors.textSecondary,
+            ),
+          ),
+          AppChip(
+            label: currentStatus.label(l10n, subject),
+            icon: currentStatus.icon,
+            variant: currentStatus.chipVariant,
+            iconSize: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            borderRadius: BorderRadius.circular(8),
+            textStyle: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_rounded,
+            size: 14,
+            color: colors.textSecondary,
+          ),
+          AppChip(
+            label: resultStatus.label(l10n, preview),
+            icon: resultStatus.icon,
+            variant: resultStatus.chipVariant,
+            iconSize: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            borderRadius: BorderRadius.circular(9),
+            textStyle: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDecisionInfoBox(String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -841,43 +933,50 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
     required bool selected,
     required Color activeColor,
     required VoidCallback onTap,
+    Color activeForegroundColor = Colors.white,
   }) {
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? activeColor : colors.surfaceVariant,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? activeColor : Colors.transparent,
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: selected ? Colors.white : colors.textSecondary,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: title,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? activeColor : colors.surfaceVariant,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: selected ? activeColor : colors.border,
+                width: selected ? 1.5 : 1,
               ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: selected ? Colors.white : colors.textPrimary,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 15,
+                  color: selected ? activeForegroundColor : colors.textSecondary,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color:
+                          selected ? activeForegroundColor : colors.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

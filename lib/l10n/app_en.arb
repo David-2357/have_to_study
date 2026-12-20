@@ -660,7 +660,7 @@
       }
     }
   },
-  "studiesFilterArchived": "Archived ({count})",
+  "studiesFilterArchived": "Inactive ({count})",
   "@studiesFilterArchived": {
     "placeholders": {
       "count": {
@@ -800,8 +800,42 @@
   "studiesModalityAnnual": "Annual",
   "studiesModalitySemester": "Semester",
   "studiesStatusPassed": "Passed",
-  "studiesStatusPaused": "Paused",
+  "studiesStatusPaused": "Inactive",
+  "subjectStatusActiveShort": "Active",
+  "subjectStatusFamilyUpcoming": "Upcoming",
+  "subjectStatusSheetTitle": "Subject status",
+  "subjectStatusSheetAutoNote": "Upcoming and Ended states are set automatically from the subject's start and end dates.",
+  "subjectStatusDescActive": "Included in Pomodoro sessions, calendar deliverables, and study reminders.",
+  "subjectStatusDescUpcoming": "Scheduled for a future term. Activates automatically on its start date.",
+  "subjectStatusDescEnded": "Its term end date has passed. Review whether it continues, was passed, or becomes inactive.",
+  "subjectStatusDescInactive": "On hold and hidden from Pomodoro, active lists, and reminders. History is preserved.",
+  "subjectStatusDescPassed": "Completed subject kept as read-only study history and statistics.",
+  "subjectStatusActionSetActive": "Set as active",
+  "subjectStatusActionEditDates": "Edit term dates",
+  "subjectStatusActionResolve": "Resolve ended term",
+  "studiesCaptionUpcoming": "Starts {date} · in {days} d",
+  "@studiesCaptionUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesCaptionInactive": "Hidden from active lists · reactivate anytime",
+  "studiesCaptionPassed": "Completed · kept as read-only history",
   "studiesStatusUpcoming": "Next term",
+  "studiesStatusNextYear": "Next year",
+  "studiesStatusInYears": "In {years} years",
+  "@studiesStatusInYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
   "studiesStatusEnded": "Ended",
   "studiesPomosShort": "{count} pomos",
   "@studiesPomosShort": {
@@ -946,8 +980,8 @@
   "subjectDetailTabHistory": "History",
   "subjectDetailReadOnlyPassedTitle": "Passed subject · View-only mode",
   "subjectDetailReadOnlyPassedSub": "You can review your statistics, completed deliverables, and session history.",
-  "subjectDetailReadOnlyPausedTitle": "Paused subject · View-only mode",
-  "subjectDetailReadOnlyPausedSub": "New activities and Pomodoro sessions are disabled while paused.",
+  "subjectDetailReadOnlyPausedTitle": "Inactive subject · View-only mode",
+  "subjectDetailReadOnlyPausedSub": "Hidden from new activities, reminders, and Pomodoro sessions while inactive.",
   "subjectDetailReadOnlyUpcomingTitle": "Pending start · View-only mode",
   "subjectDetailReadOnlyUpcomingSub": "It will activate automatically when its term begins.",
   "subjectDetailReadOnlyExpiredTitle": "Period ended · View-only mode",
@@ -1108,6 +1142,7 @@
     }
   },
   "closureDecisionPassed": "Passed",
+  "closureResultLabel": "Result:",
   "closureDecisionContinues": "Continues",
   "closureDecisionNoContinues": "Ends",
   "closurePassedInfo": "This subject will be marked as passed. You can review its statistics and history at any time from Studies.",

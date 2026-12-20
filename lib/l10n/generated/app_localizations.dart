@@ -1865,7 +1865,7 @@ abstract class AppLocalizations {
   /// No description provided for @studiesFilterArchived.
   ///
   /// In en, this message translates to:
-  /// **'Archived ({count})'**
+  /// **'Inactive ({count})'**
   String studiesFilterArchived(int count);
 
   /// No description provided for @studiesFilterAllEvents.
@@ -2099,14 +2099,116 @@ abstract class AppLocalizations {
   /// No description provided for @studiesStatusPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused'**
+  /// **'Inactive'**
   String get studiesStatusPaused;
+
+  /// No description provided for @subjectStatusActiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get subjectStatusActiveShort;
+
+  /// No description provided for @subjectStatusFamilyUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get subjectStatusFamilyUpcoming;
+
+  /// No description provided for @subjectStatusSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject status'**
+  String get subjectStatusSheetTitle;
+
+  /// No description provided for @subjectStatusSheetAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming and Ended states are set automatically from the subject\'s start and end dates.'**
+  String get subjectStatusSheetAutoNote;
+
+  /// No description provided for @subjectStatusDescActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Included in Pomodoro sessions, calendar deliverables, and study reminders.'**
+  String get subjectStatusDescActive;
+
+  /// No description provided for @subjectStatusDescUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for a future term. Activates automatically on its start date.'**
+  String get subjectStatusDescUpcoming;
+
+  /// No description provided for @subjectStatusDescEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Its term end date has passed. Review whether it continues, was passed, or becomes inactive.'**
+  String get subjectStatusDescEnded;
+
+  /// No description provided for @subjectStatusDescInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold and hidden from Pomodoro, active lists, and reminders. History is preserved.'**
+  String get subjectStatusDescInactive;
+
+  /// No description provided for @subjectStatusDescPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed subject kept as read-only study history and statistics.'**
+  String get subjectStatusDescPassed;
+
+  /// No description provided for @subjectStatusActionSetActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as active'**
+  String get subjectStatusActionSetActive;
+
+  /// No description provided for @subjectStatusActionEditDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit term dates'**
+  String get subjectStatusActionEditDates;
+
+  /// No description provided for @subjectStatusActionResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve ended term'**
+  String get subjectStatusActionResolve;
+
+  /// No description provided for @studiesCaptionUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date} · in {days} d'**
+  String studiesCaptionUpcoming(String date, int days);
+
+  /// No description provided for @studiesCaptionInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from active lists · reactivate anytime'**
+  String get studiesCaptionInactive;
+
+  /// No description provided for @studiesCaptionPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed · kept as read-only history'**
+  String get studiesCaptionPassed;
 
   /// No description provided for @studiesStatusUpcoming.
   ///
   /// In en, this message translates to:
   /// **'Next term'**
   String get studiesStatusUpcoming;
+
+  /// No description provided for @studiesStatusNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get studiesStatusNextYear;
+
+  /// No description provided for @studiesStatusInYears.
+  ///
+  /// In en, this message translates to:
+  /// **'In {years} years'**
+  String studiesStatusInYears(int years);
 
   /// No description provided for @studiesStatusEnded.
   ///
@@ -2393,13 +2495,13 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailReadOnlyPausedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paused subject · View-only mode'**
+  /// **'Inactive subject · View-only mode'**
   String get subjectDetailReadOnlyPausedTitle;
 
   /// No description provided for @subjectDetailReadOnlyPausedSub.
   ///
   /// In en, this message translates to:
-  /// **'New activities and Pomodoro sessions are disabled while paused.'**
+  /// **'Hidden from new activities, reminders, and Pomodoro sessions while inactive.'**
   String get subjectDetailReadOnlyPausedSub;
 
   /// No description provided for @subjectDetailReadOnlyUpcomingTitle.
@@ -2873,6 +2975,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passed'**
   String get closureDecisionPassed;
+
+  /// No description provided for @closureResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result:'**
+  String get closureResultLabel;
 
   /// No description provided for @closureDecisionContinues.
   ///

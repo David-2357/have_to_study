@@ -1037,7 +1037,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String studiesFilterArchived(int count) {
-    return 'Archived ($count)';
+    return 'Inactive ($count)';
   }
 
   @override
@@ -1186,10 +1186,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studiesStatusPassed => 'Passed';
 
   @override
-  String get studiesStatusPaused => 'Paused';
+  String get studiesStatusPaused => 'Inactive';
+
+  @override
+  String get subjectStatusActiveShort => 'Active';
+
+  @override
+  String get subjectStatusFamilyUpcoming => 'Upcoming';
+
+  @override
+  String get subjectStatusSheetTitle => 'Subject status';
+
+  @override
+  String get subjectStatusSheetAutoNote =>
+      'Upcoming and Ended states are set automatically from the subject\'s start and end dates.';
+
+  @override
+  String get subjectStatusDescActive =>
+      'Included in Pomodoro sessions, calendar deliverables, and study reminders.';
+
+  @override
+  String get subjectStatusDescUpcoming =>
+      'Scheduled for a future term. Activates automatically on its start date.';
+
+  @override
+  String get subjectStatusDescEnded =>
+      'Its term end date has passed. Review whether it continues, was passed, or becomes inactive.';
+
+  @override
+  String get subjectStatusDescInactive =>
+      'On hold and hidden from Pomodoro, active lists, and reminders. History is preserved.';
+
+  @override
+  String get subjectStatusDescPassed =>
+      'Completed subject kept as read-only study history and statistics.';
+
+  @override
+  String get subjectStatusActionSetActive => 'Set as active';
+
+  @override
+  String get subjectStatusActionEditDates => 'Edit term dates';
+
+  @override
+  String get subjectStatusActionResolve => 'Resolve ended term';
+
+  @override
+  String studiesCaptionUpcoming(String date, int days) {
+    return 'Starts $date · in $days d';
+  }
+
+  @override
+  String get studiesCaptionInactive =>
+      'Hidden from active lists · reactivate anytime';
+
+  @override
+  String get studiesCaptionPassed => 'Completed · kept as read-only history';
 
   @override
   String get studiesStatusUpcoming => 'Next term';
+
+  @override
+  String get studiesStatusNextYear => 'Next year';
+
+  @override
+  String studiesStatusInYears(int years) {
+    return 'In $years years';
+  }
 
   @override
   String get studiesStatusEnded => 'Ended';
@@ -1383,11 +1445,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subjectDetailReadOnlyPausedTitle =>
-      'Paused subject · View-only mode';
+      'Inactive subject · View-only mode';
 
   @override
   String get subjectDetailReadOnlyPausedSub =>
-      'New activities and Pomodoro sessions are disabled while paused.';
+      'Hidden from new activities, reminders, and Pomodoro sessions while inactive.';
 
   @override
   String get subjectDetailReadOnlyUpcomingTitle =>
@@ -1662,6 +1724,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closureDecisionPassed => 'Passed';
+
+  @override
+  String get closureResultLabel => 'Result:';
 
   @override
   String get closureDecisionContinues => 'Continues';
