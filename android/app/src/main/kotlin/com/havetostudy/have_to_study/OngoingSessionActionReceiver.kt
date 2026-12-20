@@ -46,8 +46,14 @@ class OngoingSessionActionReceiver : BroadcastReceiver() {
         }
 
         val mapped = when (intent?.action) {
-            OngoingNotificationBridge.ACTION_PAUSE_SESSION -> "pause"
-            OngoingNotificationBridge.ACTION_RESUME_SESSION -> "resume"
+            OngoingNotificationBridge.ACTION_PAUSE_SESSION -> {
+                OngoingSessionNotificationHelper.markPausedFromNotification(appContext)
+                "pause"
+            }
+            OngoingNotificationBridge.ACTION_RESUME_SESSION -> {
+                OngoingSessionNotificationHelper.clearPausedFromNotification(appContext)
+                "resume"
+            }
             OngoingNotificationBridge.ACTION_SKIP_PHASE -> "skip_phase"
             OngoingNotificationBridge.ACTION_SAVE_UNBOUNDED -> "save_unbounded"
             OngoingNotificationBridge.ACTION_RESET_SESSION -> "reset"

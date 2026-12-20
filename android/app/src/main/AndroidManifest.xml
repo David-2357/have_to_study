@@ -48,6 +48,31 @@
         <receiver
             android:exported="false"
             android:name=".OngoingSessionActionReceiver" />
+        <receiver
+            android:exported="false"
+            android:name=".ReminderAlarmReceiver" />
+        <receiver
+            android:exported="false"
+            android:name=".ReminderDismissReceiver" />
+        <service
+            android:name=".ReminderForegroundService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="High-visibility colorized academic reminder notifications" />
+        </service>
+        <receiver
+            android:exported="false"
+            android:name=".ReminderBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".OngoingSessionForegroundService"
             android:exported="false"

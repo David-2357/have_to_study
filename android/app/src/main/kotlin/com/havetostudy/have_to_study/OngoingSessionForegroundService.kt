@@ -163,6 +163,11 @@ class OngoingSessionForegroundService : Service() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (OngoingSessionNotificationHelper.handleAppClosed(applicationContext)) {
+            stopForegroundAndCleanup()
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         val params = OngoingSessionNotificationHelper.loadCachedParams(applicationContext)
         if (params != null && params.isActive) {
             val notification =
@@ -170,6 +175,8 @@ class OngoingSessionForegroundService : Service() {
             promoteToForeground(notification)
             if (!params.isPaused) {
                 acquireCpuWakeLock()
+            } else {
+                releaseCpuWakeLock()
             }
             try {
                 HaveToStudyEngineManager.ensureEngineStarted(applicationContext)

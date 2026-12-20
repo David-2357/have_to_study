@@ -88,7 +88,7 @@ object OngoingSessionNotificationHelper {
     private fun saveParamsToCache(context: Context, params: CachedOngoingNotificationParams) {
         val prefs = context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
+        val editor = prefs.edit()
             .putBoolean("isActive", params.isActive)
             .putString("title", params.title)
             .putString("subtitle", params.subtitle)
@@ -108,13 +108,56 @@ object OngoingSessionNotificationHelper {
             .putString("btnFocusText", params.btnFocusText)
             .putString("btnSaveText", params.btnSaveText)
             .putString("btnResetText", params.btnResetText)
-            .apply()
+        if (!params.isPaused) {
+            editor.putBoolean("pausedViaNotification", false)
+        }
+        editor.apply()
     }
 
     private fun clearCache(context: Context) {
         val prefs = context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putBoolean("isActive", false).commit()
+        prefs.edit()
+            .putBoolean("isActive", false)
+            .putBoolean("pausedViaNotification", false)
+            .commit()
+    }
+
+    fun markPausedFromNotification(context: Context) {
+        val prefs = context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("pausedViaNotification", true).commit()
+    }
+
+    fun clearPausedFromNotification(context: Context) {
+        val prefs = context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getBoolean("pausedViaNotification", false)) {
+            prefs.edit().putBoolean("pausedViaNotification", false).apply()
+        }
+    }
+
+    /**
+     * Returns `true` when closing the app should also close the persistent timer notification:
+     * i.e. no timer is active, OR the timer is paused and was NOT paused via the notification
+     * controls while outside the app.
+     */
+    fun shouldCloseOnAppClose(context: Context): Boolean {
+        val prefs = context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("isActive", false)) return true
+        val isPaused = prefs.getBoolean("isPaused", false)
+        if (!isPaused) return false
+        val pausedViaNotif = prefs.getBoolean("pausedViaNotification", false)
+        return !pausedViaNotif
+    }
+
+    fun handleAppClosed(context: Context): Boolean {
+        val appContext = context.applicationContext
+        if (!shouldCloseOnAppClose(appContext)) return false
+        cancel(appContext)
+        HaveToStudyEngineManager.notifyOngoingClosedOnAppExit()
+        return true
     }
 
     private fun getMaterialTypeface(context: Context): Typeface? {
@@ -401,6 +444,9 @@ object OngoingSessionNotificationHelper {
             .setStyle(Notification.DecoratedCustomViewStyle())
             .setCustomContentView(collapsed)
             .setCustomBigContentView(expanded)
+            // Unique standalone group key keeps the persistent timer notification
+            // ungrouped from reminders, Pomodoro completion, and other app alerts.
+            .setGroup("hts_ongoing_session_standalone")
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
@@ -409,6 +455,10 @@ object OngoingSessionNotificationHelper {
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setContentIntent(contentPendingIntent)
             .setDeleteIntent(dismissedPendingIntent)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            builder.setGroupAlertBehavior(Notification.GROUP_ALERT_ALL)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

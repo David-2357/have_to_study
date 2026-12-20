@@ -149,6 +149,65 @@ object HaveToStudyEngineManager {
                 else -> result.notImplemented()
             }
         }
+
+        val reminderChannel = MethodChannel(
+            engine.dartExecutor.binaryMessenger,
+            ReminderNotificationHelper.CHANNEL_NAME
+        )
+        reminderChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "showReminderNow" -> {
+                    val args = call.arguments as? Map<*, *>
+                    val id = (args?.get("id") as? Number)?.toInt() ?: 9904
+                    val title = args?.get("title") as? String ?: ""
+                    val body = args?.get("body") as? String ?: ""
+                    val colorValue = (args?.get("colorValue") as? Number)?.toInt()
+                        ?: ReminderNotificationHelper.DEFAULT_PRIMARY_COLOR
+                    ReminderNotificationHelper.showNotification(
+                        context = appContext,
+                        id = id,
+                        title = title,
+                        body = body,
+                        colorValue = colorValue
+                    )
+                    result.success(null)
+                }
+                "scheduleReminder" -> {
+                    val args = call.arguments as? Map<*, *>
+                    val id = (args?.get("id") as? Number)?.toInt()
+                    val title = args?.get("title") as? String ?: ""
+                    val body = args?.get("body") as? String ?: ""
+                    val triggerAtEpochMs = (args?.get("triggerAtEpochMs") as? Number)?.toLong()
+                    val colorValue = (args?.get("colorValue") as? Number)?.toInt()
+                        ?: ReminderNotificationHelper.DEFAULT_PRIMARY_COLOR
+                    if (id == null || triggerAtEpochMs == null || title.isBlank()) {
+                        result.error("INVALID_ARGS", "Missing reminder schedule fields", null)
+                        return@setMethodCallHandler
+                    }
+                    ReminderNotificationHelper.scheduleReminder(
+                        context = appContext,
+                        id = id,
+                        title = title,
+                        body = body,
+                        triggerAtEpochMs = triggerAtEpochMs,
+                        colorValue = colorValue
+                    )
+                    result.success(null)
+                }
+                "cancelReminders" -> {
+                    val args = call.arguments as? Map<*, *>
+                    val rawIds = args?.get("ids") as? List<*>
+                    val ids = rawIds?.mapNotNull { (it as? Number)?.toInt() } ?: emptyList()
+                    ReminderNotificationHelper.cancelReminders(appContext, ids)
+                    result.success(null)
+                }
+                "cancelAllReminders" -> {
+                    ReminderNotificationHelper.cancelAllReminders(appContext)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     fun dispatchOrQueueOngoingAction(context: Context, payload: String) {
@@ -186,6 +245,26 @@ object HaveToStudyEngineManager {
             for (payload in toDispatch) {
                 channel.invokeMethod("onNotificationAction", payload)
             }
+        }
+    }
+
+    /**
+     * Notifies an already-running Dart isolate that the persistent ongoing notification
+     * was closed on app exit because no timer was actively running, without spinning up
+     * a cold FlutterEngine.
+     */
+    fun notifyOngoingClosedOnAppExit() {
+        if (!isDartReady) return
+        val runnable = Runnable {
+            val channel = OngoingNotificationBridge.methodChannel ?: return@Runnable
+            if (isDartReady) {
+                channel.invokeMethod("onNotificationAction", "closed_on_app_exit")
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            runnable.run()
+        } else {
+            mainHandler.post(runnable)
         }
     }
 }
