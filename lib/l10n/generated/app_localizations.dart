@@ -3876,6 +3876,36 @@ abstract class AppLocalizations {
   /// **'Accumulated time per subject in the period'**
   String get statsDistributionHoursSub;
 
+  /// No description provided for @statsActivityTypeDistributionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution by activity type'**
+  String get statsActivityTypeDistributionTitle;
+
+  /// No description provided for @statsActivityTypeDistributionPctSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of 100% divided by activity type'**
+  String get statsActivityTypeDistributionPctSub;
+
+  /// No description provided for @statsActivityTypeDistributionHoursSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated time per activity type in the period'**
+  String get statsActivityTypeDistributionHoursSub;
+
+  /// No description provided for @statsNoLinkedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'General study (no activity)'**
+  String get statsNoLinkedActivity;
+
+  /// No description provided for @statsDeletedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted activity'**
+  String get statsDeletedActivity;
+
   /// No description provided for @statsEmptyPeriodTitle.
   ///
   /// In en, this message translates to:

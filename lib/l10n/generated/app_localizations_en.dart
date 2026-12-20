@@ -2291,6 +2291,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accumulated time per subject in the period';
 
   @override
+  String get statsActivityTypeDistributionTitle =>
+      'Distribution by activity type';
+
+  @override
+  String get statsActivityTypeDistributionPctSub =>
+      'Share of 100% divided by activity type';
+
+  @override
+  String get statsActivityTypeDistributionHoursSub =>
+      'Accumulated time per activity type in the period';
+
+  @override
+  String get statsNoLinkedActivity => 'General study (no activity)';
+
+  @override
+  String get statsDeletedActivity => 'Deleted activity';
+
+  @override
   String get statsEmptyPeriodTitle => 'No activity in this period';
 
   @override
