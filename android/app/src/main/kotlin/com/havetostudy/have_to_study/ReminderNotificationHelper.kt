@@ -57,6 +57,42 @@ object ReminderNotificationHelper {
         return rawColor or (0xFF shl 24)
     }
 
+    private fun linearizeChannel(channel: Int): Double {
+        val c = channel / 255.0
+        return if (c <= 0.04045) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+    }
+
+    private fun calculateRelativeLuminance(color: Int): Double {
+        val r = linearizeChannel(Color.red(color))
+        val g = linearizeChannel(Color.green(color))
+        val b = linearizeChannel(Color.blue(color))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    /**
+     * Darkens bright subject colors just enough for the reminder notification so
+     * Android SystemUI and our custom fallback layout always render crisp white text
+     * while leaving already-dark colors untouched.
+     */
+    private fun darkenForWhiteText(color: Int): Int {
+        val opaque = color or (0xFF shl 24)
+        // Contrast >= 4.5:1 against white requires relative luminance <= 0.183.
+        if (calculateRelativeLuminance(opaque) <= 0.183) {
+            return opaque
+        }
+        val hsv = FloatArray(3)
+        Color.colorToHSV(opaque, hsv)
+        var candidate = opaque
+        for (step in 1..20) {
+            hsv[2] = (hsv[2] * 0.90f).coerceAtLeast(0.05f)
+            candidate = Color.HSVToColor(0xFF, hsv)
+            if (calculateRelativeLuminance(candidate) <= 0.183) {
+                return candidate
+            }
+        }
+        return candidate
+    }
+
     fun ensureChannel(manager: NotificationManager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -91,7 +127,7 @@ object ReminderNotificationHelper {
             appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannel(manager)
 
-        val resolvedColor = normalizeOpaqueColor(colorValue)
+        val resolvedColor = darkenForWhiteText(normalizeOpaqueColor(colorValue))
         val contentPendingIntent = buildOpenAppPendingIntent(appContext, id)
         val dismissPendingIntent = buildDismissPendingIntent(appContext, id)
 
@@ -156,14 +192,6 @@ object ReminderNotificationHelper {
         return builder.build()
     }
 
-    private fun isLightBackground(color: Int): Boolean {
-        val r = Color.red(color) / 255.0
-        val g = Color.green(color) / 255.0
-        val b = Color.blue(color) / 255.0
-        val lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        return lum >= 0.62
-    }
-
     private fun applyFallbackRemoteViewsColors(
         views: RemoteViews,
         title: String,
@@ -183,11 +211,8 @@ object ReminderNotificationHelper {
             views.setInt(R.id.notif_reminder_root, "setBackgroundColor", resolvedColor)
         }
 
-        val useDarkText = isLightBackground(resolvedColor)
-        val titleColor = if (useDarkText) 0xFF0F172A.toInt() else Color.WHITE
-        val bodyColor = if (useDarkText) 0xCC0F172A.toInt() else 0xEBFFFFFF.toInt()
-        views.setTextColor(R.id.notif_reminder_title, titleColor)
-        views.setTextColor(R.id.notif_reminder_body, bodyColor)
+        views.setTextColor(R.id.notif_reminder_title, Color.WHITE)
+        views.setTextColor(R.id.notif_reminder_body, 0xEBFFFFFF.toInt())
     }
 
     /**
@@ -206,7 +231,7 @@ object ReminderNotificationHelper {
             appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannel(manager)
 
-        val resolvedColor = normalizeOpaqueColor(colorValue)
+        val resolvedColor = darkenForWhiteText(normalizeOpaqueColor(colorValue))
 
         val collapsed = RemoteViews(appContext.packageName, R.layout.notif_reminder_collapsed).also {
             applyFallbackRemoteViewsColors(it, title, body, resolvedColor)
