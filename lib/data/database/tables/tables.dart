@@ -67,13 +67,13 @@ class PomodoroSettingsEntries extends Table {
   BoolColumn get autoStartBreaks => boolean().withDefault(const Constant(false))();
   BoolColumn get autoStartFocus => boolean().withDefault(const Constant(false))();
   BoolColumn get preventScreenLock => boolean().withDefault(const Constant(true))();
-  IntColumn get dailyGoalHours => integer().withDefault(const Constant(3))();
-  TextColumn get completionSound => text().withDefault(const Constant('Campana zen'))();
+  IntColumn get dailyGoalHours => integer().withDefault(const Constant(2))();
+  TextColumn get completionSound => text().withDefault(const Constant('Cuenco tibetano'))();
   TextColumn get themePreference => text().withDefault(const Constant('light'))();
   BoolColumn get use24HourFormat => boolean().withDefault(const Constant(true))();
   TextColumn get weekStartDay => text().withDefault(const Constant('Lunes'))();
-  BoolColumn get notifyUnattendedSubjects => boolean().withDefault(const Constant(true))();
-  IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(3))();
+  BoolColumn get notifyUnattendedSubjects => boolean().withDefault(const Constant(false))();
+  IntColumn get unattendedDaysThreshold => integer().withDefault(const Constant(5))();
   IntColumn get priorityEventNoticeDays => integer().withDefault(const Constant(2))();
   BoolColumn get usePercentageStats => boolean().withDefault(const Constant(false))();
   BoolColumn get enableSubjectWeeklyGoal => boolean().withDefault(const Constant(false))();

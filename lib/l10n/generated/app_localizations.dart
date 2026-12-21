@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Project delivery'**
+  /// **'Project Submission'**
   String get eventTypeAssignment;
 
   /// No description provided for @eventTypeActivity.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignmentUpper.
   ///
   /// In en, this message translates to:
-  /// **'PROJECT DELIVERY'**
+  /// **'PROJECT SUBMISSION'**
   String get eventTypeAssignmentUpper;
 
   /// No description provided for @eventTypeActivityUpper.
@@ -515,14 +515,20 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStep1Title.
   ///
   /// In en, this message translates to:
-  /// **'Step 1 of 2 · Your profile'**
+  /// **'Step 1 of 3 · Your profile'**
   String get onboardingStep1Title;
 
   /// No description provided for @onboardingStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Step 2 of 2 · Your subjects'**
+  /// **'Step 2 of 3 · Your subjects'**
   String get onboardingStep2Title;
+
+  /// No description provided for @onboardingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3 of 3 · Preferences'**
+  String get onboardingStep3Title;
 
   /// No description provided for @onboardingPreviousStep.
   ///
@@ -625,6 +631,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add more subjects later'**
   String get onboardingAddMoreLater;
+
+  /// No description provided for @onboardingContinueSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to preferences'**
+  String get onboardingContinueSettings;
+
+  /// No description provided for @onboardingSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize your experience'**
+  String get onboardingSettingsTitle;
+
+  /// No description provided for @onboardingSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you\'d like the app to work. Sensible defaults are already set for you.'**
+  String get onboardingSettingsSubtitle;
+
+  /// No description provided for @onboardingSettingsLaterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'All of these settings can be changed at any time later in Settings.'**
+  String get onboardingSettingsLaterNote;
+
+  /// No description provided for @onboardingDailyGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily study goal'**
+  String get onboardingDailyGoalTitle;
+
+  /// No description provided for @onboardingDailyGoalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your target study time per day to track daily progress and statistics.'**
+  String get onboardingDailyGoalDesc;
+
+  /// No description provided for @onboardingAutoStartFocusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start Pomodoros'**
+  String get onboardingAutoStartFocusTitle;
+
+  /// No description provided for @onboardingAutoStartFocusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Begins the next study session automatically as soon as a break finishes.'**
+  String get onboardingAutoStartFocusDesc;
+
+  /// No description provided for @onboardingAutoStartBreaksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically start breaks'**
+  String get onboardingAutoStartBreaksTitle;
+
+  /// No description provided for @onboardingAutoStartBreaksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts your short or long break automatically when a study block ends.'**
+  String get onboardingAutoStartBreaksDesc;
+
+  /// No description provided for @onboardingUnattendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unattended subject notifications'**
+  String get onboardingUnattendedTitle;
+
+  /// No description provided for @onboardingUnattendedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts you when an active subject hasn\'t been studied for several days.'**
+  String get onboardingUnattendedDesc;
+
+  /// No description provided for @onboardingBackupFreqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup frequency'**
+  String get onboardingBackupFreqTitle;
+
+  /// No description provided for @onboardingBackupFreqDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How often automatic local backups are saved, in days. Up to 5 are kept and they take up very little space.'**
+  String get onboardingBackupFreqDesc;
+
+  /// No description provided for @onboardingBackupDaysValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {days}d'**
+  String onboardingBackupDaysValue(int days);
+
+  /// No description provided for @onboardingThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App theme'**
+  String get onboardingThemeTitle;
+
+  /// No description provided for @onboardingThemeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick light mode, dark mode, or follow your device\'s system theme.'**
+  String get onboardingThemeDesc;
 
   /// No description provided for @presetMath.
   ///
@@ -1034,6 +1142,12 @@ abstract class AppLocalizations {
   /// **'Completed at {time}'**
   String homeCompletedAtTime(String time);
 
+  /// No description provided for @homeStopAlarmBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop alarm'**
+  String get homeStopAlarmBtn;
+
   /// No description provided for @sessionTitle.
   ///
   /// In en, this message translates to:
@@ -1133,7 +1247,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionCancelDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel study session?'**
+  /// **'Finish study session?'**
   String get sessionCancelDialogTitle;
 
   /// No description provided for @sessionCancelDialogBody.
@@ -1153,6 +1267,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel session'**
   String get sessionCancelSessionBtn;
+
+  /// No description provided for @sessionUnboundedFinishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish unbounded session?'**
+  String get sessionUnboundedFinishDialogTitle;
+
+  /// No description provided for @sessionUnboundedFinishBodySaveable.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to save your elapsed study time to your statistics or discard this session.'**
+  String get sessionUnboundedFinishBodySaveable;
+
+  /// No description provided for @sessionUnboundedFinishBodyUnderMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions shorter than 1 minute cannot be saved to your statistics. You can discard this session or continue studying.'**
+  String get sessionUnboundedFinishBodyUnderMin;
+
+  /// No description provided for @sessionUnboundedElapsedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time'**
+  String get sessionUnboundedElapsedLabel;
+
+  /// No description provided for @sessionUnboundedSaveAndExitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and exit'**
+  String get sessionUnboundedSaveAndExitBtn;
+
+  /// No description provided for @sessionUnboundedDiscardBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard session'**
+  String get sessionUnboundedDiscardBtn;
+
+  /// No description provided for @sessionPomodoroFinishBodyBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently on a break. Ending now will stop the break and leave Cycle {nextCycle} of {totalCycles} ready in focus mode.'**
+  String sessionPomodoroFinishBodyBreak(int nextCycle, int totalCycles);
+
+  /// No description provided for @sessionBreakFinishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End break and exit?'**
+  String get sessionBreakFinishDialogTitle;
+
+  /// No description provided for @sessionBreakRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String sessionBreakRemainingLabel(String time);
+
+  /// No description provided for @sessionBreakEndAndExitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'End break and exit'**
+  String get sessionBreakEndAndExitBtn;
+
+  /// No description provided for @sessionBreakContinueBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue break'**
+  String get sessionBreakContinueBtn;
+
+  /// No description provided for @sessionBreakNextCycleChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Cycle {nextCycle} of {totalCycles}'**
+  String sessionBreakNextCycleChip(int nextCycle, int totalCycles);
 
   /// No description provided for @sessionStopwatchRunningPill.
   ///
@@ -1298,16 +1484,40 @@ abstract class AppLocalizations {
   /// **'Delete session'**
   String get historyDeleteTooltip;
 
+  /// No description provided for @historyViewAllBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'View all ({count})'**
+  String historyViewAllBtn(int count);
+
+  /// No description provided for @historyShowLessBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get historyShowLessBtn;
+
+  /// No description provided for @historyFilterAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All subjects'**
+  String get historyFilterAllSubjects;
+
+  /// No description provided for @historyNoSubjectFilterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions recorded for this subject yet.'**
+  String get historyNoSubjectFilterResults;
+
   /// No description provided for @editSessionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Pomodoro'**
+  /// **'Edit session'**
   String get editSessionTitle;
 
   /// No description provided for @editSessionDurationLabel.
   ///
   /// In en, this message translates to:
-  /// **'BLOCK DURATION'**
+  /// **'Session duration'**
   String get editSessionDurationLabel;
 
   /// No description provided for @editSessionMinutesSuffix.
@@ -1319,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionSubjectLabel.
   ///
   /// In en, this message translates to:
-  /// **'SUBJECT'**
+  /// **'Subject'**
   String get editSessionSubjectLabel;
 
   /// No description provided for @editSessionGeneralNone.
@@ -1331,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionActivityLabel.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVITY'**
+  /// **'Linked activity'**
   String get editSessionActivityLabel;
 
   /// No description provided for @editSessionFreeNoActivity.
@@ -1343,8 +1553,62 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionCompletedAtLabel.
   ///
   /// In en, this message translates to:
-  /// **'COMPLETION DATE & TIME'**
+  /// **'Date & completion time'**
   String get editSessionCompletedAtLabel;
+
+  /// No description provided for @editSessionStartAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date & time'**
+  String get editSessionStartAtLabel;
+
+  /// No description provided for @editSessionDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get editSessionDateLabel;
+
+  /// No description provided for @editSessionTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start & end time'**
+  String get editSessionTimeLabel;
+
+  /// No description provided for @editSessionSplitDatesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use separate start and end dates'**
+  String get editSessionSplitDatesTooltip;
+
+  /// No description provided for @editSessionMergeDatesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use same date for start and end'**
+  String get editSessionMergeDatesTooltip;
+
+  /// No description provided for @editSessionSplitDatesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Different days'**
+  String get editSessionSplitDatesBtn;
+
+  /// No description provided for @editSessionMergeDatesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Same day'**
+  String get editSessionMergeDatesBtn;
+
+  /// No description provided for @editSessionEndTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get editSessionEndTimeLabel;
+
+  /// No description provided for @editSessionTimePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range: {range}'**
+  String editSessionTimePreview(String range);
 
   /// No description provided for @editSessionInvalidDuration.
   ///
@@ -1355,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @editSessionSaved.
   ///
   /// In en, this message translates to:
-  /// **'Pomodoro updated successfully.'**
+  /// **'Session updated successfully.'**
   String get editSessionSaved;
 
   /// No description provided for @quickSettingsTitle.
@@ -1457,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectActivityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select subject or activity'**
+  /// **'Change activity'**
   String get selectActivityTitle;
 
   /// No description provided for @selectActivityMidSessionHint.
@@ -1511,13 +1775,13 @@ abstract class AppLocalizations {
   /// No description provided for @selectActivityPendingCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} {count, plural, =1{pending activity} other{pending activities}}'**
+  /// **'{count} remaining'**
   String selectActivityPendingCount(int count);
 
   /// No description provided for @selectActivityNoPending.
   ///
   /// In en, this message translates to:
-  /// **'No pending deliverables'**
+  /// **'None remaining'**
   String get selectActivityNoPending;
 
   /// No description provided for @selectActivityContinuingIn.
@@ -1543,6 +1807,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General without specific deliverable'**
   String get selectActivityGeneralOption;
+
+  /// No description provided for @selectActivitySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search activity or subject...'**
+  String get selectActivitySearchHint;
+
+  /// No description provided for @selectActivityFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get selectActivityFilterAll;
+
+  /// No description provided for @selectActivityFilterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get selectActivityFilterPending;
+
+  /// No description provided for @selectActivityFilterGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Free study'**
+  String get selectActivityFilterGeneral;
+
+  /// No description provided for @selectActivitySectionDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get selectActivitySectionDueSoon;
+
+  /// No description provided for @selectActivitySectionSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get selectActivitySectionSubjects;
+
+  /// No description provided for @selectActivitySectionActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending activities'**
+  String get selectActivitySectionActivities;
+
+  /// No description provided for @selectActivityStudySubjectBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Press here to free study'**
+  String get selectActivityStudySubjectBtn;
+
+  /// No description provided for @selectActivityOverdueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get selectActivityOverdueShort;
+
+  /// No description provided for @selectActivityNoSearchResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching activities'**
+  String get selectActivityNoSearchResultsTitle;
+
+  /// No description provided for @selectActivityNoSearchResultsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search term or clear the filter.'**
+  String get selectActivityNoSearchResultsDesc;
+
+  /// No description provided for @selectActivityProgressSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{studied} / {target}'**
+  String selectActivityProgressSummary(String studied, String target);
+
+  /// No description provided for @selectActivityDedicatedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{studied} studied'**
+  String selectActivityDedicatedSummary(String studied);
 
   /// No description provided for @studiesNewSubject.
   ///
@@ -1598,6 +1940,12 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get studiesClearSearch;
 
+  /// No description provided for @studiesFilterAllSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String studiesFilterAllSubjects(int count);
+
   /// No description provided for @studiesFilterActive.
   ///
   /// In en, this message translates to:
@@ -1631,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @studiesFilterArchived.
   ///
   /// In en, this message translates to:
-  /// **'Archived ({count})'**
+  /// **'Inactive ({count})'**
   String studiesFilterArchived(int count);
 
   /// No description provided for @studiesFilterAllEvents.
@@ -1724,6 +2072,12 @@ abstract class AppLocalizations {
   /// **'Create a new subject for this term or reactivate one from the sections below.'**
   String get studiesNoActiveDesc;
 
+  /// No description provided for @studiesSectionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get studiesSectionActive;
+
   /// No description provided for @studiesSectionExpired.
   ///
   /// In en, this message translates to:
@@ -1733,13 +2087,13 @@ abstract class AppLocalizations {
   /// No description provided for @studiesSectionPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused / Inactive'**
+  /// **'Inactive'**
   String get studiesSectionPaused;
 
   /// No description provided for @studiesSectionPassed.
   ///
   /// In en, this message translates to:
-  /// **'Completed / Passed'**
+  /// **'Passed'**
   String get studiesSectionPassed;
 
   /// No description provided for @studiesSectionUpcoming.
@@ -1859,14 +2213,116 @@ abstract class AppLocalizations {
   /// No description provided for @studiesStatusPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused'**
+  /// **'Inactive'**
   String get studiesStatusPaused;
+
+  /// No description provided for @subjectStatusActiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get subjectStatusActiveShort;
+
+  /// No description provided for @subjectStatusFamilyUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get subjectStatusFamilyUpcoming;
+
+  /// No description provided for @subjectStatusSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject status'**
+  String get subjectStatusSheetTitle;
+
+  /// No description provided for @subjectStatusSheetAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming and Ended states are set automatically from the subject\'s start and end dates.'**
+  String get subjectStatusSheetAutoNote;
+
+  /// No description provided for @subjectStatusDescActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Included in Pomodoro sessions, calendar deliverables, and study reminders.'**
+  String get subjectStatusDescActive;
+
+  /// No description provided for @subjectStatusDescUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for a future term. Activates automatically on its start date.'**
+  String get subjectStatusDescUpcoming;
+
+  /// No description provided for @subjectStatusDescEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Its term end date has passed. Review whether it continues, was passed, or becomes inactive.'**
+  String get subjectStatusDescEnded;
+
+  /// No description provided for @subjectStatusDescInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold and hidden from Pomodoro, active lists, and reminders. History is preserved.'**
+  String get subjectStatusDescInactive;
+
+  /// No description provided for @subjectStatusDescPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed subject kept as read-only study history and statistics.'**
+  String get subjectStatusDescPassed;
+
+  /// No description provided for @subjectStatusActionSetActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as active'**
+  String get subjectStatusActionSetActive;
+
+  /// No description provided for @subjectStatusActionEditDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit term dates'**
+  String get subjectStatusActionEditDates;
+
+  /// No description provided for @subjectStatusActionResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve ended term'**
+  String get subjectStatusActionResolve;
+
+  /// No description provided for @studiesCaptionUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date} · in {days} d'**
+  String studiesCaptionUpcoming(String date, int days);
+
+  /// No description provided for @studiesCaptionInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from active lists · reactivate anytime'**
+  String get studiesCaptionInactive;
+
+  /// No description provided for @studiesCaptionPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed · kept as read-only history'**
+  String get studiesCaptionPassed;
 
   /// No description provided for @studiesStatusUpcoming.
   ///
   /// In en, this message translates to:
   /// **'Next term'**
   String get studiesStatusUpcoming;
+
+  /// No description provided for @studiesStatusNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get studiesStatusNextYear;
+
+  /// No description provided for @studiesStatusInYears.
+  ///
+  /// In en, this message translates to:
+  /// **'In {years} years'**
+  String studiesStatusInYears(int years);
 
   /// No description provided for @studiesStatusEnded.
   ///
@@ -1979,7 +2435,7 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailArchived.
   ///
   /// In en, this message translates to:
-  /// **'Subject archived'**
+  /// **'Subject deactivated'**
   String get subjectDetailArchived;
 
   /// No description provided for @subjectDetailUnmarkPassed.
@@ -1997,13 +2453,13 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailUnarchive.
   ///
   /// In en, this message translates to:
-  /// **'Unarchive'**
+  /// **'Reactivate'**
   String get subjectDetailUnarchive;
 
   /// No description provided for @subjectDetailArchive.
   ///
   /// In en, this message translates to:
-  /// **'Archive'**
+  /// **'Deactivate'**
   String get subjectDetailArchive;
 
   /// No description provided for @subjectDetailDeleteSubject.
@@ -2153,13 +2609,13 @@ abstract class AppLocalizations {
   /// No description provided for @subjectDetailReadOnlyPausedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paused subject · View-only mode'**
+  /// **'Inactive subject · View-only mode'**
   String get subjectDetailReadOnlyPausedTitle;
 
   /// No description provided for @subjectDetailReadOnlyPausedSub.
   ///
   /// In en, this message translates to:
-  /// **'New activities and Pomodoro sessions are disabled while paused.'**
+  /// **'Hidden from new activities, reminders, and Pomodoro sessions while inactive.'**
   String get subjectDetailReadOnlyPausedSub;
 
   /// No description provided for @subjectDetailReadOnlyUpcomingTitle.
@@ -2538,6 +2994,48 @@ abstract class AppLocalizations {
   /// **'Audiovisual'**
   String get iconAudiovisual;
 
+  /// No description provided for @iconSystems.
+  ///
+  /// In en, this message translates to:
+  /// **'Systems'**
+  String get iconSystems;
+
+  /// No description provided for @iconAstronomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Astronomy'**
+  String get iconAstronomy;
+
+  /// No description provided for @iconNetworks.
+  ///
+  /// In en, this message translates to:
+  /// **'Networks'**
+  String get iconNetworks;
+
+  /// No description provided for @iconElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get iconElectronics;
+
+  /// No description provided for @iconPhilosophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Philosophy'**
+  String get iconPhilosophy;
+
+  /// No description provided for @iconEcology.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecology'**
+  String get iconEcology;
+
+  /// No description provided for @iconPerformingArts.
+  ///
+  /// In en, this message translates to:
+  /// **'Performing Arts'**
+  String get iconPerformingArts;
+
   /// No description provided for @closureAppliedSnackbar.
   ///
   /// In en, this message translates to:
@@ -2571,13 +3069,13 @@ abstract class AppLocalizations {
   /// No description provided for @closureExpiredBannerSub.
   ///
   /// In en, this message translates to:
-  /// **'Select which ones will continue next term and which ones you passed or finished.'**
+  /// **'Choose whether each ended subject continues, is passed, or is set to inactive.'**
   String get closureExpiredBannerSub;
 
   /// No description provided for @closureManualBannerSub.
   ///
   /// In en, this message translates to:
-  /// **'Mark the subjects you are still taking, those you have passed, and those that end.'**
+  /// **'Choose whether each active subject continues, is passed, or is set to inactive.'**
   String get closureManualBannerSub;
 
   /// No description provided for @closureEndedLabel.
@@ -2592,6 +3090,12 @@ abstract class AppLocalizations {
   /// **'Passed'**
   String get closureDecisionPassed;
 
+  /// No description provided for @closureResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result:'**
+  String get closureResultLabel;
+
   /// No description provided for @closureDecisionContinues.
   ///
   /// In en, this message translates to:
@@ -2604,6 +3108,18 @@ abstract class AppLocalizations {
   /// **'Ends'**
   String get closureDecisionNoContinues;
 
+  /// No description provided for @closurePassedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats and history remain available in Studies.'**
+  String get closurePassedInfo;
+
+  /// No description provided for @closureArchiveInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be restored anytime in Studies.'**
+  String get closureArchiveInfo;
+
   /// No description provided for @closureNextTermRange.
   ///
   /// In en, this message translates to:
@@ -2613,7 +3129,7 @@ abstract class AppLocalizations {
   /// No description provided for @closureInactiveUntil.
   ///
   /// In en, this message translates to:
-  /// **'Will remain inactive until {date}'**
+  /// **'Inactive until {date}'**
   String closureInactiveUntil(String date);
 
   /// No description provided for @closureConfirmBtn.
@@ -2633,6 +3149,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have no active subjects pending closure.'**
   String get closureEmptyManualDesc;
+
+  /// No description provided for @closureTabSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get closureTabSubjects;
+
+  /// No description provided for @closureTabStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Term stats'**
+  String get closureTabStats;
+
+  /// No description provided for @closureStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Term summary'**
+  String get closureStatsTitle;
+
+  /// No description provided for @closureStatsTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time'**
+  String get closureStatsTotalTime;
+
+  /// No description provided for @closureStatsSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus sessions'**
+  String get closureStatsSessions;
+
+  /// No description provided for @closureStatsActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get closureStatsActiveDays;
+
+  /// No description provided for @closureStatsAvgPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} / day'**
+  String closureStatsAvgPerDay(String duration);
+
+  /// No description provided for @closureStatsActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed activities'**
+  String get closureStatsActivities;
+
+  /// No description provided for @closureStatsBySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get closureStatsBySubject;
+
+  /// No description provided for @closureStatsByActivityType.
+  ///
+  /// In en, this message translates to:
+  /// **'By activity type'**
+  String get closureStatsByActivityType;
+
+  /// No description provided for @closureStatsMoreSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more subjects'**
+  String closureStatsMoreSubjects(int count);
+
+  /// No description provided for @closureShareStatsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Share stats image'**
+  String get closureShareStatsBtn;
+
+  /// No description provided for @closureShareStatsText.
+  ///
+  /// In en, this message translates to:
+  /// **'My term summary on Have to Study ({duration} studied)'**
+  String closureShareStatsText(String duration);
+
+  /// No description provided for @closureShareStatsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate stats image.'**
+  String get closureShareStatsError;
 
   /// No description provided for @calendarHeaderSubtitle.
   ///
@@ -2697,7 +3297,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarAddOnThisDay.
   ///
   /// In en, this message translates to:
-  /// **'Add activity on this day'**
+  /// **'Add activity this day'**
   String get calendarAddOnThisDay;
 
   /// No description provided for @createEventInactiveTitle.
@@ -2795,6 +3395,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Study goal'**
   String get createEventStudyGoal;
+
+  /// No description provided for @createEventNoStudyGoalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'No study time goal'**
+  String get createEventNoStudyGoalSub;
 
   /// No description provided for @createEventEstPomos.
   ///
@@ -2931,8 +3537,14 @@ abstract class AppLocalizations {
   /// No description provided for @eventCardLastDay.
   ///
   /// In en, this message translates to:
-  /// **'Last day'**
+  /// **'Last studied'**
   String get eventCardLastDay;
+
+  /// No description provided for @eventCardStudied.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated'**
+  String get eventCardStudied;
 
   /// No description provided for @eventCardRemaining.
   ///
@@ -3426,6 +4038,36 @@ abstract class AppLocalizations {
   /// **'Accumulated time per subject in the period'**
   String get statsDistributionHoursSub;
 
+  /// No description provided for @statsActivityTypeDistributionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution by activity type'**
+  String get statsActivityTypeDistributionTitle;
+
+  /// No description provided for @statsActivityTypeDistributionPctSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of 100% divided by activity type'**
+  String get statsActivityTypeDistributionPctSub;
+
+  /// No description provided for @statsActivityTypeDistributionHoursSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated time per activity type in the period'**
+  String get statsActivityTypeDistributionHoursSub;
+
+  /// No description provided for @statsNoLinkedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'General study (no activity)'**
+  String get statsNoLinkedActivity;
+
+  /// No description provided for @statsDeletedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted activity'**
+  String get statsDeletedActivity;
+
   /// No description provided for @statsEmptyPeriodTitle.
   ///
   /// In en, this message translates to:
@@ -3651,7 +4293,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsChartWeekShort.
   ///
   /// In en, this message translates to:
-  /// **'Wk {week}'**
+  /// **'Week {week}'**
   String statsChartWeekShort(int week);
 
   /// No description provided for @profileDefaultName.
@@ -3879,7 +4521,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarGrad.
   ///
   /// In en, this message translates to:
-  /// **'Graduate'**
+  /// **'Teacher'**
   String get avatarGrad;
 
   /// No description provided for @avatarCode.
@@ -3891,7 +4533,7 @@ abstract class AppLocalizations {
   /// No description provided for @avatarZen.
   ///
   /// In en, this message translates to:
-  /// **'Zen Calm'**
+  /// **'Doctor'**
   String get avatarZen;
 
   /// No description provided for @avatarBooks.
@@ -3903,49 +4545,49 @@ abstract class AppLocalizations {
   /// No description provided for @avatarRocket.
   ///
   /// In en, this message translates to:
-  /// **'Productive'**
+  /// **'Engineer'**
   String get avatarRocket;
 
   /// No description provided for @avatarScience.
   ///
   /// In en, this message translates to:
-  /// **'Science'**
+  /// **'Scientist'**
   String get avatarScience;
 
   /// No description provided for @avatarCoffee.
   ///
   /// In en, this message translates to:
-  /// **'Study Coffee'**
+  /// **'Chef'**
   String get avatarCoffee;
 
   /// No description provided for @avatarMusic.
   ///
   /// In en, this message translates to:
-  /// **'Lo-Fi Music'**
+  /// **'Musician'**
   String get avatarMusic;
 
   /// No description provided for @avatarArt.
   ///
   /// In en, this message translates to:
-  /// **'Creative'**
+  /// **'Designer'**
   String get avatarArt;
 
   /// No description provided for @avatarFire.
   ///
   /// In en, this message translates to:
-  /// **'Active Streak'**
+  /// **'Architect'**
   String get avatarFire;
 
   /// No description provided for @avatarLaptop.
   ///
   /// In en, this message translates to:
-  /// **'Digital Study'**
+  /// **'Lawyer'**
   String get avatarLaptop;
 
   /// No description provided for @avatarStar.
   ///
   /// In en, this message translates to:
-  /// **'Top Honors'**
+  /// **'Psychologist'**
   String get avatarStar;
 
   /// No description provided for @settingsGoalsSection.
@@ -4089,14 +4731,26 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCompletionAlarm.
   ///
   /// In en, this message translates to:
-  /// **'Completion alarm'**
+  /// **'Pomodoro end alarm'**
   String get settingsCompletionAlarm;
+
+  /// No description provided for @settingsBreakCompletionAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Break end alarm'**
+  String get settingsBreakCompletionAlarm;
 
   /// No description provided for @settingsTestSound.
   ///
   /// In en, this message translates to:
   /// **'Test sound'**
   String get settingsTestSound;
+
+  /// No description provided for @settingsStopSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get settingsStopSound;
 
   /// No description provided for @settingsSoundZen.
   ///
@@ -4107,7 +4761,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSoundBowl.
   ///
   /// In en, this message translates to:
-  /// **'Tibetan bowl'**
+  /// **'Chime'**
   String get settingsSoundBowl;
 
   /// No description provided for @settingsSoundSoft.
@@ -4115,6 +4769,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Soft tone'**
   String get settingsSoundSoft;
+
+  /// No description provided for @settingsSoundCustomBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audio file'**
+  String get settingsSoundCustomBtn;
+
+  /// No description provided for @settingsSoundCustomSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: {name}'**
+  String settingsSoundCustomSelected(String name);
+
+  /// No description provided for @settingsSoundTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio file must be 30 seconds or shorter.'**
+  String get settingsSoundTooLong;
+
+  /// No description provided for @settingsSoundInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the selected audio file.'**
+  String get settingsSoundInvalid;
+
+  /// No description provided for @settingsAudioTrimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select alarm segment'**
+  String get settingsAudioTrimTitle;
+
+  /// No description provided for @settingsAudioTrimSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to 30 seconds from \"{name}\" ({duration}).'**
+  String settingsAudioTrimSubtitle(String name, String duration);
+
+  /// No description provided for @settingsAudioTrimStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get settingsAudioTrimStart;
+
+  /// No description provided for @settingsAudioTrimEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get settingsAudioTrimEnd;
+
+  /// No description provided for @settingsAudioTrimDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment: {seconds}s (max 30s)'**
+  String settingsAudioTrimDuration(int seconds);
+
+  /// No description provided for @settingsAudioTrimLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat segment'**
+  String get settingsAudioTrimLoop;
+
+  /// No description provided for @settingsAudioTrimPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get settingsAudioTrimPlay;
+
+  /// No description provided for @settingsAudioTrimPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get settingsAudioTrimPause;
+
+  /// No description provided for @settingsAudioTrimSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this segment'**
+  String get settingsAudioTrimSave;
 
   /// No description provided for @settingsLiveNotifTitle.
   ///
@@ -4224,6 +4956,12 @@ abstract class AppLocalizations {
   /// **'Snapshot saved on device'**
   String get settingsSnapshotSaved;
 
+  /// No description provided for @settingsSnapshotSavedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 snapshot saved on device (max 5)} other{{count} snapshots saved on device (max 5)}}'**
+  String settingsSnapshotSavedCount(int count);
+
   /// No description provided for @settingsCreateLocalBackupSub.
   ///
   /// In en, this message translates to:
@@ -4245,7 +4983,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestoreLocalBody.
   ///
   /// In en, this message translates to:
-  /// **'Data will be restored from the latest saved local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?'**
+  /// **'Data will be restored from the selected local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?'**
   String settingsRestoreLocalBody(String date, String file);
 
   /// No description provided for @settingsRestoreAction.
@@ -4263,14 +5001,50 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRestoreLocalTile.
   ///
   /// In en, this message translates to:
-  /// **'Restore local backup'**
+  /// **'Restore latest backup'**
   String get settingsRestoreLocalTile;
 
   /// No description provided for @settingsRestoreLocalSub.
   ///
   /// In en, this message translates to:
-  /// **'Restore the latest snapshot saved in the app'**
+  /// **'Restore the most recent snapshot saved in the app'**
   String get settingsRestoreLocalSub;
+
+  /// No description provided for @settingsChooseBackupTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup to restore'**
+  String get settingsChooseBackupTile;
+
+  /// No description provided for @settingsChooseBackupSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Select from your saved local backups ({count}/5)'**
+  String settingsChooseBackupSub(int count);
+
+  /// No description provided for @settingsChooseBackupEmptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'No local backups saved yet'**
+  String get settingsChooseBackupEmptySub;
+
+  /// No description provided for @settingsChooseBackupSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup to restore'**
+  String get settingsChooseBackupSheetTitle;
+
+  /// No description provided for @settingsChooseBackupSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The 5 most recent local backups are kept'**
+  String get settingsChooseBackupSheetSubtitle;
+
+  /// No description provided for @settingsLatestBackupBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get settingsLatestBackupBadge;
 
   /// No description provided for @settingsExportJsonTile.
   ///
@@ -4644,6 +5418,36 @@ abstract class AppLocalizations {
   /// **'Real countdown at 5s from end'**
   String get settingsDebugCountdownTitle;
 
+  /// No description provided for @settingsDebugShortBreakCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Short break at 5s from end'**
+  String get settingsDebugShortBreakCountdownTitle;
+
+  /// No description provided for @homeBlocksAverageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. {duration} per block'**
+  String homeBlocksAverageSub(String duration);
+
+  /// No description provided for @homeBlocksGlobalAverageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Global avg. {duration}'**
+  String homeBlocksGlobalAverageSub(String duration);
+
+  /// No description provided for @settingsDebugLongBreakCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long break at 5s from end'**
+  String get settingsDebugLongBreakCountdownTitle;
+
+  /// No description provided for @settingsDebugBreakCountdownSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens active session at 00:05 to test the break end transition'**
+  String get settingsDebugBreakCountdownSub;
+
   /// No description provided for @settingsDebugCountdownSub.
   ///
   /// In en, this message translates to:
@@ -4977,13 +5781,49 @@ abstract class AppLocalizations {
   /// No description provided for @errorModalSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Send error'**
   String get errorModalSendCode;
+
+  /// No description provided for @errorSummaryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get errorSummaryCode;
+
+  /// No description provided for @errorSummaryCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get errorSummaryCategory;
+
+  /// No description provided for @errorSummaryModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Module'**
+  String get errorSummaryModule;
+
+  /// No description provided for @errorSummaryException.
+  ///
+  /// In en, this message translates to:
+  /// **'Exception'**
+  String get errorSummaryException;
+
+  /// No description provided for @errorSummaryLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get errorSummaryLocation;
+
+  /// No description provided for @errorSummaryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get errorSummaryDate;
 
   /// No description provided for @errorModalShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'Have to Study Beta Report · {code}'**
+  /// **'Have to Study Error Report · {code}'**
   String errorModalShareSubject(String code);
 
   /// No description provided for @errorModalShareBody.
@@ -5603,6 +6443,654 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Academic year {year}'**
   String createSubjectYearOfYear(String year);
+
+  /// No description provided for @calendarLegendReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get calendarLegendReminder;
+
+  /// No description provided for @calendarAddReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get calendarAddReminder;
+
+  /// No description provided for @calendarRemindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get calendarRemindersSection;
+
+  /// No description provided for @calendarActivitiesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get calendarActivitiesSection;
+
+  /// No description provided for @reminderCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get reminderCreateTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderFieldTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get reminderFieldTitleLabel;
+
+  /// No description provided for @reminderFieldTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Bring lab coat or review chapter 3'**
+  String get reminderFieldTitleHint;
+
+  /// No description provided for @reminderFieldTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get reminderFieldTitleRequired;
+
+  /// No description provided for @reminderFieldSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject (optional)'**
+  String get reminderFieldSubjectLabel;
+
+  /// No description provided for @reminderNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'No subject'**
+  String get reminderNoSubject;
+
+  /// No description provided for @reminderFieldDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reminderFieldDateLabel;
+
+  /// No description provided for @reminderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder?'**
+  String get reminderDeleteTitle;
+
+  /// No description provided for @reminderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder and its scheduled notification will be removed.'**
+  String get reminderDeleteBody;
+
+  /// No description provided for @reminderBadgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderBadgeLabel;
+
+  /// No description provided for @reminderNotifOneDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifies 1 day before'**
+  String get reminderNotifOneDayBefore;
+
+  /// No description provided for @settingsDebugReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder notification'**
+  String get settingsDebugReminderTitle;
+
+  /// No description provided for @settingsDebugReminderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulates the 1-day-before reminder alert'**
+  String get settingsDebugReminderSub;
+
+  /// No description provided for @reminderUndoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder \"{title}\" deleted'**
+  String reminderUndoDeleted(String title);
+
+  /// No description provided for @settingsReminderHourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder notification time'**
+  String get settingsReminderHourTitle;
+
+  /// No description provided for @settingsReminderHourSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour for calendar reminder alerts (1 day before & same day)'**
+  String get settingsReminderHourSub;
+
+  /// No description provided for @settingsReminderHourDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select reminder hour'**
+  String get settingsReminderHourDialogTitle;
+
+  /// No description provided for @localCastTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast'**
+  String get localCastTooltip;
+
+  /// No description provided for @localCastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast'**
+  String get localCastTitle;
+
+  /// No description provided for @localCastSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control your session from a browser on the same Wi-Fi'**
+  String get localCastSubtitle;
+
+  /// No description provided for @localCastStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Local Cast'**
+  String get localCastStartBtn;
+
+  /// No description provided for @localCastStopBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Local Cast'**
+  String get localCastStopBtn;
+
+  /// No description provided for @localCastInactiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.'**
+  String get localCastInactiveDesc;
+
+  /// No description provided for @localCastUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WEB ADDRESS (SAME WI-FI)'**
+  String get localCastUrlLabel;
+
+  /// No description provided for @localCastCopyUrlTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get localCastCopyUrlTooltip;
+
+  /// No description provided for @localCastUrlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cast URL copied to clipboard'**
+  String get localCastUrlCopied;
+
+  /// No description provided for @localCastPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAIRING PIN'**
+  String get localCastPinLabel;
+
+  /// No description provided for @localCastRotatePinTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN & revoke devices'**
+  String get localCastRotatePinTooltip;
+
+  /// No description provided for @localCastPairedDevicesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAIRED DEVICES ({count})'**
+  String localCastPairedDevicesLabel(int count);
+
+  /// No description provided for @localCastNoDevicesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the address above in a browser and enter the PIN to pair.'**
+  String get localCastNoDevicesYet;
+
+  /// No description provided for @localCastConnectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get localCastConnectedBadge;
+
+  /// No description provided for @localCastOfflineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get localCastOfflineBadge;
+
+  /// No description provided for @localCastReconnectingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get localCastReconnectingBadge;
+
+  /// No description provided for @localCastRevokeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect device'**
+  String get localCastRevokeTooltip;
+
+  /// No description provided for @localCastNoWifiError.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a local Wi-Fi network to start Local Cast.'**
+  String get localCastNoWifiError;
+
+  /// No description provided for @localCastStartError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the Local Cast server on this device.'**
+  String get localCastStartError;
+
+  /// No description provided for @settingsMuteLocalCastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute mobile sounds during Local Cast'**
+  String get settingsMuteLocalCastTitle;
+
+  /// No description provided for @settingsMuteLocalCastSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable all audio alerts on this phone while Local Cast is active so sounds play only on your computer'**
+  String get settingsMuteLocalCastSub;
+
+  /// No description provided for @goalAchievedDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Study goal achieved!'**
+  String get goalAchievedDialogTitle;
+
+  /// No description provided for @goalAchievedDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the {goal} study goal for \"{title}\". Would you like to mark this activity as completed?'**
+  String goalAchievedDialogBody(String goal, String title);
+
+  /// No description provided for @goalAchievedKeepPendingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep pending'**
+  String get goalAchievedKeepPendingBtn;
+
+  /// No description provided for @goalAchievedMarkCompletedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get goalAchievedMarkCompletedBtn;
+
+  /// No description provided for @settingsDevSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer & Support'**
+  String get settingsDevSection;
+
+  /// No description provided for @settingsDevBio.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m passionate about programming and love turning ideas into real projects, experimenting, and learning.'**
+  String get settingsDevBio;
+
+  /// No description provided for @settingsDevBadgeIndie.
+  ///
+  /// In en, this message translates to:
+  /// **'Indie developer'**
+  String get settingsDevBadgeIndie;
+
+  /// No description provided for @settingsDevPillarFree.
+  ///
+  /// In en, this message translates to:
+  /// **'100% free'**
+  String get settingsDevPillarFree;
+
+  /// No description provided for @settingsDevPillarNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get settingsDevPillarNoAds;
+
+  /// No description provided for @settingsDevPillarOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'100% offline'**
+  String get settingsDevPillarOffline;
+
+  /// No description provided for @settingsDevSupportPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'If Have to Study helps you focus and stay on top of your coursework, buying me a coffee directly helps me build new ideas and updates.'**
+  String get settingsDevSupportPitch;
+
+  /// No description provided for @settingsDevBuyMeACoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee'**
+  String get settingsDevBuyMeACoffee;
+
+  /// No description provided for @settingsDevCopyLinkBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get settingsDevCopyLinkBtn;
+
+  /// No description provided for @settingsDevCopiedBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get settingsDevCopiedBtn;
+
+  /// No description provided for @settingsDevLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Support link copied: buymeacoffee.com/david2357'**
+  String get settingsDevLinkCopied;
+
+  /// No description provided for @settingsDevExternalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens buymeacoffee.com/david2357 in your browser'**
+  String get settingsDevExternalHint;
+
+  /// No description provided for @profileSupportBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying Have to Study?'**
+  String get profileSupportBannerTitle;
+
+  /// No description provided for @profileSupportBannerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Built independently by me · Free, offline & ad-free'**
+  String get profileSupportBannerSub;
+
+  /// No description provided for @profileSupportSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Have to Study'**
+  String get profileSupportSheetTitle;
+
+  /// No description provided for @settingsFeedbackTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback or report a bug'**
+  String get settingsFeedbackTileTitle;
+
+  /// No description provided for @settingsFeedbackTileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Report issues, suggest improvements, or share feedback via email'**
+  String get settingsFeedbackTileSub;
+
+  /// No description provided for @feedbackScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackScreenTitle;
+
+  /// No description provided for @feedbackScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve Have to Study by reporting a bug or sharing an idea.'**
+  String get feedbackScreenSubtitle;
+
+  /// No description provided for @feedbackCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback type'**
+  String get feedbackCategoryLabel;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get feedbackTypeSuggestion;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @feedbackEmailTagBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug Report'**
+  String get feedbackEmailTagBug;
+
+  /// No description provided for @feedbackEmailTagSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get feedbackEmailTagSuggestion;
+
+  /// No description provided for @feedbackEmailTagOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Feedback'**
+  String get feedbackEmailTagOther;
+
+  /// No description provided for @feedbackAttachedErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error report attached'**
+  String get feedbackAttachedErrorTitle;
+
+  /// No description provided for @feedbackAttachedErrorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic details for {code} are pre-filled below. Feel free to add what you were doing.'**
+  String feedbackAttachedErrorSub(String code);
+
+  /// No description provided for @feedbackSubjectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get feedbackSubjectLabel;
+
+  /// No description provided for @feedbackSubjectHintBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly summarize what went wrong...'**
+  String get feedbackSubjectHintBug;
+
+  /// No description provided for @feedbackSubjectHintSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to see improved?'**
+  String get feedbackSubjectHintSuggestion;
+
+  /// No description provided for @feedbackSubjectHintOther.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your message about?'**
+  String get feedbackSubjectHintOther;
+
+  /// No description provided for @feedbackSubjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a subject.'**
+  String get feedbackSubjectRequired;
+
+  /// No description provided for @feedbackDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed description'**
+  String get feedbackDescriptionLabel;
+
+  /// No description provided for @feedbackDescriptionHintBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened and the steps to reproduce it...'**
+  String get feedbackDescriptionHintBug;
+
+  /// No description provided for @feedbackDescriptionHintSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain your idea and how it would help your study workflow...'**
+  String get feedbackDescriptionHintSuggestion;
+
+  /// No description provided for @feedbackDescriptionHintOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your feedback in detail...'**
+  String get feedbackDescriptionHintOther;
+
+  /// No description provided for @feedbackDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a description.'**
+  String get feedbackDescriptionRequired;
+
+  /// No description provided for @feedbackErrorPrefillPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What I was doing when it happened:\n\n\n--- Error Diagnostics ---\n{summary}'**
+  String feedbackErrorPrefillPrompt(String summary);
+
+  /// No description provided for @feedbackEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email for follow-up (optional)'**
+  String get feedbackEmailLabel;
+
+  /// No description provided for @feedbackEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get feedbackEmailHint;
+
+  /// No description provided for @feedbackEmailHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — only include if you\'d like a reply. No account is required.'**
+  String get feedbackEmailHelper;
+
+  /// No description provided for @feedbackEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address or leave this field blank.'**
+  String get feedbackEmailInvalid;
+
+  /// No description provided for @feedbackTechInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical info included in the email'**
+  String get feedbackTechInfoTitle;
+
+  /// No description provided for @feedbackTechInfoRecipient.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get feedbackTechInfoRecipient;
+
+  /// No description provided for @feedbackTechInfoAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get feedbackTechInfoAppVersion;
+
+  /// No description provided for @feedbackTechInfoPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get feedbackTechInfoPlatform;
+
+  /// No description provided for @feedbackTechInfoOsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'OS version'**
+  String get feedbackTechInfoOsVersion;
+
+  /// No description provided for @feedbackPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent automatically. Tapping below opens your email app with a pre-filled draft so you can review and send it yourself. No study data or personal records are collected.'**
+  String get feedbackPrivacyNotice;
+
+  /// No description provided for @feedbackSubmitBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in email app'**
+  String get feedbackSubmitBtn;
+
+  /// No description provided for @feedbackEmailBodyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get feedbackEmailBodyCategory;
+
+  /// No description provided for @feedbackEmailBodySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get feedbackEmailBodySubject;
+
+  /// No description provided for @feedbackEmailBodyReplyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up email'**
+  String get feedbackEmailBodyReplyEmail;
+
+  /// No description provided for @feedbackEmailBodyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get feedbackEmailBodyDescription;
+
+  /// No description provided for @feedbackEmailBodyTechHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical Information'**
+  String get feedbackEmailBodyTechHeader;
+
+  /// No description provided for @feedbackEmailOpenedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft opened in your email app. Send it when ready.'**
+  String get feedbackEmailOpenedSnack;
+
+  /// No description provided for @feedbackFallbackShareSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app could be opened directly. Choose an app to send your message to {email}.'**
+  String feedbackFallbackShareSnack(String email);
+
+  /// No description provided for @feedbackFallbackCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'No email or share app available. Feedback copied to clipboard (send to {email}).'**
+  String feedbackFallbackCopiedSnack(String email);
+
+  /// No description provided for @sessionEstFinishRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. finish {time}'**
+  String sessionEstFinishRunning(String time);
+
+  /// No description provided for @sessionEstFinishPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'If resumed now · finishes {time}'**
+  String sessionEstFinishPaused(String time);
+
+  /// No description provided for @sessionEstFinishIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'If started now · finishes {time}'**
+  String sessionEstFinishIdle(String time);
 }
 
 class _AppLocalizationsDelegate

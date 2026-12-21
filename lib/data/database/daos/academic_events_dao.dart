@@ -10,6 +10,7 @@ class AcademicEventsDao {
   AcademicEventModel _toModel(
     AcademicEvent row, {
     DateTime? completedAt,
+    bool hasGoal = true,
   }) {
     return AcademicEventModel(
       id: row.id,
@@ -22,6 +23,7 @@ class AcademicEventsDao {
       description: row.description,
       dueAt: row.dueAt,
       hasDueTime: row.hasDueTime,
+      hasGoal: hasGoal,
       targetMinutes: row.targetMinutes,
       completedPomodoros: row.completedPomodoros,
       isCompleted: row.isCompleted,
@@ -31,28 +33,35 @@ class AcademicEventsDao {
     );
   }
 
-  Future<Map<String, DateTime>> _loadCompletedAtMap() async {
+  Future<Map<String, ({DateTime? completedAt, bool hasGoal})>>
+      _loadEventExtrasMap() async {
     final rows = await _db
         .customSelect(
-          'SELECT id, completed_at_ms FROM academic_events '
-          'WHERE completed_at_ms IS NOT NULL',
+          'SELECT id, completed_at_ms, has_goal FROM academic_events',
         )
         .get();
-    final result = <String, DateTime>{};
+    final result = <String, ({DateTime? completedAt, bool hasGoal})>{};
     for (final row in rows) {
       final id = row.read<String>('id');
       final ms = row.readNullable<int>('completed_at_ms');
-      if (ms != null) {
-        result[id] = DateTime.fromMillisecondsSinceEpoch(ms);
-      }
+      final hasGoalInt = row.readNullable<int>('has_goal') ?? 1;
+      result[id] = (
+        completedAt:
+            ms != null ? DateTime.fromMillisecondsSinceEpoch(ms) : null,
+        hasGoal: hasGoalInt != 0,
+      );
     }
     return result;
   }
 
-  Future<void> _writeCompletedAt(String id, DateTime? completedAt) async {
+  Future<void> _writeEventExtras(AcademicEventModel event) async {
     await _db.customStatement(
-      'UPDATE academic_events SET completed_at_ms = ? WHERE id = ?',
-      [completedAt?.millisecondsSinceEpoch, id],
+      'UPDATE academic_events SET completed_at_ms = ?, has_goal = ? WHERE id = ?',
+      [
+        event.isCompleted ? event.completedAt?.millisecondsSinceEpoch : null,
+        event.hasGoal ? 1 : 0,
+        event.id,
+      ],
     );
   }
 
@@ -60,10 +69,15 @@ class AcademicEventsDao {
     final rows = await (_db.select(_db.academicEvents)
           ..orderBy([(t) => OrderingTerm(expression: t.dueAt, mode: OrderingMode.asc)]))
         .get();
-    final completedMap = await _loadCompletedAtMap();
-    return rows
-        .map((r) => _toModel(r, completedAt: completedMap[r.id]))
-        .toList();
+    final extrasMap = await _loadEventExtrasMap();
+    return rows.map((r) {
+      final extras = extrasMap[r.id];
+      return _toModel(
+        r,
+        completedAt: extras?.completedAt,
+        hasGoal: extras?.hasGoal ?? true,
+      );
+    }).toList();
   }
 
   Stream<List<AcademicEventModel>> watchAllEvents() {
@@ -71,28 +85,37 @@ class AcademicEventsDao {
           ..orderBy([(t) => OrderingTerm(expression: t.dueAt, mode: OrderingMode.asc)]))
         .watch()
         .asyncMap((rows) async {
-          final completedMap = await _loadCompletedAtMap();
-          return rows
-              .map((r) => _toModel(r, completedAt: completedMap[r.id]))
-              .toList();
+          final extrasMap = await _loadEventExtrasMap();
+          return rows.map((r) {
+            final extras = extrasMap[r.id];
+            return _toModel(
+              r,
+              completedAt: extras?.completedAt,
+              hasGoal: extras?.hasGoal ?? true,
+            );
+          }).toList();
         });
   }
 
   Future<AcademicEventModel?> getEventById(String id) async {
     final row = await (_db.select(_db.academicEvents)..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
-    final completedRows = await _db
+    final extraRows = await _db
         .customSelect(
-          'SELECT completed_at_ms FROM academic_events WHERE id = ?',
+          'SELECT completed_at_ms, has_goal FROM academic_events WHERE id = ?',
           variables: [Variable.withString(id)],
         )
         .get();
-    final ms = completedRows.isNotEmpty
-        ? completedRows.first.readNullable<int>('completed_at_ms')
+    final ms = extraRows.isNotEmpty
+        ? extraRows.first.readNullable<int>('completed_at_ms')
         : null;
+    final hasGoalInt = extraRows.isNotEmpty
+        ? (extraRows.first.readNullable<int>('has_goal') ?? 1)
+        : 1;
     return _toModel(
       row,
       completedAt: ms != null ? DateTime.fromMillisecondsSinceEpoch(ms) : null,
+      hasGoal: hasGoalInt != 0,
     );
   }
 
@@ -101,10 +124,15 @@ class AcademicEventsDao {
           ..where((t) => t.subjectId.equals(subjectId))
           ..orderBy([(t) => OrderingTerm(expression: t.dueAt, mode: OrderingMode.asc)]))
         .get();
-    final completedMap = await _loadCompletedAtMap();
-    return rows
-        .map((r) => _toModel(r, completedAt: completedMap[r.id]))
-        .toList();
+    final extrasMap = await _loadEventExtrasMap();
+    return rows.map((r) {
+      final extras = extrasMap[r.id];
+      return _toModel(
+        r,
+        completedAt: extras?.completedAt,
+        hasGoal: extras?.hasGoal ?? true,
+      );
+    }).toList();
   }
 
   Future<void> insertEvent(AcademicEventModel event) async {
@@ -125,10 +153,7 @@ class AcademicEventsDao {
         isPriority: Value(event.isPriority),
       ),
     );
-    await _writeCompletedAt(
-      event.id,
-      event.isCompleted ? event.completedAt : null,
-    );
+    await _writeEventExtras(event);
   }
 
   Future<void> updateEvent(AcademicEventModel event) async {
@@ -149,10 +174,7 @@ class AcademicEventsDao {
         updatedAt: Value(DateTime.now()),
       ),
     );
-    await _writeCompletedAt(
-      event.id,
-      event.isCompleted ? event.completedAt : null,
-    );
+    await _writeEventExtras(event);
   }
 
   Future<void> toggleComplete(String id) async {

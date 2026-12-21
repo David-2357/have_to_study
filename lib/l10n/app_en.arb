@@ -84,14 +84,15 @@
   "phaseShortBreakUpper": "SHORT BREAK",
   "phaseLongBreakUpper": "LONG BREAK",
   "eventTypeExam": "Exam",
-  "eventTypeAssignment": "Project delivery",
+  "eventTypeAssignment": "Project Submission",
   "eventTypeActivity": "Homework",
   "eventTypeExamUpper": "EXAM",
-  "eventTypeAssignmentUpper": "PROJECT DELIVERY",
+  "eventTypeAssignmentUpper": "PROJECT SUBMISSION",
   "eventTypeActivityUpper": "HOMEWORK",
   "splashTagline": "Organize your subjects, deliverables, and focus sessions",
-  "onboardingStep1Title": "Step 1 of 2 · Your profile",
-  "onboardingStep2Title": "Step 2 of 2 · Your subjects",
+  "onboardingStep1Title": "Step 1 of 3 · Your profile",
+  "onboardingStep2Title": "Step 2 of 3 · Your subjects",
+  "onboardingStep3Title": "Step 3 of 3 · Preferences",
   "onboardingPreviousStep": "Previous step",
   "onboardingSkip": "Skip",
   "onboardingWelcomeTitle": "Welcome!",
@@ -116,6 +117,30 @@
   },
   "onboardingStartStudying": "Start studying",
   "onboardingAddMoreLater": "Add more subjects later",
+  "onboardingContinueSettings": "Continue to preferences",
+  "onboardingSettingsTitle": "Personalize your experience",
+  "onboardingSettingsSubtitle": "Choose how you'd like the app to work. Sensible defaults are already set for you.",
+  "onboardingSettingsLaterNote": "All of these settings can be changed at any time later in Settings.",
+  "onboardingDailyGoalTitle": "Daily study goal",
+  "onboardingDailyGoalDesc": "Your target study time per day to track daily progress and statistics.",
+  "onboardingAutoStartFocusTitle": "Automatically start Pomodoros",
+  "onboardingAutoStartFocusDesc": "Begins the next study session automatically as soon as a break finishes.",
+  "onboardingAutoStartBreaksTitle": "Automatically start breaks",
+  "onboardingAutoStartBreaksDesc": "Starts your short or long break automatically when a study block ends.",
+  "onboardingUnattendedTitle": "Unattended subject notifications",
+  "onboardingUnattendedDesc": "Alerts you when an active subject hasn't been studied for several days.",
+  "onboardingBackupFreqTitle": "Backup frequency",
+  "onboardingBackupFreqDesc": "How often automatic local backups are saved, in days. Up to 5 are kept and they take up very little space.",
+  "onboardingBackupDaysValue": "Every {days}d",
+  "@onboardingBackupDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingThemeTitle": "App theme",
+  "onboardingThemeDesc": "Pick light mode, dark mode, or follow your device's system theme.",
   "presetMath": "Mathematics",
   "presetPhysics": "Physics",
   "presetProgramming": "Programming",
@@ -278,6 +303,7 @@
   "homeNoSessionsToday": "No sessions today",
   "homeCompletedToday": "Completed today",
   "homeCompletedAtTime": "Completed at {time}",
+  "homeStopAlarmBtn": "Stop alarm",
   "@homeCompletedAtTime": {
     "placeholders": {
       "time": {
@@ -325,10 +351,49 @@
   "sessionGoToBreak": "Go to break",
   "sessionGoToFocus": "Go to focus",
   "sessionFinishAndExit": "Finish and exit",
-  "sessionCancelDialogTitle": "Cancel study session?",
+  "sessionCancelDialogTitle": "Finish study session?",
   "sessionCancelDialogBody": "If you have studied for at least 1 minute, the elapsed time will be saved to your statistics before closing.",
   "sessionContinueSession": "Continue session",
   "sessionCancelSessionBtn": "Cancel session",
+  "sessionUnboundedFinishDialogTitle": "Finish unbounded session?",
+  "sessionUnboundedFinishBodySaveable": "Choose whether to save your elapsed study time to your statistics or discard this session.",
+  "sessionUnboundedFinishBodyUnderMin": "Sessions shorter than 1 minute cannot be saved to your statistics. You can discard this session or continue studying.",
+  "sessionUnboundedElapsedLabel": "Elapsed time",
+  "sessionUnboundedSaveAndExitBtn": "Save and exit",
+  "sessionUnboundedDiscardBtn": "Discard session",
+  "sessionPomodoroFinishBodyBreak": "You are currently on a break. Ending now will stop the break and leave Cycle {nextCycle} of {totalCycles} ready in focus mode.",
+  "@sessionPomodoroFinishBodyBreak": {
+    "placeholders": {
+      "nextCycle": {
+        "type": "int"
+      },
+      "totalCycles": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionBreakFinishDialogTitle": "End break and exit?",
+  "sessionBreakRemainingLabel": "{time} left",
+  "@sessionBreakRemainingLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionBreakEndAndExitBtn": "End break and exit",
+  "sessionBreakContinueBtn": "Continue break",
+  "sessionBreakNextCycleChip": "Next: Cycle {nextCycle} of {totalCycles}",
+  "@sessionBreakNextCycleChip": {
+    "placeholders": {
+      "nextCycle": {
+        "type": "int"
+      },
+      "totalCycles": {
+        "type": "int"
+      }
+    }
+  },
   "sessionStopwatchRunningPill": "STOPWATCH RUNNING",
   "sessionStopwatchPausedPill": "STOPWATCH PAUSED",
   "sessionUnboundedPill": "UNBOUNDED SESSION",
@@ -427,16 +492,43 @@
   "historyDeletedSnackbar": "Session removed from history",
   "historyEditTooltip": "Edit session",
   "historyDeleteTooltip": "Delete session",
-  "editSessionTitle": "Edit Pomodoro",
-  "editSessionDurationLabel": "BLOCK DURATION",
+  "historyViewAllBtn": "View all ({count})",
+  "@historyViewAllBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyShowLessBtn": "Show less",
+  "historyFilterAllSubjects": "All subjects",
+  "historyNoSubjectFilterResults": "No sessions recorded for this subject yet.",
+  "editSessionTitle": "Edit session",
+  "editSessionDurationLabel": "Session duration",
   "editSessionMinutesSuffix": "minutes",
-  "editSessionSubjectLabel": "SUBJECT",
+  "editSessionSubjectLabel": "Subject",
   "editSessionGeneralNone": "General / No subject",
-  "editSessionActivityLabel": "ACTIVITY",
+  "editSessionActivityLabel": "Linked activity",
   "editSessionFreeNoActivity": "Free session (no specific activity)",
-  "editSessionCompletedAtLabel": "COMPLETION DATE & TIME",
+  "editSessionCompletedAtLabel": "Date & completion time",
+  "editSessionStartAtLabel": "Start date & time",
+  "editSessionDateLabel": "Date",
+  "editSessionTimeLabel": "Start & end time",
+  "editSessionSplitDatesTooltip": "Use separate start and end dates",
+  "editSessionMergeDatesTooltip": "Use same date for start and end",
+  "editSessionSplitDatesBtn": "Different days",
+  "editSessionMergeDatesBtn": "Same day",
+  "editSessionEndTimeLabel": "End time",
+  "editSessionTimePreview": "Time range: {range}",
+  "@editSessionTimePreview": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "editSessionInvalidDuration": "Please enter a valid duration in minutes.",
-  "editSessionSaved": "Pomodoro updated successfully.",
+  "editSessionSaved": "Session updated successfully.",
   "quickSettingsTitle": "Pomodoro settings",
   "quickSettingsSubtitle": "Block duration, breaks, and cycles",
   "quickSettingsFocusTitle": "Study session",
@@ -453,7 +545,7 @@
   "quickSettingsAutoFocusSub": "Start next cycle after break",
   "quickSettingsKeepAwakeTitle": "Keep screen awake",
   "quickSettingsKeepAwakeSub": "Prevent screen lock while timer runs",
-  "selectActivityTitle": "Select subject or activity",
+  "selectActivityTitle": "Change activity",
   "selectActivityMidSessionHint": "Accumulated time will be saved to the current activity and you will continue with the remaining minutes.",
   "selectActivityIdleHint": "Link your session to a specific deliverable or study freely by subject.",
   "selectActivityNewActivity": "New activity",
@@ -469,7 +561,7 @@
       }
     }
   },
-  "selectActivityPendingCount": "{count} {count, plural, =1{pending activity} other{pending activities}}",
+  "selectActivityPendingCount": "{count} remaining",
   "@selectActivityPendingCount": {
     "placeholders": {
       "count": {
@@ -477,7 +569,7 @@
       }
     }
   },
-  "selectActivityNoPending": "No pending deliverables",
+  "selectActivityNoPending": "None remaining",
   "selectActivityContinuingIn": "Continuing in: {title}",
   "@selectActivityContinuingIn": {
     "placeholders": {
@@ -503,6 +595,36 @@
     }
   },
   "selectActivityGeneralOption": "General without specific deliverable",
+  "selectActivitySearchHint": "Search activity or subject...",
+  "selectActivityFilterAll": "All",
+  "selectActivityFilterPending": "Pending",
+  "selectActivityFilterGeneral": "Free study",
+  "selectActivitySectionDueSoon": "Due soon",
+  "selectActivitySectionSubjects": "By subject",
+  "selectActivitySectionActivities": "Pending activities",
+  "selectActivityStudySubjectBtn": "Press here to free study",
+  "selectActivityOverdueShort": "Overdue",
+  "selectActivityNoSearchResultsTitle": "No matching activities",
+  "selectActivityNoSearchResultsDesc": "Try another search term or clear the filter.",
+  "selectActivityProgressSummary": "{studied} / {target}",
+  "@selectActivityProgressSummary": {
+    "placeholders": {
+      "studied": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "selectActivityDedicatedSummary": "{studied} studied",
+  "@selectActivityDedicatedSummary": {
+    "placeholders": {
+      "studied": {
+        "type": "String"
+      }
+    }
+  },
   "studiesNewSubject": "New subject",
   "studiesNewActivity": "New activity",
   "studiesActiveSubjectsSubtitle": "{count} {count, plural, =1{active subject} other{active subjects}}",
@@ -526,6 +648,14 @@
   "studiesSearchSubjectsHint": "Search by name or code...",
   "studiesSearchEventsHint": "Search exam, project, or homework...",
   "studiesClearSearch": "Clear search",
+  "studiesFilterAllSubjects": "All ({count})",
+  "@studiesFilterAllSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "studiesFilterActive": "Active ({count})",
   "@studiesFilterActive": {
     "placeholders": {
@@ -566,7 +696,7 @@
       }
     }
   },
-  "studiesFilterArchived": "Archived ({count})",
+  "studiesFilterArchived": "Inactive ({count})",
   "@studiesFilterArchived": {
     "placeholders": {
       "count": {
@@ -624,9 +754,10 @@
   "studiesNoActiveTitle": "No active subjects",
   "studiesNoSearchActiveDesc": "Try another term or clear the search.",
   "studiesNoActiveDesc": "Create a new subject for this term or reactivate one from the sections below.",
+  "studiesSectionActive": "Active",
   "studiesSectionExpired": "Ended unresolved",
-  "studiesSectionPaused": "Paused / Inactive",
-  "studiesSectionPassed": "Completed / Passed",
+  "studiesSectionPaused": "Inactive",
+  "studiesSectionPassed": "Passed",
   "studiesSectionUpcoming": "Upcoming",
   "studiesNoPaused": "No paused subjects.",
   "studiesNoPassed": "You haven't marked any subjects as passed yet.",
@@ -705,8 +836,42 @@
   "studiesModalityAnnual": "Annual",
   "studiesModalitySemester": "Semester",
   "studiesStatusPassed": "Passed",
-  "studiesStatusPaused": "Paused",
+  "studiesStatusPaused": "Inactive",
+  "subjectStatusActiveShort": "Active",
+  "subjectStatusFamilyUpcoming": "Upcoming",
+  "subjectStatusSheetTitle": "Subject status",
+  "subjectStatusSheetAutoNote": "Upcoming and Ended states are set automatically from the subject's start and end dates.",
+  "subjectStatusDescActive": "Included in Pomodoro sessions, calendar deliverables, and study reminders.",
+  "subjectStatusDescUpcoming": "Scheduled for a future term. Activates automatically on its start date.",
+  "subjectStatusDescEnded": "Its term end date has passed. Review whether it continues, was passed, or becomes inactive.",
+  "subjectStatusDescInactive": "On hold and hidden from Pomodoro, active lists, and reminders. History is preserved.",
+  "subjectStatusDescPassed": "Completed subject kept as read-only study history and statistics.",
+  "subjectStatusActionSetActive": "Set as active",
+  "subjectStatusActionEditDates": "Edit term dates",
+  "subjectStatusActionResolve": "Resolve ended term",
+  "studiesCaptionUpcoming": "Starts {date} · in {days} d",
+  "@studiesCaptionUpcoming": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "studiesCaptionInactive": "Hidden from active lists · reactivate anytime",
+  "studiesCaptionPassed": "Completed · kept as read-only history",
   "studiesStatusUpcoming": "Next term",
+  "studiesStatusNextYear": "Next year",
+  "studiesStatusInYears": "In {years} years",
+  "@studiesStatusInYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
   "studiesStatusEnded": "Ended",
   "studiesPomosShort": "{count} pomos",
   "@studiesPomosShort": {
@@ -753,11 +918,11 @@
       }
     }
   },
-  "subjectDetailArchived": "Subject archived",
+  "subjectDetailArchived": "Subject deactivated",
   "subjectDetailUnmarkPassed": "Unmark passed",
   "subjectDetailMarkPassed": "Mark as passed",
-  "subjectDetailUnarchive": "Unarchive",
-  "subjectDetailArchive": "Archive",
+  "subjectDetailUnarchive": "Reactivate",
+  "subjectDetailArchive": "Deactivate",
   "subjectDetailDeleteSubject": "Delete subject",
   "subjectDetailEndsOn": "Ends: {date}",
   "@subjectDetailEndsOn": {
@@ -851,8 +1016,8 @@
   "subjectDetailTabHistory": "History",
   "subjectDetailReadOnlyPassedTitle": "Passed subject · View-only mode",
   "subjectDetailReadOnlyPassedSub": "You can review your statistics, completed deliverables, and session history.",
-  "subjectDetailReadOnlyPausedTitle": "Paused subject · View-only mode",
-  "subjectDetailReadOnlyPausedSub": "New activities and Pomodoro sessions are disabled while paused.",
+  "subjectDetailReadOnlyPausedTitle": "Inactive subject · View-only mode",
+  "subjectDetailReadOnlyPausedSub": "Hidden from new activities, reminders, and Pomodoro sessions while inactive.",
   "subjectDetailReadOnlyUpcomingTitle": "Pending start · View-only mode",
   "subjectDetailReadOnlyUpcomingSub": "It will activate automatically when its term begins.",
   "subjectDetailReadOnlyExpiredTitle": "Period ended · View-only mode",
@@ -963,6 +1128,13 @@
   "iconSports": "Sports",
   "iconHistory": "History",
   "iconAudiovisual": "Audiovisual",
+  "iconSystems": "Systems",
+  "iconAstronomy": "Astronomy",
+  "iconNetworks": "Networks",
+  "iconElectronics": "Electronics",
+  "iconPhilosophy": "Philosophy",
+  "iconEcology": "Ecology",
+  "iconPerformingArts": "Performing Arts",
   "closureAppliedSnackbar": "Closure applied: {passed} passed, {continues} continuing, {archived} archived.",
   "@closureAppliedSnackbar": {
     "placeholders": {
@@ -995,8 +1167,8 @@
       }
     }
   },
-  "closureExpiredBannerSub": "Select which ones will continue next term and which ones you passed or finished.",
-  "closureManualBannerSub": "Mark the subjects you are still taking, those you have passed, and those that end.",
+  "closureExpiredBannerSub": "Choose whether each ended subject continues, is passed, or is set to inactive.",
+  "closureManualBannerSub": "Choose whether each active subject continues, is passed, or is set to inactive.",
   "closureEndedLabel": "Ended: {date}",
   "@closureEndedLabel": {
     "placeholders": {
@@ -1006,8 +1178,11 @@
     }
   },
   "closureDecisionPassed": "Passed",
+  "closureResultLabel": "Result:",
   "closureDecisionContinues": "Continues",
   "closureDecisionNoContinues": "Ends",
+  "closurePassedInfo": "Stats and history remain available in Studies.",
+  "closureArchiveInfo": "Can be restored anytime in Studies.",
   "closureNextTermRange": "Next term: {start} – {end}",
   "@closureNextTermRange": {
     "placeholders": {
@@ -1019,7 +1194,7 @@
       }
     }
   },
-  "closureInactiveUntil": "Will remain inactive until {date}",
+  "closureInactiveUntil": "Inactive until {date}",
   "@closureInactiveUntil": {
     "placeholders": {
       "date": {
@@ -1037,6 +1212,41 @@
   },
   "closureEmptyExpiredDesc": "There are no subjects whose end date has expired.",
   "closureEmptyManualDesc": "You have no active subjects pending closure.",
+  "closureTabSubjects": "Subjects",
+  "closureTabStats": "Term stats",
+  "closureStatsTitle": "Term summary",
+  "closureStatsTotalTime": "Study time",
+  "closureStatsSessions": "Focus sessions",
+  "closureStatsActiveDays": "Active days",
+  "closureStatsAvgPerDay": "{duration} / day",
+  "@closureStatsAvgPerDay": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "closureStatsActivities": "Completed activities",
+  "closureStatsBySubject": "By subject",
+  "closureStatsByActivityType": "By activity type",
+  "closureStatsMoreSubjects": "+{count} more subjects",
+  "@closureStatsMoreSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureShareStatsBtn": "Share stats image",
+  "closureShareStatsText": "My term summary on Have to Study ({duration} studied)",
+  "@closureShareStatsText": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "closureShareStatsError": "Could not generate stats image.",
   "calendarHeaderSubtitle": "Academic calendar",
   "calendarAddOnDayTooltip": "Add activity on selected day",
   "calendarPrevMonth": "Previous month",
@@ -1068,7 +1278,7 @@
   "calendarClearDayTitle": "Clear day",
   "calendarClearDayDesc": "There are no deliverables or exams scheduled for this date.",
   "calendarNeedSubjectDesc": "Create or activate a subject in Studies to schedule deliverables and exams on the calendar.",
-  "calendarAddOnThisDay": "Add activity on this day",
+  "calendarAddOnThisDay": "Add activity this day",
   "createEventInactiveTitle": "Subject inactive",
   "createEventNeedSubjectTitle": "You need an active subject",
   "createEventInactiveDesc": "You can only edit activities belonging to active subjects.",
@@ -1085,6 +1295,7 @@
   "createEventDueDateLabel": "Due date",
   "createEventDueTimeLabel": "Due time",
   "createEventStudyGoal": "Study goal",
+  "createEventNoStudyGoalSub": "No study time goal",
   "createEventEstPomos": "~{count} estimated pomodoros",
   "@createEventEstPomos": {
     "placeholders": {
@@ -1170,7 +1381,8 @@
       }
     }
   },
-  "eventCardLastDay": "Last day",
+  "eventCardLastDay": "Last studied",
+  "eventCardStudied": "Dedicated",
   "eventCardRemaining": "Remaining",
   "eventCardGoalAchieved": "Goal achieved",
   "eventCardToComplete": "Remaining",
@@ -1480,6 +1692,11 @@
   "statsDistributionTitle": "Distribution by subject",
   "statsDistributionPctSub": "Share of 100% divided by subject",
   "statsDistributionHoursSub": "Accumulated time per subject in the period",
+  "statsActivityTypeDistributionTitle": "Distribution by activity type",
+  "statsActivityTypeDistributionPctSub": "Share of 100% divided by activity type",
+  "statsActivityTypeDistributionHoursSub": "Accumulated time per activity type in the period",
+  "statsNoLinkedActivity": "General study (no activity)",
+  "statsDeletedActivity": "Deleted activity",
   "statsEmptyPeriodTitle": "No activity in this period",
   "statsEmptyPastDesc": "No study sessions were recorded in this period.",
   "statsEmptyCurrentDesc": "Complete study sessions to view the breakdown by subject.",
@@ -1677,7 +1894,7 @@
       }
     }
   },
-  "statsChartWeekShort": "Wk {week}",
+  "statsChartWeekShort": "Week {week}",
   "@statsChartWeekShort": {
     "placeholders": {
       "week": {
@@ -1792,18 +2009,18 @@
       }
     }
   },
-  "avatarGrad": "Graduate",
+  "avatarGrad": "Teacher",
   "avatarCode": "Developer",
-  "avatarZen": "Zen Calm",
+  "avatarZen": "Doctor",
   "avatarBooks": "Reader",
-  "avatarRocket": "Productive",
-  "avatarScience": "Science",
-  "avatarCoffee": "Study Coffee",
-  "avatarMusic": "Lo-Fi Music",
-  "avatarArt": "Creative",
-  "avatarFire": "Active Streak",
-  "avatarLaptop": "Digital Study",
-  "avatarStar": "Top Honors",
+  "avatarRocket": "Engineer",
+  "avatarScience": "Scientist",
+  "avatarCoffee": "Chef",
+  "avatarMusic": "Musician",
+  "avatarArt": "Designer",
+  "avatarFire": "Architect",
+  "avatarLaptop": "Lawyer",
+  "avatarStar": "Psychologist",
   "settingsGoalsSection": "Goals & Statistics",
   "settingsDailyGoalTitle": "Daily study goal",
   "settingsDailyGoalSub": "Daily target to measure your progress today",
@@ -1844,11 +2061,50 @@
   "settingsKeepAwakeTitle": "Prevent screen lock",
   "settingsKeepAwakeSub": "Keeps the timer dial visible during the cycle",
   "settingsSoundsSection": "Sounds & Notifications",
-  "settingsCompletionAlarm": "Completion alarm",
+  "settingsCompletionAlarm": "Pomodoro end alarm",
+  "settingsBreakCompletionAlarm": "Break end alarm",
   "settingsTestSound": "Test sound",
+  "settingsStopSound": "Stop",
   "settingsSoundZen": "Zen bell",
-  "settingsSoundBowl": "Tibetan bowl",
+  "settingsSoundBowl": "Chime",
   "settingsSoundSoft": "Soft tone",
+  "settingsSoundCustomBtn": "Choose audio file",
+  "settingsSoundCustomSelected": "Custom: {name}",
+  "@settingsSoundCustomSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSoundTooLong": "Audio file must be 30 seconds or shorter.",
+  "settingsSoundInvalid": "Could not load the selected audio file.",
+  "settingsAudioTrimTitle": "Select alarm segment",
+  "settingsAudioTrimSubtitle": "Choose up to 30 seconds from \"{name}\" ({duration}).",
+  "@settingsAudioTrimSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAudioTrimStart": "Start",
+  "settingsAudioTrimEnd": "End",
+  "settingsAudioTrimDuration": "Segment: {seconds}s (max 30s)",
+  "@settingsAudioTrimDuration": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAudioTrimLoop": "Repeat segment",
+  "settingsAudioTrimPlay": "Play",
+  "settingsAudioTrimPause": "Pause",
+  "settingsAudioTrimSave": "Use this segment",
   "settingsLiveNotifTitle": "Live notification during session",
   "settingsLiveNotifSub": "Shows the active task and timer pinned in the notification bar",
   "settingsUnattendedTitle": "Unattended subject alert",
@@ -1881,6 +2137,14 @@
   "settingsFirstBackupPending": "First backup pending",
   "settingsCreateLocalBackup": "Create local backup",
   "settingsSnapshotSaved": "Snapshot saved on device",
+  "settingsSnapshotSavedCount": "{count, plural, =1{1 snapshot saved on device (max 5)} other{{count} snapshots saved on device (max 5)}}",
+  "@settingsSnapshotSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsCreateLocalBackupSub": "Create an internal restore point on your phone",
   "settingsLocalBackupCreated": "Local backup created ({date}).",
   "@settingsLocalBackupCreated": {
@@ -1891,7 +2155,7 @@
     }
   },
   "settingsRestoreLocalTitle": "Restore Local Backup",
-  "settingsRestoreLocalBody": "Data will be restored from the latest saved local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?",
+  "settingsRestoreLocalBody": "Data will be restored from the selected local backup:\n\n• Date: {date}\n• File: {file}\n\nDo you want to overwrite current data?",
   "@settingsRestoreLocalBody": {
     "placeholders": {
       "date": {
@@ -1904,8 +2168,21 @@
   },
   "settingsRestoreAction": "Restore",
   "settingsLocalRestoredSnackbar": "Local backup restored successfully!",
-  "settingsRestoreLocalTile": "Restore local backup",
-  "settingsRestoreLocalSub": "Restore the latest snapshot saved in the app",
+  "settingsRestoreLocalTile": "Restore latest backup",
+  "settingsRestoreLocalSub": "Restore the most recent snapshot saved in the app",
+  "settingsChooseBackupTile": "Choose backup to restore",
+  "settingsChooseBackupSub": "Select from your saved local backups ({count}/5)",
+  "@settingsChooseBackupSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsChooseBackupEmptySub": "No local backups saved yet",
+  "settingsChooseBackupSheetTitle": "Choose backup to restore",
+  "settingsChooseBackupSheetSubtitle": "The 5 most recent local backups are kept",
+  "settingsLatestBackupBadge": "Latest",
   "settingsExportJsonTile": "Export as JSON file (.json)",
   "settingsExportJsonSub": "Export subjects, tasks, and sessions in portable JSON format",
   "settingsImportJsonTile": "Import from JSON file (.json)",
@@ -2027,6 +2304,25 @@
   "settingsDebugLongBreakTitle": "Long break end",
   "settingsDebugLongBreakSub": "Alert after completing a full round of cycles",
   "settingsDebugCountdownTitle": "Real countdown at 5s from end",
+  "settingsDebugShortBreakCountdownTitle": "Short break at 5s from end",
+  "homeBlocksAverageSub": "Avg. {duration} per block",
+  "@homeBlocksAverageSub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBlocksGlobalAverageSub": "Global avg. {duration}",
+  "@homeBlocksGlobalAverageSub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugLongBreakCountdownTitle": "Long break at 5s from end",
+  "settingsDebugBreakCountdownSub": "Opens active session at 00:05 to test the break end transition",
   "settingsDebugCountdownSub": "Opens active session at 00:05 to test real transition without fake hours",
   "settingsDebugUnattendedTitle": "Unattended subject (with days without study)",
   "settingsDebugUnattendedSub": "Simulates more than {days} days without studying {subject}",
@@ -2171,8 +2467,14 @@
   "errorModalReportCopied": "Report copied",
   "errorModalCopyReport": "Copy report",
   "errorModalSendSupport": "Send to support",
-  "errorModalSendCode": "Send code",
-  "errorModalShareSubject": "Have to Study Beta Report · {code}",
+  "errorModalSendCode": "Send error",
+  "errorSummaryCode": "Code",
+  "errorSummaryCategory": "Category",
+  "errorSummaryModule": "Module",
+  "errorSummaryException": "Exception",
+  "errorSummaryLocation": "Location",
+  "errorSummaryDate": "Date",
+  "errorModalShareSubject": "Have to Study Error Report · {code}",
   "@errorModalShareSubject": {
     "placeholders": {
       "code": {
@@ -2314,6 +2616,187 @@
   "@createSubjectYearOfYear": {
     "placeholders": {
       "year": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarLegendReminder": "Reminder",
+  "calendarAddReminder": "Add reminder",
+  "calendarRemindersSection": "Reminders",
+  "calendarActivitiesSection": "Activities",
+  "reminderCreateTitle": "New reminder",
+  "reminderEditTitle": "Edit reminder",
+  "reminderFieldTitleLabel": "Title",
+  "reminderFieldTitleHint": "e.g., Bring lab coat or review chapter 3",
+  "reminderFieldTitleRequired": "Please enter a title",
+  "reminderFieldSubjectLabel": "Subject (optional)",
+  "reminderNoSubject": "No subject",
+  "reminderFieldDateLabel": "Date",
+  "reminderDeleteTitle": "Delete reminder?",
+  "reminderDeleteBody": "This reminder and its scheduled notification will be removed.",
+  "reminderBadgeLabel": "Reminder",
+  "reminderNotifOneDayBefore": "Notifies 1 day before",
+  "settingsDebugReminderTitle": "Reminder notification",
+  "settingsDebugReminderSub": "Simulates the 1-day-before reminder alert",
+  "reminderUndoDeleted": "Reminder \"{title}\" deleted",
+  "@reminderUndoDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReminderHourTitle": "Reminder notification time",
+  "settingsReminderHourSub": "Hour for calendar reminder alerts (1 day before & same day)",
+  "settingsReminderHourDialogTitle": "Select reminder hour",
+  "localCastTooltip": "Local Cast",
+  "localCastTitle": "Local Cast",
+  "localCastSubtitle": "Control your session from a browser on the same Wi-Fi",
+  "localCastStartBtn": "Start Local Cast",
+  "localCastStopBtn": "Stop Local Cast",
+  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.",
+  "localCastUrlLabel": "WEB ADDRESS (SAME WI-FI)",
+  "localCastCopyUrlTooltip": "Copy URL",
+  "localCastUrlCopied": "Local Cast URL copied to clipboard",
+  "localCastPinLabel": "PAIRING PIN",
+  "localCastRotatePinTooltip": "New PIN & revoke devices",
+  "localCastPairedDevicesLabel": "PAIRED DEVICES ({count})",
+  "@localCastPairedDevicesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localCastNoDevicesYet": "Open the address above in a browser and enter the PIN to pair.",
+  "localCastConnectedBadge": "Connected",
+  "localCastOfflineBadge": "Offline",
+  "localCastReconnectingBadge": "Reconnecting…",
+  "localCastRevokeTooltip": "Disconnect device",
+  "localCastNoWifiError": "Connect to a local Wi-Fi network to start Local Cast.",
+  "localCastStartError": "Could not start the Local Cast server on this device.",
+  "settingsMuteLocalCastTitle": "Mute mobile sounds during Local Cast",
+  "settingsMuteLocalCastSub": "Disable all audio alerts on this phone while Local Cast is active so sounds play only on your computer",
+  "goalAchievedDialogTitle": "Study goal achieved!",
+  "goalAchievedDialogBody": "You have reached the {goal} study goal for \"{title}\". Would you like to mark this activity as completed?",
+  "@goalAchievedDialogBody": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAchievedKeepPendingBtn": "Keep pending",
+  "goalAchievedMarkCompletedBtn": "Mark as completed",
+  "settingsDevSection": "Developer & Support",
+  "settingsDevBio": "I'm passionate about programming and love turning ideas into real projects, experimenting, and learning.",
+  "settingsDevBadgeIndie": "Indie developer",
+  "settingsDevPillarFree": "100% free",
+  "settingsDevPillarNoAds": "No ads",
+  "settingsDevPillarOffline": "100% offline",
+  "settingsDevSupportPitch": "If Have to Study helps you focus and stay on top of your coursework, buying me a coffee directly helps me build new ideas and updates.",
+  "settingsDevBuyMeACoffee": "Buy me a coffee",
+  "settingsDevCopyLinkBtn": "Copy link",
+  "settingsDevCopiedBtn": "Copied",
+  "settingsDevLinkCopied": "Support link copied: buymeacoffee.com/david2357",
+  "settingsDevExternalHint": "Opens buymeacoffee.com/david2357 in your browser",
+  "profileSupportBannerTitle": "Enjoying Have to Study?",
+  "profileSupportBannerSub": "Built independently by me · Free, offline & ad-free",
+  "profileSupportSheetTitle": "Support Have to Study",
+  "settingsFeedbackTileTitle": "Send feedback or report a bug",
+  "settingsFeedbackTileSub": "Report issues, suggest improvements, or share feedback via email",
+  "feedbackScreenTitle": "Send feedback",
+  "feedbackScreenSubtitle": "Help improve Have to Study by reporting a bug or sharing an idea.",
+  "feedbackCategoryLabel": "Feedback type",
+  "feedbackTypeBug": "Bug",
+  "feedbackTypeSuggestion": "Suggestion",
+  "feedbackTypeOther": "Other",
+  "feedbackEmailTagBug": "Bug Report",
+  "feedbackEmailTagSuggestion": "Suggestion",
+  "feedbackEmailTagOther": "Other Feedback",
+  "feedbackAttachedErrorTitle": "Error report attached",
+  "feedbackAttachedErrorSub": "Diagnostic details for {code} are pre-filled below. Feel free to add what you were doing.",
+  "@feedbackAttachedErrorSub": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSubjectLabel": "Subject",
+  "feedbackSubjectHintBug": "Briefly summarize what went wrong...",
+  "feedbackSubjectHintSuggestion": "What would you like to see improved?",
+  "feedbackSubjectHintOther": "What is your message about?",
+  "feedbackSubjectRequired": "Please enter a subject.",
+  "feedbackDescriptionLabel": "Detailed description",
+  "feedbackDescriptionHintBug": "Describe what happened and the steps to reproduce it...",
+  "feedbackDescriptionHintSuggestion": "Explain your idea and how it would help your study workflow...",
+  "feedbackDescriptionHintOther": "Write your feedback in detail...",
+  "feedbackDescriptionRequired": "Please enter a description.",
+  "feedbackErrorPrefillPrompt": "What I was doing when it happened:\n\n\n--- Error Diagnostics ---\n{summary}",
+  "@feedbackErrorPrefillPrompt": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackEmailLabel": "Email for follow-up (optional)",
+  "feedbackEmailHint": "you@example.com",
+  "feedbackEmailHelper": "Optional — only include if you'd like a reply. No account is required.",
+  "feedbackEmailInvalid": "Enter a valid email address or leave this field blank.",
+  "feedbackTechInfoTitle": "Technical info included in the email",
+  "feedbackTechInfoRecipient": "Recipient",
+  "feedbackTechInfoAppVersion": "App version",
+  "feedbackTechInfoPlatform": "Platform",
+  "feedbackTechInfoOsVersion": "OS version",
+  "feedbackPrivacyNotice": "Nothing is sent automatically. Tapping below opens your email app with a pre-filled draft so you can review and send it yourself. No study data or personal records are collected.",
+  "feedbackSubmitBtn": "Open in email app",
+  "feedbackEmailBodyCategory": "Type",
+  "feedbackEmailBodySubject": "Subject",
+  "feedbackEmailBodyReplyEmail": "Follow-up email",
+  "feedbackEmailBodyDescription": "Description",
+  "feedbackEmailBodyTechHeader": "Technical Information",
+  "feedbackEmailOpenedSnack": "Draft opened in your email app. Send it when ready.",
+  "feedbackFallbackShareSnack": "No email app could be opened directly. Choose an app to send your message to {email}.",
+  "@feedbackFallbackShareSnack": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackFallbackCopiedSnack": "No email or share app available. Feedback copied to clipboard (send to {email}).",
+  "@feedbackFallbackCopiedSnack": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishRunning": "Est. finish {time}",
+  "@sessionEstFinishRunning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishPaused": "If resumed now · finishes {time}",
+  "@sessionEstFinishPaused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEstFinishIdle": "If started now · finishes {time}",
+  "@sessionEstFinishIdle": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

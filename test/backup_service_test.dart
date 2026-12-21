@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -184,6 +185,33 @@ void main() {
       expect(sessions.single.subjectId, isNull);
       expect(sessions.single.academicEventId, isNull);
       expect(sessions.single.durationSeconds, 1500);
+    });
+  });
+
+  group('BackupService local backup retention', () {
+    test('retains only the 5 most recent backups ordered newest first', () async {
+      final tempDir = await Directory.systemTemp.createTemp('hts_backup_test_');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+
+      final baseTime = DateTime(2026, 12, 10, 10, 0, 0);
+      for (var i = 0; i < 7; i++) {
+        await BackupService.saveLocalBackupToDirectory(
+          tempDir,
+          '{"index": $i}',
+          now: baseTime.add(Duration(minutes: i)),
+        );
+      }
+
+      final backups = await BackupService.listLocalBackupsInDirectory(tempDir);
+      expect(backups.length, 5);
+      expect(
+        backups.map((b) => jsonDecode(b.file.readAsStringSync())['index']),
+        [6, 5, 4, 3, 2],
+      );
     });
   });
 }

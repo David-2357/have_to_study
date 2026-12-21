@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
+import '../../../core/services/backup_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/responsive_content.dart';
+import '../../../shared/widgets/student_avatar.dart';
+import '../../../shared/widgets/student_avatar_picker.dart';
+import '../../profile/domain/profile_model.dart';
+import '../../settings/domain/settings_models.dart';
 import '../../subjects/domain/subject_model.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -21,13 +26,11 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingSubjectPreset {
   final String name;
-  final String code;
   final String iconKey;
   final int colorValue;
 
   const _OnboardingSubjectPreset({
     required this.name,
-    required this.code,
     required this.iconKey,
     required this.colorValue,
   });
@@ -45,25 +48,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   final List<_OnboardingSubjectPreset> _presets = const [
     _OnboardingSubjectPreset(
-        name: 'Matemáticas', code: 'MAT', iconKey: 'math', colorValue: 0xFF4F46E5),
+        name: 'Matemáticas', iconKey: 'math', colorValue: 0xFF4F46E5),
     _OnboardingSubjectPreset(
-        name: 'Física', code: 'FIS', iconKey: 'rocket', colorValue: 0xFF16A085),
+        name: 'Física', iconKey: 'rocket', colorValue: 0xFF16A085),
     _OnboardingSubjectPreset(
-        name: 'Programación', code: 'CS', iconKey: 'code', colorValue: 0xFFB74134),
+        name: 'Programación', iconKey: 'code', colorValue: 0xFFB74134),
     _OnboardingSubjectPreset(
-        name: 'Historia', code: 'HIS', iconKey: 'book', colorValue: 0xFFE67E22),
+        name: 'Historia', iconKey: 'book', colorValue: 0xFFE67E22),
     _OnboardingSubjectPreset(
-        name: 'Química', code: 'QUI', iconKey: 'science', colorValue: 0xFF27AE60),
+        name: 'Química', iconKey: 'science', colorValue: 0xFF27AE60),
     _OnboardingSubjectPreset(
-        name: 'Idiomas', code: 'IDI', iconKey: 'translate', colorValue: 0xFF2980B9),
+        name: 'Idiomas', iconKey: 'translate', colorValue: 0xFF2980B9),
     _OnboardingSubjectPreset(
-        name: 'Economía', code: 'ECO', iconKey: 'chart', colorValue: 0xFF8E44AD),
+        name: 'Economía', iconKey: 'chart', colorValue: 0xFF8E44AD),
     _OnboardingSubjectPreset(
-        name: 'Derecho', code: 'DER', iconKey: 'balance', colorValue: 0xFF34495E),
+        name: 'Derecho', iconKey: 'balance', colorValue: 0xFF34495E),
     _OnboardingSubjectPreset(
-        name: 'Biología', code: 'BIO', iconKey: 'biotech', colorValue: 0xFF00897B),
+        name: 'Biología', iconKey: 'biotech', colorValue: 0xFF00897B),
     _OnboardingSubjectPreset(
-        name: 'Diseño', code: 'DIS', iconKey: 'palette', colorValue: 0xFFD81B60),
+        name: 'Diseño', iconKey: 'palette', colorValue: 0xFFD81B60),
   ];
 
   final List<Color> _palette = const [
@@ -78,6 +81,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   ];
 
   final List<_OnboardingSubjectPreset> _selectedSubjects = [];
+  int _autoBackupDays = 10;
+  String? _avatarPath;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBackupDays();
+  }
+
+  Future<void> _loadBackupDays() async {
+    final days = await BackupService.getAutoBackupDays();
+    if (mounted) {
+      setState(() => _autoBackupDays = days);
+    }
+  }
+
+  void _goToNextPage(bool disableMotion) {
+    FocusScope.of(context).unfocus();
+    _pageController.nextPage(
+      duration:
+          disableMotion ? Duration.zero : const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   void dispose() {
@@ -111,18 +138,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
 
     final color = _palette[_selectedSubjects.length % _palette.length];
-    final words = text.split(RegExp(r'\s+'));
-    String code =
-        words.map((w) => w.isNotEmpty ? w[0] : '').take(3).join().toUpperCase();
-    if (code.length < 3 && text.length >= 3) {
-      code = text.substring(0, 3).toUpperCase();
-    }
 
     setState(() {
       _selectedSubjects.add(
         _OnboardingSubjectPreset(
           name: text,
-          code: code,
           iconKey: 'book',
           colorValue: color.toARGB32(),
         ),
@@ -145,6 +165,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             displayName: name,
             degreeName: degree,
             academicPeriod: '',
+            avatarPath: _avatarPath,
+            clearAvatar: _avatarPath == null,
           ),
         );
 
@@ -155,7 +177,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     for (final s in _selectedSubjects) {
       await ref.read(subjectsProvider.notifier).createSubject(
             name: s.name,
-            code: s.code,
+            code: '',
             iconKey: s.iconKey,
             colorValue: s.colorValue,
             startDate: defaultStart,
@@ -234,7 +256,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           Text(
                             _currentPage == 0
                                 ? l10n.onboardingStep1Title
-                                : l10n.onboardingStep2Title,
+                                : (_currentPage == 1
+                                    ? l10n.onboardingStep2Title
+                                    : l10n.onboardingStep3Title),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -245,7 +269,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(4),
                             child: LinearProgressIndicator(
-                              value: _currentPage == 0 ? 0.5 : 1.0,
+                              value: (_currentPage + 1) / 3,
                               backgroundColor: colors.border,
                               color: AppColors.primary,
                               minHeight: 6,
@@ -272,7 +296,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   onPageChanged: (page) => setState(() => _currentPage = page),
                   children: [
                     _buildProfilePage(disableMotion, l10n),
-                    _buildSubjectsPage(l10n),
+                    _buildSubjectsPage(disableMotion, l10n),
+                    _buildSettingsPage(l10n),
                   ],
                 ),
               ),
@@ -296,27 +321,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     }
 
+    final previewProfile = StudentProfileModel(
+      displayName: enteredName.isNotEmpty ? enteredName : l10n.profileDefaultName,
+      avatarPath: _avatarPath,
+    );
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 12),
-          Container(
-            width: 82,
-            height: 82,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-              ),
+          StudentAvatar(
+            profile: previewProfile,
+            size: 84,
+            showEditBadge: true,
+            onTap: () => showStudentAvatarPickerSheet(
+              context: context,
+              initials: initials,
+              currentAvatarPath: _avatarPath,
+              onSelected: (nextPath) async {
+                if (mounted) {
+                  setState(() => _avatarPath = nextPath);
+                }
+              },
             ),
           ),
           const SizedBox(height: 20),
@@ -402,15 +430,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                FocusScope.of(context).unfocus();
-                _pageController.nextPage(
-                  duration: disableMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 240),
-                  curve: Curves.easeOutCubic,
-                );
-              },
+              onPressed: () => _goToNextPage(disableMotion),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -459,7 +479,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
-  Widget _buildSubjectsPage(AppLocalizations l10n) {
+  Widget _buildSubjectsPage(bool disableMotion, AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Column(
@@ -491,7 +511,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               final presetName = _localizedPresetName(preset, l10n);
               final localizedPreset = _OnboardingSubjectPreset(
                 name: presetName,
-                code: preset.code,
                 iconKey: preset.iconKey,
                 colorValue: preset.colorValue,
               );
@@ -613,6 +632,360 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _goToNextPage(disableMotion),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.onboardingContinueSettings,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 18),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: () => _goToNextPage(disableMotion),
+              child: Text(
+                l10n.onboardingAddMoreLater,
+                style: TextStyle(color: colors.textSecondary),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsPage(AppLocalizations l10n) {
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+          Text(
+            l10n.onboardingSettingsTitle,
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w900,
+              color: colors.textPrimary,
+              letterSpacing: -0.6,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.onboardingSettingsSubtitle,
+            style: TextStyle(
+              fontSize: 15,
+              color: colors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primaryAdaptive(colors.isDark)
+                  .withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.primaryAdaptive(colors.isDark)
+                    .withValues(alpha: 0.2),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  size: 18,
+                  color: AppColors.primaryAdaptive(colors.isDark),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.onboardingSettingsLaterNote,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _buildOnboardingSettingsCard([
+            _buildStepperRow(
+              icon: Icons.flag_rounded,
+              iconColor: AppColors.primaryAdaptive(colors.isDark),
+              title: l10n.onboardingDailyGoalTitle,
+              description: l10n.onboardingDailyGoalDesc,
+              valueLabel: '${settings.dailyGoalHours} h',
+              canDecrement: settings.dailyGoalHours > 1,
+              canIncrement: settings.dailyGoalHours < 24,
+              onDecrement: () => notifier.updateSettings(
+                settings.copyWith(dailyGoalHours: settings.dailyGoalHours - 1),
+              ),
+              onIncrement: () => notifier.updateSettings(
+                settings.copyWith(dailyGoalHours: settings.dailyGoalHours + 1),
+              ),
+            ),
+            Divider(height: 1, color: colors.border),
+            _buildSwitchRow(
+              icon: Icons.play_circle_outline_rounded,
+              iconColor: colors.isDark ? AppColors.tealOnDark : AppColors.teal,
+              title: l10n.onboardingAutoStartFocusTitle,
+              description: l10n.onboardingAutoStartFocusDesc,
+              value: settings.autoStartFocus,
+              onChanged: (v) =>
+                  notifier.updateSettings(settings.copyWith(autoStartFocus: v)),
+            ),
+            Divider(height: 1, color: colors.border),
+            _buildSwitchRow(
+              icon: Icons.coffee_outlined,
+              iconColor: colors.isDark ? AppColors.infoOnDark : AppColors.info,
+              title: l10n.onboardingAutoStartBreaksTitle,
+              description: l10n.onboardingAutoStartBreaksDesc,
+              value: settings.autoStartBreaks,
+              onChanged: (v) => notifier
+                  .updateSettings(settings.copyWith(autoStartBreaks: v)),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          _buildOnboardingSettingsCard([
+            _buildSwitchRow(
+              icon: Icons.notifications_active_outlined,
+              iconColor:
+                  colors.isDark ? AppColors.warningOnDark : AppColors.warning,
+              title: l10n.onboardingUnattendedTitle,
+              description: l10n.onboardingUnattendedDesc,
+              value: settings.notifyUnattendedSubjects,
+              onChanged: (v) => notifier.updateSettings(
+                settings.copyWith(notifyUnattendedSubjects: v),
+              ),
+            ),
+            if (settings.notifyUnattendedSubjects)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: Row(
+                  children: [3, 5, 7, 12].map((days) {
+                    final isSelected = settings.unattendedDaysThreshold == days;
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: days == 12 ? 0 : 8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => notifier.updateSettings(
+                            settings.copyWith(unattendedDaysThreshold: days),
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 9,
+                              horizontal: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : colors.surfaceVariant,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : colors.border,
+                              ),
+                            ),
+                            child: Text(
+                              l10n.statsDaysCount(days),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected
+                                    ? Colors.white
+                                    : colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            Divider(height: 1, color: colors.border),
+            _buildStepperRow(
+              icon: Icons.backup_outlined,
+              iconColor:
+                  colors.isDark ? AppColors.indigoOnDark : AppColors.indigo,
+              title: l10n.onboardingBackupFreqTitle,
+              description: l10n.onboardingBackupFreqDesc,
+              valueLabel: l10n.onboardingBackupDaysValue(_autoBackupDays),
+              canDecrement: _autoBackupDays > 5,
+              canIncrement: _autoBackupDays < 90,
+              stackBelow: true,
+              onDecrement: () async {
+                final next = (_autoBackupDays - 5).clamp(5, 90);
+                await BackupService.setAutoBackupDays(next);
+                if (mounted) setState(() => _autoBackupDays = next);
+              },
+              onIncrement: () async {
+                final next = (_autoBackupDays + 5).clamp(5, 90);
+                await BackupService.setAutoBackupDays(next);
+                if (mounted) setState(() => _autoBackupDays = next);
+              },
+            ),
+          ]),
+          const SizedBox(height: 14),
+          _buildOnboardingSettingsCard([
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildIconBadge(
+                        Icons.palette_outlined,
+                        AppColors.primaryAdaptive(colors.isDark),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.onboardingThemeTitle,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              l10n.onboardingThemeDesc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.textSecondary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: AppThemePreference.values.map((pref) {
+                      final isSelected = settings.themePreference == pref;
+                      final icon = switch (pref) {
+                        AppThemePreference.light => Icons.light_mode_rounded,
+                        AppThemePreference.dark => Icons.dark_mode_rounded,
+                        AppThemePreference.system =>
+                          Icons.brightness_auto_rounded,
+                      };
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: pref == AppThemePreference.values.last
+                                ? 0
+                                : 8,
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => notifier.updateSettings(
+                              settings.copyWith(themePreference: pref),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : colors.surfaceVariant,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : colors.border,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 16,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : colors.textSecondary,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      pref.localizedName(l10n),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : colors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+          const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+          decoration: BoxDecoration(
+            color: colors.background,
+            border: Border(
+              top: BorderSide(color: colors.border),
+            ),
+          ),
+          child: SizedBox(
+            width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _completeOnboarding,
               icon: const Icon(Icons.rocket_launch_rounded, size: 18),
@@ -623,17 +996,220 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton(
-              onPressed: _completeOnboarding,
-              child: Text(
-                l10n.onboardingAddMoreLater,
-                style: TextStyle(color: colors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOnboardingSettingsCard(List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _buildIconBadge(IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, size: 18, color: color),
+    );
+  }
+
+  Widget _buildSwitchRow({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _buildIconBadge(icon, iconColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Switch.adaptive(
+            value: value,
+            activeTrackColor: AppColors.primary,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepperRow({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+    required String valueLabel,
+    required bool canDecrement,
+    required bool canIncrement,
+    required VoidCallback onDecrement,
+    required VoidCallback onIncrement,
+    bool stackBelow = false,
+  }) {
+    final stepper = Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        mainAxisSize: stackBelow ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: stackBelow
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.start,
+        children: [
+          IconButton(
+            onPressed: canDecrement ? onDecrement : null,
+            icon: const Icon(Icons.remove_rounded, size: 18),
+            visualDensity: VisualDensity.compact,
+            constraints: BoxConstraints(
+              minWidth: stackBelow ? 48 : 34,
+              minHeight: stackBelow ? 38 : 34,
+            ),
+            padding: EdgeInsets.zero,
+            color: colors.textPrimary,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              valueLabel,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          IconButton(
+            onPressed: canIncrement ? onIncrement : null,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            visualDensity: VisualDensity.compact,
+            constraints: BoxConstraints(
+              minWidth: stackBelow ? 48 : 34,
+              minHeight: stackBelow ? 38 : 34,
+            ),
+            padding: EdgeInsets.zero,
+            color: colors.textPrimary,
+          ),
+        ],
+      ),
+    );
+
+    if (stackBelow) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildIconBadge(icon, iconColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: stepper,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          _buildIconBadge(icon, iconColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          stepper,
         ],
       ),
     );

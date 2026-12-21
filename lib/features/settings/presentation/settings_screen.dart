@@ -1,10 +1,12 @@
 ﻿import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
@@ -18,12 +20,15 @@ import '../../../core/services/notification_service.dart';
 import '../../../data/demo/demo_data_seeder.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
-import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/app_stepper.dart';
 import '../../../shared/widgets/responsive_content.dart';
+import '../../../shared/widgets/support_developer_card.dart';
+import '../../feedback/presentation/feedback_screen.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../pomodoro/domain/pomodoro_models.dart';
+import '../../reminders/domain/reminder_model.dart';
 import '../domain/settings_models.dart';
+import 'audio_segment_picker_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -35,10 +40,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   AppColorTheme get colors => context.colors;
   bool _autoBackupEnabled = true;
-  int _autoBackupDays = 20;
+  int _autoBackupDays = 10;
   DateTime? _lastAutoBackupDate;
-  File? _localBackupFile;
-  bool _debugDelayedAlert = false;
+  List<LocalBackupEntry> _localBackups = const [];
 
   @override
   void initState() {
@@ -46,17 +50,132 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _loadBackupSettings();
   }
 
+  String _formatReminderHour(int hour, bool use24HourFormat) {
+    final sample = DateTime(2026, 1, 1, hour.clamp(0, 23), 0);
+    return DateFormat(use24HourFormat ? 'HH:mm' : 'h:mm a').format(sample);
+  }
+
+  Widget _buildReminderHourChip(
+    BuildContext sheetCtx, {
+    required int hour,
+    required bool isSelected,
+    required bool use24HourFormat,
+  }) {
+    return Material(
+      color: isSelected ? AppColors.primary : colors.surfaceVariant,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : colors.border,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => Navigator.of(sheetCtx).pop(hour),
+        child: Center(
+          child: Text(
+            _formatReminderHour(hour, use24HourFormat),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+              color: isSelected ? Colors.white : colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleSelectReminderHour(
+    PomodoroSettingsModel settings,
+    SettingsNotifier notifier,
+  ) async {
+    final l10n = context.l10n;
+    final columns = settings.use24HourFormat ? 4 : 3;
+    final selectedHour = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.settingsReminderHourDialogTitle,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsReminderHourSub,
+                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                ),
+                const SizedBox(height: 16),
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  mainAxisExtent: 44,
+                  children: [
+                    for (var hour = 0; hour < 24; hour++)
+                      _buildReminderHourChip(
+                        sheetCtx,
+                        hour: hour,
+                        isSelected: hour == settings.reminderNotificationHour,
+                        use24HourFormat: settings.use24HourFormat,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selectedHour != null &&
+        selectedHour != settings.reminderNotificationHour) {
+      HapticFeedback.lightImpact();
+      await notifier.updateSettings(
+        settings.copyWith(reminderNotificationHour: selectedHour),
+      );
+    }
+  }
+
   Future<void> _loadBackupSettings() async {
     final enabled = await BackupService.isAutoBackupEnabled();
     final days = await BackupService.getAutoBackupDays();
     final lastDate = await BackupService.getLastAutoBackupDate();
-    final file = await BackupService.getLocalBackupFile();
+    final backups = await BackupService.getLocalBackups();
     if (mounted) {
       setState(() {
         _autoBackupEnabled = enabled;
         _autoBackupDays = days;
         _lastAutoBackupDate = lastDate;
-        _localBackupFile = file;
+        _localBackups = backups;
       });
     }
   }
@@ -92,25 +211,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _handleRestoreLocalBackup() async {
-    final file = _localBackupFile ?? await BackupService.getLocalBackupFile();
-    if (file == null || !await file.exists()) {
-      if (mounted) {
-        await AppErrorModal.showFromException(
-          context,
-          const AppException(
-            AppErrorCode.bkp204,
-            origin: AppErrorOrigin.settings,
-          ),
-          StackTrace.current,
-          origin: AppErrorOrigin.settings,
-        );
+  Future<void> _showNoLocalBackupsError() async {
+    if (!mounted) return;
+    await AppErrorModal.showFromException(
+      context,
+      const AppException(
+        AppErrorCode.bkp204,
+        origin: AppErrorOrigin.settings,
+      ),
+      StackTrace.current,
+      origin: AppErrorOrigin.settings,
+    );
+  }
+
+  Future<void> _handleRestoreLocalBackup([LocalBackupEntry? targetEntry]) async {
+    LocalBackupEntry? entry = targetEntry;
+    if (entry == null) {
+      final backups = await BackupService.getLocalBackups();
+      if (backups.isNotEmpty) {
+        entry = backups.first;
       }
+    }
+
+    if (entry == null || !await entry.file.exists()) {
+      await _showNoLocalBackupsError();
       return;
     }
 
-    final lastModified = await file.lastModified();
-    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(lastModified);
+    final selectedEntry = entry;
+    final formattedDate = DateFormat('dd/MM/yyyy HH:mm').format(selectedEntry.createdAt);
 
     if (!mounted) return;
     final l10n = context.l10n;
@@ -126,7 +255,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           content: Text(
             l10n.settingsRestoreLocalBody(
               formattedDate,
-              p.basename(file.path),
+              selectedEntry.fileName,
             ),
           ),
           actions: [
@@ -138,7 +267,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 try {
-                  await BackupService.restoreFromLocalBackup(ref);
+                  await BackupService.restoreFromLocalBackupFile(
+                    ref,
+                    selectedEntry.file,
+                  );
+                  await _loadBackupSettings();
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -154,7 +287,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     st,
                     origin: AppErrorOrigin.settings,
                     fallbackCode: AppErrorCode.bkp207,
-                    onRetry: _handleRestoreLocalBackup,
+                    onRetry: () => _handleRestoreLocalBackup(selectedEntry),
                   );
                 }
               },
@@ -168,6 +301,153 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       },
     );
+  }
+
+  Future<void> _handleChooseLocalBackup() async {
+    final backups = await BackupService.getLocalBackups();
+    if (backups.isEmpty) {
+      await _showNoLocalBackupsError();
+      return;
+    }
+    if (!mounted) return;
+
+    final l10n = context.l10n;
+    final selected = await showModalBottomSheet<LocalBackupEntry>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.settingsChooseBackupSheetTitle,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.settingsChooseBackupSheetSubtitle,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: backups.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, index) {
+                      final entry = backups[index];
+                      final isLatest = index == 0;
+                      final dateLabel = DateFormat(
+                        'dd/MM/yyyy · HH:mm:ss',
+                      ).format(entry.createdAt);
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        leading: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: colors.isDark
+                                ? const Color(0xFF4F46E5).withValues(alpha: 0.22)
+                                : const Color(0xFFEEF2FF),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            Icons.restore_rounded,
+                            color: colors.isDark
+                                ? const Color(0xFF818CF8)
+                                : const Color(0xFF4F46E5),
+                            size: 20,
+                          ),
+                        ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                dateLabel,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            if (isLatest)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  l10n.settingsLatestBackupBadge,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        subtitle: Text(
+                          entry.fileName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: colors.textSecondary,
+                        ),
+                        onTap: () => Navigator.of(sheetCtx).pop(entry),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (selected != null && mounted) {
+      await _handleRestoreLocalBackup(selected);
+    }
   }
 
   Future<void> _handleExportJson() async {
@@ -626,73 +906,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l10n.settingsCompletionAlarm,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        AppChip(
-                          label: l10n.settingsTestSound,
-                          icon: Icons.play_circle_fill_rounded,
-                          variant: AppChipVariant.primary,
-                          iconSize: 16,
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            AudioFeedbackService().playTone(settings.completionSound);
-                          },
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          borderRadius: BorderRadius.circular(12),
-                          textStyle: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: ['Campana zen', 'Cuenco tibetano', 'Tono suave'].map((sound) {
-                        final isSelected = settings.completionSound == sound;
-                        final soundLabel = sound == 'Campana zen'
-                            ? l10n.settingsSoundZen
-                            : (sound == 'Cuenco tibetano'
-                                ? l10n.settingsSoundBowl
-                                : l10n.settingsSoundSoft);
-                        return Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                notifier.updateSettings(settings.copyWith(completionSound: sound));
-                                AudioFeedbackService().playTone(sound);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isSelected ? AppColors.primary : colors.surfaceVariant,
-                                foregroundColor: isSelected ? Colors.white : colors.textPrimary,
-                                minimumSize: const Size(0, 40),
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                              ),
-                              child: Text(
-                                soundLabel,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
+                    _buildAlarmSoundSelector(
+                      alarmId: 'focus_alarm',
+                      title: l10n.settingsCompletionAlarm,
+                      currentSound: settings.completionSound,
+                      onSelectSound: (sound) {
+                        notifier.updateSettings(
+                          settings.copyWith(completionSound: sound),
                         );
-                      }).toList(),
+                      },
+                      onPickCustom: () => _pickCustomAlarmSound(
+                        settings,
+                        notifier,
+                        isBreakAlarm: false,
+                      ),
                     ),
                     const Divider(height: 28),
+                    _buildAlarmSoundSelector(
+                      alarmId: 'break_alarm',
+                      title: l10n.settingsBreakCompletionAlarm,
+                      currentSound: settings.breakCompletionSound,
+                      onSelectSound: (sound) {
+                        notifier.updateSettings(
+                          settings.copyWith(breakCompletionSound: sound),
+                        );
+                      },
+                      onPickCustom: () => _pickCustomAlarmSound(
+                        settings,
+                        notifier,
+                        isBreakAlarm: true,
+                      ),
+                    ),
+                    const Divider(height: 28),
+                    _buildSettingSwitchRow(
+                      title: l10n.settingsMuteLocalCastTitle,
+                      subtitle: l10n.settingsMuteLocalCastSub,
+                      value: settings.muteMobileSoundsDuringLocalCast,
+                      onChanged: (val) {
+                        notifier.updateSettings(
+                          settings.copyWith(
+                            muteMobileSoundsDuringLocalCast: val,
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(height: 24),
                     _buildSettingSwitchRow(
                       title: l10n.settingsLiveNotifTitle,
                       subtitle: l10n.settingsLiveNotifSub,
@@ -719,7 +977,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (settings.notifyUnattendedSubjects) ...[
                       const SizedBox(height: 10),
                       Row(
-                        children: [3, 5, 7].map((days) {
+                        children: [3, 5, 7, 12].map((days) {
                           final isSelected = settings.unattendedDaysThreshold == days;
                           return Expanded(
                             child: Padding(
@@ -829,6 +1087,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         );
                       }).toList(),
+                    ),
+                    const Divider(height: 28),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.settingsReminderHourTitle,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.settingsReminderHourSub,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              _handleSelectReminderHour(settings, notifier),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.schedule_rounded,
+                            size: 16,
+                            color: AppColors.primaryAdaptive(colors.isDark),
+                          ),
+                          label: Text(
+                            _formatReminderHour(
+                              settings.reminderNotificationHour,
+                              settings.use24HourFormat,
+                            ),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1045,8 +1366,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        _localBackupFile != null
-                            ? l10n.settingsSnapshotSaved
+                        _localBackups.isNotEmpty
+                            ? l10n.settingsSnapshotSavedCount(_localBackups.length)
                             : l10n.settingsCreateLocalBackupSub,
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
@@ -1056,7 +1377,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                     const Divider(height: 1),
 
-                    // --- 3. RESTAURAR COPIA LOCAL (MANTENIDA) ---
+                    // --- 3. RESTAURAR ÚLTIMA COPIA LOCAL ---
                     ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
@@ -1081,7 +1402,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(fontSize: 11, color: colors.textSecondary),
                       ),
                       trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
-                      onTap: _handleRestoreLocalBackup,
+                      onTap: () => _handleRestoreLocalBackup(),
+                    ),
+
+                    const Divider(height: 1),
+
+                    // --- 3b. ELEGIR COPIA LOCAL PARA RESTAURAR ---
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: colors.isDark
+                              ? const Color(0xFF0284C7).withValues(alpha: 0.22)
+                              : const Color(0xFFF0F9FF),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.history_rounded,
+                          color: colors.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                          size: 20,
+                        ),
+                      ),
+                      title: Text(
+                        l10n.settingsChooseBackupTile,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        _localBackups.isNotEmpty
+                            ? l10n.settingsChooseBackupSub(_localBackups.length)
+                            : l10n.settingsChooseBackupEmptySub,
+                        style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                      ),
+                      trailing: Icon(Icons.chevron_right_rounded, color: colors.textSecondary),
+                      onTap: _handleChooseLocalBackup,
                     ),
 
                     const Divider(height: 1),
@@ -1398,6 +1751,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
 
+              const SizedBox(height: 24),
+
+              // Información del desarrollador
+              _buildDeveloperSection(context),
+
               const SizedBox(height: 20),
 
               // Footer con Versión
@@ -1417,7 +1775,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'HAVE TO STUDY · v1.2.1',
+                          'HAVE TO STUDY · v2.0.0',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1443,6 +1801,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   );
   }
 
+  Widget _buildDeveloperSection(BuildContext context) {
+    final l10n = context.l10n;
+    final accent = AppColors.primaryAdaptive(colors.isDark);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.favorite_outline_rounded,
+          l10n.settingsDevSection,
+          accent,
+        ),
+        const SizedBox(height: 12),
+        const SupportDeveloperCard(),
+      ],
+    );
+  }
+
   Widget _buildDebugDemoSection(
     BuildContext context,
     WidgetRef ref,
@@ -1464,7 +1840,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final sampleSubjectName = activeSubjects.isNotEmpty
         ? activeSubjects.first.name
         : 'Estructura de Datos';
-    final delay = _debugDelayedAlert ? const Duration(seconds: 5) : null;
 
     final l10n = context.l10n;
     void notifyTriggered(String label) {
@@ -1473,11 +1848,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(
-              _debugDelayedAlert
-                  ? l10n.settingsDebugScheduledToast(label)
-                  : l10n.settingsDebugTriggeredToast(label),
-            ),
+            content: Text(l10n.settingsDebugTriggeredToast(label)),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
           ),
@@ -1556,52 +1927,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.settingsDebugAlertsTitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _debugDelayedAlert
-                          ? l10n.settingsDebugAlertsDelayedSub
-                          : l10n.settingsDebugAlertsInstantSub,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    AppSegmentedControl<bool>(
-                      selected: _debugDelayedAlert,
-                      onChanged: (val) =>
-                          setState(() => _debugDelayedAlert = val),
-                      segments: [
-                        AppSegment(
-                          value: false,
-                          label: l10n.settingsDebugInstant,
-                          icon: Icons.bolt_rounded,
-                        ),
-                        AppSegment(
-                          value: true,
-                          label: l10n.settingsDebugIn5s,
-                          icon: Icons.schedule_send_rounded,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
               _buildDebugAlertTile(
                 icon: Icons.check_circle_outline_rounded,
                 accent: primaryAccent,
@@ -1610,23 +1935,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : AppColors.primaryLight,
                 title: l10n.settingsDebugPomoFocusTitle,
                 subtitle: l10n.settingsDebugPomoFocusSub(
-                  settings.completionSound == 'Campana zen'
-                      ? l10n.settingsSoundZen
-                      : (settings.completionSound == 'Cuenco tibetano'
-                          ? l10n.settingsSoundBowl
-                          : l10n.settingsSoundSoft),
+                  AudioFeedbackService.isCustomSound(settings.completionSound)
+                      ? AudioFeedbackService.customFileName(
+                          settings.completionSound,
+                        )
+                      : (settings.completionSound == 'Campana zen'
+                          ? l10n.settingsSoundZen
+                          : (settings.completionSound == 'Cuenco tibetano'
+                              ? l10n.settingsSoundBowl
+                              : l10n.settingsSoundSoft)),
                   sampleSubjectName,
                 ),
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.completionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.focus,
                     subjectName: sampleSubjectName,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugPomoFocusTitle);
@@ -1643,13 +1969,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: l10n.settingsDebugShortBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.breakCompletionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.shortBreak,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugShortBreakTitle);
@@ -1666,13 +1989,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: l10n.settingsDebugLongBreakSub,
                 onTap: () async {
                   HapticFeedback.lightImpact();
-                  if (!_debugDelayedAlert) {
-                    await AudioFeedbackService()
-                        .playCompletionAlert(settings.completionSound);
-                  }
+                  await AudioFeedbackService()
+                      .playCompletionAlert(settings.breakCompletionSound);
                   await NotificationService().debugTriggerPomodoroAlert(
                     phase: PomodoroPhase.longBreak,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugLongBreakTitle);
@@ -1702,6 +2022,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const Divider(height: 1),
               _buildDebugAlertTile(
+                icon: Icons.free_breakfast_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: l10n.settingsDebugShortBreakCountdownTitle,
+                subtitle: l10n.settingsDebugBreakCountdownSub,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.shortBreak,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.weekend_rounded,
+                accent: primaryAccent,
+                tint: colors.isDark
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : AppColors.primaryLight,
+                title: l10n.settingsDebugLongBreakCountdownTitle,
+                subtitle: l10n.settingsDebugBreakCountdownSub,
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  await ref
+                      .read(pomodoroProvider.notifier)
+                      .debugStartCountdownAtSeconds(
+                        seconds: 5,
+                        phase: PomodoroPhase.longBreak,
+                      );
+                  if (!context.mounted) return;
+                  context.push('/session');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
                 icon: Icons.notifications_paused_outlined,
                 accent: warningAccent,
                 tint: colors.isDark
@@ -1719,7 +2083,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: sampleSubjectName,
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: true,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugUnattendedTitle);
@@ -1741,7 +2104,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: sampleSubjectName,
                     thresholdDays: settings.unattendedDaysThreshold,
                     hasPreviousSessions: false,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugNoSessionTitle);
@@ -1785,10 +2147,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     subjectName: eventSubjectName,
                     noticeDays: settings.priorityEventNoticeDays,
                     use24HourFormat: settings.use24HourFormat,
-                    delay: delay,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugPriorityTitle);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.notifications_active_outlined,
+                accent: AppColors.warningAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: l10n.settingsDebugReminderTitle,
+                subtitle: l10n.settingsDebugReminderSub,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final reminders = ref.read(remindersProvider);
+                  final sampleReminder = reminders.firstOrNull ??
+                      ReminderModel(
+                        id: 'debug-reminder',
+                        title: 'Repasar apuntes de laboratorio',
+                        subjectId: subjects.firstOrNull?.id,
+                        date: DateTime.now().add(const Duration(days: 1)),
+                      );
+                  final reminderSubject = sampleReminder.subjectId == null
+                      ? null
+                      : subjects
+                          .where((s) => s.id == sampleReminder.subjectId)
+                          .firstOrNull;
+                  await NotificationService().debugTriggerReminderAlert(
+                    reminder: sampleReminder,
+                    subjectName: reminderSubject?.name,
+                    subjectColorValue: reminderSubject?.colorValue,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered(l10n.settingsDebugReminderTitle);
                 },
               ),
               const Divider(height: 1),
@@ -1915,6 +2309,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: colors.isDark
+                        ? AppColors.info.withValues(alpha: 0.20)
+                        : AppColors.infoLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.rate_review_outlined,
+                    color: infoAccent,
+                    size: 20,
+                  ),
+                ),
+                title: Text(
+                  l10n.settingsFeedbackTileTitle,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    l10n.settingsFeedbackTileSub,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: colors.textSecondary,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 19,
+                  color: colors.textSecondary,
+                ),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  FeedbackScreen.open(context);
+                },
+              ),
+              const Divider(height: 1),
               if (reports.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),
@@ -2112,6 +2555,240 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _buildStepper(value: value, onDecrement: onDecrement, onIncrement: onIncrement),
       ],
     );
+  }
+
+  Widget _buildAlarmSoundSelector({
+    required String alarmId,
+    required String title,
+    required String currentSound,
+    required ValueChanged<String> onSelectSound,
+    required VoidCallback onPickCustom,
+  }) {
+    final l10n = context.l10n;
+    final isCustom = AudioFeedbackService.isCustomSound(currentSound);
+    final customName = AudioFeedbackService.customFileName(currentSound);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ValueListenableBuilder<String?>(
+              valueListenable: AudioFeedbackService().activeSoundNotifier,
+              builder: (context, activeSound, _) {
+                final isPlaying = activeSound == alarmId;
+                return AppChip(
+                  label: isPlaying
+                      ? l10n.settingsStopSound
+                      : l10n.settingsTestSound,
+                  icon: isPlaying
+                      ? Icons.stop_circle_rounded
+                      : Icons.play_circle_fill_rounded,
+                  variant:
+                      isPlaying ? AppChipVariant.error : AppChipVariant.primary,
+                  iconSize: 16,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    if (isPlaying) {
+                      AudioFeedbackService().stop();
+                    } else {
+                      AudioFeedbackService()
+                          .playTone(currentSound, sourceId: alarmId);
+                    }
+                  },
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  borderRadius: BorderRadius.circular(12),
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: ['Campana zen', 'Cuenco tibetano', 'Tono suave'].map((sound) {
+            final isSelected = currentSound == sound;
+            final soundLabel = sound == 'Campana zen'
+                ? l10n.settingsSoundZen
+                : (sound == 'Cuenco tibetano'
+                    ? l10n.settingsSoundBowl
+                    : l10n.settingsSoundSoft);
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ElevatedButton(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    onSelectSound(sound);
+                    AudioFeedbackService().playTone(sound, sourceId: alarmId);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        isSelected ? AppColors.primary : colors.surfaceVariant,
+                    foregroundColor:
+                        isSelected ? Colors.white : colors.textPrimary,
+                    minimumSize: const Size(0, 40),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  child: Text(
+                    soundLabel,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: onPickCustom,
+            icon: Icon(
+              isCustom ? Icons.music_note_rounded : Icons.audio_file_outlined,
+              size: 18,
+              color: isCustom
+                  ? Colors.white
+                  : AppColors.primaryAdaptive(colors.isDark),
+            ),
+            label: Text(
+              isCustom
+                  ? l10n.settingsSoundCustomSelected(customName)
+                  : l10n.settingsSoundCustomBtn,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: isCustom ? AppColors.primary : null,
+              foregroundColor: isCustom ? Colors.white : colors.textPrimary,
+              side: BorderSide(
+                color: isCustom ? AppColors.primary : colors.border,
+              ),
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickCustomAlarmSound(
+    PomodoroSettingsModel settings,
+    SettingsNotifier notifier, {
+    required bool isBreakAlarm,
+  }) async {
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.audio,
+      );
+      final pickedPath = result.firstOrNull?.path;
+      if (pickedPath == null || !mounted) return;
+
+      final duration =
+          await AudioFeedbackService().getAudioDuration(pickedPath);
+      if (!mounted) return;
+
+      int? startMs;
+      int? endMs;
+      bool cameFromTrimmer = false;
+      if (duration != null &&
+          duration > AudioFeedbackService.customSoundTrimThreshold) {
+        final segment =
+            await Navigator.of(context).push<({int startMs, int endMs})>(
+          MaterialPageRoute(
+            builder: (_) => AudioSegmentPickerScreen(
+              filePath: pickedPath,
+              fileName: p.basename(pickedPath),
+              totalDuration: duration,
+            ),
+          ),
+        );
+        if (segment == null || !mounted) return;
+        startMs = segment.startMs;
+        endMs = segment.endMs;
+        cameFromTrimmer = true;
+      }
+
+      final appDir = await getApplicationDocumentsDirectory();
+      final subFolder = isBreakAlarm ? 'break' : 'focus';
+      final soundsDir =
+          Directory(p.join(appDir.path, 'custom_sounds', subFolder));
+      if (await soundsDir.exists()) {
+        await for (final entity in soundsDir.list()) {
+          if (entity is File) {
+            try {
+              await entity.delete();
+            } catch (_) {}
+          }
+        }
+      } else {
+        await soundsDir.create(recursive: true);
+      }
+
+      final destFile = File(p.join(soundsDir.path, p.basename(pickedPath)));
+      await File(pickedPath).copy(destFile.path);
+      final customValue = AudioFeedbackService.encodeCustomSound(
+        destFile.path,
+        startMs: startMs,
+        endMs: endMs,
+      );
+      await notifier.updateSettings(
+        isBreakAlarm
+            ? settings.copyWith(breakCompletionSound: customValue)
+            : settings.copyWith(completionSound: customValue),
+      );
+      if (!cameFromTrimmer) {
+        await AudioFeedbackService().playTone(
+          customValue,
+          sourceId: isBreakAlarm ? 'break_alarm' : 'focus_alarm',
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.settingsSoundInvalid),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    }
   }
 
   Widget _buildSettingSwitchRow({
@@ -2319,6 +2996,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   // 3. Recargar notifiers para reflejar el estado limpio
                   await ref.read(subjectsProvider.notifier).reload();
                   await ref.read(academicEventsProvider.notifier).reload();
+                  await ref.read(remindersProvider.notifier).reload();
                   await ref.read(focusSessionsProvider.notifier).reload();
                   await ref.read(settingsProvider.notifier).reload();
                   await ref.read(profileProvider.notifier).reload();

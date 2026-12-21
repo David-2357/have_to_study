@@ -79,7 +79,10 @@ enum AppErrorOrigin {
     if (routePath.startsWith('/calendar')) return AppErrorOrigin.calendar;
     if (routePath.startsWith('/statistics')) return AppErrorOrigin.statistics;
     if (routePath.startsWith('/profile')) return AppErrorOrigin.profile;
-    if (routePath.startsWith('/settings')) return AppErrorOrigin.settings;
+    if (routePath.startsWith('/settings') ||
+        routePath.startsWith('/feedback')) {
+      return AppErrorOrigin.settings;
+    }
     if (routePath.startsWith('/onboarding')) return AppErrorOrigin.onboarding;
     return AppErrorOrigin.app;
   }
@@ -630,16 +633,25 @@ class AppErrorReport {
 
   /// Bloque compacto libre de datos personales, ideal para que el tester lo pegue
   /// junto con la explicación de lo que estaba haciendo.
-  String toSupportSummary({String appVersion = '1.2.1+4'}) {
+  String toSupportSummary({
+    String appVersion = '2.0.0+5',
+    AppLocalizations? l10n,
+  }) {
     final platform = kIsWeb ? 'web' : Platform.operatingSystem;
     final isoLocal = occurredAt.toLocal().toIso8601String().split('.').first;
+    final categoryText = l10n != null
+        ? errorCode.localized(l10n).title
+        : errorCode.technicalSummary;
+    final originText = l10n != null
+        ? origin.localizedLabel(l10n)
+        : origin.label;
     return [
-      'Código: $fullCode',
-      'Categoría: ${errorCode.code} (${errorCode.technicalSummary})',
-      'Módulo: ${origin.tag} (${origin.label}${route != null ? ' · $route' : ''})',
-      'Excepción: $exceptionType',
-      'Ubicación: $location',
-      'Fecha: $isoLocal · App v$appVersion ($platform)',
+      '${l10n?.errorSummaryCode ?? 'Code'}: $fullCode',
+      '${l10n?.errorSummaryCategory ?? 'Category'}: ${errorCode.code} ($categoryText)',
+      '${l10n?.errorSummaryModule ?? 'Module'}: ${origin.tag} ($originText${route != null ? ' · $route' : ''})',
+      '${l10n?.errorSummaryException ?? 'Exception'}: $exceptionType',
+      '${l10n?.errorSummaryLocation ?? 'Location'}: $location',
+      '${l10n?.errorSummaryDate ?? 'Date'}: $isoLocal · App v$appVersion ($platform)',
     ].join('\n');
   }
 

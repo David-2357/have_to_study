@@ -11,10 +11,12 @@ import '../data/database/daos/academic_events_dao.dart';
 import '../data/database/daos/focus_sessions_dao.dart';
 import '../data/database/daos/pomodoro_dao.dart';
 import '../data/database/daos/profile_dao.dart';
+import '../data/database/daos/reminders_dao.dart';
 import '../data/database/daos/subjects_dao.dart';
 import '../features/academic_events/domain/academic_event_model.dart';
 import '../features/pomodoro/domain/pomodoro_models.dart';
 import '../features/profile/domain/profile_model.dart';
+import '../features/reminders/domain/reminder_model.dart';
 import '../features/settings/domain/settings_models.dart';
 import '../features/subjects/domain/subject_model.dart';
 import '../shared/utils/time_utils.dart';
@@ -38,6 +40,18 @@ final notificationServiceProvider = Provider<NotificationService>((ref) {
 final audioFeedbackServiceProvider = Provider<AudioFeedbackService>((ref) {
   return AudioFeedbackService();
 });
+
+final isLocalCastActiveProvider = StateProvider<bool>((ref) => false);
+
+/// Tracks whether the user explicitly closed the persistent ongoing session
+/// notification via its inline close (×) button while paused. Automatically
+/// cleared whenever a session starts, resumes, resets, transitions, or exits.
+final ongoingNotificationDismissedProvider = StateProvider<bool>((ref) => false);
+
+bool isMobileSoundMutedForLocalCast(Ref ref) {
+  return ref.read(isLocalCastActiveProvider) &&
+      ref.read(settingsProvider).muteMobileSoundsDuringLocalCast;
+}
 
 void _setWakelockSafe(bool enabled, {required bool hasBinding}) {
   if (!hasBinding) return;
@@ -105,6 +119,18 @@ void _syncUnifiedOngoingNotification(
   final unboundedActive = unbounded.isRunning || unbounded.isPaused;
 
   if (!pomodoroActive && !unboundedActive) {
+    if (ref.read(ongoingNotificationDismissedProvider)) {
+      ref.read(ongoingNotificationDismissedProvider.notifier).state = false;
+    }
+    notifications.cancelOngoingSessionNotification();
+    return;
+  }
+
+  if (pomodoro.isRunning || unbounded.isRunning) {
+    if (ref.read(ongoingNotificationDismissedProvider)) {
+      ref.read(ongoingNotificationDismissedProvider.notifier).state = false;
+    }
+  } else if (ref.read(ongoingNotificationDismissedProvider)) {
     notifications.cancelOngoingSessionNotification();
     return;
   }
@@ -124,6 +150,7 @@ void _syncUnifiedOngoingNotification(
     final UnboundedSessionNotifier unboundedNotifier =
         unboundedNotifierOverride ?? ref.read(unboundedSessionProvider.notifier);
     final elapsed = unboundedNotifier.currentElapsedSeconds;
+    final elapsedMs = unboundedNotifier.currentElapsedMilliseconds;
     final hours = elapsed ~/ 3600;
     final mins = (elapsed % 3600) ~/ 60;
     final secs = elapsed % 60;
@@ -154,6 +181,7 @@ void _syncUnifiedOngoingNotification(
       subjectColor: target.subjectColor,
       accentColor: AppColors.info,
       seconds: elapsed,
+      exactMilliseconds: elapsedMs,
       pausedTimeText: elapsedStr,
       countDown: false,
       isPaused: unbounded.isPaused,
@@ -168,10 +196,15 @@ void _syncUnifiedOngoingNotification(
       fallbackColor: pomodoro.phase.color,
     );
     final now = DateTime.now();
+    final liveRemainingSec = pomodoro.isRunning
+        ? pomodoroNotifier.liveRemainingSeconds
+        : pomodoro.remainingSeconds;
+    final liveRemainingMs = pomodoro.isRunning
+        ? pomodoroNotifier.liveRemainingMilliseconds
+        : (pomodoro.remainingSeconds * 1000);
     final fallbackStart = now.subtract(
       Duration(
-        seconds:
-            (pomodoro.totalSeconds - pomodoro.remainingSeconds).clamp(0, 86400),
+        seconds: (pomodoro.totalSeconds - liveRemainingSec).clamp(0, 86400),
       ),
     );
     final startedAt = pomodoroNotifier.phaseStartedAt ?? fallbackStart;
@@ -184,7 +217,7 @@ void _syncUnifiedOngoingNotification(
         ? l10n.notifOngoingPausedPrefix(startTimeStr)
         : l10n.notifOngoingStartPrefix(startTimeStr);
     final pausedTimeStr =
-        TimeUtils.formatSecondsToMinutesSeconds(pomodoro.remainingSeconds);
+        TimeUtils.formatSecondsToMinutesSeconds(liveRemainingSec);
     notifications.showOngoingSessionNotification(
       title: target.title,
       subtitle: subtitle,
@@ -192,7 +225,8 @@ void _syncUnifiedOngoingNotification(
       subjectIcon: target.subjectIcon,
       subjectColor: target.subjectColor,
       accentColor: pomodoro.phase.color,
-      seconds: pomodoro.remainingSeconds,
+      seconds: liveRemainingSec,
+      exactMilliseconds: liveRemainingMs,
       pausedTimeText: pausedTimeStr,
       countDown: true,
       isPaused: pomodoro.isPaused,
@@ -286,6 +320,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     ref
         .read(academicEventsProvider.notifier)
         .rescheduleAllPriorityNotifications();
+    ref.read(remindersProvider.notifier).rescheduleAllNotifications();
   }
 
   Future<SubjectModel> createSubject({
@@ -376,6 +411,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
           .clearDeletedReferences(deletedSubjectId: id);
       await ref.read(academicEventsProvider.notifier).reload();
       await ref.read(focusSessionsProvider.notifier).reload();
+      await ref.read(remindersProvider.notifier).reload();
     }
   }
 
@@ -481,6 +517,49 @@ final subjectsProvider =
   return SubjectsNotifier(dao, [], ref);
 });
 
+class GoalAchievedPrompt {
+  final String eventId;
+  final String eventTitle;
+  final EventType eventType;
+  final String subjectId;
+  final int targetMinutes;
+  final int dedicatedSeconds;
+
+  const GoalAchievedPrompt({
+    required this.eventId,
+    required this.eventTitle,
+    required this.eventType,
+    required this.subjectId,
+    required this.targetMinutes,
+    required this.dedicatedSeconds,
+  });
+}
+
+class GoalAchievedPromptsNotifier
+    extends StateNotifier<List<GoalAchievedPrompt>> {
+  GoalAchievedPromptsNotifier() : super(const []);
+
+  void enqueue(GoalAchievedPrompt prompt) {
+    if (state.any((p) => p.eventId == prompt.eventId)) return;
+    state = [...state, prompt];
+  }
+
+  void dismiss(String eventId) {
+    if (!state.any((p) => p.eventId == eventId)) return;
+    state = state.where((p) => p.eventId != eventId).toList();
+  }
+
+  void clear() {
+    if (state.isEmpty) return;
+    state = const [];
+  }
+}
+
+final goalAchievedPromptsProvider = StateNotifierProvider<
+    GoalAchievedPromptsNotifier, List<GoalAchievedPrompt>>((ref) {
+  return GoalAchievedPromptsNotifier();
+});
+
 // ==========================================
 // ACADEMIC EVENTS NOTIFIER
 // ==========================================
@@ -536,11 +615,12 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     required EventType type,
     String description = '',
     required DateTime dueAt,
-    bool hasDueTime = true,
+    bool hasDueTime = false,
+    bool? hasGoal,
     int? targetMinutes,
     int? targetPomodoros,
     int academicWeight = 0,
-    bool isPriority = false,
+    bool? isPriority,
   }) async {
     if (subjectId.trim().isEmpty) {
       throw ArgumentError('Debe seleccionarse una asignatura válida.');
@@ -563,6 +643,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
       description: description,
       dueAt: dueAt,
       hasDueTime: hasDueTime,
+      hasGoal: hasGoal,
       targetMinutes: targetMinutes ??
           (targetPomodoros != null ? targetPomodoros * 25 : 100),
       completedPomodoros: 0,
@@ -677,6 +758,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
         : updated.copyWith(clearCompletedAt: true);
 
     if (normalized.isCompleted) {
+      _ref?.read(goalAchievedPromptsProvider.notifier).dismiss(normalized.id);
       await _advanceTimersIfEventCompleted(
         normalized.id,
         recordMidSessionSegment: true,
@@ -696,6 +778,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     final existing = state.where((e) => e.id == id).firstOrNull;
     if (existing == null || existing.isCompleted == isCompleted) return;
     if (isCompleted) {
+      _ref?.read(goalAchievedPromptsProvider.notifier).dismiss(id);
       await _advanceTimersIfEventCompleted(
         id,
         recordMidSessionSegment: true,
@@ -727,6 +810,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   }
 
   Future<void> deleteEvent(String id) async {
+    _ref?.read(goalAchievedPromptsProvider.notifier).dismiss(id);
     await _dao.deleteEvent(id);
     state = state.where((e) => e.id != id).toList();
     await _notifications.cancelEventNotification(id);
@@ -776,23 +860,35 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     final equivalentPomos =
         pomodoroSeconds > 0 ? (totalDedicatedSeconds ~/ pomodoroSeconds) : 0;
 
-    final isGoalReached =
-        targetSeconds > 0 && totalDedicatedSeconds >= targetSeconds;
+    final positiveAdded = addedSeconds > 0 ? addedSeconds : 0;
+    final previousDedicatedSeconds =
+        (totalDedicatedSeconds - positiveAdded).clamp(0, totalDedicatedSeconds);
+    final justReachedGoal = positiveAdded > 0 &&
+        !event.isCompleted &&
+        event.hasGoal &&
+        targetSeconds > 0 &&
+        previousDedicatedSeconds < targetSeconds &&
+        totalDedicatedSeconds >= targetSeconds;
 
-    final becameCompleted = !event.isCompleted && isGoalReached;
     final updated = event.copyWith(
       completedPomodoros: equivalentPomos.clamp(0, event.targetPomodoros),
-      isCompleted: isGoalReached ? true : event.isCompleted,
     );
 
     state = state.map((e) => e.id == eventId ? updated : e).toList();
     await _dao.updateEvent(updated);
     _syncNotificationForEvent(updated);
-    if (becameCompleted) {
-      await _advanceTimersIfEventCompleted(
-        eventId,
-        recordMidSessionSegment: false,
-      );
+
+    if (justReachedGoal) {
+      _ref?.read(goalAchievedPromptsProvider.notifier).enqueue(
+            GoalAchievedPrompt(
+              eventId: updated.id,
+              eventTitle: updated.title,
+              eventType: updated.type,
+              subjectId: updated.subjectId,
+              targetMinutes: updated.targetMinutes,
+              dedicatedSeconds: totalDedicatedSeconds,
+            ),
+          );
     }
   }
 
@@ -809,19 +905,232 @@ final academicEventsProvider =
   return AcademicEventsNotifier(dao, [], ref);
 });
 
+final remindersDaoProvider = Provider<RemindersDao>((ref) {
+  return RemindersDao(ref.watch(appDatabaseProvider));
+});
+
+class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
+  final RemindersDao _dao;
+  final Ref? _ref;
+
+  RemindersNotifier(
+    this._dao,
+    List<ReminderModel> initial, [
+    this._ref,
+  ]) : super(initial) {
+    Future.microtask(rescheduleAllNotifications);
+  }
+
+  NotificationService get _notifications =>
+      _ref?.read(notificationServiceProvider) ?? NotificationService();
+
+  void _syncNotificationForReminder(ReminderModel reminder) {
+    final ref = _ref;
+    if (ref == null) return;
+    final subjects = ref.read(subjectsProvider);
+    final subject = reminder.subjectId == null
+        ? null
+        : subjects.where((s) => s.id == reminder.subjectId).firstOrNull;
+    final notificationHour = ref.read(settingsProvider).reminderNotificationHour;
+    _notifications.scheduleReminderNotification(
+      reminder: reminder,
+      subjectName: subject?.name,
+      subjectColorValue: subject?.colorValue,
+      notificationHour: notificationHour,
+    );
+  }
+
+  void rescheduleAllNotifications() {
+    if (_ref == null || !mounted) return;
+    for (final reminder in state) {
+      _syncNotificationForReminder(reminder);
+    }
+  }
+
+  Future<ReminderModel> createReminder({
+    required String title,
+    String? subjectId,
+    required DateTime date,
+  }) async {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) {
+      throw ArgumentError('Reminder title cannot be empty.');
+    }
+    final cleanSubjectId =
+        (subjectId != null && subjectId.trim().isNotEmpty) ? subjectId : null;
+    final reminder = ReminderModel(
+      id: const Uuid().v4(),
+      title: trimmedTitle,
+      subjectId: cleanSubjectId,
+      date: date,
+    );
+    await _dao.insertReminder(reminder);
+    if (!mounted) return reminder;
+    state = [...state, reminder]
+      ..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(reminder);
+    return reminder;
+  }
+
+  Future<void> updateReminder(ReminderModel updated) async {
+    final trimmedTitle = updated.title.trim();
+    if (trimmedTitle.isEmpty) {
+      throw ArgumentError('Reminder title cannot be empty.');
+    }
+    final cleanSubjectId =
+        (updated.subjectId != null && updated.subjectId!.trim().isNotEmpty)
+            ? updated.subjectId
+            : null;
+    final normalized = ReminderModel(
+      id: updated.id,
+      title: trimmedTitle,
+      subjectId: cleanSubjectId,
+      date: updated.date,
+    );
+    await _dao.updateReminder(normalized);
+    if (!mounted) return;
+    state = [
+      for (final r in state)
+        if (r.id == normalized.id) normalized else r,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(normalized);
+  }
+
+  Future<void> deleteReminder(String id) async {
+    await _dao.deleteReminder(id);
+    if (!mounted) return;
+    state = state.where((r) => r.id != id).toList();
+    await _notifications.cancelReminderNotification(id);
+  }
+
+  Future<void> restoreReminder(ReminderModel reminder) async {
+    if (state.any((r) => r.id == reminder.id)) return;
+    await _dao.insertReminder(reminder);
+    if (!mounted) return;
+    state = [...state, reminder]
+      ..sort((a, b) => a.date.compareTo(b.date));
+    _syncNotificationForReminder(reminder);
+  }
+
+  Future<void> reload() async {
+    final items = await _dao.getAllReminders();
+    if (!mounted) return;
+    state = items;
+    rescheduleAllNotifications();
+  }
+}
+
+final remindersProvider =
+    StateNotifierProvider<RemindersNotifier, List<ReminderModel>>((ref) {
+  final dao = ref.watch(remindersDaoProvider);
+  final notifier = RemindersNotifier(dao, const [], ref);
+  Future.microtask(notifier.reload);
+  return notifier;
+});
+
 final studiesActiveTabProvider = StateProvider<int>((ref) => 0);
 
 // ==========================================
 // POMODORO NOTIFIER CON RECUPERACIÓN DETERMINISTA
 // ==========================================
+class PomodoroPhaseCompletionEvent {
+  final PomodoroPhase completedPhase;
+  final String? subjectId;
+  final DateTime completedAt;
+
+  const PomodoroPhaseCompletionEvent({
+    required this.completedPhase,
+    this.subjectId,
+    required this.completedAt,
+  });
+}
+
 class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     with WidgetsBindingObserver {
   final PomodoroDao _dao;
   final Ref _ref;
+  final StreamController<PomodoroPhaseCompletionEvent> _phaseCompletions =
+      StreamController<PomodoroPhaseCompletionEvent>.broadcast();
   Timer? _timer;
   DateTime? _lastResumedAt;
-  DateTime? _phaseStartedAt;
+  int? _runningBaseRemainingMs;
+  int? _pausedRemainingMs;
   bool _observerAttached = false;
+
+  void _setRunningAnchor(
+    DateTime now,
+    int remainingSeconds, {
+    int? remainingMilliseconds,
+  }) {
+    _lastResumedAt = now;
+    _runningBaseRemainingMs =
+        remainingMilliseconds ??
+        ((remainingSeconds < 0 ? 0 : remainingSeconds) * 1000);
+    _pausedRemainingMs = null;
+  }
+
+  void _clearRunningAnchor({int? pausedMilliseconds}) {
+    _lastResumedAt = null;
+    _runningBaseRemainingMs = null;
+    _pausedRemainingMs = pausedMilliseconds;
+  }
+
+  int _computeCurrentRemainingMs([DateTime? now]) {
+    if (state.status != PomodoroStatus.running ||
+        _lastResumedAt == null ||
+        _runningBaseRemainingMs == null) {
+      return _pausedRemainingMs ??
+          state.remainingMilliseconds ??
+          ((state.remainingSeconds < 0 ? 0 : state.remainingSeconds) * 1000);
+    }
+    final current = now ?? DateTime.now();
+    final elapsedMs = current.difference(_lastResumedAt!).inMilliseconds;
+    return _runningBaseRemainingMs! - (elapsedMs > 0 ? elapsedMs : 0);
+  }
+
+  int _computeCurrentRemaining([DateTime? now]) {
+    if (state.status != PomodoroStatus.running ||
+        _lastResumedAt == null ||
+        _runningBaseRemainingMs == null) {
+      return state.remainingSeconds;
+    }
+    final remMs = _computeCurrentRemainingMs(now);
+    if (remMs <= 0) {
+      return remMs ~/ 1000;
+    }
+    return (remMs + 999) ~/ 1000;
+  }
+
+  DateTime? _computeTargetEndAt() {
+    if (state.status != PomodoroStatus.running ||
+        _lastResumedAt == null ||
+        _runningBaseRemainingMs == null) {
+      return null;
+    }
+    final safeMs = _runningBaseRemainingMs! > 0 ? _runningBaseRemainingMs! : 0;
+    return _lastResumedAt!.add(Duration(milliseconds: safeMs));
+  }
+
+  Future<void> _persistAnchoredState() {
+    if (state.isRunning &&
+        _lastResumedAt != null &&
+        _runningBaseRemainingMs != null) {
+      final baseSeconds = (_runningBaseRemainingMs! + 999) ~/ 1000;
+      return _dao.persistState(
+        state: state.copyWith(
+          remainingSeconds: baseSeconds,
+          remainingMilliseconds: _runningBaseRemainingMs,
+        ),
+        lastResumedAt: _lastResumedAt,
+        remainingMilliseconds: _runningBaseRemainingMs,
+      );
+    }
+    return _dao.persistState(
+      state: state,
+      lastResumedAt: null,
+      remainingMilliseconds: _pausedRemainingMs ?? state.remainingMilliseconds,
+    );
+  }
 
   PomodoroNotifier(this._dao, this._ref, PomodoroStateModel initial)
       : super(initial) {
@@ -830,13 +1139,93 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _bootstrapInitialState();
   }
 
-  DateTime? get phaseStartedAt => _phaseStartedAt;
-  void refreshOngoingNotification() => _syncOngoingNotification();
+  DateTime? get phaseStartedAt => state.phaseStartedAt;
+  DateTime? get currentSegmentStartedAt => state.currentSegmentStartedAt;
+  DateTime? get targetEndAt => _computeTargetEndAt() ?? state.targetEndAt;
+  DateTime? estimatedCompletionAt([DateTime? now]) {
+    if (state.isIdle) return null;
+    if (state.isRunning) {
+      final exactEnd = _computeTargetEndAt() ?? state.targetEndAt;
+      if (exactEnd != null) return exactEnd;
+    }
+    final reference = now ?? DateTime.now();
+    final remMs = liveRemainingMilliseconds;
+    return reference.add(Duration(milliseconds: remMs));
+  }
+  int get liveRemainingSeconds {
+    final maxBound = state.totalSeconds > 0 ? state.totalSeconds : 86400;
+    return _computeCurrentRemaining().clamp(0, maxBound);
+  }
 
-  void _handleOngoingNotificationAction(String rawPayload) {
+  int get liveRemainingMilliseconds {
+    return _computeCurrentRemainingMs().clamp(0, 86400 * 1000);
+  }
+
+  Stream<PomodoroPhaseCompletionEvent> get phaseCompletions =>
+      _phaseCompletions.stream;
+  void refreshOngoingNotification() => _syncOngoingNotification();
+  void syncNotificationSoundMode() {
+    if (state.isRunning) {
+      _scheduleNotificationForCurrentPhase();
+    }
+  }
+
+  Future<void> _handleOngoingNotificationAction(String rawPayload) async {
     final parts = rawPayload.split('|');
     final action = parts.first;
     final sessionKey = parts.length > 1 ? parts[1] : null;
+
+    if (action == 'refresh_ongoing') {
+      await syncWithRealTime(lateAutoStart: true);
+      _ref.read(unboundedSessionProvider.notifier).syncWithRealTime();
+      _syncOngoingNotification();
+      return;
+    }
+
+    if (action == 'closed_on_app_exit') {
+      await syncWithRealTime(lateAutoStart: true);
+      _ref.read(unboundedSessionProvider.notifier).syncWithRealTime();
+      final unboundedNow = _ref.read(unboundedSessionProvider);
+      if (!state.isRunning && !unboundedNow.isRunning) {
+        _ref.read(ongoingNotificationDismissedProvider.notifier).state = true;
+        await _notifications.cancelOngoingSessionNotification();
+      }
+      return;
+    }
+
+    // The ticker can be throttled while the app is in the background, so the
+    // phase may have already ended without the state knowing it. Catch up with
+    // real time before applying the action, otherwise pausing would freeze the
+    // stale remaining time of a phase that is already over.
+    final phaseBeforeSync = state.phase;
+    final transitionedLate = await syncWithRealTime(lateAutoStart: true);
+    if (action == 'close_ongoing') {
+      _ref.read(ongoingNotificationDismissedProvider.notifier).state = true;
+      final unboundedNow = _ref.read(unboundedSessionProvider);
+      final unboundedNotifierNow = _ref.read(unboundedSessionProvider.notifier);
+      if (state.isRunning) {
+        pause();
+      }
+      if (unboundedNow.isRunning) {
+        unboundedNotifierNow.pause();
+      }
+      await _notifications.cancelOngoingSessionNotification();
+      return;
+    }
+
+    if (transitionedLate && mounted && sessionKey != 'unbounded') {
+      if (action == 'pause' || action == 'toggle_pause') {
+        // The phase that the button referred to is over; the transition
+        // already moved on to the next one (paused or auto-started).
+        return;
+      }
+      if ((action == 'skip_phase' || action == 'resume') &&
+          state.phase != phaseBeforeSync) {
+        if (state.isIdle) startCurrentPhase();
+        return;
+      }
+    }
+
     final unbounded = _ref.read(unboundedSessionProvider);
     final unboundedNotifier = _ref.read(unboundedSessionProvider.notifier);
 
@@ -951,10 +1340,29 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     if (state.status == PomodoroStatus.running) {
       final now = DateTime.now();
-      _lastResumedAt = now;
-      final spent = (state.totalSeconds - state.remainingSeconds).clamp(0, 86400);
-      _phaseStartedAt = now.subtract(Duration(seconds: spent));
-      if (state.remainingSeconds > 0) {
+      final exactRemMs = state.remainingMilliseconds ??
+          ((state.remainingSeconds > 0 ? state.remainingSeconds : 0) * 1000);
+      _setRunningAnchor(
+        now,
+        state.remainingSeconds,
+        remainingMilliseconds: exactRemMs,
+      );
+      final spentMs =
+          ((state.totalSeconds * 1000) - exactRemMs).clamp(0, 86400 * 1000);
+      final recoveredPhaseStart =
+          state.phaseStartedAt ?? now.subtract(Duration(milliseconds: spentMs));
+      final recoveredSegmentStart = state.phase == PomodoroPhase.focus
+          ? (state.currentSegmentStartedAt ?? recoveredPhaseStart)
+          : null;
+      final computedEnd = now.add(Duration(milliseconds: exactRemMs));
+      state = state.copyWith(
+        phaseStartedAt: recoveredPhaseStart,
+        currentSegmentStartedAt: recoveredSegmentStart,
+        clearCurrentSegment: state.phase != PomodoroPhase.focus,
+        remainingMilliseconds: exactRemMs,
+        targetEndAt: computedEnd,
+      );
+      if (exactRemMs > 0) {
         _startTicker();
         Future.microtask(() {
           if (mounted) {
@@ -968,57 +1376,90 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
           }
         });
       }
+    } else if (state.status == PomodoroStatus.paused) {
+      _pausedRemainingMs = state.remainingMilliseconds ??
+          ((state.remainingSeconds > 0 ? state.remainingSeconds : 0) * 1000);
+      Future.microtask(() {
+        if (mounted) {
+          _syncOngoingNotification();
+        }
+      });
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      syncWithRealTime();
+      unawaited(
+        syncWithRealTime().then((_) {
+          if (mounted) _syncOngoingNotification();
+        }),
+      );
     } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
       if (this.state.status == PomodoroStatus.running) {
-        _dao.persistState(state: this.state, lastResumedAt: _lastResumedAt);
+        unawaited(_persistAnchoredState());
       }
     }
   }
 
-  void syncWithRealTime() {
-    if (state.status != PomodoroStatus.running || _lastResumedAt == null) return;
+  /// Catches the timer up with the real clock without shifting [_lastResumedAt]
+  /// (avoiding sub-second truncation drift). Returns `true` when the current
+  /// phase had already ended and a phase transition was performed.
+  Future<bool> syncWithRealTime({bool lateAutoStart = false}) async {
+    if (state.status != PomodoroStatus.running ||
+        _lastResumedAt == null ||
+        _runningBaseRemainingMs == null) {
+      return false;
+    }
 
     final now = DateTime.now();
-    final elapsed = now.difference(_lastResumedAt!).inSeconds;
+    final baseRemMs = _runningBaseRemainingMs!;
+    final elapsedMs = now.difference(_lastResumedAt!).inMilliseconds;
 
-    if (elapsed > 0) {
-      final newRemaining = state.remainingSeconds - elapsed;
-      if (newRemaining <= 0) {
+    if (elapsedMs > 0) {
+      final newRemainingMs = baseRemMs - elapsedMs;
+      if (newRemainingMs <= 0) {
         final completedAt =
-            _lastResumedAt!.add(Duration(seconds: state.remainingSeconds));
+            _lastResumedAt!.add(Duration(milliseconds: baseRemMs));
         _timer?.cancel();
-        final playSound = elapsed <= (state.remainingSeconds + 5);
-        _handlePhaseTransition(
+        final playSound = elapsedMs <= (baseRemMs + 5000);
+        await _handlePhaseTransition(
           isNatural: true,
           playSound: playSound,
           completedAtOverride: completedAt,
+          lateAutoStart: lateAutoStart,
         );
+        return true;
       } else {
-        state = state.copyWith(remainingSeconds: newRemaining);
-        _lastResumedAt = now;
-        _dao.persistState(state: state, lastResumedAt: now);
-        _syncOngoingNotification();
+        final newRemainingSec = (newRemainingMs + 999) ~/ 1000;
+        final exactEnd = _computeTargetEndAt();
+        if (newRemainingSec != state.remainingSeconds ||
+            exactEnd != state.targetEndAt) {
+          state = state.copyWith(
+            remainingSeconds: newRemainingSec,
+            remainingMilliseconds: newRemainingMs,
+            targetEndAt: exactEnd,
+          );
+          _syncOngoingNotification();
+        }
+        _startTicker();
       }
     }
+    return false;
   }
 
   void _scheduleNotificationForCurrentPhase() {
-    if (state.status != PomodoroStatus.running || state.remainingSeconds <= 0) {
+    final remMs = _computeCurrentRemainingMs();
+    if (state.status != PomodoroStatus.running || remMs <= 0) {
       _notifications.cancelPomodoroNotification();
       _syncOngoingNotification();
       return;
     }
 
-    final now = DateTime.now();
-    final scheduledTime = now.add(Duration(seconds: state.remainingSeconds));
+    final scheduledTime =
+        _computeTargetEndAt() ?? DateTime.now().add(Duration(milliseconds: remMs));
 
     String? subjectName;
     if (state.activeSubjectId != null) {
@@ -1051,12 +1492,20 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     final segmentStart =
         state.currentSegmentStartRemainingSeconds ?? state.totalSeconds;
+    final liveRem =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
     final elapsed = isNatural
         ? segmentStart
-        : (segmentStart - state.remainingSeconds);
+        : (segmentStart - liveRem).clamp(0, 86400);
 
     if (elapsed >= 60) {
       final completedAt = completedAtOverride ?? DateTime.now();
+      final recordedStart =
+          state.currentSegmentStartedAt ?? state.phaseStartedAt;
+      final startedAt = (recordedStart != null &&
+              !recordedStart.isAfter(completedAt))
+          ? recordedStart
+          : completedAt.subtract(Duration(seconds: elapsed));
       final subjects = _ref.read(subjectsProvider);
       final events = _ref.read(academicEventsProvider);
 
@@ -1078,7 +1527,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
         id: const Uuid().v4(),
         subjectId: validSubjectId,
         academicEventId: validEventId,
-        startedAt: completedAt.subtract(Duration(seconds: elapsed)),
+        startedAt: startedAt,
         completedAt: completedAt,
         durationSeconds: elapsed,
       );
@@ -1111,19 +1560,27 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
     if (state.phase == PomodoroPhase.focus && !state.isIdle) {
       await _recordFocusSession(isNatural: false);
+      if (!mounted) return;
     }
 
+    final liveRem =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    final now = DateTime.now();
     state = state.copyWith(
       activeSubjectId: subjectId,
       activeEventId: eventId,
       clearActiveSubject: subjectId == null,
       clearActiveEvent: eventId == null,
-      currentSegmentStartRemainingSeconds: state.remainingSeconds,
+      remainingSeconds: liveRem,
+      currentSegmentStartRemainingSeconds:
+          state.phase == PomodoroPhase.focus && !state.isIdle ? liveRem : null,
+      currentSegmentStartedAt:
+          state.phase == PomodoroPhase.focus && state.isRunning ? now : null,
+      clearCurrentSegment:
+          state.phase != PomodoroPhase.focus || state.isIdle,
     );
-    await _dao.persistState(
-      state: state,
-      lastResumedAt: state.isRunning ? _lastResumedAt : null,
-    );
+    await _persistAnchoredState();
+    if (!mounted) return;
     if (state.isRunning) {
       _scheduleNotificationForCurrentPhase();
     }
@@ -1133,17 +1590,24 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     String? subjectId,
     String? eventId,
   ) async {
+    final liveRem =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    final now = DateTime.now();
     state = state.copyWith(
       activeSubjectId: subjectId,
       activeEventId: eventId,
       clearActiveSubject: subjectId == null,
       clearActiveEvent: eventId == null,
-      currentSegmentStartRemainingSeconds: state.remainingSeconds,
+      remainingSeconds: liveRem,
+      currentSegmentStartRemainingSeconds:
+          state.phase == PomodoroPhase.focus && !state.isIdle ? liveRem : null,
+      currentSegmentStartedAt:
+          state.phase == PomodoroPhase.focus && state.isRunning ? now : null,
+      clearCurrentSegment:
+          state.phase != PomodoroPhase.focus || state.isIdle,
     );
-    await _dao.persistState(
-      state: state,
-      lastResumedAt: state.isRunning ? _lastResumedAt : null,
-    );
+    await _persistAnchoredState();
+    if (!mounted) return;
     if (state.isRunning) {
       _scheduleNotificationForCurrentPhase();
     }
@@ -1163,10 +1627,8 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       clearActiveSubject: clearSub,
       clearActiveEvent: clearEvt,
     );
-    await _dao.persistState(
-      state: state,
-      lastResumedAt: state.isRunning ? _lastResumedAt : null,
-    );
+    await _persistAnchoredState();
+    if (!mounted) return;
     _syncOngoingNotification();
   }
 
@@ -1183,6 +1645,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void startFocus() {
+    unawaited(_audio.stop());
     _notifications.cancelPomodoroNotification();
     final settings = _ref.read(settingsProvider);
     final focusSeconds = settings.focusMinutes * 60;
@@ -1193,6 +1656,22 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       _setWakelockSafe(true, hasBinding: _observerAttached);
     }
 
+    final pausedCandidateMs = _pausedRemainingMs ?? state.remainingMilliseconds;
+    final resumeMs = isResuming &&
+            pausedCandidateMs != null &&
+            ((pausedCandidateMs + 999) ~/ 1000) == state.remainingSeconds
+        ? pausedCandidateMs
+        : (isResuming ? state.remainingSeconds : focusSeconds) * 1000;
+    final nextPhaseStart =
+        isResuming ? (state.phaseStartedAt ?? now) : now;
+    final nextSegmentStart =
+        isResuming ? (state.currentSegmentStartedAt ?? nextPhaseStart) : now;
+
+    _setRunningAnchor(
+      now,
+      isResuming ? state.remainingSeconds : focusSeconds,
+      remainingMilliseconds: resumeMs,
+    );
     state = state.copyWith(
       phase: PomodoroPhase.focus,
       status: PomodoroStatus.running,
@@ -1202,13 +1681,17 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
           ? (state.currentSegmentStartRemainingSeconds ??
               state.remainingSeconds)
           : focusSeconds,
+      phaseStartedAt: nextPhaseStart,
+      currentSegmentStartedAt: nextSegmentStart,
+      remainingMilliseconds: resumeMs,
+      targetEndAt: now.add(Duration(milliseconds: resumeMs)),
     );
 
-    if (!isResuming || _phaseStartedAt == null) {
-      _phaseStartedAt = now;
-    }
-    _lastResumedAt = now;
-    _dao.persistState(state: state, lastResumedAt: now);
+    _dao.persistState(
+      state: state,
+      lastResumedAt: now,
+      remainingMilliseconds: resumeMs,
+    );
     _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
@@ -1218,6 +1701,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void startBreak() {
+    unawaited(_audio.stop());
     _notifications.cancelPomodoroNotification();
     final settings = _ref.read(settingsProvider);
     final targetPhase = state.phase == PomodoroPhase.longBreak
@@ -1231,19 +1715,36 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       _setWakelockSafe(true, hasBinding: _observerAttached);
     }
 
+    final pausedCandidateMs = _pausedRemainingMs ?? state.remainingMilliseconds;
+    final resumeBreakMs = isResuming &&
+            pausedCandidateMs != null &&
+            ((pausedCandidateMs + 999) ~/ 1000) == state.remainingSeconds
+        ? pausedCandidateMs
+        : (isResuming ? state.remainingSeconds : breakSeconds) * 1000;
+    final nextPhaseStart =
+        isResuming ? (state.phaseStartedAt ?? now) : now;
+
+    _setRunningAnchor(
+      now,
+      isResuming ? state.remainingSeconds : breakSeconds,
+      remainingMilliseconds: resumeBreakMs,
+    );
     state = state.copyWith(
       phase: targetPhase,
       status: PomodoroStatus.running,
       remainingSeconds: isResuming ? state.remainingSeconds : breakSeconds,
       totalSeconds: breakSeconds,
+      phaseStartedAt: nextPhaseStart,
+      remainingMilliseconds: resumeBreakMs,
+      targetEndAt: now.add(Duration(milliseconds: resumeBreakMs)),
       clearCurrentSegment: true,
     );
 
-    if (!isResuming || _phaseStartedAt == null) {
-      _phaseStartedAt = now;
-    }
-    _lastResumedAt = now;
-    _dao.persistState(state: state, lastResumedAt: now);
+    _dao.persistState(
+      state: state,
+      lastResumedAt: now,
+      remainingMilliseconds: resumeBreakMs,
+    );
     _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
@@ -1253,22 +1754,76 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void pause() {
+    unawaited(_audio.stop());
     if (!state.isRunning) return;
+    final now = DateTime.now();
+    final actualRemainingMs = _computeCurrentRemainingMs(now);
+    final actualRemaining =
+        actualRemainingMs <= 0 ? 0 : ((actualRemainingMs + 999) ~/ 1000);
     _timer?.cancel();
-    _lastResumedAt = null;
+    if (actualRemainingMs <= 0) {
+      final baseRemMs =
+          _runningBaseRemainingMs ?? (state.remainingSeconds * 1000);
+      final completedAt = _lastResumedAt != null
+          ? _lastResumedAt!.add(Duration(milliseconds: baseRemMs))
+          : now;
+      final elapsedMs = _lastResumedAt != null
+          ? now.difference(_lastResumedAt!).inMilliseconds
+          : 0;
+      final playSound = elapsedMs <= (baseRemMs + 5000);
+      unawaited(
+        _handlePhaseTransition(
+          isNatural: true,
+          playSound: playSound,
+          completedAtOverride: completedAt,
+          lateAutoStart: false,
+        ),
+      );
+      return;
+    }
+    _clearRunningAnchor(pausedMilliseconds: actualRemainingMs);
     _setWakelockSafe(false, hasBinding: _observerAttached);
-    state = state.copyWith(status: PomodoroStatus.paused);
-    _dao.persistState(state: state, lastResumedAt: null);
+    state = state.copyWith(
+      status: PomodoroStatus.paused,
+      remainingSeconds: actualRemaining,
+      remainingMilliseconds: actualRemainingMs,
+      clearTargetEndAt: true,
+    );
+    _dao.persistState(
+      state: state,
+      lastResumedAt: null,
+      remainingMilliseconds: actualRemainingMs,
+    );
     _notifications.cancelPomodoroNotification();
     _syncOngoingNotification();
   }
 
   void resume() {
+    unawaited(_audio.stop());
     final settings = _ref.read(settingsProvider);
     if (settings.preventScreenLock) {
       _setWakelockSafe(true, hasBinding: _observerAttached);
     }
     final now = DateTime.now();
+    final pausedCandidateMs = _pausedRemainingMs ?? state.remainingMilliseconds;
+    final resumeMs = pausedCandidateMs != null &&
+            ((pausedCandidateMs + 999) ~/ 1000) == state.remainingSeconds
+        ? pausedCandidateMs
+        : (state.remainingSeconds * 1000);
+    final spentMs =
+        ((state.totalSeconds * 1000) - resumeMs).clamp(0, 86400 * 1000);
+    final nextPhaseStart =
+        state.phaseStartedAt ?? now.subtract(Duration(milliseconds: spentMs));
+    final nextSegmentStart = state.phase == PomodoroPhase.focus
+        ? (state.currentSegmentStartedAt ??
+            (resumeMs >= (state.totalSeconds * 1000) ? now : nextPhaseStart))
+        : null;
+
+    _setRunningAnchor(
+      now,
+      state.remainingSeconds,
+      remainingMilliseconds: resumeMs,
+    );
     state = state.copyWith(
       status: PomodoroStatus.running,
       currentSegmentStartRemainingSeconds:
@@ -1276,15 +1831,17 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
               ? (state.currentSegmentStartRemainingSeconds ??
                   state.remainingSeconds)
               : null,
+      phaseStartedAt: nextPhaseStart,
+      currentSegmentStartedAt: nextSegmentStart,
       clearCurrentSegment: state.phase != PomodoroPhase.focus,
+      remainingMilliseconds: resumeMs,
+      targetEndAt: now.add(Duration(milliseconds: resumeMs)),
     );
-    _phaseStartedAt ??= now.subtract(
-      Duration(
-        seconds: (state.totalSeconds - state.remainingSeconds).clamp(0, 86400),
-      ),
+    _dao.persistState(
+      state: state,
+      lastResumedAt: now,
+      remainingMilliseconds: resumeMs,
     );
-    _lastResumedAt = now;
-    _dao.persistState(state: state, lastResumedAt: now);
     _ref.read(unboundedSessionProvider.notifier).pause();
     _ref
         .read(unboundedSessionProvider.notifier)
@@ -1294,11 +1851,14 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void reset({bool forceAutoStart = false}) {
+    unawaited(_audio.stop());
     _timer?.cancel();
-    _lastResumedAt = null;
-    _phaseStartedAt = null;
 
+    final liveRemBeforeReset =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    _clearRunningAnchor();
     if (state.phase == PomodoroPhase.focus && !state.isIdle) {
+      state = state.copyWith(remainingSeconds: liveRemBeforeReset);
       _recordFocusSession(isNatural: false);
     }
 
@@ -1311,17 +1871,26 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
         _setWakelockSafe(true, hasBinding: _observerAttached);
       }
       final now = DateTime.now();
-      _lastResumedAt = now;
-      _phaseStartedAt = now;
+      final durationMs = duration * 1000;
+      _setRunningAnchor(now, duration, remainingMilliseconds: durationMs);
       state = state.copyWith(
         status: PomodoroStatus.running,
         remainingSeconds: duration,
         totalSeconds: duration,
         currentSegmentStartRemainingSeconds:
             state.phase == PomodoroPhase.focus ? duration : null,
+        phaseStartedAt: now,
+        currentSegmentStartedAt:
+            state.phase == PomodoroPhase.focus ? now : null,
         clearCurrentSegment: state.phase != PomodoroPhase.focus,
+        remainingMilliseconds: durationMs,
+        targetEndAt: now.add(Duration(milliseconds: durationMs)),
       );
-      _dao.persistState(state: state, lastResumedAt: now);
+      _dao.persistState(
+        state: state,
+        lastResumedAt: now,
+        remainingMilliseconds: durationMs,
+      );
       _startTicker();
       _scheduleNotificationForCurrentPhase();
       return;
@@ -1333,14 +1902,27 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       status: PomodoroStatus.idle,
       remainingSeconds: duration,
       totalSeconds: duration,
+      remainingMilliseconds: duration * 1000,
       clearCurrentSegment: true,
+      clearPhaseStartedAt: true,
+      clearTargetEndAt: true,
     );
-    _dao.persistState(state: state, lastResumedAt: null);
+    _dao.persistState(
+      state: state,
+      lastResumedAt: null,
+      remainingMilliseconds: duration * 1000,
+    );
   }
 
   void skipToNextPhase({bool forceAutoStart = false}) {
+    unawaited(_audio.stop());
     _timer?.cancel();
-    _lastResumedAt = null;
+    final liveRemBeforeSkip =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    _clearRunningAnchor();
+    if (!state.isIdle && liveRemBeforeSkip != state.remainingSeconds) {
+      state = state.copyWith(remainingSeconds: liveRemBeforeSkip);
+    }
     if (forceAutoStart) {
       _notifications.cancelPomodoroNotification();
     } else {
@@ -1349,16 +1931,49 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     _handlePhaseTransition(isNatural: false, forceAutoStart: forceAutoStart);
   }
 
-  void cancelSession() {
+  int get currentUnsavedFocusElapsedSeconds {
+    if (state.phase != PomodoroPhase.focus || state.isIdle) return 0;
+    final segmentStart =
+        state.currentSegmentStartRemainingSeconds ?? state.totalSeconds;
+    final rem = state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    return (segmentStart - rem).clamp(0, 86400);
+  }
+
+  Future<({int pomodorosEarned, int secondsSaved})> cancelSession({
+    bool saveProgress = true,
+  }) async {
     _timer?.cancel();
-    _lastResumedAt = null;
-    _phaseStartedAt = null;
+    final liveRemBeforeCancel =
+        state.isRunning ? liveRemainingSeconds : state.remainingSeconds;
+    _clearRunningAnchor();
+    unawaited(_audio.stop());
     _setWakelockSafe(false, hasBinding: _observerAttached);
     _notifications.cancelAllPomodoroNotifications();
 
-    if (state.phase == PomodoroPhase.focus && !state.isIdle) {
-      _recordFocusSession(isNatural: false);
+    int secondsSaved = 0;
+    int pomodorosEarned = 0;
+    if (saveProgress && state.phase == PomodoroPhase.focus && !state.isIdle) {
+      if (liveRemBeforeCancel != state.remainingSeconds) {
+        state = state.copyWith(remainingSeconds: liveRemBeforeCancel);
+      }
+      final segmentStart =
+          state.currentSegmentStartRemainingSeconds ?? state.totalSeconds;
+      final elapsed =
+          (segmentStart - liveRemBeforeCancel).clamp(0, 86400);
+      if (elapsed >= 60) {
+        final focusMinutes = _ref.read(settingsProvider).focusMinutes;
+        final pomoUnitSeconds = (focusMinutes > 0 ? focusMinutes : 25) * 60;
+        secondsSaved = elapsed;
+        pomodorosEarned = (elapsed / pomoUnitSeconds).round();
+        await _recordFocusSession(isNatural: false);
+      }
     }
+
+    final wasLongBreak = state.phase == PomodoroPhase.longBreak;
+    final wasShortBreak = state.phase == PomodoroPhase.shortBreak;
+    final nextCycleOnCancel = wasLongBreak
+        ? 1
+        : (wasShortBreak ? (state.currentCycle + 1) : state.currentCycle);
 
     final settings = _ref.read(settingsProvider);
     final focusSeconds = settings.focusMinutes * 60;
@@ -1367,23 +1982,63 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       status: PomodoroStatus.idle,
       remainingSeconds: focusSeconds,
       totalSeconds: focusSeconds,
+      remainingMilliseconds: focusSeconds * 1000,
+      currentCycle: nextCycleOnCancel,
+      cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
       clearCurrentSegment: true,
+      clearPhaseStartedAt: true,
+      clearTargetEndAt: true,
     );
-    _dao.persistState(state: state, lastResumedAt: null);
+    await _dao.persistState(
+      state: state,
+      lastResumedAt: null,
+      remainingMilliseconds: focusSeconds * 1000,
+    );
+    return (pomodorosEarned: pomodorosEarned, secondsSaved: secondsSaved);
   }
 
   void _startTicker() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (state.remainingSeconds > 1) {
+    if (state.status != PomodoroStatus.running) return;
+    final remMs = _computeCurrentRemainingMs();
+    if (remMs <= 0) {
+      _onTickerFire();
+      return;
+    }
+    final displayedSec = (remMs + 999) ~/ 1000;
+    final nextBoundaryRemMs = (displayedSec - 1) * 1000;
+    final delayMs = ((remMs - nextBoundaryRemMs) + 12).clamp(16, 1050);
+    _timer = Timer(Duration(milliseconds: delayMs), _onTickerFire);
+  }
+
+  void _onTickerFire() {
+    if (!mounted || state.status != PomodoroStatus.running) {
+      _timer?.cancel();
+      return;
+    }
+    final remMs = _computeCurrentRemainingMs();
+    if (remMs > 0) {
+      final displayedSec = (remMs + 999) ~/ 1000;
+      if (displayedSec != state.remainingSeconds) {
         state = state.copyWith(
-          remainingSeconds: state.remainingSeconds - 1,
+          remainingSeconds: displayedSec,
+          remainingMilliseconds: remMs,
         );
-      } else {
-        _timer?.cancel();
-        _handlePhaseTransition(isNatural: true);
       }
-    });
+      _startTicker();
+    } else {
+      _timer?.cancel();
+      final lateByMs = -remMs;
+      if (lateByMs > 5000) {
+        unawaited(syncWithRealTime(lateAutoStart: true));
+      } else {
+        final exactCompletedAt = _computeTargetEndAt();
+        _handlePhaseTransition(
+          isNatural: true,
+          completedAtOverride: exactCompletedAt,
+        );
+      }
+    }
   }
 
   Future<void> _handlePhaseTransition({
@@ -1391,8 +2046,12 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     bool playSound = true,
     DateTime? completedAtOverride,
     bool forceAutoStart = false,
+    bool lateAutoStart = false,
   }) async {
     final settings = _ref.read(settingsProvider);
+    final isBackgroundRecovery = completedAtOverride != null &&
+        DateTime.now().difference(completedAtOverride).inMilliseconds.abs() >
+            5000;
     bool isForeground = true;
     try {
       isForeground =
@@ -1400,11 +2059,26 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     } catch (_) {}
 
     if (isNatural) {
-      if (playSound) {
-        await _audio.playCompletionAlert(settings.completionSound);
+      final actualCompletedAt = completedAtOverride ?? DateTime.now();
+      if (!_phaseCompletions.isClosed &&
+          DateTime.now().difference(actualCompletedAt).inSeconds.abs() <= 30) {
+        _phaseCompletions.add(
+          PomodoroPhaseCompletionEvent(
+            completedPhase: state.phase,
+            subjectId: state.activeSubjectId,
+            completedAt: actualCompletedAt,
+          ),
+        );
       }
 
-      if (!isForeground && completedAtOverride == null) {
+      if (playSound && !isMobileSoundMutedForLocalCast(_ref)) {
+        final sound = state.phase == PomodoroPhase.focus
+            ? settings.completionSound
+            : settings.breakCompletionSound;
+        await _audio.playCompletionAlert(sound);
+      }
+
+      if (!isForeground && !isBackgroundRecovery) {
         String? subjectName;
         if (state.activeSubjectId != null) {
           final subjects = _ref.read(subjectsProvider);
@@ -1418,7 +2092,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
           subjectName: subjectName,
         );
       } else {
-        await _notifications.cancelAllPomodoroNotifications();
+        await _notifications.cancelPomodoroNotification();
       }
     } else if (forceAutoStart) {
       await _notifications.cancelPomodoroNotification();
@@ -1436,35 +2110,46 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       final breakSeconds = isLongBreak
           ? settings.longBreakMinutes * 60
           : settings.shortBreakMinutes * 60;
+      final breakMs = breakSeconds * 1000;
 
       final autoRun =
           (forceAutoStart || settings.autoStartBreaks) &&
-              completedAtOverride == null;
+              (!isBackgroundRecovery || lateAutoStart);
+      final nowBreak = DateTime.now();
+
+      if (autoRun) {
+        _setRunningAnchor(nowBreak, breakSeconds, remainingMilliseconds: breakMs);
+      } else {
+        _clearRunningAnchor(pausedMilliseconds: breakMs);
+      }
 
       state = state.copyWith(
         phase: isLongBreak ? PomodoroPhase.longBreak : PomodoroPhase.shortBreak,
-        status: autoRun ? PomodoroStatus.running : PomodoroStatus.idle,
+        status: autoRun
+            ? PomodoroStatus.running
+            : (isNatural ? PomodoroStatus.paused : PomodoroStatus.idle),
         remainingSeconds: breakSeconds,
         totalSeconds: breakSeconds,
+        remainingMilliseconds: breakMs,
         currentCycle: state.currentCycle,
         cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
+        phaseStartedAt: autoRun ? nowBreak : null,
+        clearPhaseStartedAt: !autoRun,
+        targetEndAt:
+            autoRun ? nowBreak.add(Duration(milliseconds: breakMs)) : null,
+        clearTargetEndAt: !autoRun,
         clearCurrentSegment: true,
       );
 
-      final nowBreak = DateTime.now();
       await _dao.persistState(
         state: state,
         lastResumedAt: autoRun ? nowBreak : null,
+        remainingMilliseconds: breakMs,
       );
 
       if (autoRun) {
-        _lastResumedAt = nowBreak;
-        _phaseStartedAt = nowBreak;
         _startTicker();
         _scheduleNotificationForCurrentPhase();
-      } else {
-        _lastResumedAt = null;
-        _phaseStartedAt = null;
       }
     } else {
       final nextCycle = (state.phase == PomodoroPhase.longBreak)
@@ -1472,36 +2157,52 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
           : (state.currentCycle + 1);
 
       final focusSeconds = settings.focusMinutes * 60;
+      final focusMs = focusSeconds * 1000;
       final autoRun =
           (forceAutoStart || settings.autoStartFocus) &&
-              completedAtOverride == null;
+              (!isBackgroundRecovery || lateAutoStart);
+      final nowFocus = DateTime.now();
+
+      if (autoRun) {
+        _setRunningAnchor(nowFocus, focusSeconds, remainingMilliseconds: focusMs);
+      } else {
+        _clearRunningAnchor(pausedMilliseconds: focusMs);
+      }
 
       state = state.copyWith(
         phase: PomodoroPhase.focus,
-        status: autoRun ? PomodoroStatus.running : PomodoroStatus.idle,
+        status: autoRun
+            ? PomodoroStatus.running
+            : (isNatural ? PomodoroStatus.paused : PomodoroStatus.idle),
         remainingSeconds: focusSeconds,
         totalSeconds: focusSeconds,
+        remainingMilliseconds: focusMs,
         currentCycle: nextCycle,
         cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
         currentSegmentStartRemainingSeconds: focusSeconds,
+        phaseStartedAt: autoRun ? nowFocus : null,
+        clearPhaseStartedAt: !autoRun,
+        currentSegmentStartedAt: autoRun ? nowFocus : null,
+        targetEndAt:
+            autoRun ? nowFocus.add(Duration(milliseconds: focusMs)) : null,
+        clearTargetEndAt: !autoRun,
       );
 
-      final nowFocus = DateTime.now();
       await _dao.persistState(
         state: state,
         lastResumedAt: autoRun ? nowFocus : null,
+        remainingMilliseconds: focusMs,
       );
 
       if (autoRun) {
-        _lastResumedAt = nowFocus;
-        _phaseStartedAt = nowFocus;
         _startTicker();
         _scheduleNotificationForCurrentPhase();
-      } else {
-        _lastResumedAt = null;
-        _phaseStartedAt = null;
       }
     }
+    if (isNatural && _ref.read(ongoingNotificationDismissedProvider)) {
+      _ref.read(ongoingNotificationDismissedProvider.notifier).state = false;
+    }
+    _syncOngoingNotification();
   }
 
   void syncSettings(PomodoroSettingsModel settings) {
@@ -1511,11 +2212,9 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
       remainingSeconds: nextDuration,
       totalSeconds: nextDuration,
+      remainingMilliseconds: nextDuration != null ? nextDuration * 1000 : null,
     );
-    _dao.persistState(
-      state: state,
-      lastResumedAt: state.isRunning ? _lastResumedAt : null,
-    );
+    unawaited(_persistAnchoredState());
     _syncOngoingNotification();
   }
 
@@ -1532,7 +2231,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
 
   Future<void> reload() async {
     _timer?.cancel();
-    _lastResumedAt = null;
+    _clearRunningAnchor();
     _setWakelockSafe(false, hasBinding: _observerAttached);
     state = await _dao.getStateWithDeterministicRecovery();
     _bootstrapInitialState();
@@ -1558,17 +2257,27 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       _setWakelockSafe(true, hasBinding: _observerAttached);
     }
 
+    final clampedMs = clampedSeconds * 1000;
+    _setRunningAnchor(now, clampedSeconds, remainingMilliseconds: clampedMs);
     state = state.copyWith(
       phase: targetPhase,
       status: PomodoroStatus.running,
       remainingSeconds: clampedSeconds,
       totalSeconds: total,
+      remainingMilliseconds: clampedMs,
+      phaseStartedAt: now,
       currentSegmentStartRemainingSeconds:
           targetPhase == PomodoroPhase.focus ? clampedSeconds : null,
+      currentSegmentStartedAt:
+          targetPhase == PomodoroPhase.focus ? now : null,
       clearCurrentSegment: targetPhase != PomodoroPhase.focus,
+      targetEndAt: now.add(Duration(milliseconds: clampedMs)),
     );
-    _lastResumedAt = now;
-    await _dao.persistState(state: state, lastResumedAt: now);
+    await _dao.persistState(
+      state: state,
+      lastResumedAt: now,
+      remainingMilliseconds: clampedMs,
+    );
     _startTicker();
     _scheduleNotificationForCurrentPhase();
   }
@@ -1581,6 +2290,7 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
       } catch (_) {}
     }
     _timer?.cancel();
+    _phaseCompletions.close();
     _setWakelockSafe(false, hasBinding: _observerAttached);
     super.dispose();
   }
@@ -1628,6 +2338,27 @@ class FocusSessionsNotifier extends StateNotifier<List<FocusSessionModel>> {
     }
   }
 
+  Future<void> restoreSession(FocusSessionModel session) async {
+    if (state.any((s) => s.id == session.id)) return;
+    await _dao.insertSession(session);
+    state = [...state, session]
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+
+    final ref = _ref;
+    if (ref != null) {
+      if (session.subjectId != null) {
+        await ref
+            .read(subjectsProvider.notifier)
+            .syncSubjectStats(session.subjectId!);
+      }
+      if (session.academicEventId != null) {
+        await ref
+            .read(academicEventsProvider.notifier)
+            .recordEventStudyTime(session.academicEventId!, 0);
+      }
+    }
+  }
+
   Future<void> updateSession(FocusSessionModel updated) async {
     final oldSession = state.where((s) => s.id == updated.id).firstOrNull;
     if (oldSession == null) return;
@@ -1650,15 +2381,25 @@ class FocusSessionsNotifier extends StateNotifier<List<FocusSessionModel>> {
       }
 
       if (oldSession.academicEventId != null) {
+        final sameEventDelta =
+            updated.academicEventId == oldSession.academicEventId
+                ? (updated.durationSeconds - oldSession.durationSeconds)
+                : 0;
         await ref
             .read(academicEventsProvider.notifier)
-            .recordEventStudyTime(oldSession.academicEventId!, 0);
+            .recordEventStudyTime(
+              oldSession.academicEventId!,
+              sameEventDelta > 0 ? sameEventDelta : 0,
+            );
       }
       if (updated.academicEventId != null &&
           updated.academicEventId != oldSession.academicEventId) {
         await ref
             .read(academicEventsProvider.notifier)
-            .recordEventStudyTime(updated.academicEventId!, 0);
+            .recordEventStudyTime(
+              updated.academicEventId!,
+              updated.durationSeconds,
+            );
       }
     }
   }
@@ -1719,10 +2460,24 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
             state.unattendedDaysThreshold != updated.unattendedDaysThreshold;
     final persistentChanged = state.persistentPomodoroNotification !=
         updated.persistentPomodoroNotification;
+    final muteLocalCastChanged = state.muteMobileSoundsDuringLocalCast !=
+        updated.muteMobileSoundsDuringLocalCast;
+    final reminderHourChanged =
+        state.reminderNotificationHour != updated.reminderNotificationHour;
     final languageChanged = state.languageCode != updated.languageCode;
     state = updated;
     if (languageChanged) {
       NotificationService().setLanguageCode(updated.languageCode);
+    }
+    if (muteLocalCastChanged) {
+      final ref = _ref;
+      if (ref != null) {
+        final shouldMute = ref.read(isLocalCastActiveProvider) &&
+            updated.muteMobileSoundsDuringLocalCast;
+        ref.read(audioFeedbackServiceProvider).setMutedByLocalCast(shouldMute);
+        ref.read(notificationServiceProvider).setPomodoroSoundMuted(shouldMute);
+        ref.read(pomodoroProvider.notifier).syncNotificationSoundMode();
+      }
     }
     await _dao.saveSettings(updated);
     _ref?.read(pomodoroProvider.notifier).syncSettings(updated);
@@ -1739,11 +2494,21 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
           ?.read(subjectsProvider.notifier)
           .rescheduleAllUnattendedSubjectNotifications();
     }
+    if (reminderHourChanged || languageChanged) {
+      _ref?.read(remindersProvider.notifier).rescheduleAllNotifications();
+    }
   }
 
   Future<void> resetToDefaults() async {
     final defaults = PomodoroSettingsModel();
     state = defaults;
+    final ref = _ref;
+    if (ref != null) {
+      final shouldMute = ref.read(isLocalCastActiveProvider) &&
+          defaults.muteMobileSoundsDuringLocalCast;
+      ref.read(audioFeedbackServiceProvider).setMutedByLocalCast(shouldMute);
+      ref.read(notificationServiceProvider).setPomodoroSoundMuted(shouldMute);
+    }
     await _dao.saveSettings(defaults);
     _ref?.read(pomodoroProvider.notifier).syncSettings(defaults);
     _ref?.read(unboundedSessionProvider.notifier).syncPersistentNotification();
@@ -1768,6 +2533,13 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
   Future<void> reload() async {
     state = await _dao.getSettings();
     NotificationService().setLanguageCode(state.languageCode);
+    final ref = _ref;
+    if (ref != null) {
+      final shouldMute = ref.read(isLocalCastActiveProvider) &&
+          state.muteMobileSoundsDuringLocalCast;
+      ref.read(audioFeedbackServiceProvider).setMutedByLocalCast(shouldMute);
+      ref.read(notificationServiceProvider).setPomodoroSoundMuted(shouldMute);
+    }
   }
 }
 
@@ -1794,7 +2566,7 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
   Timer? _timer;
   DateTime? _lastResumedAt;
   DateTime? _sessionStartedAt;
-  int _baseElapsedSeconds;
+  int _baseElapsedMs;
   bool _observerAttached = false;
 
   UnboundedSessionNotifier(
@@ -1802,7 +2574,9 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     PomodoroDao? dao,
     UnboundedSessionState initial = const UnboundedSessionState(),
   })  : _dao = dao, // ignore: prefer_initializing_formals
-        _baseElapsedSeconds = initial.elapsedSeconds,
+        _baseElapsedMs = initial.elapsedMilliseconds ??
+            ((initial.elapsedSeconds < 0 ? 0 : initial.elapsedSeconds) * 1000),
+        _sessionStartedAt = initial.sessionStartedAt,
         super(initial) {
     try {
       WidgetsBinding.instance.addObserver(this);
@@ -1817,13 +2591,30 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     if (state.isRunning) {
       final now = DateTime.now();
       _lastResumedAt = now;
-      _sessionStartedAt = now.subtract(Duration(seconds: _baseElapsedSeconds));
+      _sessionStartedAt = state.sessionStartedAt ??
+          now.subtract(Duration(milliseconds: _baseElapsedMs));
       final settings = _ref.read(settingsProvider);
       if (settings.preventScreenLock) {
         _setWakelockSafe(true, hasBinding: _observerAttached);
       }
-      _dao?.persistUnboundedState(state: state, lastResumedAt: now);
+      state = state.copyWith(
+        elapsedSeconds: _baseElapsedMs ~/ 1000,
+        elapsedMilliseconds: _baseElapsedMs,
+        sessionStartedAt: _sessionStartedAt,
+      );
+      _dao?.persistUnboundedState(
+        state: state,
+        lastResumedAt: now,
+        elapsedMilliseconds: _baseElapsedMs,
+      );
       _startTicker();
+      Future.microtask(() {
+        if (mounted) {
+          syncPersistentNotification();
+        }
+      });
+    } else if (state.isPaused) {
+      _sessionStartedAt = state.sessionStartedAt;
       Future.microtask(() {
         if (mounted) {
           syncPersistentNotification();
@@ -1832,8 +2623,10 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     }
   }
 
-  DateTime? get sessionStartedAt => _sessionStartedAt;
+  DateTime? get sessionStartedAt => _sessionStartedAt ?? state.sessionStartedAt;
+  AudioFeedbackService get _audio => _ref.read(audioFeedbackServiceProvider);
   int get currentElapsedSeconds => _computeCurrentElapsed();
+  int get currentElapsedMilliseconds => _computeCurrentElapsedMs();
 
   void syncPersistentNotification() {
     _syncUnifiedOngoingNotification(
@@ -1845,27 +2638,67 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 
   void _startTicker() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      syncWithRealTime();
-    });
+    if (!state.isRunning || _lastResumedAt == null) return;
+    final elapMs = _computeCurrentElapsedMs();
+    final displayedSec = elapMs ~/ 1000;
+    final nextBoundaryMs = (displayedSec + 1) * 1000;
+    final delayMs = ((nextBoundaryMs - elapMs) + 12).clamp(16, 1050);
+    _timer = Timer(Duration(milliseconds: delayMs), _onTickerFire);
+  }
+
+  void _onTickerFire() {
+    if (!mounted || !state.isRunning || _lastResumedAt == null) {
+      _timer?.cancel();
+      return;
+    }
+    final nextMs = _computeCurrentElapsedMs();
+    final nextSec = nextMs ~/ 1000;
+    if (nextSec != state.elapsedSeconds) {
+      state = state.copyWith(
+        elapsedSeconds: nextSec,
+        elapsedMilliseconds: nextMs,
+      );
+    }
+    _startTicker();
   }
 
   Future<void> _persist() async {
     final dao = _dao;
     if (dao == null) return;
+    if (state.isRunning && _lastResumedAt != null) {
+      await dao.persistUnboundedState(
+        state: state.copyWith(
+          elapsedSeconds: _baseElapsedMs ~/ 1000,
+          elapsedMilliseconds: _baseElapsedMs,
+          sessionStartedAt: _sessionStartedAt,
+        ),
+        lastResumedAt: _lastResumedAt,
+        elapsedMilliseconds: _baseElapsedMs,
+      );
+      return;
+    }
     await dao.persistUnboundedState(
-      state: state,
-      lastResumedAt: state.isRunning ? _lastResumedAt : null,
+      state: state.copyWith(
+        elapsedMilliseconds: _baseElapsedMs,
+        sessionStartedAt: _sessionStartedAt,
+      ),
+      lastResumedAt: null,
+      elapsedMilliseconds: _baseElapsedMs,
     );
   }
 
-  int _computeCurrentElapsed([DateTime? now]) {
+  int _computeCurrentElapsedMs([DateTime? now]) {
+    final safeBase = _baseElapsedMs < 0 ? 0 : _baseElapsedMs;
     if (!state.isRunning || _lastResumedAt == null) {
-      return _baseElapsedSeconds;
+      return safeBase;
     }
     final current = now ?? DateTime.now();
-    final delta = current.difference(_lastResumedAt!).inSeconds;
-    return _baseElapsedSeconds + (delta > 0 ? delta : 0);
+    final deltaMs = current.difference(_lastResumedAt!).inMilliseconds;
+    return safeBase + (deltaMs > 0 ? deltaMs : 0);
+  }
+
+  int _computeCurrentElapsed([DateTime? now]) {
+    return _computeCurrentElapsedMs(now) ~/ 1000;
   }
 
   @override
@@ -1877,19 +2710,17 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     } else if (lifecycleState == AppLifecycleState.paused ||
         lifecycleState == AppLifecycleState.inactive ||
         lifecycleState == AppLifecycleState.detached) {
-      if (state.isRunning) {
-        _baseElapsedSeconds = _computeCurrentElapsed();
-        final now = DateTime.now();
-        _lastResumedAt = now;
-        state = state.copyWith(elapsedSeconds: _baseElapsedSeconds);
-      }
       unawaited(_persist());
     }
   }
 
   void syncWithRealTime([DateTime? now]) {
     if (!state.isRunning || _lastResumedAt == null) return;
-    state = state.copyWith(elapsedSeconds: _computeCurrentElapsed(now));
+    final nextSec = _computeCurrentElapsed(now);
+    if (nextSec != state.elapsedSeconds) {
+      state = state.copyWith(elapsedSeconds: nextSec);
+    }
+    _startTicker();
   }
 
   void setSelectedMode(ActiveSessionMode mode) {
@@ -1913,10 +2744,15 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     final currentElapsed = _computeCurrentElapsed();
     if (currentElapsed >= 60) {
       await _saveCurrentSession(overrideSeconds: currentElapsed);
-      _baseElapsedSeconds = 0;
-      _lastResumedAt = state.isRunning ? DateTime.now() : null;
+      _baseElapsedMs = 0;
+      final now = DateTime.now();
+      _lastResumedAt = state.isRunning ? now : null;
+      _sessionStartedAt = state.isRunning ? now : null;
       state = state.copyWith(
         elapsedSeconds: 0,
+        elapsedMilliseconds: 0,
+        sessionStartedAt: _sessionStartedAt,
+        clearSessionStartedAt: !state.isRunning,
         activeSubjectId: subjectId,
         activeEventId: eventId,
         clearActiveSubject: subjectId == null,
@@ -1968,6 +2804,7 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 
   void start() {
     if (state.isRunning) return;
+    unawaited(_audio.stop());
     _ref.read(pomodoroProvider.notifier).pause();
     _timer?.cancel();
     final settings = _ref.read(settingsProvider);
@@ -1982,9 +2819,10 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
       nextEventId = pomo.activeEventId;
     }
     final now = DateTime.now();
-    if (_baseElapsedSeconds == 0 || _sessionStartedAt == null) {
-      _sessionStartedAt = _baseElapsedSeconds > 0
-          ? now.subtract(Duration(seconds: _baseElapsedSeconds))
+    _sessionStartedAt ??= state.sessionStartedAt;
+    if (_baseElapsedMs == 0 || _sessionStartedAt == null) {
+      _sessionStartedAt = _baseElapsedMs > 0
+          ? now.subtract(Duration(milliseconds: _baseElapsedMs))
           : now;
     }
     _lastResumedAt = now;
@@ -1993,6 +2831,8 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
       selectedMode: ActiveSessionMode.unbounded,
       activeSubjectId: nextSubjectId,
       activeEventId: nextEventId,
+      sessionStartedAt: _sessionStartedAt,
+      elapsedMilliseconds: _baseElapsedMs,
     );
     unawaited(_persist());
     _startTicker();
@@ -2000,14 +2840,17 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
   }
 
   void pause() {
+    unawaited(_audio.stop());
     if (!state.isRunning) return;
-    final computed = _computeCurrentElapsed();
-    _baseElapsedSeconds = computed > 0 ? computed : 1;
+    final computedMs = _computeCurrentElapsedMs();
+    _baseElapsedMs = computedMs >= 1000 ? computedMs : 1000;
     _lastResumedAt = null;
     _timer?.cancel();
     _setWakelockSafe(false, hasBinding: _observerAttached);
     state = state.copyWith(
-      elapsedSeconds: _baseElapsedSeconds,
+      elapsedSeconds: _baseElapsedMs ~/ 1000,
+      elapsedMilliseconds: _baseElapsedMs,
+      sessionStartedAt: _sessionStartedAt,
       isRunning: false,
     );
     unawaited(_persist());
@@ -2019,8 +2862,9 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
   }
 
   void reset({bool forceAutoStart = false}) {
+    unawaited(_audio.stop());
     _timer?.cancel();
-    _baseElapsedSeconds = 0;
+    _baseElapsedMs = 0;
     if (forceAutoStart) {
       final settings = _ref.read(settingsProvider);
       if (settings.preventScreenLock) {
@@ -2029,7 +2873,12 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
       final now = DateTime.now();
       _lastResumedAt = now;
       _sessionStartedAt = now;
-      state = state.copyWith(elapsedSeconds: 0, isRunning: true);
+      state = state.copyWith(
+        elapsedSeconds: 0,
+        elapsedMilliseconds: 0,
+        sessionStartedAt: now,
+        isRunning: true,
+      );
       unawaited(_persist());
       _startTicker();
       syncPersistentNotification();
@@ -2038,7 +2887,12 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     _lastResumedAt = null;
     _sessionStartedAt = null;
     _setWakelockSafe(false, hasBinding: _observerAttached);
-    state = state.copyWith(elapsedSeconds: 0, isRunning: false);
+    state = state.copyWith(
+      elapsedSeconds: 0,
+      elapsedMilliseconds: 0,
+      clearSessionStartedAt: true,
+      isRunning: false,
+    );
     unawaited(_persist());
     syncPersistentNotification();
   }
@@ -2049,12 +2903,15 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
     _setWakelockSafe(false, hasBinding: _observerAttached);
     final dao = _dao;
     if (dao == null) {
-      _baseElapsedSeconds = 0;
+      _baseElapsedMs = 0;
+      _sessionStartedAt = null;
       state = const UnboundedSessionState();
       return;
     }
     final loaded = await dao.getUnboundedStateWithRecovery();
-    _baseElapsedSeconds = loaded.elapsedSeconds;
+    _baseElapsedMs = loaded.elapsedMilliseconds ??
+        ((loaded.elapsedSeconds < 0 ? 0 : loaded.elapsedSeconds) * 1000);
+    _sessionStartedAt = loaded.sessionStartedAt;
     state = loaded;
     _bootstrapInitialState();
   }
@@ -2073,6 +2930,11 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
 
     reset();
     return (pomodorosEarned: pomosEarned, secondsSaved: seconds);
+  }
+
+  Future<void> cancelSession() async {
+    unawaited(_audio.stop());
+    await finishAndSave();
   }
 
   Future<void> _saveCurrentSession({int? overrideSeconds}) async {
@@ -2102,11 +2964,15 @@ class UnboundedSessionNotifier extends StateNotifier<UnboundedSessionState>
         : null;
 
     final now = DateTime.now();
+    final recordedStart = _sessionStartedAt ?? state.sessionStartedAt;
+    final startedAt = (recordedStart != null && !recordedStart.isAfter(now))
+        ? recordedStart
+        : now.subtract(Duration(seconds: seconds));
     final session = FocusSessionModel(
       id: const Uuid().v4(),
       subjectId: validSubjectId,
       academicEventId: validEventId,
-      startedAt: now.subtract(Duration(seconds: seconds)),
+      startedAt: startedAt,
       completedAt: now,
       durationSeconds: seconds,
     );

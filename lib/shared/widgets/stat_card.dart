@@ -13,6 +13,7 @@ class StatCard extends StatelessWidget {
   final Color? iconBg;
   final bool showIconContainer;
   final String? subtitle;
+  final Widget? subtitleWidget;
   final Color? subtitleColor;
   final IconData? subtitleIcon;
   final bool hasBadge;
@@ -36,6 +37,7 @@ class StatCard extends StatelessWidget {
     this.iconBg,
     this.showIconContainer = true,
     this.subtitle,
+    this.subtitleWidget,
     this.subtitleColor,
     this.subtitleIcon,
     this.hasBadge = false,
@@ -166,7 +168,9 @@ class StatCard extends StatelessWidget {
                 ),
             ],
           ),
-          if (progress != null || (subtitle != null && subtitle!.isNotEmpty)) ...[
+          if (progress != null ||
+              subtitleWidget != null ||
+              (subtitle != null && subtitle!.isNotEmpty)) ...[
             const SizedBox(height: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,10 +188,13 @@ class StatCard extends StatelessWidget {
                       minHeight: 4,
                     ),
                   ),
-                  if (subtitle != null && subtitle!.isNotEmpty)
+                  if (subtitleWidget != null ||
+                      (subtitle != null && subtitle!.isNotEmpty))
                     const SizedBox(height: 6),
                 ],
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                if (subtitleWidget != null)
+                  subtitleWidget!
+                else if (subtitle != null && subtitle!.isNotEmpty) ...[
                   if (hasBadge)
                     AppChip(
                       label: subtitle!,

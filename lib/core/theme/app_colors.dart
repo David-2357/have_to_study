@@ -39,8 +39,8 @@ class AppColors {
   // Event Types
   static const Color exam = Color(0xFFC0392B);
   static const Color examLight = Color(0xFFFADBD8);
-  static const Color assignment = Color(0xFF16A34A);
-  static const Color assignmentLight = Color(0xFFD4EFDF);
+  static const Color assignment = purple;
+  static const Color assignmentLight = purpleLight;
   static const Color activity = Color(0xFF2563EB);
   static const Color activityLight = Color(0xFFD4E6F1);
 

@@ -12,8 +12,10 @@ import '../../../shared/widgets/event_completion_snackbar.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
+import '../../../core/services/audio_feedback_service.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pomodoro_models.dart';
+import '../../local_cast/presentation/local_cast_sheet.dart';
 import '../../subjects/domain/subject_model.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../academic_events/presentation/create_event_sheet.dart';
@@ -110,6 +112,22 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
+      floatingActionButton: ValueListenableBuilder<String?>(
+        valueListenable: AudioFeedbackService().activeSoundNotifier,
+        builder: (context, activeSound, _) {
+          if (activeSound == null) return const SizedBox.shrink();
+          return FloatingActionButton.extended(
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              AudioFeedbackService().stop();
+            },
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.volume_off_rounded),
+            label: Text(context.l10n.homeStopAlarmBtn),
+          );
+        },
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 32),
@@ -117,7 +135,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppHeader(subtitle: context.l10n.homeSubtitle),
+                AppHeader(
+                  subtitle: context.l10n.homeSubtitle,
+                  leadingAction: const LocalCastActionButton(),
+                ),
                 const SizedBox(height: 8),
 
                 _buildPomodoroMiniCard(
@@ -230,7 +251,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final suffixLabel = isUnboundedCard
         ? l10n.homeUnboundedPomosSuffix((elapsed / pomoUnitSecs).round())
         : (pomodoro.phase == PomodoroPhase.longBreak
-            ? l10n.homeLongBreakSuffix
+            ? (pomodoro.isPaused ? l10n.homeLongBreakSuffix : '')
             : l10n.homeCycleSuffix(
                 pomodoro.currentCycle,
                 pomodoro.cyclesBeforeLongBreak,
@@ -303,7 +324,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ),
                               ),
                             ),
-                            if (MediaQuery.sizeOf(context).width >= 350) ...[
+                            if (suffixLabel.isNotEmpty &&
+                                MediaQuery.sizeOf(context).width >= 350) ...[
                               const SizedBox(width: 4),
                               Flexible(
                                 flex: 2,
@@ -1000,23 +1022,39 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               ],
                             ),
                           ),
-                        Builder(
-                          builder: (context) {
-                            if (usePercentageStats) {
-                              final eventSecs = sessions
-                                  .where((s) => s.academicEventId == event.id)
-                                  .fold<int>(
-                                    0,
-                                    (sum, s) => sum + s.durationSeconds,
-                                  );
-                              final targetSecs = event.targetMinutes * 60;
-                              final pct = targetSecs > 0
-                                  ? ((eventSecs / targetSecs) * 100)
-                                      .clamp(0, 100)
-                                      .round()
-                                  : event.progressPercent;
+                        if (event.hasGoal)
+                          Builder(
+                            builder: (context) {
+                              if (usePercentageStats) {
+                                final eventSecs = sessions
+                                    .where((s) => s.academicEventId == event.id)
+                                    .fold<int>(
+                                      0,
+                                      (sum, s) => sum + s.durationSeconds,
+                                    );
+                                final targetSecs = event.targetMinutes * 60;
+                                final pct = targetSecs > 0
+                                    ? ((eventSecs / targetSecs) * 100)
+                                        .clamp(0, 100)
+                                        .round()
+                                    : event.progressPercent;
+                                return Text(
+                                  context.l10n.homePrepPercent(pct),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.textMuted,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                );
+                              }
                               return Text(
-                                context.l10n.homePrepPercent(pct),
+                                context.l10n.homeGoalDuration(
+                                  TimeUtils.formatDurationHoursMinutes(
+                                    event.targetMinutes * 60,
+                                  ),
+                                ),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: colors.textMuted,
@@ -1025,23 +1063,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                   ],
                                 ),
                               );
-                            }
-                            return Text(
-                              context.l10n.homeGoalDuration(
-                                TimeUtils.formatDurationHoursMinutes(
-                                  event.targetMinutes * 60,
-                                ),
-                              ),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: colors.textMuted,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                            },
+                          ),
                       ],
                     ),
                   ],
@@ -1175,7 +1198,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     progress: (goalPercent / 100.0).clamp(0.0, 1.0),
                     subtitle: dailyGoalSub,
                     subtitleColor:
-                        todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
+                        goalPercent >= 100 ? tealAdaptive : colors.textSecondary,
                   ),
                   const SizedBox(width: 12),
                   StatCard(
@@ -1241,11 +1264,16 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                       ],
                     ),
                   ),
-                  icon: Icons.local_fire_department_rounded,
-                  iconColor: AppColors.primary,
-                  progress: goalPercent / 100.0,
-                  subtitle: l10n.homePercentOfDailyGoal(goalPercent),
-                  subtitleColor: tealAdaptive,
+                  icon: Icons.check_circle_outline_rounded,
+                  iconColor: AppColors.teal,
+                  subtitle: todayBlocks > 0
+                      ? l10n.homeBlocksAverageSub(
+                          TimeUtils.formatDurationHoursMinutes(
+                            todaySeconds ~/ todayBlocks,
+                          ),
+                        )
+                      : l10n.homeNoSessionsToday,
+                  subtitleColor: colors.textSecondary,
                 ),
                 const SizedBox(width: 12),
                 StatCard(
@@ -1256,11 +1284,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   iconColor: AppColors.info,
                   progress: goalPercent / 100.0,
                   progressColor: AppColors.info,
-                  subtitle: todaySeconds > 0
-                      ? l10n.homeFocusedTime
-                      : l10n.homeNoSessionsToday,
+                  subtitle: l10n.homePercentOfDailyGoal(goalPercent),
                   subtitleColor:
-                      todaySeconds > 0 ? tealAdaptive : colors.textSecondary,
+                      goalPercent >= 100 ? tealAdaptive : colors.textSecondary,
                 ),
               ],
             ),
@@ -1347,7 +1373,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required bool use24Hour,
   }) {
     final l10n = context.l10n;
-    final tealAdaptive = colors.isDark ? AppColors.tealOnDark : AppColors.teal;
+    final successAdaptive =
+        colors.isDark ? AppColors.successOnDark : AppColors.success;
     final isEditable = subject != null && subject.isActive;
 
     return Material(
@@ -1394,7 +1421,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                         child: Icon(
                           Icons.check_circle_rounded,
                           size: 26,
-                          color: tealAdaptive,
+                          color: successAdaptive,
                         ),
                       ),
                     ),
@@ -1479,7 +1506,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: tealAdaptive,
+                              color: successAdaptive,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],

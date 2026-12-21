@@ -669,4 +669,170 @@ void main() {
       );
     });
   });
+
+  group('Pomodoro & Unbounded accurate wall-clock timestamps across pauses', () {
+    test(
+      'preserves original startedAt when a Pomodoro session is paused, resumed, and completed naturally or via background recovery',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        final subjectsDao = SubjectsDao(db);
+        final sessionsDao = FocusSessionsDao(db);
+        final pomodoroDao = PomodoroDao(db);
+
+        await subjectsDao.insertSubject(
+          SubjectModel(
+            id: 'sub-timing',
+            name: 'Arquitectura',
+            code: 'ARQ-1',
+            colorValue: 0xFF2563EB,
+          ),
+        );
+
+        // Simulate a 25-min Pomodoro originally started 45 minutes ago, paused for
+        // 20 minutes in the middle, and resumed 15 minutes ago with 10 minutes left
+        // (so it finished 5 minutes ago: 45m span, 25m duration, 20m pause).
+        final now = DateTime.now();
+        final originalStart = now.subtract(const Duration(minutes: 45));
+        final resumedAt = now.subtract(const Duration(minutes: 15));
+
+        await pomodoroDao.persistState(
+          state: PomodoroStateModel(
+            phase: PomodoroPhase.focus,
+            status: PomodoroStatus.running,
+            remainingSeconds: 10 * 60,
+            totalSeconds: 25 * 60,
+            remainingMilliseconds: 10 * 60 * 1000,
+            currentCycle: 1,
+            cyclesBeforeLongBreak: 4,
+            activeSubjectId: 'sub-timing',
+            currentSegmentStartRemainingSeconds: 25 * 60,
+            phaseStartedAt: originalStart,
+            currentSegmentStartedAt: originalStart,
+          ),
+          lastResumedAt: resumedAt,
+          remainingMilliseconds: 10 * 60 * 1000,
+        );
+
+        final recovered =
+            await pomodoroDao.getStateWithDeterministicRecovery();
+        expect(recovered.expiredInBackgroundAt, isNotNull);
+        expect(
+          recovered.phaseStartedAt!
+              .difference(originalStart)
+              .inMilliseconds
+              .abs(),
+          lessThanOrEqualTo(5),
+        );
+
+        final initialSubjects = await subjectsDao.getAllSubjects();
+        final initialSessions = await sessionsDao.getAllSessions();
+        final initialSettings = await pomodoroDao.getSettings();
+
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            subjectsProvider.overrideWith(
+              (ref) => SubjectsNotifier(subjectsDao, initialSubjects, ref),
+            ),
+            focusSessionsProvider.overrideWith(
+              (ref) => FocusSessionsNotifier(sessionsDao, initialSessions, ref),
+            ),
+            settingsProvider.overrideWith(
+              (ref) => SettingsNotifier(pomodoroDao, initialSettings, ref),
+            ),
+            pomodoroProvider.overrideWith(
+              (ref) => PomodoroNotifier(pomodoroDao, ref, recovered),
+            ),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await db.close();
+        });
+
+        container.read(pomodoroProvider);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        final sessions = await sessionsDao.getAllSessions();
+        expect(sessions.length, 1);
+        final recorded = sessions.single;
+        expect(recorded.durationSeconds, 25 * 60);
+
+        // startedAt must match the original start (45m ago), NOT completedAt - 25m (30m ago)
+        expect(
+          recorded.startedAt.difference(originalStart).inSeconds.abs(),
+          lessThanOrEqualTo(1),
+        );
+        final expectedCompletedAt =
+            resumedAt.add(const Duration(minutes: 10));
+        expect(
+          recorded.completedAt.difference(expectedCompletedAt).inSeconds.abs(),
+          lessThanOrEqualTo(1),
+        );
+      },
+    );
+
+    test(
+      'preserves original sessionStartedAt in Unbounded mode across pauses and SQLite reload',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        final sessionsDao = FocusSessionsDao(db);
+        final pomodoroDao = PomodoroDao(db);
+
+        final now = DateTime.now();
+        final originalStart = now.subtract(const Duration(minutes: 40));
+
+        // Paused unbounded session that originally started 40m ago with 15m of active study
+        await pomodoroDao.persistUnboundedState(
+          state: UnboundedSessionState(
+            elapsedSeconds: 15 * 60,
+            elapsedMilliseconds: 15 * 60 * 1000,
+            sessionStartedAt: originalStart,
+            isRunning: false,
+            selectedMode: ActiveSessionMode.unbounded,
+          ),
+          elapsedMilliseconds: 15 * 60 * 1000,
+        );
+
+        final initialUnbounded =
+            await pomodoroDao.getUnboundedStateWithRecovery();
+        expect(
+          initialUnbounded.sessionStartedAt!
+              .difference(originalStart)
+              .inMilliseconds
+              .abs(),
+          lessThanOrEqualTo(5),
+        );
+
+        final container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            unboundedSessionProvider.overrideWith(
+              (ref) => UnboundedSessionNotifier(
+                ref,
+                dao: pomodoroDao,
+                initial: initialUnbounded,
+              ),
+            ),
+          ],
+        );
+        addTearDown(() async {
+          container.dispose();
+          await db.close();
+        });
+
+        final notifier = container.read(unboundedSessionProvider.notifier);
+        final res = await notifier.finishAndSave();
+        expect(res.secondsSaved, 15 * 60);
+
+        final sessions = await sessionsDao.getAllSessions();
+        expect(sessions.length, 1);
+        expect(
+          sessions.single.startedAt.difference(originalStart).inSeconds.abs(),
+          lessThanOrEqualTo(1),
+        );
+        expect(sessions.single.durationSeconds, 15 * 60);
+      },
+    );
+  });
 }

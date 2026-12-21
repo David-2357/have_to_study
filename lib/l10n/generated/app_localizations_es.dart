@@ -223,10 +223,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Organiza tus asignaturas, entregas y sesiones de enfoque';
 
   @override
-  String get onboardingStep1Title => 'Paso 1 de 2 · Tu perfil';
+  String get onboardingStep1Title => 'Paso 1 de 3 · Tu perfil';
 
   @override
-  String get onboardingStep2Title => 'Paso 2 de 2 · Tus asignaturas';
+  String get onboardingStep2Title => 'Paso 2 de 3 · Tus asignaturas';
+
+  @override
+  String get onboardingStep3Title => 'Paso 3 de 3 · Preferencias';
 
   @override
   String get onboardingPreviousStep => 'Paso anterior';
@@ -289,6 +292,69 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingAddMoreLater => 'Agregar más asignaturas después';
+
+  @override
+  String get onboardingContinueSettings => 'Continuar a preferencias';
+
+  @override
+  String get onboardingSettingsTitle => 'Personaliza tu experiencia';
+
+  @override
+  String get onboardingSettingsSubtitle =>
+      'Ajusta cómo quieres que funcione la app. Ya tienes valores recomendados por defecto.';
+
+  @override
+  String get onboardingSettingsLaterNote =>
+      'Todos estos ajustes se pueden cambiar en cualquier momento desde Ajustes.';
+
+  @override
+  String get onboardingDailyGoalTitle => 'Meta diaria de estudio';
+
+  @override
+  String get onboardingDailyGoalDesc =>
+      'Tu objetivo de horas de estudio al día para seguir tu progreso y estadísticas.';
+
+  @override
+  String get onboardingAutoStartFocusTitle =>
+      'Iniciar Pomodoros automáticamente';
+
+  @override
+  String get onboardingAutoStartFocusDesc =>
+      'Empieza la siguiente sesión de estudio automáticamente al terminar un descanso.';
+
+  @override
+  String get onboardingAutoStartBreaksTitle =>
+      'Iniciar descansos automáticamente';
+
+  @override
+  String get onboardingAutoStartBreaksDesc =>
+      'Empieza tu descanso corto o largo automáticamente al terminar un bloque de estudio.';
+
+  @override
+  String get onboardingUnattendedTitle => 'Avisos de asignaturas desatendidas';
+
+  @override
+  String get onboardingUnattendedDesc =>
+      'Te avisa si llevas varios días sin estudiar una asignatura activa.';
+
+  @override
+  String get onboardingBackupFreqTitle => 'Frecuencia de copias de seguridad';
+
+  @override
+  String get onboardingBackupFreqDesc =>
+      'Cada cuántos días se crea una copia local automática. Se guardan hasta 5 y ocupan muy poco espacio.';
+
+  @override
+  String onboardingBackupDaysValue(int days) {
+    return 'Cada $days d';
+  }
+
+  @override
+  String get onboardingThemeTitle => 'Tema de la app';
+
+  @override
+  String get onboardingThemeDesc =>
+      'Elige entre modo claro, oscuro o seguir la apariencia del sistema.';
 
   @override
   String get presetMath => 'Matemáticas';
@@ -524,6 +590,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get homeStopAlarmBtn => 'Detener alarma';
+
+  @override
   String get sessionTitle => 'Sesión de enfoque';
 
   @override
@@ -578,7 +647,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionFinishAndExit => 'Terminar y salir';
 
   @override
-  String get sessionCancelDialogTitle => '¿Cancelar sesión de estudio?';
+  String get sessionCancelDialogTitle => '¿Terminar sesión de estudio?';
 
   @override
   String get sessionCancelDialogBody =>
@@ -589,6 +658,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionCancelSessionBtn => 'Cancelar sesión';
+
+  @override
+  String get sessionUnboundedFinishDialogTitle =>
+      '¿Terminar sesión sin límites?';
+
+  @override
+  String get sessionUnboundedFinishBodySaveable =>
+      'Elige si quieres guardar el tiempo estudiado en tus estadísticas o descartar esta sesión.';
+
+  @override
+  String get sessionUnboundedFinishBodyUnderMin =>
+      'Las sesiones de menos de 1 minuto no se pueden registrar en tus estadísticas. Puedes descartar la sesión o continuar estudiando.';
+
+  @override
+  String get sessionUnboundedElapsedLabel => 'Tiempo transcurrido';
+
+  @override
+  String get sessionUnboundedSaveAndExitBtn => 'Guardar y salir';
+
+  @override
+  String get sessionUnboundedDiscardBtn => 'Descartar sesión';
+
+  @override
+  String sessionPomodoroFinishBodyBreak(int nextCycle, int totalCycles) {
+    return 'Estás en un descanso. Si terminas ahora, finalizará el descanso y quedará listo el Ciclo $nextCycle de $totalCycles en modo enfoque.';
+  }
+
+  @override
+  String get sessionBreakFinishDialogTitle => '¿Terminar descanso y salir?';
+
+  @override
+  String sessionBreakRemainingLabel(String time) {
+    return 'Quedan $time';
+  }
+
+  @override
+  String get sessionBreakEndAndExitBtn => 'Terminar descanso y salir';
+
+  @override
+  String get sessionBreakContinueBtn => 'Continuar descanso';
+
+  @override
+  String sessionBreakNextCycleChip(int nextCycle, int totalCycles) {
+    return 'Siguiente: Ciclo $nextCycle de $totalCycles';
+  }
 
   @override
   String get sessionStopwatchRunningPill => 'CRONÓMETRO EN MARCHA';
@@ -682,36 +796,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyDeleteTooltip => 'Eliminar sesión';
 
   @override
-  String get editSessionTitle => 'Editar Pomodoro';
+  String historyViewAllBtn(int count) {
+    return 'Ver todas ($count)';
+  }
 
   @override
-  String get editSessionDurationLabel => 'DURACIÓN DEL BLOQUE';
+  String get historyShowLessBtn => 'Mostrar menos';
+
+  @override
+  String get historyFilterAllSubjects => 'Todas las asignaturas';
+
+  @override
+  String get historyNoSubjectFilterResults =>
+      'Aún no hay sesiones registradas para esta asignatura.';
+
+  @override
+  String get editSessionTitle => 'Editar sesión';
+
+  @override
+  String get editSessionDurationLabel => 'Duración de la sesión';
 
   @override
   String get editSessionMinutesSuffix => 'minutos';
 
   @override
-  String get editSessionSubjectLabel => 'ASIGNATURA';
+  String get editSessionSubjectLabel => 'Asignatura';
 
   @override
   String get editSessionGeneralNone => 'General / Sin asignatura';
 
   @override
-  String get editSessionActivityLabel => 'ACTIVIDAD';
+  String get editSessionActivityLabel => 'Actividad vinculada';
 
   @override
   String get editSessionFreeNoActivity =>
       'Sesión libre (sin actividad específica)';
 
   @override
-  String get editSessionCompletedAtLabel => 'FECHA Y HORA DE FINALIZACIÓN';
+  String get editSessionCompletedAtLabel => 'Fecha y hora de finalización';
+
+  @override
+  String get editSessionStartAtLabel => 'Fecha y hora de inicio';
+
+  @override
+  String get editSessionDateLabel => 'Fecha';
+
+  @override
+  String get editSessionTimeLabel => 'Hora de inicio y fin';
+
+  @override
+  String get editSessionSplitDatesTooltip =>
+      'Usar fechas distintas de inicio y fin';
+
+  @override
+  String get editSessionMergeDatesTooltip =>
+      'Usar la misma fecha para inicio y fin';
+
+  @override
+  String get editSessionSplitDatesBtn => 'Días distintos';
+
+  @override
+  String get editSessionMergeDatesBtn => 'Mismo día';
+
+  @override
+  String get editSessionEndTimeLabel => 'Hora de fin';
+
+  @override
+  String editSessionTimePreview(String range) {
+    return 'Horario: $range';
+  }
 
   @override
   String get editSessionInvalidDuration =>
       'Por favor introduce una duración válida en minutos.';
 
   @override
-  String get editSessionSaved => 'Pomodoro actualizado correctamente.';
+  String get editSessionSaved => 'Sesión actualizada correctamente.';
 
   @override
   String get quickSettingsTitle => 'Ajustes de Pomodoro';
@@ -766,7 +926,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Evita el bloqueo mientras el reloj corre';
 
   @override
-  String get selectActivityTitle => 'Seleccionar asignatura o actividad';
+  String get selectActivityTitle => 'Cambiar actividad';
 
   @override
   String get selectActivityMidSessionHint =>
@@ -803,14 +963,14 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'actividades pendientes',
-      one: 'actividad pendiente',
+      other: 'pendientes',
+      one: 'pendiente',
     );
     return '$count $_temp0';
   }
 
   @override
-  String get selectActivityNoPending => 'Sin entregas pendientes';
+  String get selectActivityNoPending => 'Sin pendientes';
 
   @override
   String selectActivityContinuingIn(String title) {
@@ -829,6 +989,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectActivityGeneralOption => 'General sin entrega específica';
+
+  @override
+  String get selectActivitySearchHint => 'Buscar actividad o asignatura...';
+
+  @override
+  String get selectActivityFilterAll => 'Todas';
+
+  @override
+  String get selectActivityFilterPending => 'Pendientes';
+
+  @override
+  String get selectActivityFilterGeneral => 'Estudio libre';
+
+  @override
+  String get selectActivitySectionDueSoon => 'Próximas entregas';
+
+  @override
+  String get selectActivitySectionSubjects => 'Por asignatura';
+
+  @override
+  String get selectActivitySectionActivities => 'Actividades pendientes';
+
+  @override
+  String get selectActivityStudySubjectBtn => 'Pulsa aquí para estudio libre';
+
+  @override
+  String get selectActivityOverdueShort => 'Vencida';
+
+  @override
+  String get selectActivityNoSearchResultsTitle => 'Sin coincidencias';
+
+  @override
+  String get selectActivityNoSearchResultsDesc =>
+      'Prueba con otro término de búsqueda o limpia el filtro.';
+
+  @override
+  String selectActivityProgressSummary(String studied, String target) {
+    return '$studied / $target';
+  }
+
+  @override
+  String selectActivityDedicatedSummary(String studied) {
+    return '$studied dedicados';
+  }
 
   @override
   String get studiesNewSubject => 'Nueva asignatura';
@@ -874,6 +1078,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studiesClearSearch => 'Limpiar búsqueda';
 
   @override
+  String studiesFilterAllSubjects(int count) {
+    return 'Todas ($count)';
+  }
+
+  @override
   String studiesFilterActive(int count) {
     return 'Activas ($count)';
   }
@@ -900,7 +1109,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studiesFilterArchived(int count) {
-    return 'Archivadas ($count)';
+    return 'Inactivas ($count)';
   }
 
   @override
@@ -963,13 +1172,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea una nueva asignatura para este periodo o reactiva alguna de las secciones inferiores.';
 
   @override
+  String get studiesSectionActive => 'Activas';
+
+  @override
   String get studiesSectionExpired => 'Finalizadas sin resolver';
 
   @override
-  String get studiesSectionPaused => 'En pausa / Inactivas';
+  String get studiesSectionPaused => 'Inactivas';
 
   @override
-  String get studiesSectionPassed => 'Finalizadas / Aprobadas';
+  String get studiesSectionPassed => 'Aprobadas';
 
   @override
   String get studiesSectionUpcoming => 'Pendientes de empezar';
@@ -1046,10 +1258,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studiesStatusPassed => 'Aprobada';
 
   @override
-  String get studiesStatusPaused => 'En pausa';
+  String get studiesStatusPaused => 'Inactiva';
 
   @override
-  String get studiesStatusUpcoming => 'Próximo curso';
+  String get subjectStatusActiveShort => 'Activa';
+
+  @override
+  String get subjectStatusFamilyUpcoming => 'Próxima';
+
+  @override
+  String get subjectStatusSheetTitle => 'Estado de la asignatura';
+
+  @override
+  String get subjectStatusSheetAutoNote =>
+      'Los estados Próxima y Finalizada se asignan automáticamente según las fechas de inicio y fin.';
+
+  @override
+  String get subjectStatusDescActive =>
+      'Disponible en sesiones Pomodoro, entregas del calendario y recordatorios.';
+
+  @override
+  String get subjectStatusDescUpcoming =>
+      'Programada para un próximo periodo. Se activará automáticamente en su fecha de inicio.';
+
+  @override
+  String get subjectStatusDescEnded =>
+      'Su fecha de fin ya pasó. Decide si continúa, fue aprobada o queda inactiva.';
+
+  @override
+  String get subjectStatusDescInactive =>
+      'Oculta de Pomodoro, listas activas y avisos, conservando todo su historial.';
+
+  @override
+  String get subjectStatusDescPassed =>
+      'Asignatura superada conservada en modo consulta para estadísticas e historial.';
+
+  @override
+  String get subjectStatusActionSetActive => 'Marcar como activa';
+
+  @override
+  String get subjectStatusActionEditDates => 'Editar fechas del periodo';
+
+  @override
+  String get subjectStatusActionResolve => 'Resolver fin de periodo';
+
+  @override
+  String studiesCaptionUpcoming(String date, int days) {
+    return 'Empieza el $date · en $days d';
+  }
+
+  @override
+  String get studiesCaptionInactive =>
+      'Oculta de las listas activas · reactívala cuando quieras';
+
+  @override
+  String get studiesCaptionPassed =>
+      'Completada · se conserva como historial de consulta';
+
+  @override
+  String get studiesStatusUpcoming => 'Próximo semestre';
+
+  @override
+  String get studiesStatusNextYear => 'Próximo año';
+
+  @override
+  String studiesStatusInYears(int years) {
+    return 'En $years años';
+  }
 
   @override
   String get studiesStatusEnded => 'Finalizada';
@@ -1117,7 +1392,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get subjectDetailArchived => 'Asignatura archivada';
+  String get subjectDetailArchived => 'Asignatura desactivada';
 
   @override
   String get subjectDetailUnmarkPassed => 'Desmarcar aprobada';
@@ -1126,10 +1401,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get subjectDetailMarkPassed => 'Marcar como aprobada';
 
   @override
-  String get subjectDetailUnarchive => 'Desarchivar';
+  String get subjectDetailUnarchive => 'Reactivar';
 
   @override
-  String get subjectDetailArchive => 'Archivar';
+  String get subjectDetailArchive => 'Desactivar';
 
   @override
   String get subjectDetailDeleteSubject => 'Eliminar asignatura';
@@ -1243,11 +1518,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subjectDetailReadOnlyPausedTitle =>
-      'Asignatura en pausa · Modo consulta';
+      'Asignatura inactiva · Modo consulta';
 
   @override
   String get subjectDetailReadOnlyPausedSub =>
-      'Nuevas actividades y sesiones Pomodoro desactivadas mientras esté en pausa.';
+      'Oculta de nuevas actividades, avisos y sesiones Pomodoro mientras esté inactiva.';
 
   @override
   String get subjectDetailReadOnlyUpcomingTitle =>
@@ -1466,6 +1741,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconAudiovisual => 'Audiovisual';
 
   @override
+  String get iconSystems => 'Sistemas';
+
+  @override
+  String get iconAstronomy => 'Astronomía';
+
+  @override
+  String get iconNetworks => 'Redes';
+
+  @override
+  String get iconElectronics => 'Electrónica';
+
+  @override
+  String get iconPhilosophy => 'Filosofía';
+
+  @override
+  String get iconEcology => 'Ecología';
+
+  @override
+  String get iconPerformingArts => 'Artes Escénicas';
+
+  @override
   String closureAppliedSnackbar(int passed, int continues, int archived) {
     return 'Cierre aplicado: $passed aprobadas, $continues continúan, $archived archivadas.';
   }
@@ -1488,11 +1784,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closureExpiredBannerSub =>
-      'Selecciona cuáles continuarán el próximo ciclo y cuáles has aprobado o finalizado.';
+      'Elige si cada asignatura finalizada continúa, está aprobada o queda inactiva.';
 
   @override
   String get closureManualBannerSub =>
-      'Marca las asignaturas que continúas cursando, las que has aprobado y las que finalizan.';
+      'Elige si cada asignatura activa continúa, está aprobada o queda inactiva.';
 
   @override
   String closureEndedLabel(String date) {
@@ -1503,10 +1799,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closureDecisionPassed => 'Aprobada';
 
   @override
+  String get closureResultLabel => 'Resultado:';
+
+  @override
   String get closureDecisionContinues => 'Sigue';
 
   @override
   String get closureDecisionNoContinues => 'No sigue';
+
+  @override
+  String get closurePassedInfo =>
+      'Estadísticas e historial disponibles en Estudios.';
+
+  @override
+  String get closureArchiveInfo =>
+      'Puedes restaurarla en cualquier momento desde Estudios.';
 
   @override
   String closureNextTermRange(String start, String end) {
@@ -1515,7 +1822,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String closureInactiveUntil(String date) {
-    return 'Permanecerá inactiva hasta el $date';
+    return 'Inactiva hasta el $date';
   }
 
   @override
@@ -1530,6 +1837,55 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get closureEmptyManualDesc =>
       'No tienes asignaturas activas pendientes de cierre.';
+
+  @override
+  String get closureTabSubjects => 'Asignaturas';
+
+  @override
+  String get closureTabStats => 'Estadísticas';
+
+  @override
+  String get closureStatsTitle => 'Resumen del semestre';
+
+  @override
+  String get closureStatsTotalTime => 'Tiempo de estudio';
+
+  @override
+  String get closureStatsSessions => 'Sesiones';
+
+  @override
+  String get closureStatsActiveDays => 'Días activos';
+
+  @override
+  String closureStatsAvgPerDay(String duration) {
+    return '$duration / día';
+  }
+
+  @override
+  String get closureStatsActivities => 'Actividades completadas';
+
+  @override
+  String get closureStatsBySubject => 'Por asignatura';
+
+  @override
+  String get closureStatsByActivityType => 'Por tipo de actividad';
+
+  @override
+  String closureStatsMoreSubjects(int count) {
+    return '+$count asignaturas más';
+  }
+
+  @override
+  String get closureShareStatsBtn => 'Compartir imagen';
+
+  @override
+  String closureShareStatsText(String duration) {
+    return 'Mi resumen del semestre en Have to Study ($duration de estudio)';
+  }
+
+  @override
+  String get closureShareStatsError =>
+      'No se pudo generar la imagen de estadísticas.';
 
   @override
   String get calendarHeaderSubtitle => 'Calendario académico';
@@ -1577,7 +1933,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea o activa una asignatura en Estudios para programar entregas y exámenes en el calendario.';
 
   @override
-  String get calendarAddOnThisDay => 'Añadir actividad en este día';
+  String get calendarAddOnThisDay => 'Añadir actividad este día';
 
   @override
   String get createEventInactiveTitle => 'Asignatura no activa';
@@ -1630,6 +1986,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get createEventStudyGoal => 'Meta de estudio';
+
+  @override
+  String get createEventNoStudyGoalSub => 'Sin meta de tiempo de estudio';
 
   @override
   String createEventEstPomos(String count) {
@@ -1719,7 +2078,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get eventCardLastDay => 'Último día';
+  String get eventCardLastDay => 'Último estudio';
+
+  @override
+  String get eventCardStudied => 'Dedicado';
 
   @override
   String get eventCardRemaining => 'Restante';
@@ -2038,6 +2400,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tiempo acumulado por materia en el periodo';
 
   @override
+  String get statsActivityTypeDistributionTitle =>
+      'Distribución por tipo de actividad';
+
+  @override
+  String get statsActivityTypeDistributionPctSub =>
+      'Proporción del 100% dividida por tipo de actividad';
+
+  @override
+  String get statsActivityTypeDistributionHoursSub =>
+      'Tiempo acumulado por tipo de actividad en el periodo';
+
+  @override
+  String get statsNoLinkedActivity => 'Estudio general (sin actividad)';
+
+  @override
+  String get statsDeletedActivity => 'Actividad eliminada';
+
+  @override
   String get statsEmptyPeriodTitle => 'Sin actividad en este periodo';
 
   @override
@@ -2335,40 +2715,40 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get avatarGrad => 'Graduado';
+  String get avatarGrad => 'Profesor';
 
   @override
   String get avatarCode => 'Desarrollador';
 
   @override
-  String get avatarZen => 'Calma Zen';
+  String get avatarZen => 'Médico';
 
   @override
   String get avatarBooks => 'Lector';
 
   @override
-  String get avatarRocket => 'Productivo';
+  String get avatarRocket => 'Ingeniero';
 
   @override
-  String get avatarScience => 'Ciencia';
+  String get avatarScience => 'Científico';
 
   @override
-  String get avatarCoffee => 'Café de Estudio';
+  String get avatarCoffee => 'Chef';
 
   @override
-  String get avatarMusic => 'Música Lo-Fi';
+  String get avatarMusic => 'Músico';
 
   @override
-  String get avatarArt => 'Creativo';
+  String get avatarArt => 'Diseñador';
 
   @override
-  String get avatarFire => 'Racha Activa';
+  String get avatarFire => 'Arquitecto';
 
   @override
-  String get avatarLaptop => 'Estudio Digital';
+  String get avatarLaptop => 'Abogado';
 
   @override
-  String get avatarStar => 'Sobresaliente';
+  String get avatarStar => 'Psicólogo';
 
   @override
   String get settingsGoalsSection => 'Metas y Estadísticas';
@@ -2458,19 +2838,72 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSoundsSection => 'Sonidos y Notificaciones';
 
   @override
-  String get settingsCompletionAlarm => 'Alarma de finalización';
+  String get settingsCompletionAlarm => 'Alarma de fin de Pomodoro';
+
+  @override
+  String get settingsBreakCompletionAlarm => 'Alarma de fin de descanso';
 
   @override
   String get settingsTestSound => 'Probar sonido';
 
   @override
+  String get settingsStopSound => 'Detener';
+
+  @override
   String get settingsSoundZen => 'Campana zen';
 
   @override
-  String get settingsSoundBowl => 'Cuenco tibetano';
+  String get settingsSoundBowl => 'Campanilla';
 
   @override
   String get settingsSoundSoft => 'Tono suave';
+
+  @override
+  String get settingsSoundCustomBtn => 'Elegir archivo de audio';
+
+  @override
+  String settingsSoundCustomSelected(String name) {
+    return 'Personalizado: $name';
+  }
+
+  @override
+  String get settingsSoundTooLong =>
+      'El archivo de audio debe durar 30 segundos o menos.';
+
+  @override
+  String get settingsSoundInvalid =>
+      'No se pudo cargar el archivo de audio seleccionado.';
+
+  @override
+  String get settingsAudioTrimTitle => 'Seleccionar segmento de alarma';
+
+  @override
+  String settingsAudioTrimSubtitle(String name, String duration) {
+    return 'Elige hasta 30 segundos de «$name» ($duration).';
+  }
+
+  @override
+  String get settingsAudioTrimStart => 'Inicio';
+
+  @override
+  String get settingsAudioTrimEnd => 'Fin';
+
+  @override
+  String settingsAudioTrimDuration(int seconds) {
+    return 'Segmento: ${seconds}s (máx. 30s)';
+  }
+
+  @override
+  String get settingsAudioTrimLoop => 'Repetir segmento';
+
+  @override
+  String get settingsAudioTrimPlay => 'Reproducir';
+
+  @override
+  String get settingsAudioTrimPause => 'Pausar';
+
+  @override
+  String get settingsAudioTrimSave => 'Usar este segmento';
 
   @override
   String get settingsLiveNotifTitle => 'Notificación en vivo durante la sesión';
@@ -2536,6 +2969,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSnapshotSaved => 'Instantánea guardada en el dispositivo';
 
   @override
+  String settingsSnapshotSavedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count copias guardadas en el dispositivo (máx. 5)',
+      one: '1 copia guardada en el dispositivo (máx. 5)',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsCreateLocalBackupSub =>
       'Crea un punto de respaldo interno en tu teléfono';
 
@@ -2549,7 +2993,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsRestoreLocalBody(String date, String file) {
-    return 'Se restaurarán los datos desde la última copia de seguridad local guardada:\n\n• Fecha: $date\n• Archivo: $file\n\n¿Deseas sobreescribir los datos actuales?';
+    return 'Se restaurarán los datos desde la copia de seguridad local seleccionada:\n\n• Fecha: $date\n• Archivo: $file\n\n¿Deseas sobreescribir los datos actuales?';
   }
 
   @override
@@ -2560,11 +3004,33 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Copia de seguridad local restaurada exitosamente!';
 
   @override
-  String get settingsRestoreLocalTile => 'Restaurar copia de seguridad local';
+  String get settingsRestoreLocalTile => 'Restaurar última copia';
 
   @override
   String get settingsRestoreLocalSub =>
-      'Restaura la última instantánea guardada en la app';
+      'Restaura la instantánea más reciente guardada en la app';
+
+  @override
+  String get settingsChooseBackupTile => 'Elegir copia para restaurar';
+
+  @override
+  String settingsChooseBackupSub(int count) {
+    return 'Selecciona una de tus copias locales guardadas ($count/5)';
+  }
+
+  @override
+  String get settingsChooseBackupEmptySub =>
+      'Aún no hay copias locales guardadas';
+
+  @override
+  String get settingsChooseBackupSheetTitle => 'Elegir copia para restaurar';
+
+  @override
+  String get settingsChooseBackupSheetSubtitle =>
+      'Se conservan las 5 copias locales más recientes';
+
+  @override
+  String get settingsLatestBackupBadge => 'Más reciente';
 
   @override
   String get settingsExportJsonTile => 'Exportar como archivo JSON (.json)';
@@ -2785,6 +3251,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDebugCountdownTitle => 'Cuenta atrás real a 5 s del final';
 
   @override
+  String get settingsDebugShortBreakCountdownTitle =>
+      'Descanso corto a 5 s del final';
+
+  @override
+  String homeBlocksAverageSub(String duration) {
+    return 'Media de $duration por bloque';
+  }
+
+  @override
+  String homeBlocksGlobalAverageSub(String duration) {
+    return 'Media global: $duration';
+  }
+
+  @override
+  String get settingsDebugLongBreakCountdownTitle =>
+      'Descanso largo a 5 s del final';
+
+  @override
+  String get settingsDebugBreakCountdownSub =>
+      'Abre la sesión activa a 00:05 para probar la transición al terminar el descanso';
+
+  @override
   String get settingsDebugCountdownSub =>
       'Abre la sesión activa en 00:05 para probar transición real sin sumar horas falsas';
 
@@ -2994,11 +3482,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorModalSendSupport => 'Enviar a soporte';
 
   @override
-  String get errorModalSendCode => 'Enviar código';
+  String get errorModalSendCode => 'Enviar error';
+
+  @override
+  String get errorSummaryCode => 'Código';
+
+  @override
+  String get errorSummaryCategory => 'Categoría';
+
+  @override
+  String get errorSummaryModule => 'Módulo';
+
+  @override
+  String get errorSummaryException => 'Excepción';
+
+  @override
+  String get errorSummaryLocation => 'Ubicación';
+
+  @override
+  String get errorSummaryDate => 'Fecha';
 
   @override
   String errorModalShareSubject(String code) {
-    return 'Reporte Beta Have to Study · $code';
+    return 'Reporte de error Have to Study · $code';
   }
 
   @override
@@ -3375,5 +3881,377 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String createSubjectYearOfYear(String year) {
     return 'Curso académico $year';
+  }
+
+  @override
+  String get calendarLegendReminder => 'Recordatorio';
+
+  @override
+  String get calendarAddReminder => 'Añadir recordatorio';
+
+  @override
+  String get calendarRemindersSection => 'Recordatorios';
+
+  @override
+  String get calendarActivitiesSection => 'Actividades';
+
+  @override
+  String get reminderCreateTitle => 'Nuevo recordatorio';
+
+  @override
+  String get reminderEditTitle => 'Editar recordatorio';
+
+  @override
+  String get reminderFieldTitleLabel => 'Título';
+
+  @override
+  String get reminderFieldTitleHint =>
+      'Ej., Traer bata de laboratorio o repasar tema 3';
+
+  @override
+  String get reminderFieldTitleRequired => 'Introduce un título';
+
+  @override
+  String get reminderFieldSubjectLabel => 'Asignatura (opcional)';
+
+  @override
+  String get reminderNoSubject => 'Sin asignatura';
+
+  @override
+  String get reminderFieldDateLabel => 'Fecha';
+
+  @override
+  String get reminderDeleteTitle => '¿Eliminar recordatorio?';
+
+  @override
+  String get reminderDeleteBody =>
+      'Se eliminará este recordatorio y su notificación programada.';
+
+  @override
+  String get reminderBadgeLabel => 'Recordatorio';
+
+  @override
+  String get reminderNotifOneDayBefore => 'Aviso 1 día antes';
+
+  @override
+  String get settingsDebugReminderTitle => 'Notificación de recordatorio';
+
+  @override
+  String get settingsDebugReminderSub =>
+      'Simula la alerta de recordatorio 1 día antes';
+
+  @override
+  String reminderUndoDeleted(String title) {
+    return 'Recordatorio \"$title\" eliminado';
+  }
+
+  @override
+  String get settingsReminderHourTitle => 'Hora de los recordatorios';
+
+  @override
+  String get settingsReminderHourSub =>
+      'Hora para los avisos del calendario (1 día antes y el mismo día)';
+
+  @override
+  String get settingsReminderHourDialogTitle => 'Selecciona la hora de aviso';
+
+  @override
+  String get localCastTooltip => 'Local Cast';
+
+  @override
+  String get localCastTitle => 'Local Cast';
+
+  @override
+  String get localCastSubtitle =>
+      'Controla tu sesión desde un navegador en la misma Wi-Fi';
+
+  @override
+  String get localCastStartBtn => 'Iniciar Local Cast';
+
+  @override
+  String get localCastStopBtn => 'Detener Local Cast';
+
+  @override
+  String get localCastInactiveDesc =>
+      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 6 dígitos podrán conectarse.';
+
+  @override
+  String get localCastUrlLabel => 'DIRECCIÓN WEB (MISMA WI-FI)';
+
+  @override
+  String get localCastCopyUrlTooltip => 'Copiar dirección';
+
+  @override
+  String get localCastUrlCopied =>
+      'Dirección de Local Cast copiada al portapapeles';
+
+  @override
+  String get localCastPinLabel => 'PIN DE VINCULACIÓN';
+
+  @override
+  String get localCastRotatePinTooltip => 'Nuevo PIN y revocar dispositivos';
+
+  @override
+  String localCastPairedDevicesLabel(int count) {
+    return 'DISPOSITIVOS VINCULADOS ($count)';
+  }
+
+  @override
+  String get localCastNoDevicesYet =>
+      'Abre la dirección superior en un navegador e introduce el PIN para vincular.';
+
+  @override
+  String get localCastConnectedBadge => 'Conectado';
+
+  @override
+  String get localCastOfflineBadge => 'Desconectado';
+
+  @override
+  String get localCastReconnectingBadge => 'Reconectando…';
+
+  @override
+  String get localCastRevokeTooltip => 'Desvincular dispositivo';
+
+  @override
+  String get localCastNoWifiError =>
+      'Conéctate a una red Wi-Fi local para iniciar Local Cast.';
+
+  @override
+  String get localCastStartError =>
+      'No se pudo iniciar el servidor Local Cast en este dispositivo.';
+
+  @override
+  String get settingsMuteLocalCastTitle =>
+      'Silenciar sonidos del móvil en Local Cast';
+
+  @override
+  String get settingsMuteLocalCastSub =>
+      'Desactiva todas las alertas de audio en el teléfono mientras Local Cast esté activo para que suenen solo en el ordenador';
+
+  @override
+  String get goalAchievedDialogTitle => '¡Meta de estudio alcanzada!';
+
+  @override
+  String goalAchievedDialogBody(String goal, String title) {
+    return 'Has alcanzado la meta de estudio de $goal para \"$title\". ¿Quieres marcar esta actividad como completada?';
+  }
+
+  @override
+  String get goalAchievedKeepPendingBtn => 'Mantener pendiente';
+
+  @override
+  String get goalAchievedMarkCompletedBtn => 'Marcar como completada';
+
+  @override
+  String get settingsDevSection => 'Desarrollador y apoyo';
+
+  @override
+  String get settingsDevBio =>
+      'Soy un apasionado de la programación al que le encanta transformar ideas en proyectos reales, experimentar y aprender.';
+
+  @override
+  String get settingsDevBadgeIndie => 'Desarrollador indie';
+
+  @override
+  String get settingsDevPillarFree => '100% gratis';
+
+  @override
+  String get settingsDevPillarNoAds => 'Sin anuncios';
+
+  @override
+  String get settingsDevPillarOffline => '100% offline';
+
+  @override
+  String get settingsDevSupportPitch =>
+      'Si Have to Study te ayuda a concentrarte y llevar tus estudios al día, invitarme a un café me ayuda directamente a seguir creando nuevas ideas y mejoras.';
+
+  @override
+  String get settingsDevBuyMeACoffee => 'Invítame a un café';
+
+  @override
+  String get settingsDevCopyLinkBtn => 'Copiar enlace';
+
+  @override
+  String get settingsDevCopiedBtn => 'Copiado';
+
+  @override
+  String get settingsDevLinkCopied =>
+      'Enlace copiado: buymeacoffee.com/david2357';
+
+  @override
+  String get settingsDevExternalHint =>
+      'Abre buymeacoffee.com/david2357 en tu navegador';
+
+  @override
+  String get profileSupportBannerTitle => '¿Te ayuda Have to Study?';
+
+  @override
+  String get profileSupportBannerSub =>
+      'Creada por mí de forma independiente · Gratis y sin anuncios';
+
+  @override
+  String get profileSupportSheetTitle => 'Apoya Have to Study';
+
+  @override
+  String get settingsFeedbackTileTitle => 'Enviar comentarios o reportar fallo';
+
+  @override
+  String get settingsFeedbackTileSub =>
+      'Reporta errores, sugiere mejoras o envía comentarios por correo';
+
+  @override
+  String get feedbackScreenTitle => 'Enviar comentarios';
+
+  @override
+  String get feedbackScreenSubtitle =>
+      'Ayuda a mejorar Have to Study reportando un fallo o compartiendo una sugerencia.';
+
+  @override
+  String get feedbackCategoryLabel => 'Tipo de mensaje';
+
+  @override
+  String get feedbackTypeBug => 'Fallo';
+
+  @override
+  String get feedbackTypeSuggestion => 'Mejora';
+
+  @override
+  String get feedbackTypeOther => 'Otro';
+
+  @override
+  String get feedbackEmailTagBug => 'Reporte de fallo';
+
+  @override
+  String get feedbackEmailTagSuggestion => 'Sugerencia de mejora';
+
+  @override
+  String get feedbackEmailTagOther => 'Otro comentario';
+
+  @override
+  String get feedbackAttachedErrorTitle => 'Diagnóstico de error adjunto';
+
+  @override
+  String feedbackAttachedErrorSub(String code) {
+    return 'Los detalles técnicos de $code ya están rellenados abajo. Puedes añadir qué estabas haciendo.';
+  }
+
+  @override
+  String get feedbackSubjectLabel => 'Asunto';
+
+  @override
+  String get feedbackSubjectHintBug => 'Resume brevemente qué falló...';
+
+  @override
+  String get feedbackSubjectHintSuggestion =>
+      '¿Qué te gustaría mejorar o añadir?';
+
+  @override
+  String get feedbackSubjectHintOther => '¿Sobre qué trata tu comentario?';
+
+  @override
+  String get feedbackSubjectRequired => 'Introduce un asunto.';
+
+  @override
+  String get feedbackDescriptionLabel => 'Descripción detallada';
+
+  @override
+  String get feedbackDescriptionHintBug =>
+      'Explica qué ocurrió y los pasos para reproducirlo...';
+
+  @override
+  String get feedbackDescriptionHintSuggestion =>
+      'Cuéntanos tu idea y cómo ayudaría en tu estudio...';
+
+  @override
+  String get feedbackDescriptionHintOther =>
+      'Escribe tu mensaje con detalle...';
+
+  @override
+  String get feedbackDescriptionRequired => 'Introduce una descripción.';
+
+  @override
+  String feedbackErrorPrefillPrompt(String summary) {
+    return 'Qué estaba haciendo cuando ocurrió:\n\n\n--- Diagnóstico del error ---\n$summary';
+  }
+
+  @override
+  String get feedbackEmailLabel => 'Correo de contacto (opcional)';
+
+  @override
+  String get feedbackEmailHint => 'tu@correo.com';
+
+  @override
+  String get feedbackEmailHelper =>
+      'Opcional — indícalo solo si quieres recibir respuesta. No hace falta cuenta.';
+
+  @override
+  String get feedbackEmailInvalid =>
+      'Introduce un correo válido o deja este campo vacío.';
+
+  @override
+  String get feedbackTechInfoTitle =>
+      'Información técnica incluida en el correo';
+
+  @override
+  String get feedbackTechInfoRecipient => 'Destinatario';
+
+  @override
+  String get feedbackTechInfoAppVersion => 'Versión de la app';
+
+  @override
+  String get feedbackTechInfoPlatform => 'Plataforma';
+
+  @override
+  String get feedbackTechInfoOsVersion => 'Versión del sistema';
+
+  @override
+  String get feedbackPrivacyNotice =>
+      'No se envía nada automáticamente. Al pulsar abajo se abrirá tu aplicación de correo con un borrador preparado para que lo revises y lo envíes tú mismo. No se recopilan datos de estudio ni información sensible.';
+
+  @override
+  String get feedbackSubmitBtn => 'Abrir en mi app de correo';
+
+  @override
+  String get feedbackEmailBodyCategory => 'Tipo';
+
+  @override
+  String get feedbackEmailBodySubject => 'Asunto';
+
+  @override
+  String get feedbackEmailBodyReplyEmail => 'Correo de respuesta';
+
+  @override
+  String get feedbackEmailBodyDescription => 'Descripción';
+
+  @override
+  String get feedbackEmailBodyTechHeader => 'Información técnica';
+
+  @override
+  String get feedbackEmailOpenedSnack =>
+      'Borrador abierto en tu aplicación de correo. Envíalo cuando quieras.';
+
+  @override
+  String feedbackFallbackShareSnack(String email) {
+    return 'No se pudo abrir una app de correo directamente. Elige una aplicación para enviar tu mensaje a $email.';
+  }
+
+  @override
+  String feedbackFallbackCopiedSnack(String email) {
+    return 'No hay aplicación de correo disponible. Mensaje copiado al portapapeles (enviar a $email).';
+  }
+
+  @override
+  String sessionEstFinishRunning(String time) {
+    return 'Fin estimado $time';
+  }
+
+  @override
+  String sessionEstFinishPaused(String time) {
+    return 'Si reanudas ahora · fin $time';
+  }
+
+  @override
+  String sessionEstFinishIdle(String time) {
+    return 'Si inicias ahora · fin $time';
   }
 }

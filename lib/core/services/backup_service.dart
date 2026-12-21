@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
@@ -13,10 +14,12 @@ import '../../data/database/daos/academic_events_dao.dart';
 import '../../data/database/daos/focus_sessions_dao.dart';
 import '../../data/database/daos/pomodoro_dao.dart';
 import '../../data/database/daos/profile_dao.dart';
+import '../../data/database/daos/reminders_dao.dart';
 import '../../data/database/daos/subjects_dao.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/pomodoro/domain/pomodoro_models.dart';
 import '../../features/profile/domain/profile_model.dart';
+import '../../features/reminders/domain/reminder_model.dart';
 import '../../features/settings/domain/settings_models.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../errors/app_error_models.dart';
@@ -24,7 +27,21 @@ import '../providers.dart';
 import '../../l10n/l10n.dart';
 import 'notification_service.dart';
 
+class LocalBackupEntry {
+  final File file;
+  final DateTime createdAt;
+
+  const LocalBackupEntry({
+    required this.file,
+    required this.createdAt,
+  });
+
+  String get fileName => p.basename(file.path);
+}
+
 class BackupService {
+  static const int maxLocalBackups = 5;
+  static const String localBackupPrefix = 'have_to_study_local_backup_';
   static const String localBackupFileName = 'have_to_study_local_backup.json';
   static const String keyAutoBackupEnabled = 'auto_backup_enabled';
   static const String keyAutoBackupDays = 'auto_backup_days';
@@ -45,7 +62,7 @@ class BackupService {
 
   static Future<int> getAutoBackupDays() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(keyAutoBackupDays) ?? 20;
+    return prefs.getInt(keyAutoBackupDays) ?? 10;
   }
 
   static Future<void> setAutoBackupDays(int days) async {
@@ -87,6 +104,7 @@ class BackupService {
     final subjects = await SubjectsDao(db).getAllSubjects();
     final events = await AcademicEventsDao(db).getAllEvents();
     final sessions = await FocusSessionsDao(db).getAllSessions();
+    final reminders = await RemindersDao(db).getAllReminders();
     final profile = await ProfileDao(db).getProfile();
     final settings = await PomodoroDao(db).getSettings();
 
@@ -97,6 +115,7 @@ class BackupService {
       'subjects': subjects.map((s) => s.toJson()).toList(),
       'academicEvents': events.map((e) => e.toJson()).toList(),
       'focusSessions': sessions.map((s) => s.toJson()).toList(),
+      'reminders': reminders.map((r) => r.toJson()).toList(),
       'profile': profile.toJson(),
       'settings': settings.toJson(),
     };
@@ -117,6 +136,7 @@ class BackupService {
       'subjects',
       'academicEvents',
       'focusSessions',
+      'reminders',
       'profile',
       'settings',
     };
@@ -137,7 +157,7 @@ class BackupService {
       );
     }
 
-    for (final listKey in ['subjects', 'academicEvents', 'focusSessions']) {
+    for (final listKey in ['subjects', 'academicEvents', 'focusSessions', 'reminders']) {
       if (decoded[listKey] != null) {
         if (decoded[listKey] is! List) {
           throw AppFormatException(
@@ -218,14 +238,26 @@ class BackupService {
           )
         : null;
 
+    final remindersList = (decoded['reminders'] is List)
+        ? (decoded['reminders'] as List)
+            .map(
+              (item) => ReminderModel.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ),
+            )
+            .toList()
+        : <ReminderModel>[];
+
     final subjectsDao = SubjectsDao(db);
     final eventsDao = AcademicEventsDao(db);
     final sessionsDao = FocusSessionsDao(db);
+    final remindersDao = RemindersDao(db);
     final profileDao = ProfileDao(db);
     final pomodoroDao = PomodoroDao(db);
 
     try {
       await db.transaction(() async {
+        await db.customStatement('DELETE FROM reminders');
         await db.delete(db.focusSessions).go();
         await db.delete(db.academicEvents).go();
         await db.delete(db.subjects).go();
@@ -234,6 +266,19 @@ class BackupService {
         for (final s in subjectsList) {
           await subjectsDao.insertSubject(s);
           validSubjectIds.add(s.id);
+        }
+
+        for (final r in remindersList) {
+          final safeSubjectId =
+              (r.subjectId != null && validSubjectIds.contains(r.subjectId))
+                  ? r.subjectId
+                  : null;
+          await remindersDao.insertReminder(
+            r.copyWith(
+              subjectId: safeSubjectId,
+              clearSubject: safeSubjectId == null,
+            ),
+          );
         }
 
         final validEventIds = <String>{};
@@ -300,6 +345,7 @@ class BackupService {
     await ref.read(settingsProvider.notifier).reload();
     await ref.read(subjectsProvider.notifier).reload();
     await ref.read(academicEventsProvider.notifier).reload();
+    await ref.read(remindersProvider.notifier).reload();
     await ref.read(focusSessionsProvider.notifier).reload();
     await ref.read(profileProvider.notifier).reload();
     await ref.read(pomodoroProvider.notifier).reload();
@@ -309,12 +355,89 @@ class BackupService {
   // ==========================================
   // COPIAS DE SEGURIDAD LOCALES
   // ==========================================
+  static final RegExp _backupTimestampPattern = RegExp(
+    r'^have_to_study_local_backup_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_(\d{3})(?:_\d+)?\.json$',
+  );
+
+  static bool _isLocalBackupFileName(String name) {
+    return name == localBackupFileName ||
+        (name.startsWith(localBackupPrefix) && name.endsWith('.json'));
+  }
+
+  static DateTime? _parseBackupTimestamp(String fileName) {
+    final match = _backupTimestampPattern.firstMatch(fileName);
+    if (match == null) return null;
+    return DateTime(
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+      int.parse(match.group(3)!),
+      int.parse(match.group(4)!),
+      int.parse(match.group(5)!),
+      int.parse(match.group(6)!),
+      int.parse(match.group(7)!),
+    );
+  }
+
+  @visibleForTesting
+  static Future<List<LocalBackupEntry>> listLocalBackupsInDirectory(
+    Directory dir,
+  ) async {
+    if (!await dir.exists()) return const [];
+    final entries = <LocalBackupEntry>[];
+    await for (final entity in dir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final name = p.basename(entity.path);
+      if (!_isLocalBackupFileName(name)) continue;
+      final createdAt = _parseBackupTimestamp(name) ?? await entity.lastModified();
+      entries.add(LocalBackupEntry(file: entity, createdAt: createdAt));
+    }
+    entries.sort((a, b) {
+      final dateCmp = b.createdAt.compareTo(a.createdAt);
+      if (dateCmp != 0) return dateCmp;
+      return b.fileName.compareTo(a.fileName);
+    });
+    return entries;
+  }
+
+  @visibleForTesting
+  static Future<File> saveLocalBackupToDirectory(
+    Directory dir,
+    String jsonStr, {
+    DateTime? now,
+  }) async {
+    if (!await dir.exists()) {
+      await dir.create(recursive: true);
+    }
+    final timestamp = now ?? DateTime.now();
+    final stamp = DateFormat('yyyyMMdd_HHmmss_SSS').format(timestamp);
+    var fileName = '$localBackupPrefix$stamp.json';
+    var file = File(p.join(dir.path, fileName));
+    var collision = 1;
+    while (await file.exists()) {
+      fileName = '$localBackupPrefix${stamp}_$collision.json';
+      file = File(p.join(dir.path, fileName));
+      collision++;
+    }
+    await file.writeAsString(jsonStr);
+
+    final backups = await listLocalBackupsInDirectory(dir);
+    if (backups.length > maxLocalBackups) {
+      for (final oldEntry in backups.skip(maxLocalBackups)) {
+        try {
+          if (await oldEntry.file.exists()) {
+            await oldEntry.file.delete();
+          }
+        } catch (_) {}
+      }
+    }
+    return file;
+  }
+
   static Future<File> createLocalBackup(WidgetRef ref) async {
     try {
       final jsonStr = await getBackupJsonString(ref);
       final appDir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(appDir.path, localBackupFileName));
-      await file.writeAsString(jsonStr);
+      final file = await saveLocalBackupToDirectory(appDir, jsonStr);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -332,20 +455,25 @@ class BackupService {
     }
   }
 
-  static Future<File?> getLocalBackupFile() async {
+  static Future<List<LocalBackupEntry>> getLocalBackups() async {
     try {
       final appDir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(appDir.path, localBackupFileName));
-      if (await file.exists()) {
-        return file;
-      }
-    } catch (_) {}
-    return null;
+      return await listLocalBackupsInDirectory(appDir);
+    } catch (_) {
+      return const [];
+    }
   }
 
-  static Future<void> restoreFromLocalBackup(WidgetRef ref) async {
-    final file = await getLocalBackupFile();
-    if (file == null || !await file.exists()) {
+  static Future<File?> getLocalBackupFile() async {
+    final backups = await getLocalBackups();
+    return backups.isEmpty ? null : backups.first.file;
+  }
+
+  static Future<void> restoreFromLocalBackupFile(
+    WidgetRef ref,
+    File file,
+  ) async {
+    if (!await file.exists()) {
       throw const AppException(
         AppErrorCode.bkp204,
         origin: AppErrorOrigin.settings,
@@ -362,6 +490,17 @@ class BackupService {
       );
     }
     await restoreFromJsonString(ref, jsonStr);
+  }
+
+  static Future<void> restoreFromLocalBackup(WidgetRef ref) async {
+    final file = await getLocalBackupFile();
+    if (file == null) {
+      throw const AppException(
+        AppErrorCode.bkp204,
+        origin: AppErrorOrigin.settings,
+      );
+    }
+    await restoreFromLocalBackupFile(ref, file);
   }
 
   // ==========================================
