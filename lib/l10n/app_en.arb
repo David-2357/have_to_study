@@ -1167,8 +1167,8 @@
       }
     }
   },
-  "closureExpiredBannerSub": "Select which ones will continue next term and which ones you passed or finished.",
-  "closureManualBannerSub": "Mark the subjects you are still taking, those you have passed, and those that end.",
+  "closureExpiredBannerSub": "Choose whether each ended subject continues, is passed, or is set to inactive.",
+  "closureManualBannerSub": "Choose whether each active subject continues, is passed, or is set to inactive.",
   "closureEndedLabel": "Ended: {date}",
   "@closureEndedLabel": {
     "placeholders": {
@@ -1181,8 +1181,8 @@
   "closureResultLabel": "Result:",
   "closureDecisionContinues": "Continues",
   "closureDecisionNoContinues": "Ends",
-  "closurePassedInfo": "This subject will be marked as passed. You can review its statistics and history at any time from Studies.",
-  "closureArchiveInfo": "This subject will be deactivated. You can view and restore it at any time from Studies.",
+  "closurePassedInfo": "Stats and history remain available in Studies.",
+  "closureArchiveInfo": "Can be restored anytime in Studies.",
   "closureNextTermRange": "Next term: {start} – {end}",
   "@closureNextTermRange": {
     "placeholders": {
@@ -1194,7 +1194,7 @@
       }
     }
   },
-  "closureInactiveUntil": "Will remain inactive until {date}",
+  "closureInactiveUntil": "Inactive until {date}",
   "@closureInactiveUntil": {
     "placeholders": {
       "date": {
