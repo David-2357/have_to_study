@@ -3150,6 +3150,90 @@ abstract class AppLocalizations {
   /// **'You have no active subjects pending closure.'**
   String get closureEmptyManualDesc;
 
+  /// No description provided for @closureTabSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects'**
+  String get closureTabSubjects;
+
+  /// No description provided for @closureTabStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Term stats'**
+  String get closureTabStats;
+
+  /// No description provided for @closureStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Term summary'**
+  String get closureStatsTitle;
+
+  /// No description provided for @closureStatsTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Study time'**
+  String get closureStatsTotalTime;
+
+  /// No description provided for @closureStatsSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus sessions'**
+  String get closureStatsSessions;
+
+  /// No description provided for @closureStatsActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get closureStatsActiveDays;
+
+  /// No description provided for @closureStatsAvgPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} / day'**
+  String closureStatsAvgPerDay(String duration);
+
+  /// No description provided for @closureStatsActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed activities'**
+  String get closureStatsActivities;
+
+  /// No description provided for @closureStatsBySubject.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get closureStatsBySubject;
+
+  /// No description provided for @closureStatsByActivityType.
+  ///
+  /// In en, this message translates to:
+  /// **'By activity type'**
+  String get closureStatsByActivityType;
+
+  /// No description provided for @closureStatsMoreSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more subjects'**
+  String closureStatsMoreSubjects(int count);
+
+  /// No description provided for @closureShareStatsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Share stats image'**
+  String get closureShareStatsBtn;
+
+  /// No description provided for @closureShareStatsText.
+  ///
+  /// In en, this message translates to:
+  /// **'My term summary on Have to Study ({duration} studied)'**
+  String closureShareStatsText(String duration);
+
+  /// No description provided for @closureShareStatsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate stats image.'**
+  String get closureShareStatsError;
+
   /// No description provided for @calendarHeaderSubtitle.
   ///
   /// In en, this message translates to:

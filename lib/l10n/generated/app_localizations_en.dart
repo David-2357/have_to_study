@@ -1821,6 +1821,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have no active subjects pending closure.';
 
   @override
+  String get closureTabSubjects => 'Subjects';
+
+  @override
+  String get closureTabStats => 'Term stats';
+
+  @override
+  String get closureStatsTitle => 'Term summary';
+
+  @override
+  String get closureStatsTotalTime => 'Study time';
+
+  @override
+  String get closureStatsSessions => 'Focus sessions';
+
+  @override
+  String get closureStatsActiveDays => 'Active days';
+
+  @override
+  String closureStatsAvgPerDay(String duration) {
+    return '$duration / day';
+  }
+
+  @override
+  String get closureStatsActivities => 'Completed activities';
+
+  @override
+  String get closureStatsBySubject => 'By subject';
+
+  @override
+  String get closureStatsByActivityType => 'By activity type';
+
+  @override
+  String closureStatsMoreSubjects(int count) {
+    return '+$count more subjects';
+  }
+
+  @override
+  String get closureShareStatsBtn => 'Share stats image';
+
+  @override
+  String closureShareStatsText(String duration) {
+    return 'My term summary on Have to Study ($duration studied)';
+  }
+
+  @override
+  String get closureShareStatsError => 'Could not generate stats image.';
+
+  @override
   String get calendarHeaderSubtitle => 'Academic calendar';
 
   @override

@@ -8,8 +8,10 @@ import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../shared/widgets/app_chip.dart';
+import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/subject_status.dart';
 import '../domain/subject_model.dart';
+import 'widgets/term_closure_stats_view.dart';
 
 enum SubjectClosureDecision {
   continues,  // Continúa el próximo ciclo
@@ -36,7 +38,10 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
   // Fechas de prórroga para las que continúan: { subjectId: DateTime }
   final Map<String, DateTime> _nextStartDates = {};
   final Map<String, DateTime> _nextEndDates = {};
+  final TermClosureStatsController _statsController =
+      TermClosureStatsController();
   bool _initialized = false;
+  int _activeTab = 0; // 0: Subjects classification, 1: Term stats
 
   DateTime _addYearsClamped(DateTime date, int years) {
     final targetYear = date.year + years;
@@ -361,6 +366,12 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
               : l10n.closureManualTitle,
         ),
         actions: [
+          if (targetSubjects.isNotEmpty && _activeTab == 1)
+            IconButton(
+              tooltip: l10n.closureShareStatsBtn,
+              icon: const Icon(Icons.share_rounded),
+              onPressed: _statsController.shareImage,
+            ),
           if (widget.onlyExpired)
             TextButton(
               onPressed: () {
@@ -378,19 +389,60 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
           ? _buildEmptyState(context)
           : Column(
               children: [
-                _buildHeaderBanner(targetSubjects.length),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    itemCount: targetSubjects.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final subject = targetSubjects[index];
-                      return _buildSubjectClosureCard(context, subject, now);
-                    },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                  child: AppSegmentedControl<int>(
+                    selected: _activeTab,
+                    onChanged: (next) => setState(() => _activeTab = next),
+                    segments: [
+                      AppSegment<int>(
+                        value: 0,
+                        label: l10n.closureTabSubjects,
+                        icon: Icons.fact_check_outlined,
+                        badge: '${targetSubjects.length}',
+                      ),
+                      AppSegment<int>(
+                        value: 1,
+                        label: l10n.closureTabStats,
+                        icon: Icons.insights_rounded,
+                      ),
+                    ],
                   ),
                 ),
-                _buildBottomActionBar(targetSubjects),
+                Expanded(
+                  child: _activeTab == 0
+                      ? Column(
+                          children: [
+                            _buildHeaderBanner(targetSubjects.length),
+                            Expanded(
+                              child: ListView.separated(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                itemCount: targetSubjects.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final subject = targetSubjects[index];
+                                  return _buildSubjectClosureCard(
+                                    context,
+                                    subject,
+                                    now,
+                                  );
+                                },
+                              ),
+                            ),
+                            _buildBottomActionBar(targetSubjects),
+                          ],
+                        )
+                      : TermClosureStatsView(
+                          targetSubjects: targetSubjects,
+                          decisions: _decisions,
+                          onlyExpired: widget.onlyExpired,
+                          controller: _statsController,
+                        ),
+                ),
               ],
             ),
     );

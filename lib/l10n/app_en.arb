@@ -1212,6 +1212,41 @@
   },
   "closureEmptyExpiredDesc": "There are no subjects whose end date has expired.",
   "closureEmptyManualDesc": "You have no active subjects pending closure.",
+  "closureTabSubjects": "Subjects",
+  "closureTabStats": "Term stats",
+  "closureStatsTitle": "Term summary",
+  "closureStatsTotalTime": "Study time",
+  "closureStatsSessions": "Focus sessions",
+  "closureStatsActiveDays": "Active days",
+  "closureStatsAvgPerDay": "{duration} / day",
+  "@closureStatsAvgPerDay": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "closureStatsActivities": "Completed activities",
+  "closureStatsBySubject": "By subject",
+  "closureStatsByActivityType": "By activity type",
+  "closureStatsMoreSubjects": "+{count} more subjects",
+  "@closureStatsMoreSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureShareStatsBtn": "Share stats image",
+  "closureShareStatsText": "My term summary on Have to Study ({duration} studied)",
+  "@closureShareStatsText": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "closureShareStatsError": "Could not generate stats image.",
   "calendarHeaderSubtitle": "Academic calendar",
   "calendarAddOnDayTooltip": "Add activity on selected day",
   "calendarPrevMonth": "Previous month",
