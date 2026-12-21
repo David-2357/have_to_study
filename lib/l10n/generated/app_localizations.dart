@@ -1820,6 +1820,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get selectActivityFilterAll;
 
+  /// No description provided for @selectActivityFilterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get selectActivityFilterPending;
+
   /// No description provided for @selectActivityFilterGeneral.
   ///
   /// In en, this message translates to:

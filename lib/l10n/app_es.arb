@@ -287,6 +287,7 @@
   "selectActivityGeneralOption": "General sin entrega específica",
   "selectActivitySearchHint": "Buscar actividad o asignatura...",
   "selectActivityFilterAll": "Todas",
+  "selectActivityFilterPending": "Pendientes",
   "selectActivityFilterGeneral": "Estudio libre",
   "selectActivitySectionDueSoon": "Próximas entregas",
   "selectActivitySectionSubjects": "Por asignatura",

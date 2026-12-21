@@ -997,6 +997,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get selectActivityFilterAll => 'Todas';
 
   @override
+  String get selectActivityFilterPending => 'Pendientes';
+
+  @override
   String get selectActivityFilterGeneral => 'Estudio libre';
 
   @override

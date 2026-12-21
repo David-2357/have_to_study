@@ -597,6 +597,7 @@
   "selectActivityGeneralOption": "General without specific deliverable",
   "selectActivitySearchHint": "Search activity or subject...",
   "selectActivityFilterAll": "All",
+  "selectActivityFilterPending": "Pending",
   "selectActivityFilterGeneral": "Free study",
   "selectActivitySectionDueSoon": "Due soon",
   "selectActivitySectionSubjects": "By subject",

@@ -40,10 +40,13 @@ class _SelectActivitySheetContent extends ConsumerStatefulWidget {
       _SelectActivitySheetContentState();
 }
 
+enum _ActivityListMode { pending, bySubject }
+
 class _SelectActivitySheetContentState
     extends ConsumerState<_SelectActivitySheetContent> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  _ActivityListMode _listMode = _ActivityListMode.pending;
   String? _selectedSubjectFilterId;
 
   @override
@@ -236,26 +239,23 @@ class _SelectActivitySheetContentState
     final accent = AppColors.primaryAdaptive(colors.isDark);
     final now = DateTime.now();
 
-    // Urgent / Due soon shortlist (shown in "All" view without search when there are multiple subjects)
+    // All pending activities sorted strictly by delivery date (next/soonest first)
     final allPendingEvents = <AcademicEventModel>[
       for (final sub in subjects) ...(pendingBySubject[sub.id] ?? const []),
-    ]..sort((a, b) {
-        final aDays = TimeUtils.calendarDaysBetween(now, a.dueAt);
-        final bDays = TimeUtils.calendarDaysBetween(now, b.dueAt);
-        if (a.isPriority != b.isPriority && (aDays <= 7 || bDays <= 7)) {
-          return a.isPriority ? -1 : 1;
-        }
-        return a.dueAt.compareTo(b.dueAt);
-      });
+    ]..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
-    final dueSoonEvents = (!hasSearch &&
-            effectiveFilterSubjectId == null &&
-            subjects.length > 1)
+    final pendingEventsToShow = hasSearch
         ? allPendingEvents.where((e) {
-            final days = TimeUtils.calendarDaysBetween(now, e.dueAt);
-            return days <= 5 || e.isPriority || e.id == activeEventId;
-          }).take(3).toList()
-        : const <AcademicEventModel>[];
+            if (e.title.toLowerCase().contains(query)) return true;
+            final sub = subjectsById[e.subjectId];
+            if (sub == null) return false;
+            return sub.name.toLowerCase().contains(query) ||
+                sub.code.toLowerCase().contains(query);
+          }).toList()
+        : allPendingEvents;
+
+    final isPendingView =
+        effectiveFilterSubjectId == null && _listMode == _ActivityListMode.pending;
 
     // Filtered subjects & events for the main list
     final visibleSubjects = subjects.where((sub) {
@@ -440,29 +440,50 @@ class _SelectActivitySheetContentState
                   ),
                 ),
 
-              // Subject filter strip
+              // View mode & subject filter strip
               if (subjects.length > 1)
                 SizedBox(
                   height: 40,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     scrollDirection: Axis.horizontal,
-                    itemCount: subjects.length + 1,
+                    itemCount: subjects.length + 2,
                     separatorBuilder: (_, _) => const SizedBox(width: 8),
                     itemBuilder: (context, idx) {
                       if (idx == 0) {
-                        final isSelected = effectiveFilterSubjectId == null;
+                        final isSelected = effectiveFilterSubjectId == null &&
+                            _listMode == _ActivityListMode.pending;
                         return _SubjectFilterChip(
-                          label: l10n.selectActivityFilterAll,
+                          label: l10n.selectActivityFilterPending,
+                          count: totalPendingCount > 0 ? totalPendingCount : null,
                           isSelected: isSelected,
                           color: accent,
                           onTap: () {
                             HapticFeedback.selectionClick();
-                            setState(() => _selectedSubjectFilterId = null);
+                            setState(() {
+                              _listMode = _ActivityListMode.pending;
+                              _selectedSubjectFilterId = null;
+                            });
                           },
                         );
                       }
-                      final sub = subjects[idx - 1];
+                      if (idx == 1) {
+                        final isSelected = effectiveFilterSubjectId == null &&
+                            _listMode == _ActivityListMode.bySubject;
+                        return _SubjectFilterChip(
+                          label: l10n.selectActivitySectionSubjects,
+                          isSelected: isSelected,
+                          color: accent,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _listMode = _ActivityListMode.bySubject;
+                              _selectedSubjectFilterId = null;
+                            });
+                          },
+                        );
+                      }
+                      final sub = subjects[idx - 2];
                       final isSelected = effectiveFilterSubjectId == sub.id;
                       final subColor = sub.displayColor(colors.isDark);
                       final count = (pendingBySubject[sub.id] ?? const []).length;
@@ -586,58 +607,51 @@ class _SelectActivitySheetContentState
                         const SizedBox(height: 16),
                       ],
 
-                      // 2. Due soon / priority shortlist (compact 3-up horizontal row for instant 1-tap switching)
-                      if (dueSoonEvents.isNotEmpty) ...[
-                        _SectionHeading(
-                          title: l10n.selectActivitySectionDueSoon,
-                        ),
-                        const SizedBox(height: 8),
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (var i = 0; i < dueSoonEvents.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                Expanded(
-                                  child: Builder(
-                                    builder: (context) {
-                                      final evt = dueSoonEvents[i];
-                                      final sub = subjectsById[evt.subjectId];
-                                      final isSelected =
-                                          activeEventId == evt.id;
-                                      return _DueSoonCompactCard(
-                                        event: evt,
-                                        subject: sub,
-                                        isSelected: isSelected,
-                                        studiedSeconds:
-                                            studiedSecondsByEvent[evt.id] ?? 0,
-                                        now: now,
-                                        onTap: () => _selectTarget(
-                                          sheetContext: sheetContext,
-                                          subjectId: evt.subjectId,
-                                          eventId: evt.id,
-                                          displayTitle: evt.title,
-                                          isAlreadySelected: isSelected,
-                                        ),
-                                      );
-                                    },
+                      // 2. Pending tab: all pending activities sorted by delivery date (next first) with subject mention
+                      if (isPendingView) ...[
+                        if (pendingEventsToShow.isNotEmpty) ...[
+                          for (var i = 0;
+                              i < pendingEventsToShow.length;
+                              i++) ...[
+                            if (i > 0) const SizedBox(height: 8),
+                            Builder(
+                              builder: (context) {
+                                final evt = pendingEventsToShow[i];
+                                final sub = subjectsById[evt.subjectId];
+                                final isSelected = activeEventId == evt.id;
+                                return _ActivityOptionTile(
+                                  event: evt,
+                                  subject: sub,
+                                  showSubjectLabel: true,
+                                  isSelected: isSelected,
+                                  studiedSeconds:
+                                      studiedSecondsByEvent[evt.id] ?? 0,
+                                  use24HourFormat: settings.use24HourFormat,
+                                  now: now,
+                                  onTap: () => _selectTarget(
+                                    sheetContext: sheetContext,
+                                    subjectId: evt.subjectId,
+                                    eventId: evt.id,
+                                    displayTitle: evt.title,
+                                    isAlreadySelected: isSelected,
                                   ),
-                                ),
-                              ],
-                            ],
+                                );
+                              },
+                            ),
+                          ],
+                        ] else ...[
+                          const SizedBox(height: 16),
+                          AppEmptyState(
+                            compact: true,
+                            icon: Icons.task_alt_rounded,
+                            iconColor: colors.textSecondary,
+                            title: l10n.selectActivityNoPending,
+                            description: l10n.selectActivityNoSearchResultsDesc,
                           ),
-                        ),
-                        const SizedBox(height: 30),
-                      ],
-
-                      // 3. Subjects and their pending activities (flat, scannable, 1-tap)
-                      if (visibleSubjects.isNotEmpty) ...[
-                        if (effectiveFilterSubjectId == null) ...[
-                          _SectionHeading(
-                            title: l10n.selectActivitySectionSubjects,
-                          ),
-                          const SizedBox(height: 8),
                         ],
+                      ]
+                      // 3. By subject tab (or single-subject filter) without Due soon section
+                      else if (visibleSubjects.isNotEmpty) ...[
                         for (var sIdx = 0;
                             sIdx < visibleSubjects.length;
                             sIdx++) ...[
@@ -714,29 +728,6 @@ class _SelectActivitySheetContentState
           );
         },
       );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  final String title;
-
-  const _SectionHeading({
-    required this.title,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w800,
-        color: colors.textSecondary,
-      ),
-    );
   }
 }
 
@@ -1198,171 +1189,6 @@ class _SubjectGroupCard extends StatelessWidget {
   }
 }
 
-class _DueSoonCompactCard extends StatelessWidget {
-  final AcademicEventModel event;
-  final SubjectModel? subject;
-  final bool isSelected;
-  final int studiedSeconds;
-  final DateTime now;
-  final VoidCallback onTap;
-
-  const _DueSoonCompactCard({
-    required this.event,
-    required this.subject,
-    required this.isSelected,
-    required this.studiedSeconds,
-    required this.now,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final l10n = context.l10n;
-    final accent = AppColors.primaryAdaptive(colors.isDark);
-    final typeColor = event.type.displayForegroundColor(colors.isDark);
-    final typeBg = event.type.displayBackgroundColor(colors.isDark);
-
-    final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
-    final isOverdue = event.dueAt.isBefore(now);
-    final isDueSoon = !isOverdue && daysUntil <= 2;
-
-    final Color dueColor = isOverdue
-        ? AppColors.dangerAdaptive(colors.isDark)
-        : (isDueSoon
-            ? AppColors.warningAdaptive(colors.isDark)
-            : colors.textSecondary);
-
-    final String dueLabel = isOverdue
-        ? l10n.selectActivityOverdueShort
-        : TimeUtils.formatRelativeDate(
-            event.dueAt,
-            referenceDate: now,
-            l10n: l10n,
-          );
-
-    final targetSeconds = event.targetMinutes * 60;
-    final double? goalProgress = (event.hasGoal && targetSeconds > 0)
-        ? (studiedSeconds / targetSeconds).clamp(0.0, 1.0)
-        : null;
-
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: event.title,
-      child: Material(
-        color: isSelected
-            ? (colors.isDark
-                ? AppColors.primary.withValues(alpha: 0.18)
-                : AppColors.primaryLight)
-            : colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: isSelected
-                ? accent.withValues(alpha: colors.isDark ? 0.5 : 0.4)
-                : colors.border,
-            width: isSelected ? 0.75 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(9, 9, 9, 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        dueLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: isSelected ? accent : dueColor,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                    if (isSelected) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 16,
-                        color: accent,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: Text(
-                    event.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.25,
-                      fontWeight: FontWeight.w800,
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: typeBg,
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          event.type.localizedDisplayName(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: typeColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (goalProgress != null) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        '${(goalProgress * 100).round()}%',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: goalProgress >= 1.0
-                              ? AppColors.successAdaptive(colors.isDark)
-                              : colors.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ActivityOptionTile extends StatelessWidget {
   final AcademicEventModel event;
   final SubjectModel? subject;
@@ -1400,7 +1226,7 @@ class _ActivityOptionTile extends StatelessWidget {
             : colors.textSecondary);
 
     final String dueLabel = isOverdue
-        ? '${l10n.selectActivityOverdueShort} ${TimeUtils.formatRelativeDate(event.dueAt, referenceDate: now, l10n: l10n).toLowerCase()}'
+        ? l10n.selectActivityOverdueShort
         : TimeUtils.formatRelativeDate(
             event.dueAt,
             referenceDate: now,
@@ -1410,13 +1236,6 @@ class _ActivityOptionTile extends StatelessWidget {
     final targetSeconds = event.targetMinutes * 60;
     final double? goalProgress = (event.hasGoal && targetSeconds > 0)
         ? (studiedSeconds / targetSeconds).clamp(0.0, 1.0)
-        : null;
-
-    final String? progressText = (event.hasGoal && targetSeconds > 0)
-        ? l10n.selectActivityProgressSummary(
-            TimeUtils.formatDurationHoursMinutes(studiedSeconds),
-            TimeUtils.formatDurationHoursMinutes(targetSeconds),
-          )
         : null;
 
     return Semantics(
@@ -1443,6 +1262,27 @@ class _ActivityOptionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
+                if (showSubjectLabel && subject != null) ...[
+                  Tooltip(
+                    message: subject!.name,
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: subject!
+                            .displayColor(colors.isDark)
+                            .withValues(alpha: colors.isDark ? 0.22 : 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        subject!.iconData,
+                        size: 19,
+                        color: subject!.displayColor(colors.isDark),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1507,21 +1347,9 @@ class _ActivityOptionTile extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (progressText != null)
-                            Text(
-                              '· $progressText',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textSecondary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
                         ],
                       ),
-                      if (goalProgress != null && studiedSeconds > 0) ...[
+                      if (goalProgress != null) ...[
                         const SizedBox(height: 6),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(3),
