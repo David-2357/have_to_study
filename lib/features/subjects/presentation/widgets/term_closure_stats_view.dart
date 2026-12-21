@@ -135,6 +135,7 @@ class _TermClosureStatsViewState extends ConsumerState<TermClosureStatsView> {
     setState(() => _isSharing = true);
 
     try {
+      await precacheImage(const AssetImage('assets/icon/app_icon.png'), context);
       await WidgetsBinding.instance.endOfFrame;
       final boundaryObject = _repaintBoundaryKey.currentContext
           ?.findRenderObject();
@@ -495,11 +496,11 @@ class _TermClosureStatsViewState extends ConsumerState<TermClosureStatsView> {
               key: _repaintBoundaryKey,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(_isSharing ? 14 : 18),
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: colors.border),
+                  borderRadius: _isSharing ? null : BorderRadius.circular(22),
+                  border: _isSharing ? null : Border.all(color: colors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
