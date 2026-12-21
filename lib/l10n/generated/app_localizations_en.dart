@@ -981,6 +981,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectActivityFilterAll => 'All';
 
   @override
+  String get selectActivityFilterPending => 'Pending';
+
+  @override
   String get selectActivityFilterGeneral => 'Free study';
 
   @override
