@@ -590,8 +590,6 @@ class _SelectActivitySheetContentState
                       if (dueSoonEvents.isNotEmpty) ...[
                         _SectionHeading(
                           title: l10n.selectActivitySectionDueSoon,
-                          icon: Icons.bolt_rounded,
-                          iconColor: AppColors.warningAdaptive(colors.isDark),
                         ),
                         const SizedBox(height: 8),
                         IntrinsicHeight(
@@ -629,7 +627,7 @@ class _SelectActivitySheetContentState
                             ],
                           ),
                         ),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 30),
                       ],
 
                       // 3. Subjects and their pending activities (flat, scannable, 1-tap)
@@ -637,15 +635,17 @@ class _SelectActivitySheetContentState
                         if (effectiveFilterSubjectId == null) ...[
                           _SectionHeading(
                             title: l10n.selectActivitySectionSubjects,
-                            icon: Icons.menu_book_rounded,
-                            iconColor: colors.textSecondary,
                           ),
                           const SizedBox(height: 8),
                         ],
                         for (var sIdx = 0;
                             sIdx < visibleSubjects.length;
                             sIdx++) ...[
-                          if (sIdx > 0) const SizedBox(height: 12),
+                          if (sIdx > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 20, bottom: 10),
+                              child: Divider(height: 1, color: colors.border),
+                            ),
                           Builder(
                             builder: (context) {
                               final subject = visibleSubjects[sIdx];
@@ -679,6 +679,8 @@ class _SelectActivitySheetContentState
                                 isSubjectFreeSelected: isSubjectFreeSelected,
                                 isSubjectHighlighted: isSubjectFreeSelected ||
                                     hasSelectedEventInside,
+                                separateFreeStudyButton:
+                                    effectiveFilterSubjectId != null,
                                 studiedSecondsByEvent: studiedSecondsByEvent,
                                 use24HourFormat: settings.use24HourFormat,
                                 now: now,
@@ -717,35 +719,23 @@ class _SelectActivitySheetContentState
 
 class _SectionHeading extends StatelessWidget {
   final String title;
-  final IconData icon;
-  final Color iconColor;
 
   const _SectionHeading({
     required this.title,
-    required this.icon,
-    required this.iconColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Row(
-      children: [
-        Icon(icon, size: 15, color: iconColor),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: colors.textSecondary,
-            ),
-          ),
-        ),
-      ],
+    return Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+        color: colors.textSecondary,
+      ),
     );
   }
 }
@@ -774,7 +764,7 @@ class _SubjectFilterChip extends StatelessWidget {
         ? color.withValues(alpha: colors.isDark ? 0.24 : 0.14)
         : colors.surfaceVariant;
     final fg = isSelected ? color : colors.textSecondary;
-    final border = isSelected ? color.withValues(alpha: 0.6) : colors.border;
+    final border = isSelected ? color.withValues(alpha: 0.45) : colors.border;
 
     return Semantics(
       button: true,
@@ -784,7 +774,7 @@ class _SubjectFilterChip extends StatelessWidget {
         color: bg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(11),
-          side: BorderSide(color: border, width: isSelected ? 1.4 : 1),
+          side: BorderSide(color: border, width: isSelected ? 0.75 : 1),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(11),
@@ -873,8 +863,10 @@ class _GeneralFreeStudyTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: isSelected ? accent : colors.border,
-            width: isSelected ? 1.5 : 1,
+            color: isSelected
+                ? accent.withValues(alpha: colors.isDark ? 0.5 : 0.4)
+                : colors.border,
+            width: isSelected ? 0.75 : 1,
           ),
         ),
         child: InkWell(
@@ -939,6 +931,7 @@ class _SubjectGroupCard extends StatelessWidget {
   final String? activeEventId;
   final bool isSubjectFreeSelected;
   final bool isSubjectHighlighted;
+  final bool separateFreeStudyButton;
   final Map<String, int> studiedSecondsByEvent;
   final bool use24HourFormat;
   final DateTime now;
@@ -952,6 +945,7 @@ class _SubjectGroupCard extends StatelessWidget {
     required this.activeEventId,
     required this.isSubjectFreeSelected,
     required this.isSubjectHighlighted,
+    this.separateFreeStudyButton = false,
     required this.studiedSecondsByEvent,
     required this.use24HourFormat,
     required this.now,
@@ -965,22 +959,199 @@ class _SubjectGroupCard extends StatelessWidget {
     final colors = context.colors;
     final l10n = context.l10n;
     final subColor = subject.displayColor(colors.isDark);
+    final accent = AppColors.primaryAdaptive(colors.isDark);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSubjectHighlighted
-              ? subColor.withValues(alpha: 0.75)
-              : colors.border,
-          width: isSubjectHighlighted ? 1.5 : 1,
-        ),
+    final headerContent = Padding(
+      padding: EdgeInsets.fromLTRB(
+        !separateFreeStudyButton && isSubjectFreeSelected ? 10 : 2,
+        8,
+        2,
+        separateFreeStudyButton ? 8 : (isSubjectFreeSelected ? 8 : 13),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: subColor.withValues(
+                alpha: colors.isDark ? 0.22 : 0.14,
+              ),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(
+              subject.iconData,
+              color: subColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        subject.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (subject.code.isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      AppChip(
+                        label: subject.code,
+                        variant: AppChipVariant.neutral,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                        textStyle: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  separateFreeStudyButton
+                      ? (events.isNotEmpty
+                          ? l10n.selectActivityPendingCount(events.length)
+                          : l10n.selectActivityNoPending)
+                      : (isSubjectFreeSelected
+                          ? l10n.selectActivityGeneralOption
+                          : '${l10n.selectActivityStudySubjectBtn} · ${events.isNotEmpty ? l10n.selectActivityPendingCount(events.length) : l10n.selectActivityNoPending}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: !separateFreeStudyButton && isSubjectFreeSelected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: !separateFreeStudyButton && isSubjectFreeSelected
+                        ? subColor
+                        : colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!separateFreeStudyButton && isSubjectFreeSelected)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: subColor,
+                size: 20,
+              ),
+            ),
+          IconButton(
+            tooltip: '${l10n.selectActivityNewActivity} · ${subject.name}',
+            onPressed: onCreateActivity,
+            visualDensity: VisualDensity.compact,
+            icon: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: colors.surfaceVariant,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.add_rounded,
+                size: 17,
+                color: subColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (separateFreeStudyButton) ...[
+          headerContent,
+          const SizedBox(height: 8),
+          Semantics(
+            button: true,
+            selected: isSubjectFreeSelected,
+            label: l10n.selectActivityFreeSubject(subject.name),
+            child: Material(
+              color: isSubjectFreeSelected
+                  ? (colors.isDark
+                      ? AppColors.primary.withValues(alpha: 0.2)
+                      : AppColors.primaryLight)
+                  : colors.surfaceVariant.withValues(
+                      alpha: colors.isDark ? 0.55 : 0.7,
+                    ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: isSubjectFreeSelected
+                      ? accent.withValues(alpha: colors.isDark ? 0.5 : 0.4)
+                      : Colors.transparent,
+                  width: 0.75,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onSelectFreeSubject,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.timer_outlined,
+                        size: 18,
+                        color: isSubjectFreeSelected
+                            ? accent
+                            : colors.textSecondary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.selectActivityGeneralOption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        isSubjectFreeSelected
+                            ? Icons.check_circle_rounded
+                            : Icons.play_circle_outline_rounded,
+                        size: 20,
+                        color:
+                            isSubjectFreeSelected ? accent : colors.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ] else
           // Tappable Subject Header -> 1-tap Free study in this subject
           Semantics(
             button: true,
@@ -990,147 +1161,39 @@ class _SubjectGroupCard extends StatelessWidget {
               color: isSubjectFreeSelected
                   ? subColor.withValues(alpha: colors.isDark ? 0.18 : 0.1)
                   : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onSelectFreeSubject,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 11, 8, 11),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: subColor.withValues(
-                            alpha: colors.isDark ? 0.22 : 0.14,
-                          ),
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(
-                          subject.iconData,
-                          color: subColor,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    subject.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                if (subject.code.isNotEmpty) ...[
-                                  const SizedBox(width: 6),
-                                  AppChip(
-                                    label: subject.code,
-                                    variant: AppChipVariant.neutral,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    textStyle: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isSubjectFreeSelected
-                                  ? l10n.selectActivityGeneralOption
-                                  : '${l10n.selectActivityStudySubjectBtn} · ${events.isNotEmpty ? l10n.selectActivityPendingCount(events.length) : l10n.selectActivityNoPending}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: isSubjectFreeSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isSubjectFreeSelected
-                                    ? subColor
-                                    : colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isSubjectFreeSelected)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Icon(
-                            Icons.check_circle_rounded,
-                            color: subColor,
-                            size: 20,
-                          ),
-                        ),
-                      IconButton(
-                        tooltip:
-                            '${l10n.selectActivityNewActivity} · ${subject.name}',
-                        onPressed: onCreateActivity,
-                        visualDensity: VisualDensity.compact,
-                        icon: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: colors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.add_rounded,
-                            size: 17,
-                            color: subColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                borderRadius: BorderRadius.circular(12),
+                child: headerContent,
               ),
             ),
           ),
 
-          // Pending activities directly visible without accordion hunting
-          if (events.isNotEmpty) ...[
-            Divider(height: 1, color: colors.border),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                children: [
-                  for (var i = 0; i < events.length; i++) ...[
-                    if (i > 0) const SizedBox(height: 6),
-                    _ActivityOptionTile(
-                      event: events[i],
-                      subject: subject,
-                      showSubjectLabel: false,
-                      isSelected: activeEventId == events[i].id,
-                      studiedSeconds:
-                          studiedSecondsByEvent[events[i].id] ?? 0,
-                      use24HourFormat: use24HourFormat,
-                      now: now,
-                      onTap: () => onSelectEvent(events[i]),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+        // Pending activities directly visible without accordion hunting
+        if (events.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Column(
+            children: [
+              for (var i = 0; i < events.length; i++) ...[
+                if (i > 0) const SizedBox(height: 6),
+                _ActivityOptionTile(
+                  event: events[i],
+                  subject: subject,
+                  showSubjectLabel: false,
+                  isSelected: activeEventId == events[i].id,
+                  studiedSeconds:
+                      studiedSecondsByEvent[events[i].id] ?? 0,
+                  use24HourFormat: use24HourFormat,
+                  now: now,
+                  onTap: () => onSelectEvent(events[i]),
+                ),
+              ],
+            ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -1196,8 +1259,10 @@ class _DueSoonCompactCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: isSelected ? accent : colors.border,
-            width: isSelected ? 1.8 : 1,
+            color: isSelected
+                ? accent.withValues(alpha: colors.isDark ? 0.5 : 0.4)
+                : colors.border,
+            width: isSelected ? 0.75 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -1226,18 +1291,10 @@ class _DueSoonCompactCard extends StatelessWidget {
                     ),
                     if (isSelected) ...[
                       const SizedBox(width: 4),
-                      Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          size: 11,
-                          color: Colors.white,
-                        ),
+                      Icon(
+                        Icons.check_circle_rounded,
+                        size: 16,
+                        color: accent,
                       ),
                     ],
                   ],
@@ -1375,8 +1432,8 @@ class _ActivityOptionTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: isSelected ? accent : Colors.transparent,
-            width: isSelected ? 1.4 : 1,
+            color: isSelected ? accent.withValues(alpha: colors.isDark ? 0.5 : 0.4) : Colors.transparent,
+            width: 0.75,
           ),
         ),
         child: InkWell(
