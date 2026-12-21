@@ -834,6 +834,12 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         daysUntil >= 0 && daysUntil <= 2 && event.dueAt.isAfter(now);
     final isOverdue = event.dueAt.isBefore(now);
     final accent = AppColors.primaryAdaptive(colors.isDark);
+    final dangerAdaptive = AppColors.dangerAdaptive(colors.isDark);
+    final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
+    final typeColor = event.type.displayForegroundColor(colors.isDark);
+    final dueStatusColor = isOverdue
+        ? dangerAdaptive
+        : (isDueSoon ? warningAdaptive : colors.textSecondary);
 
     return Material(
       key: ValueKey(event.id),
@@ -854,7 +860,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           );
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 8, 10),
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -871,209 +877,235 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     ),
                     radius: 22,
                     child: SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: Center(
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colors.textMuted,
-                              width: 2,
-                            ),
-                          ),
-                        ),
+                      width: 48,
+                      height: 48,
+                      child: Icon(
+                        Icons.radio_button_unchecked_rounded,
+                        color: colors.textSecondary,
+                        size: 22,
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            event.title,
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (subject != null) ...[
+                            Tooltip(
+                              message: subject.name,
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: subject
+                                      .displayColor(colors.isDark)
+                                      .withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  subject.iconData,
+                                  size: 17,
+                                  color: subject.displayColor(colors.isDark),
+                                ),
+                              ),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (event.isPriority) ...[
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.star_rounded,
-                            size: 14,
-                            color: colors.isDark
-                                ? AppColors.warningOnDark
-                                : AppColors.warning,
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: event.isPriority
+                                ? Text.rich(
+                                    TextSpan(
+                                      text: event.title,
+                                      children: [
+                                        WidgetSpan(
+                                          alignment:
+                                              PlaceholderAlignment.middle,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              left: 4,
+                                            ),
+                                            child: Icon(
+                                              Icons.star_rounded,
+                                              size: 12.5,
+                                              color: warningAdaptive,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.24,
+                                      color: colors.textPrimary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : Text(
+                                    event.title,
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.24,
+                                      color: colors.textPrimary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Wrap(
-                      spacing: 4,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (subject != null) ...[
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: subject.displayColor(colors.isDark),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          Text(
-                            subject.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textSecondary,
-                            ),
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                event.type.iconData,
+                                size: 12.5,
+                                color: typeColor,
+                              ),
+                              const SizedBox(width: 3.5),
+                              Flexible(
+                                child: Text(
+                                  event.type.localizedDisplayName(context.l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: typeColor,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           Text(
                             '·',
                             style: TextStyle(
                               fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
                               color: colors.textMuted,
                             ),
                           ),
-                        ],
-                        Text(
-                          event.type.localizedDisplayName(context.l10n),
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                event.type.displayForegroundColor(colors.isDark),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      runSpacing: 2,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.schedule_rounded,
-                              size: 13,
-                              color: isOverdue
-                                  ? accent
-                                  : (isDueSoon
-                                      ? (colors.isDark
-                                          ? AppColors.warningOnDark
-                                          : AppColors.warning)
-                                      : colors.textSecondary),
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                TimeUtils.formatRelativeDate(
-                                  event.dueAt,
-                                  l10n: context.l10n,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: isDueSoon || isOverdue
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isOverdue
-                                      ? accent
-                                      : (isDueSoon
-                                          ? (colors.isDark
-                                              ? AppColors.warningOnDark
-                                              : AppColors.warning)
-                                          : colors.textSecondary),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isOverdue
+                                    ? Icons.error_outline_rounded
+                                    : (isDueSoon
+                                        ? Icons.schedule_rounded
+                                        : Icons.event_outlined),
+                                size: 12.5,
+                                color: dueStatusColor,
+                              ),
+                              const SizedBox(width: 3.5),
+                              Flexible(
+                                child: Text(
+                                  TimeUtils.formatRelativeDate(
+                                    event.dueAt,
+                                    l10n: context.l10n,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: isDueSoon || isOverdue
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: dueStatusColor,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        if (event.hasDueTime)
-                          Text(
-                            '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour, locale: context.l10n.localeName)}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: colors.textSecondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            ],
                           ),
-                        if (event.hasGoal)
-                          Builder(
-                            builder: (context) {
-                              if (usePercentageStats) {
-                                final eventSecs = sessions
-                                    .where((s) => s.academicEventId == event.id)
-                                    .fold<int>(
-                                      0,
-                                      (sum, s) => sum + s.durationSeconds,
-                                    );
-                                final targetSecs = event.targetMinutes * 60;
-                                final pct = targetSecs > 0
-                                    ? ((eventSecs / targetSecs) * 100)
-                                        .clamp(0, 100)
-                                        .round()
-                                    : event.progressPercent;
+                          if (event.hasDueTime)
+                            Text(
+                              '· ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour, locale: context.l10n.localeName)}',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: colors.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          if (event.hasGoal)
+                            Builder(
+                              builder: (context) {
+                                if (usePercentageStats) {
+                                  final eventSecs = sessions
+                                      .where(
+                                        (s) => s.academicEventId == event.id,
+                                      )
+                                      .fold<int>(
+                                        0,
+                                        (sum, s) => sum + s.durationSeconds,
+                                      );
+                                  final targetSecs = event.targetMinutes * 60;
+                                  final pct = targetSecs > 0
+                                      ? ((eventSecs / targetSecs) * 100)
+                                          .clamp(0, 100)
+                                          .round()
+                                      : event.progressPercent;
+                                  return Text(
+                                    context.l10n.homePrepPercent(pct),
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textSecondary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  );
+                                }
                                 return Text(
-                                  context.l10n.homePrepPercent(pct),
+                                  context.l10n.homeGoalDuration(
+                                    TimeUtils.formatDurationHoursMinutes(
+                                      event.targetMinutes * 60,
+                                    ),
+                                  ),
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    color: colors.textMuted,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textSecondary,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 );
-                              }
-                              return Text(
-                                context.l10n.homeGoalDuration(
-                                  TimeUtils.formatDurationHoursMinutes(
-                                    event.targetMinutes * 60,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: colors.textMuted,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ],
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
               IconButton(
                 tooltip: context.l10n.homeStudyWithPomodoroTooltip(event.title),
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -1373,8 +1405,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required bool use24Hour,
   }) {
     final l10n = context.l10n;
-    final successAdaptive =
-        colors.isDark ? AppColors.successOnDark : AppColors.success;
+    final successAdaptive = AppColors.successAdaptive(colors.isDark);
+    final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
+    final typeColor = event.type.displayForegroundColor(colors.isDark);
     final isEditable = subject != null && subject.isActive;
 
     return Material(
@@ -1398,7 +1431,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               }
             : null,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 14, 10),
+          padding: const EdgeInsets.fromLTRB(4, 10, 16, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -1415,107 +1448,169 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     ),
                     radius: 22,
                     child: SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: Center(
-                        child: Icon(
-                          Icons.check_circle_rounded,
-                          size: 26,
-                          color: successAdaptive,
-                        ),
+                      width: 48,
+                      height: 48,
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 22,
+                        color: successAdaptive,
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.title,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textSecondary,
-                        decoration: TextDecoration.lineThrough,
-                        decorationColor: colors.textMuted,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Wrap(
-                      spacing: 4,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (subject != null) ...[
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: subject.displayColor(colors.isDark),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          Text(
-                            subject.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                          Text(
-                            '·',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: colors.textMuted,
-                            ),
-                          ),
-                        ],
-                        Text(
-                          event.type.localizedDisplayName(l10n),
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                event.type.displayForegroundColor(colors.isDark),
-                          ),
-                        ),
-                        if (event.completedAt != null) ...[
-                          Text(
-                            '·',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: colors.textMuted,
-                            ),
-                          ),
-                          Text(
-                            l10n.homeCompletedAtTime(
-                              TimeUtils.formatTime(
-                                event.completedAt!.toLocal(),
-                                use24Hour: use24Hour,
-                                locale: l10n.localeName,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (subject != null) ...[
+                            Tooltip(
+                              message: subject.name,
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: subject
+                                      .displayColor(colors.isDark)
+                                      .withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  subject.iconData,
+                                  size: 17,
+                                  color: subject.displayColor(colors.isDark),
+                                ),
                               ),
                             ),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: successAdaptive,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: event.isPriority
+                                ? Text.rich(
+                                    TextSpan(
+                                      text: event.title,
+                                      children: [
+                                        WidgetSpan(
+                                          alignment:
+                                              PlaceholderAlignment.middle,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              left: 4,
+                                            ),
+                                            child: Icon(
+                                              Icons.star_rounded,
+                                              size: 12.5,
+                                              color: warningAdaptive,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.24,
+                                      color: colors.textSecondary,
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationColor: colors.textMuted,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : Text(
+                                    event.title,
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.24,
+                                      color: colors.textSecondary,
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationColor: colors.textMuted,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                           ),
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                event.type.iconData,
+                                size: 12.5,
+                                color: typeColor,
+                              ),
+                              const SizedBox(width: 3.5),
+                              Flexible(
+                                child: Text(
+                                  event.type.localizedDisplayName(l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: typeColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (event.completedAt != null) ...[
+                            Text(
+                              '·',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.task_alt_rounded,
+                                  size: 12.5,
+                                  color: successAdaptive,
+                                ),
+                                const SizedBox(width: 3.5),
+                                Text(
+                                  l10n.homeCompletedAtTime(
+                                    TimeUtils.formatTime(
+                                      event.completedAt!.toLocal(),
+                                      use24Hour: use24Hour,
+                                      locale: l10n.localeName,
+                                    ),
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: successAdaptive,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

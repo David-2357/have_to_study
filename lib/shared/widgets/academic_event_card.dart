@@ -11,7 +11,6 @@ import '../../l10n/l10n.dart';
 import '../../features/academic_events/domain/academic_event_model.dart';
 import '../../features/subjects/domain/subject_model.dart';
 import '../../features/academic_events/presentation/create_event_sheet.dart';
-import 'app_chip.dart';
 import 'event_completion_snackbar.dart';
 
 class AcademicEventCard extends ConsumerStatefulWidget {
@@ -173,10 +172,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final dueLabel = dueInfo.label;
     final hasRelativeDueLabel = dueInfo.hasRelativeLabel;
 
-    final successAdaptive =
-        colors.isDark ? AppColors.successOnDark : AppColors.success;
-    final warningAdaptive =
-        colors.isDark ? AppColors.warningOnDark : AppColors.warning;
+    final successAdaptive = AppColors.successAdaptive(colors.isDark);
+    final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
+    final dangerAdaptive = AppColors.dangerAdaptive(colors.isDark);
 
     final String? completedDateLabel;
     if (event.isCompleted && event.completedAt != null) {
@@ -193,19 +191,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       completedDateLabel = null;
     }
 
-    final String prepSummaryLabel;
-    if (isGoalReached) {
-      prepSummaryLabel = l10n.eventCardTargetAchieved(
-        TimeUtils.formatDurationHoursMinutes(targetSeconds),
-      );
-    } else if (dedicatedSeconds > 0) {
-      prepSummaryLabel =
-          '${TimeUtils.formatDurationHoursMinutes(dedicatedSeconds)} / ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
-    } else {
-      prepSummaryLabel =
-          '${l10n.eventCardGoalTitle} ${TimeUtils.formatDurationHoursMinutes(targetSeconds)}';
-    }
-
     final showExpandedDueDate = event.isCompleted || hasRelativeDueLabel;
     final hasExpandedFacts =
         showExpandedDueDate || event.isPriority || event.academicWeight > 0;
@@ -220,12 +205,12 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       child: InkWell(
         onTap: _toggleExpand,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 10, 12),
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Semantics(
                     checked: event.isCompleted,
@@ -241,8 +226,8 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                         onTap: subject.isActive ? _handleToggleComplete : null,
                         radius: 22,
                         child: SizedBox(
-                          width: 40,
-                          height: 40,
+                          width: 48,
+                          height: 48,
                           child: Icon(
                             event.isCompleted
                                 ? Icons.check_circle_rounded
@@ -256,251 +241,209 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  event.title,
-                                  style: TextStyle(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.25,
-                                    color: event.isCompleted
-                                        ? colors.textSecondary
-                                        : colors.textPrimary,
-                                    decoration: event.isCompleted
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                    decorationColor: colors.textSecondary,
-                                    decorationThickness: 2,
-                                  ),
-                                ),
-                              ),
-                              if (event.isPriority) ...[
-                                const SizedBox(width: 6),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Tooltip(
-                                    message: l10n.commonPriorityActivity,
-                                    child: Icon(
-                                      Icons.star_rounded,
-                                      size: 16,
-                                      color: warningAdaptive,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 5,
-                            runSpacing: 3,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               if (widget.showSubject) ...[
-                                Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    color: subColor.withValues(
-                                      alpha: colors.isDark ? 0.22 : 0.14,
+                                Tooltip(
+                                  message: subject.name,
+                                  child: Container(
+                                    width: 28,
+                                    height: 28,
+                                    decoration: BoxDecoration(
+                                      color: subColor.withValues(
+                                        alpha: colors.isDark ? 0.22 : 0.14,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: Icon(
-                                    subject.iconData,
-                                    size: 10,
-                                    color: subColor,
-                                  ),
-                                ),
-                                Text(
-                                  subject.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.textSecondary,
-                                    fontWeight: FontWeight.w600,
+                                    child: Icon(
+                                      subject.iconData,
+                                      size: 17,
+                                      color: subColor,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
+                              ],
+                              Expanded(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        event.title,
+                                        maxLines: _isExpanded ? null : 1,
+                                        overflow: _isExpanded
+                                            ? null
+                                            : TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.24,
+                                          color: event.isCompleted
+                                              ? colors.textSecondary
+                                              : colors.textPrimary,
+                                          decoration: event.isCompleted
+                                              ? TextDecoration.lineThrough
+                                              : null,
+                                          decorationColor: colors.textSecondary,
+                                          decorationThickness: 2,
+                                        ),
+                                      ),
+                                    ),
+                                    if (event.isPriority) ...[
+                                      const SizedBox(width: 4),
+                                      Tooltip(
+                                        message: l10n.commonPriorityActivity,
+                                        child: Icon(
+                                          Icons.star_rounded,
+                                          size: 13,
+                                          color: warningAdaptive,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    event.type.iconData,
+                                    size: 13,
+                                    color: typeColor,
+                                  ),
+                                  const SizedBox(width: 3.5),
+                                  Flexible(
+                                    child: Text(
+                                      event.type.localizedDisplayName(l10n),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: typeColor,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (!event.isCompleted) ...[
                                 Text(
                                   '·',
                                   style: TextStyle(
                                     fontSize: 12,
+                                    fontWeight: FontWeight.w700,
                                     color: colors.textMuted,
                                   ),
                                 ),
-                              ] else
-                                Icon(
-                                  event.type.iconData,
-                                  size: 13,
-                                  color: typeColor,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isOverdue
+                                          ? Icons.error_outline_rounded
+                                          : (isDueSoon
+                                              ? Icons.schedule_rounded
+                                              : Icons.event_outlined),
+                                      size: 13,
+                                      color: isOverdue
+                                          ? dangerAdaptive
+                                          : (isDueSoon
+                                              ? warningAdaptive
+                                              : colors.textSecondary),
+                                    ),
+                                    const SizedBox(width: 3.5),
+                                    Flexible(
+                                      child: Text(
+                                        dueLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isUrgent
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: isOverdue
+                                              ? dangerAdaptive
+                                              : (isDueSoon
+                                                  ? warningAdaptive
+                                                  : colors.textSecondary),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              Text(
-                                event.type.localizedDisplayName(l10n),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: typeColor,
-                                ),
-                              ),
-                              if (event.academicWeight > 0)
+                              ],
+                              if (completedDateLabel != null) ...[
                                 Text(
-                                  '· ${event.academicWeight}%',
+                                  '·',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textSecondary,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textMuted,
                                   ),
                                 ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.task_alt_rounded,
+                                      size: 13,
+                                      color: successAdaptive,
+                                    ),
+                                    const SizedBox(width: 3.5),
+                                    Flexible(
+                                      child: Text(
+                                        completedDateLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: successAdaptive,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
-                          if (!event.isCompleted ||
-                              event.hasGoal ||
-                              completedDateLabel != null) ...[
-                            const SizedBox(height: 9),
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 10,
-                              runSpacing: 6,
-                              children: [
-                                if (!event.isCompleted) ...[
-                                  if (isUrgent)
-                                    AppChip(
-                                      label: dueLabel,
-                                      icon: isOverdue
-                                          ? Icons.error_outline_rounded
-                                          : Icons.schedule_rounded,
-                                      variant: isOverdue
-                                          ? AppChipVariant.error
-                                          : AppChipVariant.warning,
-                                      iconSize: 12,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      borderRadius: BorderRadius.circular(7),
-                                    )
-                                  else
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.event_outlined,
-                                          size: 13.5,
-                                          color: colors.textSecondary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Flexible(
-                                          child: Text(
-                                            dueLabel,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              color: colors.textSecondary,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                                if (completedDateLabel != null)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.task_alt_rounded,
-                                        size: 13.5,
-                                        color: successAdaptive,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          completedDateLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: successAdaptive,
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                if (event.hasGoal)
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        isGoalReached
-                                            ? Icons.check_circle_rounded
-                                            : Icons.timer_outlined,
-                                        size: 13,
-                                        color: isGoalReached
-                                            ? successAdaptive
-                                            : colors.textMuted,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          prepSummaryLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: isGoalReached
-                                                ? FontWeight.w700
-                                                : FontWeight.w600,
-                                            color: isGoalReached
-                                                ? successAdaptive
-                                                : colors.textSecondary,
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ],
                           if (event.hasGoal &&
                               !_isExpanded &&
                               !event.isCompleted &&
                               progress > 0) ...[
                             const SizedBox(height: 8),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(4),
                               child: LinearProgressIndicator(
                                 value: progress,
-                                minHeight: 3,
+                                minHeight: 3.5,
                                 backgroundColor: colors.surfaceVariant,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   isGoalReached
-                                      ? AppColors.success
+                                      ? successAdaptive
                                       : AppColors.primaryAdaptive(
                                           colors.isDark,
                                         ),
@@ -512,12 +455,13 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 4),
                   IconButton(
                     tooltip: _isExpanded
                         ? l10n.eventCardCollapseDetails
                         : l10n.eventCardViewDetails,
                     constraints:
-                        const BoxConstraints(minWidth: 38, minHeight: 38),
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
                     icon: Icon(
                       _isExpanded
                           ? Icons.keyboard_arrow_up_rounded
@@ -536,7 +480,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                 alignment: Alignment.topCenter,
                 child: _isExpanded
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 12, 4, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -713,6 +657,20 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 children: [
                                   IconButton(
                                     tooltip: l10n.eventCardDeleteTooltip,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 44,
+                                      minHeight: 44,
+                                    ),
+                                    style: IconButton.styleFrom(
+                                      side: BorderSide(
+                                        color: dangerAdaptive.withValues(
+                                          alpha: 0.32,
+                                        ),
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
                                     onPressed: () async {
                                       final confirm = await showDialog<bool>(
                                         context: context,
@@ -754,12 +712,11 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     },
                                     icon: Icon(
                                       Icons.delete_outline_rounded,
-                                      color: colors.isDark
-                                          ? AppColors.dangerOnDark
-                                          : AppColors.danger,
+                                      color: dangerAdaptive,
                                       size: 20,
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   OutlinedButton.icon(
                                     onPressed: () {
                                       showModalBottomSheet(
@@ -780,6 +737,10 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: colors.textPrimary,
                                       side: BorderSide(color: colors.border),
+                                      minimumSize: const Size(0, 44),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 14,
                                         vertical: 10,
@@ -807,6 +768,11 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                       ),
                                       label: Text(l10n.eventCardStudyBtn),
                                       style: ElevatedButton.styleFrom(
+                                        minimumSize: const Size(0, 44),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 10,
                                           horizontal: 14,
