@@ -423,6 +423,126 @@ class DemoDataSeeder {
         isPriority: false,
       ),
       AcademicEventModel(
+        id: 'demo-evt-arc-pipeline',
+        subjectId: 'demo-sub-arc',
+        title: 'Problemas de Segmentación y Riesgos',
+        description: 'Riesgos de datos, forwarding y predicción de saltos.',
+        type: EventType.academicActivity,
+        dueAt: atDay(11, 18, 0),
+        hasDueTime: true,
+        hasGoal: false,
+        targetMinutes: 60,
+        completedPomodoros: 0,
+        academicWeight: 10,
+        isPriority: false,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-eda-dp',
+        subjectId: 'demo-sub-eda',
+        title: 'Práctica: Programación Dinámica',
+        description: 'Mochila 0/1, subsecuencia común más larga y memoización.',
+        type: EventType.assignment,
+        dueAt: atDay(16, 23, 59),
+        hasDueTime: true,
+        targetMinutes: 150,
+        completedPomodoros: 0,
+        academicWeight: 20,
+        isPriority: true,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-bdr-tx',
+        subjectId: 'demo-sub-bdr',
+        title: 'Control de Transacciones y Concurrencia',
+        description: 'Propiedades ACID, bloqueos 2PL y niveles de aislamiento.',
+        type: EventType.exam,
+        dueAt: atDay(19, 10, 0),
+        hasDueTime: true,
+        targetMinutes: 180,
+        completedPomodoros: 0,
+        academicWeight: 25,
+        isPriority: true,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-cmn-ode',
+        subjectId: 'demo-sub-cmn',
+        title: 'Entrega: Métodos de Runge-Kutta',
+        description: 'Implementación comparativa RK2 vs RK4 y análisis de estabilidad.',
+        type: EventType.assignment,
+        dueAt: atDay(22, 23, 59),
+        hasDueTime: true,
+        targetMinutes: 140,
+        completedPomodoros: 0,
+        academicWeight: 20,
+        isPriority: false,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-so-fs',
+        subjectId: 'demo-sub-so',
+        title: 'Cuestionario: Sistemas de Ficheros',
+        description: 'Inodos, journaling y asignación por extensiones.',
+        type: EventType.academicActivity,
+        dueAt: atDay(25, 20, 0),
+        hasDueTime: true,
+        hasGoal: false,
+        targetMinutes: 50,
+        completedPomodoros: 0,
+        academicWeight: 10,
+        isPriority: false,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-arc-exam',
+        subjectId: 'demo-sub-arc',
+        title: 'Examen Parcial: Jerarquía de Memoria y Pipeline',
+        description: 'Caché multinivel, memoria virtual hardware y procesador segmentado.',
+        type: EventType.exam,
+        dueAt: atDay(28, 11, 30),
+        hasDueTime: true,
+        targetMinutes: 210,
+        completedPomodoros: 0,
+        academicWeight: 35,
+        isPriority: true,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-eda-final',
+        subjectId: 'demo-sub-eda',
+        title: 'Examen Final: Algoritmia Avanzada',
+        description: 'Repaso global de estructuras, grafos, greedy y programación dinámica.',
+        type: EventType.exam,
+        dueAt: atDay(34, 9, 0),
+        hasDueTime: true,
+        targetMinutes: 240,
+        completedPomodoros: 0,
+        academicWeight: 40,
+        isPriority: true,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-bdr-project',
+        subjectId: 'demo-sub-bdr',
+        title: 'Proyecto Final: Motor de Consultas Distribuido',
+        description: 'Particionado horizontal, replicación y documentación técnica.',
+        type: EventType.assignment,
+        dueAt: atDay(38, 23, 59),
+        hasDueTime: true,
+        targetMinutes: 200,
+        completedPomodoros: 0,
+        academicWeight: 30,
+        isPriority: false,
+      ),
+      AcademicEventModel(
+        id: 'demo-evt-cmn-seminar',
+        subjectId: 'demo-sub-cmn',
+        title: 'Lectura y resumen: Estabilidad Numérica',
+        description: 'Número de condición y propagación del error de redondeo.',
+        type: EventType.academicActivity,
+        dueAt: atDay(41, 19, 0),
+        hasDueTime: true,
+        hasGoal: false,
+        targetMinutes: 45,
+        completedPomodoros: 0,
+        academicWeight: 5,
+        isPriority: false,
+      ),
+      AcademicEventModel(
         id: 'demo-evt-cmn-hw',
         subjectId: 'demo-sub-cmn',
         title: 'Problemas de interpolación polinómica',
@@ -603,19 +723,27 @@ class DemoDataSeeder {
     final preserveDebugName =
         !kDebugMode && ref.read(profileProvider).hasDebugUnlockName;
     final db = ref.read(appDatabaseProvider);
+    final settingsNotifier = ref.read(settingsProvider.notifier);
+    final subjectsNotifier = ref.read(subjectsProvider.notifier);
+    final eventsNotifier = ref.read(academicEventsProvider.notifier);
+    final remindersNotifier = ref.read(remindersProvider.notifier);
+    final sessionsNotifier = ref.read(focusSessionsProvider.notifier);
+    final profileNotifier = ref.read(profileProvider.notifier);
+    final pomodoroNotifier = ref.read(pomodoroProvider.notifier);
+    final unboundedNotifier = ref.read(unboundedSessionProvider.notifier);
     await NotificationService().cancelAllNotifications();
     await seedDatabase(
       db,
       isUnlocked: isUnlocked,
       preserveDebugName: preserveDebugName,
     );
-    await ref.read(settingsProvider.notifier).reload();
-    await ref.read(subjectsProvider.notifier).reload();
-    await ref.read(academicEventsProvider.notifier).reload();
-    await ref.read(remindersProvider.notifier).reload();
-    await ref.read(focusSessionsProvider.notifier).reload();
-    await ref.read(profileProvider.notifier).reload();
-    await ref.read(pomodoroProvider.notifier).reload();
-    ref.read(unboundedSessionProvider.notifier).reset();
+    await settingsNotifier.reload();
+    await subjectsNotifier.reload();
+    await eventsNotifier.reload();
+    await remindersNotifier.reload();
+    await sessionsNotifier.reload();
+    await profileNotifier.reload();
+    await pomodoroNotifier.reload();
+    unboundedNotifier.reset();
   }
 }
