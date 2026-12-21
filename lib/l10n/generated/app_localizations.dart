@@ -3069,13 +3069,13 @@ abstract class AppLocalizations {
   /// No description provided for @closureExpiredBannerSub.
   ///
   /// In en, this message translates to:
-  /// **'Select which ones will continue next term and which ones you passed or finished.'**
+  /// **'Choose whether each ended subject continues, is passed, or is set to inactive.'**
   String get closureExpiredBannerSub;
 
   /// No description provided for @closureManualBannerSub.
   ///
   /// In en, this message translates to:
-  /// **'Mark the subjects you are still taking, those you have passed, and those that end.'**
+  /// **'Choose whether each active subject continues, is passed, or is set to inactive.'**
   String get closureManualBannerSub;
 
   /// No description provided for @closureEndedLabel.
@@ -3111,13 +3111,13 @@ abstract class AppLocalizations {
   /// No description provided for @closurePassedInfo.
   ///
   /// In en, this message translates to:
-  /// **'This subject will be marked as passed. You can review its statistics and history at any time from Studies.'**
+  /// **'Stats and history remain available in Studies.'**
   String get closurePassedInfo;
 
   /// No description provided for @closureArchiveInfo.
   ///
   /// In en, this message translates to:
-  /// **'This subject will be deactivated. You can view and restore it at any time from Studies.'**
+  /// **'Can be restored anytime in Studies.'**
   String get closureArchiveInfo;
 
   /// No description provided for @closureNextTermRange.
@@ -3129,7 +3129,7 @@ abstract class AppLocalizations {
   /// No description provided for @closureInactiveUntil.
   ///
   /// In en, this message translates to:
-  /// **'Will remain inactive until {date}'**
+  /// **'Inactive until {date}'**
   String closureInactiveUntil(String date);
 
   /// No description provided for @closureConfirmBtn.

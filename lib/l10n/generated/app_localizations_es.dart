@@ -1784,11 +1784,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closureExpiredBannerSub =>
-      'Selecciona cuáles continuarán el próximo ciclo y cuáles has aprobado o finalizado.';
+      'Elige si cada asignatura finalizada continúa, está aprobada o queda inactiva.';
 
   @override
   String get closureManualBannerSub =>
-      'Marca las asignaturas que continúas cursando, las que has aprobado y las que finalizan.';
+      'Elige si cada asignatura activa continúa, está aprobada o queda inactiva.';
 
   @override
   String closureEndedLabel(String date) {
@@ -1809,11 +1809,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get closurePassedInfo =>
-      'Esta asignatura se marcará como aprobada. Podrás consultar sus estadísticas e historial en cualquier momento desde Estudios.';
+      'Estadísticas e historial disponibles en Estudios.';
 
   @override
   String get closureArchiveInfo =>
-      'Esta asignatura se desactivará. Podrás consultarla y restaurarla en cualquier momento desde Estudios.';
+      'Puedes restaurarla en cualquier momento desde Estudios.';
 
   @override
   String closureNextTermRange(String start, String end) {
@@ -1822,7 +1822,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String closureInactiveUntil(String date) {
-    return 'Permanecerá inactiva hasta el $date';
+    return 'Inactiva hasta el $date';
   }
 
   @override

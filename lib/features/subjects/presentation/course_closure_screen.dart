@@ -322,6 +322,25 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
       targetSubjects = allSubjects.where((s) => !s.isArchived && !s.isPassed).toList();
     }
 
+    targetSubjects.sort((a, b) {
+      if (a.isExpired != b.isExpired) {
+        return a.isExpired ? -1 : 1;
+      }
+      final aEnd = a.endDate;
+      final bEnd = b.endDate;
+      if (aEnd == null && bEnd == null) {
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      }
+      if (aEnd == null) return 1;
+      if (bEnd == null) return -1;
+      // Expired: most recently ended first (descending).
+      // Active/upcoming: ending soonest first (ascending).
+      final cmp = a.isExpired ? bEnd.compareTo(aEnd) : aEnd.compareTo(bEnd);
+      return cmp != 0
+          ? cmp
+          : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+
     _initDecisions(targetSubjects);
 
     final l10n = context.l10n;
@@ -393,11 +412,15 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
       titleColor = isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
       subtitleColor = isDark ? const Color(0xFFFCD34D).withValues(alpha: 0.85) : const Color(0xFFB45309);
     } else {
-      bannerBg = isDark ? AppColors.primary.withValues(alpha: 0.15) : const Color(0xFFEEF2FF);
-      bannerBorder = isDark ? AppColors.primary.withValues(alpha: 0.35) : const Color(0xFFC7D2FE);
-      iconColor = isDark ? const Color(0xFF818CF8) : AppColors.primary;
-      titleColor = isDark ? const Color(0xFFE0E7FF) : const Color(0xFF1E1B4B);
-      subtitleColor = isDark ? const Color(0xFFC7D2FE).withValues(alpha: 0.85) : const Color(0xFF4338CA);
+      bannerBg = isDark
+          ? AppColors.info.withValues(alpha: 0.16)
+          : AppColors.infoLight;
+      bannerBorder = isDark
+          ? AppColors.infoOnDark.withValues(alpha: 0.35)
+          : const Color(0xFFBFDBFE);
+      iconColor = AppColors.infoAdaptive(isDark);
+      titleColor = colors.textPrimary;
+      subtitleColor = colors.textSecondary;
     }
 
     return Container(
@@ -469,10 +492,8 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isExpired
-              ? SubjectStatus.ended.containerBorder(colors)
-              : colors.border,
-          width: isExpired ? 1.5 : 1,
+          color: colors.border,
+          width: 1,
         ),
       ),
       child: Column(
