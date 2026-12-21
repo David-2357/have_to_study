@@ -3469,7 +3469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errorModalShareSubject(String code) {
-    return 'Have to Study Beta Report · $code';
+    return 'Have to Study Error Report · $code';
   }
 
   @override

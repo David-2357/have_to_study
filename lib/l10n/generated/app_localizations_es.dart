@@ -3504,7 +3504,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String errorModalShareSubject(String code) {
-    return 'Reporte Beta Have to Study · $code';
+    return 'Reporte de error Have to Study · $code';
   }
 
   @override

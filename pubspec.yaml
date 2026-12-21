@@ -1,7 +1,7 @@
 name: have_to_study
 description: "Academic study organizer with Pomodoro timer"
 publish_to: 'none'
-version: 1.2.1+4
+version: 2.0.0+5
 
 environment:
   sdk: ^3.12.0

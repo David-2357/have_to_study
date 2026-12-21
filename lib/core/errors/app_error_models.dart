@@ -634,7 +634,7 @@ class AppErrorReport {
   /// Bloque compacto libre de datos personales, ideal para que el tester lo pegue
   /// junto con la explicación de lo que estaba haciendo.
   String toSupportSummary({
-    String appVersion = '1.2.1+4',
+    String appVersion = '2.0.0+5',
     AppLocalizations? l10n,
   }) {
     final platform = kIsWeb ? 'web' : Platform.operatingSystem;

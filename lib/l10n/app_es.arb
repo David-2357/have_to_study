@@ -953,7 +953,7 @@
   "errorSummaryException": "Excepción",
   "errorSummaryLocation": "Ubicación",
   "errorSummaryDate": "Fecha",
-  "errorModalShareSubject": "Reporte Beta Have to Study · {code}",
+  "errorModalShareSubject": "Reporte de error Have to Study · {code}",
   "errorModalShareBody": "{summary}\n\nQué estaba haciendo cuando ocurrió:\n[Escribe aquí brevemente los pasos]",
   "errOriginApp": "Arranque y Núcleo",
   "errOriginPomodoro": "Temporizador Pomodoro",
