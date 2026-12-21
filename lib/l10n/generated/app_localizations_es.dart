@@ -1839,6 +1839,55 @@ class AppLocalizationsEs extends AppLocalizations {
       'No tienes asignaturas activas pendientes de cierre.';
 
   @override
+  String get closureTabSubjects => 'Asignaturas';
+
+  @override
+  String get closureTabStats => 'Estadísticas';
+
+  @override
+  String get closureStatsTitle => 'Resumen del semestre';
+
+  @override
+  String get closureStatsTotalTime => 'Tiempo de estudio';
+
+  @override
+  String get closureStatsSessions => 'Sesiones';
+
+  @override
+  String get closureStatsActiveDays => 'Días activos';
+
+  @override
+  String closureStatsAvgPerDay(String duration) {
+    return '$duration / día';
+  }
+
+  @override
+  String get closureStatsActivities => 'Actividades completadas';
+
+  @override
+  String get closureStatsBySubject => 'Por asignatura';
+
+  @override
+  String get closureStatsByActivityType => 'Por tipo de actividad';
+
+  @override
+  String closureStatsMoreSubjects(int count) {
+    return '+$count asignaturas más';
+  }
+
+  @override
+  String get closureShareStatsBtn => 'Compartir imagen';
+
+  @override
+  String closureShareStatsText(String duration) {
+    return 'Mi resumen del semestre en Have to Study ($duration de estudio)';
+  }
+
+  @override
+  String get closureShareStatsError =>
+      'No se pudo generar la imagen de estadísticas.';
+
+  @override
   String get calendarHeaderSubtitle => 'Calendario académico';
 
   @override
