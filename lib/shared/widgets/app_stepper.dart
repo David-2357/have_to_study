@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_color_theme.dart';
@@ -80,7 +81,7 @@ class AppStepper extends StatelessWidget {
   }
 }
 
-class _StepButton extends StatelessWidget {
+class _StepButton extends StatefulWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -96,19 +97,68 @@ class _StepButton extends StatelessWidget {
   });
 
   @override
+  State<_StepButton> createState() => _StepButtonState();
+}
+
+class _StepButtonState extends State<_StepButton> {
+  Timer? _repeatTimer;
+
+  void _startRepeat() {
+    if (widget.onPressed == null) return;
+    _stopRepeat();
+    widget.onPressed!();
+    _repeatTimer = Timer.periodic(const Duration(milliseconds: 75), (_) {
+      if (!mounted || widget.onPressed == null) {
+        _stopRepeat();
+        return;
+      }
+      widget.onPressed!();
+    });
+  }
+
+  void _stopRepeat() {
+    _repeatTimer?.cancel();
+    _repeatTimer = null;
+  }
+
+  @override
+  void didUpdateWidget(covariant _StepButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onPressed == null) {
+      _stopRepeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopRepeat();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      padding: EdgeInsets.zero,
-      style: IconButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
-      icon: Icon(
-        icon,
-        size: 18,
-        color: onPressed != null ? activeColor : disabledColor,
+    final enabled = widget.onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.tooltip,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onPressed,
+        onLongPressStart: enabled ? (_) => _startRepeat() : null,
+        onLongPressEnd: (_) => _stopRepeat(),
+        onLongPressCancel: _stopRepeat,
+        child: SizedBox(
+          width: 38,
+          height: 38,
+          child: Center(
+            child: Icon(
+              widget.icon,
+              size: 18,
+              color: enabled ? widget.activeColor : widget.disabledColor,
+            ),
+          ),
+        ),
       ),
     );
   }

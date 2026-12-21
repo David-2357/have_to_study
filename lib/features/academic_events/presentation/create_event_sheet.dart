@@ -673,13 +673,13 @@ class _CreateEventSheetState extends ConsumerState<CreateEventSheet> {
                             onDecrement: _targetMinutes > 10
                                 ? () => setState(
                                       () => _targetMinutes =
-                                          (_targetMinutes - 10).clamp(10, 720),
+                                          (_targetMinutes - 10).clamp(10, 5940),
                                     )
                                 : null,
-                            onIncrement: _targetMinutes < 720
+                            onIncrement: _targetMinutes < 5940
                                 ? () => setState(
                                       () => _targetMinutes =
-                                          (_targetMinutes + 10).clamp(10, 720),
+                                          (_targetMinutes + 10).clamp(10, 5940),
                                     )
                                 : null,
                           ),
