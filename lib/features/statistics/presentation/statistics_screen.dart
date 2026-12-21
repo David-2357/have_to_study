@@ -1,9 +1,16 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_color_theme.dart';
@@ -27,9 +34,72 @@ class StatisticsScreen extends ConsumerStatefulWidget {
 
 class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   AppColorTheme get colors => context.colors;
+  final GlobalKey _shareBoundaryKey = GlobalKey();
+  bool _isSharingStats = false;
   int _selectedPeriod = 0; // 0: Esta semana, 1: Este mes, 2: Global
   int _weekOffset = 0; // 0 = semana actual, -1 = anterior, etc.
   int _monthOffset = 0; // 0 = mes actual, -1 = anterior, etc.
+
+  Future<void> _captureAndShareStats({
+    required String periodLabel,
+    required String formattedDuration,
+  }) async {
+    if (_isSharingStats) return;
+    HapticFeedback.lightImpact();
+    setState(() => _isSharingStats = true);
+
+    try {
+      await precacheImage(const AssetImage('assets/icon/app_icon.png'), context);
+      await WidgetsBinding.instance.endOfFrame;
+      final boundaryObject =
+          _shareBoundaryKey.currentContext?.findRenderObject();
+      if (boundaryObject is! RenderRepaintBoundary) {
+        throw StateError('Stats RepaintBoundary is not ready.');
+      }
+
+      final ui.Image image = await boundaryObject.toImage(pixelRatio: 3.0);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+
+      if (byteData == null) {
+        throw StateError('Failed to encode stats PNG bytes.');
+      }
+
+      final pngBytes = byteData.buffer.asUint8List();
+      final tempDir = await getTemporaryDirectory();
+      final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final fileName = 'have_to_study_stats_$stamp.png';
+      final file = File(p.join(tempDir.path, fileName));
+      await file.writeAsBytes(pngBytes, flush: true);
+
+      if (!mounted) return;
+      final l10n = context.l10n;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile(
+              file.path,
+              name: fileName,
+              mimeType: 'image/png',
+            ),
+          ],
+          text: '$periodLabel · ${l10n.closureShareStatsText(formattedDuration)}',
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(context.l10n.closureShareStatsError)),
+          );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSharingStats = false);
+      }
+    }
+  }
 
   void _stepPeriodOffset(int delta, {bool? isWeeklyOverride}) {
     final isWeekly = isWeeklyOverride ?? (_selectedPeriod == 0);
@@ -748,6 +818,19 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final activeChartHasData =
         activeBucketSeconds.any((seconds) => seconds > 0);
 
+    final String sharePeriodLabel;
+    if (_selectedPeriod == 0) {
+      final weekEndInclusive = selectedWeekStart.add(const Duration(days: 6));
+      sharePeriodLabel =
+          '${_formatDayMonth(selectedWeekStart, locale)} – ${_formatDayMonth(weekEndInclusive, locale)}';
+    } else if (_selectedPeriod == 1) {
+      sharePeriodLabel = '$selectedMonthFullName ${selectedMonthStart.year}';
+    } else {
+      sharePeriodLabel = l10n.statsTabGlobal;
+    }
+    final formattedTotalForShare =
+        TimeUtils.formatDurationHoursMinutes(totalSeconds);
+
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -801,6 +884,81 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     currentYear: now.year,
                   ),
 
+                RepaintBoundary(
+                  key: _shareBoundaryKey,
+                  child: Container(
+                    width: double.infinity,
+                    color: colors.background,
+                    padding: EdgeInsets.fromLTRB(
+                      0,
+                      _isSharingStats ? 12 : 0,
+                      0,
+                      _isSharingStats ? 22 : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_isSharingStats)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.asset(
+                                    'assets/icon/app_icon.png',
+                                    width: 34,
+                                    height: 34,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Icon(
+                                        Icons.school_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'HAVE TO STUDY',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.9,
+                                          color: AppColors.primaryAdaptive(
+                                            colors.isDark,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        sharePeriodLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                          color: colors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
                 if (usePercentageStats)
                   _buildPercentageStatsOverview(
                     isGlobal: _selectedPeriod == 2,
@@ -815,7 +973,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                   )
                 else
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _isSharingStats ? 14 : 20,
+                    ),
                     child: Column(
                       children: [
                         IntrinsicHeight(
@@ -828,25 +988,35 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 value: TimeUtils.formatDurationHoursMinutes(
                                   totalSeconds,
                                 ),
-                                subtitle: timeSubText,
+                                subtitle: _isSharingStats ? null : timeSubText,
                                 icon: Icons.access_time_rounded,
                                 iconColor: AppColors.primary,
-                                subtitleIcon: timeSubIcon,
+                                subtitleIcon:
+                                    _isSharingStats ? null : timeSubIcon,
                                 subtitleColor: timeSubColor,
+                                padding: EdgeInsets.all(
+                                  _isSharingStats ? 10 : 14,
+                                ),
+                                valueFontSize: _isSharingStats ? 19 : 22,
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: _isSharingStats ? 8 : 12),
                               StatCard(
                                 isExpanded: true,
                                 title: l10n.statsCardCompletedCycles,
                                 value: '$totalCycles',
-                                subtitle: cyclesSubText,
+                                subtitle:
+                                    _isSharingStats ? null : cyclesSubText,
                                 icon: Icons.check_circle_outline_rounded,
                                 iconColor: AppColors.teal,
+                                padding: EdgeInsets.all(
+                                  _isSharingStats ? 10 : 14,
+                                ),
+                                valueFontSize: _isSharingStats ? 19 : 22,
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: _isSharingStats ? 8 : 12),
                         IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -857,13 +1027,19 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 value: TimeUtils.formatDurationHoursMinutes(
                                   dailyAvgSeconds,
                                 ),
-                                subtitle: l10n.statsDailyGoalSubtitle(
-                                  settings.dailyGoalHours,
-                                ),
+                                subtitle: _isSharingStats
+                                    ? null
+                                    : l10n.statsDailyGoalSubtitle(
+                                        settings.dailyGoalHours,
+                                      ),
                                 icon: Icons.speed_rounded,
                                 iconColor: AppColors.indigo,
+                                padding: EdgeInsets.all(
+                                  _isSharingStats ? 10 : 14,
+                                ),
+                                valueFontSize: _isSharingStats ? 19 : 22,
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: _isSharingStats ? 8 : 12),
                               StatCard(
                                 isExpanded: true,
                                 title: _selectedPeriod == 2
@@ -874,24 +1050,31 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                         periodCompletedDaysCount,
                                       )
                                     : '$efficiencyPercent%',
-                                subtitle: totalCycles > 0
-                                    ? (_selectedPeriod == 2
-                                        ? (todayReachedDailyGoal
-                                            ? l10n.statsDailyGoalMetSubtitle(
-                                                settings.dailyGoalHours,
-                                              )
-                                            : l10n.statsDailyGoalSubtitle(
-                                                settings.dailyGoalHours,
+                                subtitle: _isSharingStats
+                                    ? null
+                                    : (totalCycles > 0
+                                        ? (_selectedPeriod == 2
+                                            ? (todayReachedDailyGoal
+                                                ? l10n
+                                                    .statsDailyGoalMetSubtitle(
+                                                    settings.dailyGoalHours,
+                                                  )
+                                                : l10n.statsDailyGoalSubtitle(
+                                                    settings.dailyGoalHours,
+                                                  ))
+                                            : l10n.statsDaysInGoal(
+                                                periodCompletedDaysCount,
+                                                targetDaysInPeriod,
                                               ))
-                                        : l10n.statsDaysInGoal(
-                                            periodCompletedDaysCount,
-                                            targetDaysInPeriod,
-                                          ))
-                                    : l10n.subjectDetailNoSessionsYet,
+                                        : l10n.subjectDetailNoSessionsYet),
                                 icon: _selectedPeriod == 2
                                     ? Icons.emoji_events_outlined
                                     : Icons.bolt_rounded,
                                 iconColor: AppColors.purple,
+                                padding: EdgeInsets.all(
+                                  _isSharingStats ? 10 : 14,
+                                ),
+                                valueFontSize: _isSharingStats ? 19 : 22,
                                 subtitleColor: (_selectedPeriod == 2
                                             ? todayReachedDailyGoal
                                             : efficiencyPercent > 0)
@@ -905,7 +1088,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     ),
                   ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: _isSharingStats ? 10 : 20),
 
                 if (usePercentageStats)
                   _buildPercentagePeriodBreakdownCard(
@@ -930,12 +1113,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     goalLineCaption: goalLineCaption,
                   ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: _isSharingStats ? 10 : 20),
 
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: _isSharingStats ? 14 : 20,
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: EdgeInsets.all(_isSharingStats ? 14 : 18),
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(18),
@@ -972,7 +1157,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 ],
                               ),
                             ),
-                            if (totalSeconds > 0)
+                            if (totalSeconds > 0 && !_isSharingStats)
                               TextButton.icon(
                                 onPressed: () => context.go('/studies'),
                                 icon: Text(l10n.navStudies),
@@ -1052,11 +1237,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
 
                 if (totalSeconds > 0 && activityTypeDistribution.isNotEmpty) ...[
-                  const SizedBox(height: 20),
+                  SizedBox(height: _isSharingStats ? 10 : 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _isSharingStats ? 14 : 20,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(_isSharingStats ? 14 : 20),
                       decoration: BoxDecoration(
                         color: colors.surface,
                         borderRadius: BorderRadius.circular(20),
@@ -1108,11 +1295,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ],
 
                 if (totalSeconds > 0) ...[
-                  const SizedBox(height: 20),
+                  SizedBox(height: _isSharingStats ? 10 : 20),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _isSharingStats ? 14 : 20,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.all(_isSharingStats ? 14 : 16),
                       decoration: BoxDecoration(
                         color: colors.isDark
                             ? AppColors.teal.withValues(alpha: 0.14)
@@ -1193,6 +1382,54 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     ),
                   ),
                 ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: _isSharingStats
+                          ? null
+                          : () => _captureAndShareStats(
+                                periodLabel: sharePeriodLabel,
+                                formattedDuration: formattedTotalForShare,
+                              ),
+                      icon: _isSharingStats
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.share_rounded, size: 19),
+                      label: Text(
+                        l10n.closureShareStatsBtn,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor:
+                            AppColors.primary.withValues(alpha: 0.6),
+                        disabledForegroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -1574,7 +1811,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         : l10n.statsNoSessionsInPeriod;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: _isSharingStats ? 14 : 20),
       child: Column(
         children: [
           Container(
@@ -1839,9 +2076,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: _isSharingStats ? 14 : 20),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(_isSharingStats ? 12 : 18),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(18),
@@ -1860,7 +2097,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       Text(
                         title,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: _isSharingStats ? 14.5 : 16,
                           fontWeight: FontWeight.w800,
                           color: colors.textPrimary,
                         ),
@@ -1869,7 +2106,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                       Text(
                         subtitle,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: _isSharingStats ? 11 : 12,
                           color: colors.textSecondary,
                         ),
                       ),
@@ -1888,9 +2125,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: _isSharingStats ? 10 : 22),
             SizedBox(
-              height: 176,
+              height: _isSharingStats ? 110 : 176,
               child: BarChart(
                 BarChartData(
                   alignment: BarChartAlignment.spaceAround,
@@ -2034,9 +2271,9 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     final barColor = AppColors.primaryAdaptive(colors.isDark);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: _isSharingStats ? 14 : 20),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(_isSharingStats ? 14 : 18),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(18),

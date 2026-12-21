@@ -40,8 +40,28 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
   final Map<String, DateTime> _nextEndDates = {};
   final TermClosureStatsController _statsController =
       TermClosureStatsController();
+  final PageController _pageController = PageController();
   bool _initialized = false;
   int _activeTab = 0; // 0: Subjects classification, 1: Term stats
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _selectTab(int tab) {
+    if (_activeTab != tab) {
+      setState(() => _activeTab = tab);
+    }
+    if (_pageController.hasClients && _pageController.page?.round() != tab) {
+      _pageController.animateToPage(
+        tab,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   DateTime _addYearsClamped(DateTime date, int years) {
     final targetYear = date.year + years;
@@ -393,7 +413,7 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                   child: AppSegmentedControl<int>(
                     selected: _activeTab,
-                    onChanged: (next) => setState(() => _activeTab = next),
+                    onChanged: _selectTab,
                     segments: [
                       AppSegment<int>(
                         value: 0,
@@ -410,38 +430,47 @@ class _CourseClosureScreenState extends ConsumerState<CourseClosureScreen> {
                   ),
                 ),
                 Expanded(
-                  child: _activeTab == 0
-                      ? Column(
-                          children: [
-                            _buildHeaderBanner(targetSubjects.length),
-                            Expanded(
-                              child: ListView.separated(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                itemCount: targetSubjects.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final subject = targetSubjects[index];
-                                  return _buildSubjectClosureCard(
-                                    context,
-                                    subject,
-                                    now,
-                                  );
-                                },
+                  child: PageView(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      if (_activeTab != index) {
+                        setState(() => _activeTab = index);
+                      }
+                    },
+                    children: [
+                      Column(
+                        children: [
+                          _buildHeaderBanner(targetSubjects.length),
+                          Expanded(
+                            child: ListView.separated(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
                               ),
+                              itemCount: targetSubjects.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final subject = targetSubjects[index];
+                                return _buildSubjectClosureCard(
+                                  context,
+                                  subject,
+                                  now,
+                                );
+                              },
                             ),
-                            _buildBottomActionBar(targetSubjects),
-                          ],
-                        )
-                      : TermClosureStatsView(
-                          targetSubjects: targetSubjects,
-                          decisions: _decisions,
-                          onlyExpired: widget.onlyExpired,
-                          controller: _statsController,
-                        ),
+                          ),
+                          _buildBottomActionBar(targetSubjects),
+                        ],
+                      ),
+                      TermClosureStatsView(
+                        targetSubjects: targetSubjects,
+                        decisions: _decisions,
+                        onlyExpired: widget.onlyExpired,
+                        controller: _statsController,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
