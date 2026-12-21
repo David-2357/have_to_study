@@ -785,11 +785,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                 child: Row(
-                  children: [3, 5, 7].map((days) {
+                  children: [3, 5, 7, 12].map((days) {
                     final isSelected = settings.unattendedDaysThreshold == days;
                     return Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(right: days == 7 ? 0 : 8),
+                        padding: EdgeInsets.only(right: days == 12 ? 0 : 8),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(10),
                           onTap: () => notifier.updateSettings(

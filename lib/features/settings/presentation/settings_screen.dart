@@ -977,7 +977,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (settings.notifyUnattendedSubjects) ...[
                       const SizedBox(height: 10),
                       Row(
-                        children: [3, 5, 7].map((days) {
+                        children: [3, 5, 7, 12].map((days) {
                           final isSelected = settings.unattendedDaysThreshold == days;
                           return Expanded(
                             child: Padding(
