@@ -2474,7 +2474,7 @@
   "errorSummaryException": "Exception",
   "errorSummaryLocation": "Location",
   "errorSummaryDate": "Date",
-  "errorModalShareSubject": "Have to Study Beta Report · {code}",
+  "errorModalShareSubject": "Have to Study Error Report · {code}",
   "@errorModalShareSubject": {
     "placeholders": {
       "code": {

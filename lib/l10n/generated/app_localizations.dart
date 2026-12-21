@@ -5823,7 +5823,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorModalShareSubject.
   ///
   /// In en, this message translates to:
-  /// **'Have to Study Beta Report · {code}'**
+  /// **'Have to Study Error Report · {code}'**
   String errorModalShareSubject(String code);
 
   /// No description provided for @errorModalShareBody.
