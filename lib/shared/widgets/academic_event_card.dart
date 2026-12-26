@@ -319,38 +319,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    event.type.iconData,
-                                    size: 13,
-                                    color: typeColor,
-                                  ),
-                                  const SizedBox(width: 3.5),
-                                  Flexible(
-                                    child: Text(
-                                      event.type.localizedDisplayName(l10n),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: typeColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
                               if (!event.isCompleted) ...[
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -391,8 +360,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     ),
                                   ],
                                 ),
-                              ],
-                              if (completedDateLabel != null) ...[
                                 Text(
                                   '·',
                                   style: TextStyle(
@@ -401,6 +368,8 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     color: colors.textMuted,
                                   ),
                                 ),
+                              ],
+                              if (completedDateLabel != null) ...[
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -427,7 +396,25 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     ),
                                   ],
                                 ),
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
                               ],
+                              Text(
+                                event.type.localizedDisplayName(l10n),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: typeColor,
+                                ),
+                              ),
                             ],
                           ),
                           if (event.hasGoal &&

@@ -975,37 +975,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                event.type.iconData,
-                                size: 12.5,
-                                color: typeColor,
-                              ),
-                              const SizedBox(width: 3.5),
-                              Flexible(
-                                child: Text(
-                                  event.type.localizedDisplayName(context.l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: typeColor,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '·',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: colors.textMuted,
-                            ),
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
                                 isOverdue
                                     ? Icons.error_outline_rounded
                                     : (isDueSoon
@@ -1049,6 +1018,24 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ],
                               ),
                             ),
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                          Text(
+                            event.type.localizedDisplayName(context.l10n),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: typeColor,
+                            ),
+                          ),
                           if (event.hasGoal)
                             Builder(
                               builder: (context) {
@@ -1546,38 +1533,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                event.type.iconData,
-                                size: 12.5,
-                                color: typeColor,
-                              ),
-                              const SizedBox(width: 3.5),
-                              Flexible(
-                                child: Text(
-                                  event.type.localizedDisplayName(l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: typeColor,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
                           if (event.completedAt != null) ...[
-                            Text(
-                              '·',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: colors.textMuted,
-                              ),
-                            ),
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -1606,7 +1562,25 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                                 ),
                               ],
                             ),
+                            Text(
+                              '·',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textMuted,
+                              ),
+                            ),
                           ],
+                          Text(
+                            event.type.localizedDisplayName(l10n),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: typeColor,
+                            ),
+                          ),
                         ],
                       ),
                     ],
