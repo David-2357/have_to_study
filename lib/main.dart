@@ -177,8 +177,12 @@ void main() async {
     ],
   );
 
-  // Eagerly bootstrap session notifiers so ongoing notification actions and
-  // timer state recovery work immediately even on headless background boots.
+  // Eagerly bootstrap all notification-owning notifiers so ongoing session
+  // actions, timer state recovery, priority event alerts, unattended subject
+  // alerts, and calendar reminder alarms stay reconciled with SQLite on boot.
+  container.read(subjectsProvider);
+  container.read(academicEventsProvider);
+  container.read(remindersProvider);
   container.read(pomodoroProvider);
   container.read(unboundedSessionProvider);
 
