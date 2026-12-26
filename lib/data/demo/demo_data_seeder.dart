@@ -321,7 +321,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-sql',
         subjectId: 'demo-sub-bdr',
-        title: 'Entrega: Consultas SQL y Vistas',
+        title: 'Consultas SQL y Vistas',
         description: 'Modelo relacional normalizado en 3FN y script de pruebas.',
         type: EventType.assignment,
         dueAt: atDay(0, 23, 59),
@@ -334,7 +334,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-avl',
         subjectId: 'demo-sub-eda',
-        title: 'Hoja de ejercicios: Árboles AVL',
+        title: 'Árboles AVL',
         description: 'Rotaciones dobles y análisis de coste amortizado.',
         type: EventType.academicActivity,
         dueAt: atDay(0, 19, 30),
@@ -347,7 +347,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-exam',
         subjectId: 'demo-sub-eda',
-        title: 'Examen Parcial: Grafos y Árboles',
+        title: 'Grafos y Árboles',
         description: 'Temas 3 al 6: recorridos BFS/DFS, Dijkstra y árboles equilibrados.',
         type: EventType.exam,
         dueAt: atDay(3, 10, 30),
@@ -360,7 +360,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-exam',
         subjectId: 'demo-sub-cmn',
-        title: 'Control de Integración Numérica',
+        title: 'Integración Numérica',
         description: 'Reglas de Simpson, trapecio compuesto y cuadratura de Gauss.',
         type: EventType.exam,
         dueAt: atDay(6, 12, 0),
@@ -373,7 +373,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-lab',
         subjectId: 'demo-sub-arc',
-        title: 'Práctica: Simulador de Memoria Caché',
+        title: 'Simulador de Caché',
         description: 'Comparativa entre correspondencia directa y asociativa por conjuntos.',
         type: EventType.assignment,
         dueAt: atDay(9, 23, 59),
@@ -386,7 +386,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-threads',
         subjectId: 'demo-sub-so',
-        title: 'Laboratorio: Hilos y Semáforos POSIX',
+        title: 'Hilos y Semáforos',
         description: 'Sincronización productor-consumidor sin interbloqueos.',
         type: EventType.assignment,
         dueAt: atDay(4, 23, 59),
@@ -399,7 +399,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-exam',
         subjectId: 'demo-sub-so',
-        title: 'Control de Planificación y Memoria Virtual',
+        title: 'Planificación y Memoria',
         description: 'Algoritmos Round-Robin, paginación y reemplazo LRU.',
         type: EventType.exam,
         dueAt: atDay(14, 9, 30),
@@ -412,7 +412,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-idx',
         subjectId: 'demo-sub-bdr',
-        title: 'Ejercicios de Índices B+ y Optimización',
+        title: 'Índices B+',
         description: 'Análisis de planes de ejecución EXPLAIN.',
         type: EventType.academicActivity,
         dueAt: atDay(2, 20, 0),
@@ -425,7 +425,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-pipeline',
         subjectId: 'demo-sub-arc',
-        title: 'Problemas de Segmentación y Riesgos',
+        title: 'Segmentación y Riesgos',
         description: 'Riesgos de datos, forwarding y predicción de saltos.',
         type: EventType.academicActivity,
         dueAt: atDay(11, 18, 0),
@@ -439,7 +439,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-dp',
         subjectId: 'demo-sub-eda',
-        title: 'Práctica: Programación Dinámica',
+        title: 'Programación Dinámica',
         description: 'Mochila 0/1, subsecuencia común más larga y memoización.',
         type: EventType.assignment,
         dueAt: atDay(16, 23, 59),
@@ -452,7 +452,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-tx',
         subjectId: 'demo-sub-bdr',
-        title: 'Control de Transacciones y Concurrencia',
+        title: 'Transacciones ACID',
         description: 'Propiedades ACID, bloqueos 2PL y niveles de aislamiento.',
         type: EventType.exam,
         dueAt: atDay(19, 10, 0),
@@ -465,7 +465,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-ode',
         subjectId: 'demo-sub-cmn',
-        title: 'Entrega: Métodos de Runge-Kutta',
+        title: 'Métodos de Runge-Kutta',
         description: 'Implementación comparativa RK2 vs RK4 y análisis de estabilidad.',
         type: EventType.assignment,
         dueAt: atDay(22, 23, 59),
@@ -478,7 +478,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-fs',
         subjectId: 'demo-sub-so',
-        title: 'Cuestionario: Sistemas de Ficheros',
+        title: 'Sistemas de Ficheros',
         description: 'Inodos, journaling y asignación por extensiones.',
         type: EventType.academicActivity,
         dueAt: atDay(25, 20, 0),
@@ -492,7 +492,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-exam',
         subjectId: 'demo-sub-arc',
-        title: 'Examen Parcial: Jerarquía de Memoria y Pipeline',
+        title: 'Memoria y Pipeline',
         description: 'Caché multinivel, memoria virtual hardware y procesador segmentado.',
         type: EventType.exam,
         dueAt: atDay(28, 11, 30),
@@ -505,7 +505,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-final',
         subjectId: 'demo-sub-eda',
-        title: 'Examen Final: Algoritmia Avanzada',
+        title: 'Algoritmia Avanzada',
         description: 'Repaso global de estructuras, grafos, greedy y programación dinámica.',
         type: EventType.exam,
         dueAt: atDay(34, 9, 0),
@@ -518,7 +518,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-project',
         subjectId: 'demo-sub-bdr',
-        title: 'Proyecto Final: Motor de Consultas Distribuido',
+        title: 'Motor Distribuido',
         description: 'Particionado horizontal, replicación y documentación técnica.',
         type: EventType.assignment,
         dueAt: atDay(38, 23, 59),
@@ -531,7 +531,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-seminar',
         subjectId: 'demo-sub-cmn',
-        title: 'Lectura y resumen: Estabilidad Numérica',
+        title: 'Estabilidad Numérica',
         description: 'Número de condición y propagación del error de redondeo.',
         type: EventType.academicActivity,
         dueAt: atDay(41, 19, 0),
@@ -545,7 +545,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-hw',
         subjectId: 'demo-sub-cmn',
-        title: 'Problemas de interpolación polinómica',
+        title: 'Interpolación Polinómica',
         description: 'Diferencias divididas de Newton y cota del error.',
         type: EventType.academicActivity,
         dueAt: atDay(-4, 18, 0),
@@ -558,7 +558,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-er',
         subjectId: 'demo-sub-bdr',
-        title: 'Diseño Entidad-Relación Biblioteca',
+        title: 'Diseño E-R Biblioteca',
         description: 'Diagrama conceptual y paso a tablas.',
         type: EventType.academicActivity,
         dueAt: atDay(-8, 20, 0),
@@ -571,7 +571,7 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-shell',
         subjectId: 'demo-sub-so',
-        title: 'Mini-shell en C con tuberías',
+        title: 'Mini-shell en C',
         description: 'Ejecución de comandos encadenados y redirecciones.',
         type: EventType.assignment,
         dueAt: atDay(-11, 23, 59),
