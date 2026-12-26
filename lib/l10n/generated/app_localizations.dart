@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Project Submission'**
+  /// **'Assignment'**
   String get eventTypeAssignment;
 
   /// No description provided for @eventTypeActivity.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignmentUpper.
   ///
   /// In en, this message translates to:
-  /// **'PROJECT SUBMISSION'**
+  /// **'ASSIGNMENT'**
   String get eventTypeAssignmentUpper;
 
   /// No description provided for @eventTypeActivityUpper.
@@ -1997,7 +1997,7 @@ abstract class AppLocalizations {
   /// No description provided for @studiesFilterAssignments.
   ///
   /// In en, this message translates to:
-  /// **'Deliverables ({count})'**
+  /// **'Assignments ({count})'**
   String studiesFilterAssignments(int count);
 
   /// No description provided for @studiesFilterHomework.

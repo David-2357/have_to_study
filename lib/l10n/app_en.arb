@@ -84,10 +84,10 @@
   "phaseShortBreakUpper": "SHORT BREAK",
   "phaseLongBreakUpper": "LONG BREAK",
   "eventTypeExam": "Exam",
-  "eventTypeAssignment": "Project Submission",
+  "eventTypeAssignment": "Assignment",
   "eventTypeActivity": "Homework",
   "eventTypeExamUpper": "EXAM",
-  "eventTypeAssignmentUpper": "PROJECT SUBMISSION",
+  "eventTypeAssignmentUpper": "ASSIGNMENT",
   "eventTypeActivityUpper": "HOMEWORK",
   "splashTagline": "Organize your subjects, deliverables, and focus sessions",
   "onboardingStep1Title": "Step 1 of 3 · Your profile",
@@ -720,7 +720,7 @@
       }
     }
   },
-  "studiesFilterAssignments": "Deliverables ({count})",
+  "studiesFilterAssignments": "Assignments ({count})",
   "@studiesFilterAssignments": {
     "placeholders": {
       "count": {

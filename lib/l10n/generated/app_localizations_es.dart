@@ -204,7 +204,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTypeExam => 'Examen';
 
   @override
-  String get eventTypeAssignment => 'Entrega Proyecto';
+  String get eventTypeAssignment => 'Entregable';
 
   @override
   String get eventTypeActivity => 'Deberes';
@@ -213,7 +213,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTypeExamUpper => 'EXAMEN';
 
   @override
-  String get eventTypeAssignmentUpper => 'ENTREGA PROYECTO';
+  String get eventTypeAssignmentUpper => 'ENTREGABLE';
 
   @override
   String get eventTypeActivityUpper => 'DEBERES';
@@ -1124,7 +1124,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studiesFilterAssignments(int count) {
-    return 'Entregas ($count)';
+    return 'Entregables ($count)';
   }
 
   @override
