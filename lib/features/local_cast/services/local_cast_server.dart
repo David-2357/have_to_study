@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../domain/local_cast_models.dart';
+import 'local_cast_youtube_assets.dart';
 
 typedef LocalCastSnapshotBuilder = Map<String, dynamic> Function();
 typedef LocalCastCommandHandler = Future<({String? toast, bool isError})?>
@@ -50,10 +51,13 @@ class LocalCastServer {
   final LocalCastSnapshotBuilder _buildSnapshot;
   final LocalCastCommandHandler _onCommand;
   final void Function() _onClientsChanged;
+  final Future<Uint8List?> Function()? _faviconLoader;
 
   HttpServer? _httpServer;
   String _pairingPin = '';
   int? _boundPort;
+  Uint8List? _cachedFavicon;
+  bool _faviconLoaded = false;
 
   final Map<String, _PairedClientRecord> _clientsByToken = {};
   final Map<String, _PairedClientRecord> _clientsById = {};
@@ -64,6 +68,7 @@ class LocalCastServer {
     required LocalCastSnapshotBuilder buildSnapshot,
     required LocalCastCommandHandler onCommand,
     required void Function() onClientsChanged,
+    Future<Uint8List?> Function()? faviconLoader,
   }) :
         // ignore: prefer_initializing_formals
         _htmlBuilder = htmlBuilder,
@@ -72,7 +77,9 @@ class LocalCastServer {
         // ignore: prefer_initializing_formals
         _onCommand = onCommand,
         // ignore: prefer_initializing_formals
-        _onClientsChanged = onClientsChanged;
+        _onClientsChanged = onClientsChanged,
+        // ignore: prefer_initializing_formals
+        _faviconLoader = faviconLoader;
 
   bool get isRunning => _httpServer != null;
   int? get port => _boundPort;
@@ -220,11 +227,11 @@ class LocalCastServer {
     response.headers
       ..set('X-Content-Type-Options', 'nosniff')
       ..set('X-Frame-Options', 'DENY')
-      ..set('Referrer-Policy', 'no-referrer')
+      ..set('Referrer-Policy', 'strict-origin-when-cross-origin')
       ..set('Cache-Control', 'no-store, no-cache, must-revalidate')
       ..set(
         'Content-Security-Policy',
-        "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data:;",
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com https://*.ytimg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' ws: wss: https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' data: https://i.ytimg.com https://*.ytimg.com;",
       );
   }
 
@@ -303,6 +310,47 @@ class LocalCastServer {
       request.response.write(_htmlBuilder());
       await request.response.close();
       return;
+    }
+
+    if (method == 'GET' && path == '/youtube.css') {
+      _applySecurityHeaders(request.response);
+      request.response.statusCode = HttpStatus.ok;
+      request.response.headers.contentType =
+          ContentType('text', 'css', charset: 'utf-8');
+      request.response.write(buildLocalCastYoutubeCss());
+      await request.response.close();
+      return;
+    }
+
+    if (method == 'GET' && path == '/youtube.js') {
+      _applySecurityHeaders(request.response);
+      request.response.statusCode = HttpStatus.ok;
+      request.response.headers.contentType =
+          ContentType('application', 'javascript', charset: 'utf-8');
+      request.response.write(buildLocalCastYoutubeJs());
+      await request.response.close();
+      return;
+    }
+
+    if (method == 'GET' && (path == '/favicon.png' || path == '/favicon.ico')) {
+      if (!_faviconLoaded) {
+        _faviconLoaded = true;
+        try {
+          _cachedFavicon = await _faviconLoader?.call();
+        } catch (_) {
+          _cachedFavicon = null;
+        }
+      }
+      final bytes = _cachedFavicon;
+      if (bytes != null && bytes.isNotEmpty) {
+        _applySecurityHeaders(request.response);
+        request.response.headers.set('Cache-Control', 'public, max-age=3600');
+        request.response.statusCode = HttpStatus.ok;
+        request.response.headers.contentType = ContentType('image', 'png');
+        request.response.add(bytes);
+        await request.response.close();
+        return;
+      }
     }
 
     if (method == 'POST' && path == '/api/pair') {

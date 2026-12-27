@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Brightness, PlatformDispatcher;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +40,10 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
       buildSnapshot: _buildAuthoritativeSnapshot,
       onCommand: _handleClientCommand,
       onClientsChanged: _syncServerClientsToState,
+      faviconLoader: () async {
+        final data = await rootBundle.load('assets/icon/app_icon.png');
+        return data.buffer.asUint8List();
+      },
     );
     LocalCastKeepaliveService.bindOnStopRequested(stopServer);
     _attachStateListeners();
@@ -469,8 +474,9 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'typeLabel': currentEvent.type.localizedDisplayName(l10n),
         'typeColor':
             _colorToCssHex(currentEvent.type.displayForegroundColor(isDark)),
-        'typeBgColor':
-            _colorToCssHex(currentEvent.type.displayBackgroundColor(isDark)),
+        'typeBgColor': isDark
+            ? _colorToCssRgba(currentEvent.type.color, 0.22)
+            : _colorToCssHex(currentEvent.type.displayBackgroundColor(false)),
         'progressLabel': progressLabel,
         'dueLabel': l10n.sessionDueDatePrefix(
           TimeUtils.formatEventDate(
@@ -544,7 +550,9 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
             isFocus ? l10n.sessionGoToBreak : l10n.sessionGoToFocus,
         'phaseColor': _colorToCssHex(pomodoro.phase.color),
         'phaseFgColor': _colorToCssHex(phaseFg),
-        'phaseBgColor': _colorToCssHex(phaseBg),
+        'phaseBgColor': isDark
+            ? _colorToCssRgba(pomodoro.phase.color, 0.22)
+            : _colorToCssHex(phaseBg),
       },
       'unbounded': {
         'isRunning': unbounded.isRunning,
@@ -619,6 +627,97 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'estFinishRunning': l10n.sessionEstFinishRunning('{time}'),
         'estFinishPaused': l10n.sessionEstFinishPaused('{time}'),
         'estFinishIdle': l10n.sessionEstFinishIdle('{time}'),
+        'youtube': l10n.localeName.startsWith('es')
+            ? {
+                'toggleLabel': 'YouTube',
+                'heading': 'YouTube',
+                'modeVideo': 'Vídeo',
+                'modeAudio': 'Solo audio',
+                'loadBtn': 'Cargar',
+                'urlPlaceholder':
+                    'https://youtube.com/watch?v=... o URL de playlist',
+                'emptyTitle': 'Pega una URL de vídeo o playlist de YouTube',
+                'emptyDesc':
+                    'La reproducción sigue automáticamente tu Pomodoro y se pausa en descansos salvo que actives la opción inferior.',
+                'autoplayBlocked':
+                    'El navegador bloqueó la reproducción automática. Haz clic para activarla.',
+                'autoplayEnableBtn': 'Activar reproducción',
+                'showVideo': 'Mostrar vídeo',
+                'continueBreaksTitle': 'Seguir durante descansos',
+                'continueBreaksSub':
+                    'Mantener YouTube reproduciéndose cuando empiece un descanso',
+                'syncIdle': 'Sincronización lista',
+                'syncActive': 'Sincronizado con Pomodoro',
+                'syncAutoPaused': 'Pausado por el temporizador',
+                'syncManualPause': 'Pausado manualmente',
+                'play': 'Reproducir',
+                'pause': 'Pausar',
+                'loadingTrack': 'YouTube',
+                'playingAudio': 'Reproduciendo audio',
+                'pausedAudio': 'En pausa',
+                'errInvalidUrl':
+                    'Introduce una URL válida de vídeo o playlist de YouTube.',
+                'errInvalidParam': 'ID de vídeo o playlist de YouTube no válido.',
+                'errHtml5':
+                    'Este vídeo no se puede reproducir en el reproductor del navegador.',
+                'errNotFound': 'Vídeo no encontrado (eliminado o privado).',
+                'errEmbedRestricted':
+                    'El propietario del vídeo no permite la reproducción integrada.',
+                'skippedOne':
+                    'Se omitió automáticamente 1 vídeo no disponible.',
+                'skippedMany':
+                    'Se omitieron automáticamente {count} vídeos no disponibles.',
+                'errConfig':
+                    'Error de configuración del reproductor de YouTube. Recarga la página.',
+                'errApiLoad':
+                    'No se pudo cargar la API oficial de YouTube. Revisa tu conexión.',
+                'errGeneric': 'Error de reproducción de YouTube.',
+              }
+            : {
+                'toggleLabel': 'YouTube',
+                'heading': 'YouTube',
+                'modeVideo': 'Video',
+                'modeAudio': 'Audio only',
+                'loadBtn': 'Load',
+                'urlPlaceholder':
+                    'https://youtube.com/watch?v=... or playlist URL',
+                'emptyTitle': 'Paste a YouTube video or playlist URL',
+                'emptyDesc':
+                    'Playback follows your Pomodoro timer automatically and pauses during breaks unless enabled below.',
+                'autoplayBlocked':
+                    'Browser blocked autoplay. Click to enable playback.',
+                'autoplayEnableBtn': 'Enable playback',
+                'showVideo': 'Show video',
+                'continueBreaksTitle': 'Continue during breaks',
+                'continueBreaksSub':
+                    'Keep YouTube playing when a Pomodoro break starts',
+                'syncIdle': 'Timer sync ready',
+                'syncActive': 'Synced with timer',
+                'syncAutoPaused': 'Paused by timer',
+                'syncManualPause': 'Paused manually',
+                'play': 'Play',
+                'pause': 'Pause',
+                'loadingTrack': 'YouTube',
+                'playingAudio': 'Playing audio',
+                'pausedAudio': 'Paused',
+                'errInvalidUrl':
+                    'Please enter a valid YouTube video or playlist URL.',
+                'errInvalidParam': 'Invalid YouTube video or playlist ID.',
+                'errHtml5':
+                    'This video cannot be played in this browser player.',
+                'errNotFound': 'Video not found (removed or private).',
+                'errEmbedRestricted':
+                    'The video owner does not allow embedded playback.',
+                'skippedOne':
+                    '1 unavailable video was skipped automatically.',
+                'skippedMany':
+                    '{count} unavailable videos were skipped automatically.',
+                'errConfig':
+                    'YouTube player configuration error. Reload the page and try again.',
+                'errApiLoad':
+                    'Could not load the official YouTube IFrame API. Check your connection.',
+                'errGeneric': 'YouTube playback error.',
+              },
       },
     };
   }
