@@ -19,6 +19,7 @@ import 'data/demo/demo_data_seeder.dart';
 import 'app/router.dart';
 import 'core/errors/app_error_models.dart';
 import 'core/services/error_reporter_service.dart';
+import 'core/services/home_widget_service.dart';
 import 'features/settings/domain/settings_models.dart';
 import 'core/services/notification_service.dart';
 import 'l10n/l10n.dart';
@@ -185,6 +186,7 @@ void main() async {
   container.read(remindersProvider);
   container.read(pomodoroProvider);
   container.read(unboundedSessionProvider);
+  container.read(homeWidgetSyncProvider);
 
   runApp(
     UncontrolledProviderScope(

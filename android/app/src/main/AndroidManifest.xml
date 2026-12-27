@@ -101,6 +101,44 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:exported="false"
+            android:name=".WeekStatsWidgetProvider"
+            android:label="@string/widget_week_stats_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week_stats_info" />
+        </receiver>
+        <receiver
+            android:exported="false"
+            android:name=".CurrentTimerWidgetProvider"
+            android:label="@string/widget_current_timer_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_current_timer_info" />
+        </receiver>
+        <receiver
+            android:exported="false"
+            android:name=".PendingActivitiesWidgetProvider"
+            android:label="@string/widget_pending_activities_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pending_activities_info" />
+        </receiver>
+        <service
+            android:name=".PendingActivitiesWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

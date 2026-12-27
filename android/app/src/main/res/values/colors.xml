@@ -9,4 +9,27 @@
     <color name="notif_skip_to_break_fg">#0D9488</color>
     <color name="notif_skip_to_focus_fg">#B74134</color>
     <color name="notif_save_fg">#16A34A</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_surface_variant">#EDF2F7</color>
+    <color name="widget_border">#E2E8F0</color>
+    <color name="widget_text_primary">#1E2638</color>
+    <color name="widget_text_secondary">#6B7280</color>
+    <color name="widget_text_muted">#9CA3AF</color>
+    <color name="widget_primary">#B74134</color>
+    <color name="widget_primary_soft">#FBEBE8</color>
+    <color name="widget_teal">#0D9488</color>
+    <color name="widget_teal_soft">#E6FFFA</color>
+    <color name="widget_bar_track">#E2E8F0</color>
+    <color name="widget_bar_track_soft">#8CEDF2F7</color>
+    <color name="widget_bar_indigo">#B34F46E5</color>
+    <color name="widget_bar_goal">#B74134</color>
+    <color name="widget_exam_bg">#FADBD8</color>
+    <color name="widget_exam_fg">#C0392B</color>
+    <color name="widget_assignment_bg">#F3E8FF</color>
+    <color name="widget_assignment_fg">#7C3AED</color>
+    <color name="widget_activity_bg">#D4E6F1</color>
+    <color name="widget_activity_fg">#2563EB</color>
+    <color name="widget_danger">#DC2626</color>
+    <color name="widget_warning">#D97706</color>
+    <color name="widget_success">#16A34A</color>
 </resources>

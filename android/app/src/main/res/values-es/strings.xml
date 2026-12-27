@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_week_stats_label">Estadísticas de esta semana</string>
+    <string name="widget_week_stats_desc">Tiempo semanal, ciclos completados, media diaria y progreso de meta.</string>
+    <string name="widget_current_timer_label">Temporizador actual</string>
+    <string name="widget_current_timer_desc">Estado en vivo del Pomodoro o cronómetro con controles rápidos.</string>
+    <string name="widget_pending_activities_label">Actividades pendientes</string>
+    <string name="widget_pending_activities_desc">Próximos exámenes, entregables y actividades ordenados por fecha.</string>
+</resources>

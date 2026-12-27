@@ -208,6 +208,34 @@ object HaveToStudyEngineManager {
                 else -> result.notImplemented()
             }
         }
+
+        val homeWidgetsChannel = MethodChannel(
+            engine.dartExecutor.binaryMessenger,
+            HomeWidgetHelper.CHANNEL_NAME
+        )
+        homeWidgetsChannel.setMethodCallHandler { call, result ->
+            val args = call.arguments as? Map<*, *>
+            val json = args?.get("json") as? String
+            if (json.isNullOrBlank()) {
+                result.error("INVALID_ARGS", "Missing widget JSON payload", null)
+                return@setMethodCallHandler
+            }
+            when (call.method) {
+                "updateWeekStats" -> {
+                    HomeWidgetHelper.saveAndUpdateWeekStats(appContext, json)
+                    result.success(null)
+                }
+                "updateCurrentTimer" -> {
+                    HomeWidgetHelper.saveAndUpdateCurrentTimer(appContext, json)
+                    result.success(null)
+                }
+                "updatePendingActivities" -> {
+                    HomeWidgetHelper.saveAndUpdatePendingActivities(appContext, json)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     fun dispatchOrQueueOngoingAction(context: Context, payload: String) {
