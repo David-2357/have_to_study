@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_week_stats_label">This Week Stats</string>
+    <string name="widget_week_stats_desc">Weekly study time, completed cycles, daily average, and goal progress.</string>
+    <string name="widget_current_timer_label">Current Timer</string>
+    <string name="widget_current_timer_desc">Live Pomodoro or Stopwatch status with quick Play, Pause, and Skip controls.</string>
+    <string name="widget_pending_activities_label">Pending Activities</string>
+    <string name="widget_pending_activities_desc">Upcoming pending exams, assignments, and activities sorted by due date.</string>
+</resources>

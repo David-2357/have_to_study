@@ -3,44 +3,52 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Have to Study · Local Cast</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/youtube.css">
 <style>
   :root {
-    --bg: #F8FAFC;
+    --bg: #F4F7FC;
     --surface: #FFFFFF;
-    --surface-var: #F1F5F9;
+    --surface-var: #EDF2F7;
     --border: #E2E8F0;
-    --text: #0F172A;
-    --text-sec: #475569;
-    --text-muted: #94A3B8;
-    --primary: #EC5B13;
-    --primary-bg: rgba(236, 91, 19, 0.14);
+    --text: #1E2638;
+    --text-sec: #6B7280;
+    --text-muted: #9CA3AF;
+    --primary: #B74134;
+    --primary-solid: #B74134;
+    --primary-bg: #FBEBE8;
     --teal: #0D9488;
-    --teal-bg: rgba(13, 148, 136, 0.14);
+    --teal-bg: #E6FFFA;
     --indigo: #4F46E5;
-    --indigo-bg: rgba(79, 70, 229, 0.14);
-    --info: #0284C7;
-    --info-bg: rgba(2, 132, 199, 0.14);
+    --indigo-bg: #EEF2FF;
+    --info: #2563EB;
+    --info-solid: #2563EB;
+    --info-bg: #EFF6FF;
     --success: #16A34A;
     --danger: #DC2626;
-    --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    --shadow: 0 10px 30px rgba(30, 38, 56, 0.06);
   }
   [data-theme="dark"] {
-    --bg: #0B1120;
-    --surface: #131C2E;
-    --surface-var: #1E293B;
-    --border: #26334D;
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-var: #334155;
+    --border: #334155;
     --text: #F8FAFC;
     --text-sec: #94A3B8;
     --text-muted: #64748B;
-    --primary: #FB923C;
-    --primary-bg: rgba(251, 146, 60, 0.18);
+    --primary: #F07167;
+    --primary-solid: #B74134;
+    --primary-bg: rgba(183, 65, 52, 0.22);
     --teal: #2DD4BF;
-    --teal-bg: rgba(45, 212, 191, 0.18);
+    --teal-bg: rgba(13, 148, 136, 0.22);
     --indigo: #818CF8;
-    --indigo-bg: rgba(129, 140, 248, 0.18);
-    --info: #38BDF8;
-    --info-bg: rgba(56, 189, 248, 0.18);
+    --indigo-bg: rgba(79, 70, 229, 0.22);
+    --info: #60A5FA;
+    --info-solid: #2563EB;
+    --info-bg: rgba(37, 99, 235, 0.22);
     --success: #4ADE80;
     --danger: #F87171;
     --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
@@ -79,6 +87,10 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     background: var(--primary-bg); color: var(--primary);
     display: flex; align-items: center; justify-content: center;
     font-weight: 900; font-size: 16px; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .brand-badge-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
   }
   .brand-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 11px; color: var(--text-sec); font-weight: 600; }
@@ -358,7 +370,9 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge">H</div>
+        <div class="brand-badge">
+          <img src="/favicon.png" alt="Have to Study" class="brand-badge-img">
+        </div>
         <div>
           <div class="brand-title">Have to Study</div>
           <div class="brand-sub">Local Cast</div>
@@ -366,11 +380,147 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       </div>
       <div class="topbar-actions">
         <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Connecting…</span></div>
+        <button id="ytToggleBtn" class="yt-toggle-btn" type="button" aria-expanded="false" aria-controls="ytPane">
+          <svg class="yt-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>
+          <span id="ytToggleLabel">YouTube</span>
+        </button>
         <button id="openSettingsBtn" class="icon-btn" title="Quick settings" aria-label="Quick settings">⚙</button>
         <button id="disconnectBtn" class="icon-btn" title="Disconnect" aria-label="Disconnect">✕</button>
       </div>
     </header>
 
+    <div class="cast-workspace">
+      <!-- YOUTUBE MAIN CONTENT AREA -->
+      <main id="ytPane" class="cast-youtube-pane hidden">
+        <section class="card yt-surface" aria-label="YouTube player">
+          <!-- Slim source bar + view mode switch -->
+          <div class="yt-toolbar">
+            <form id="ytUrlForm" class="yt-url-form" novalidate>
+              <div class="yt-input-wrap">
+                <svg class="yt-input-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input id="ytUrlInput" class="yt-url-input" type="text" inputmode="url" placeholder="Paste a YouTube video or playlist URL" autocomplete="off" spellcheck="false">
+                <button id="ytClearBtn" class="yt-input-clear hidden" type="button" title="Clear" aria-label="Clear">
+                  <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <button id="ytLoadBtn" class="yt-load-btn" type="submit">Load</button>
+            </form>
+
+            <div class="yt-view-seg" role="group" aria-label="Viewing mode">
+              <button id="ytModeVideoBtn" class="yt-view-btn active" type="button">
+                <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><polygon points="10,9.2 15,12 10,14.8" fill="currentColor" stroke="none"/></svg>
+                <span id="ytModeVideoLabel">Video</span>
+              </button>
+              <button id="ytModeAudioBtn" class="yt-view-btn" type="button">
+                <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span id="ytModeAudioLabel">Audio</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ytErrorBanner" class="yt-banner error hidden" role="alert"></div>
+          <div id="ytSkipBanner" class="yt-banner info hidden" role="status">
+            <span id="ytSkipText"></span>
+            <button id="ytSkipCloseBtn" class="yt-banner-close" type="button" title="Dismiss" aria-label="Dismiss">
+              <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="ytAutoplayBanner" class="yt-banner autoplay hidden" role="status">
+            <span id="ytAutoplayText">Browser blocked autoplay. Click to enable playback.</span>
+            <button id="ytAutoplayBtn" class="yt-banner-btn" type="button">Enable playback</button>
+          </div>
+
+          <!-- Video / Audio-Only Stage (iframe stays mounted in DOM) -->
+          <div class="yt-stage-shell">
+            <div id="ytEmptyStage" class="yt-empty-stage">
+              <svg class="yt-empty-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>
+              <div id="ytEmptyTitle" class="yt-empty-title">Paste a YouTube video or playlist URL</div>
+              <div id="ytEmptyDesc" class="yt-empty-desc">Follows your Pomodoro timer and pauses on breaks unless enabled below.</div>
+            </div>
+
+            <div id="ytVideoWrap" class="yt-video-wrap hidden">
+              <div id="ytPlayerMount" class="yt-player-mount"></div>
+            </div>
+
+            <div id="ytAudioCard" class="yt-audio-card hidden">
+              <div id="ytAudioArt" class="yt-audio-art">
+                <svg class="yt-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="yt-audio-meta">
+                <div id="ytAudioTitle" class="yt-audio-title">YouTube</div>
+                <div id="ytAudioSub" class="yt-audio-sub">Audio playback active</div>
+              </div>
+              <div class="yt-audio-actions">
+                <span id="ytAudioPlaylistBadge" class="yt-audio-pl-badge hidden"></span>
+                <button id="ytShowVideoBtn" class="yt-ghost-btn" type="button">Show video</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrated Playback Controls -->
+          <div id="ytControlsBox" class="yt-controls-box hidden">
+            <div id="ytMetaBar" class="yt-meta-bar">
+              <div id="ytTrackTitle" class="yt-track-title">YouTube</div>
+              <span id="ytPlaylistBadge" class="yt-playlist-badge hidden"></span>
+            </div>
+
+            <div class="yt-seek-row">
+              <span id="ytCurTime" class="yt-time-lbl">0:00</span>
+              <input id="ytSeekSlider" class="yt-slider" type="range" min="0" max="100" value="0" aria-label="Seek">
+              <span id="ytDurTime" class="yt-time-lbl right">0:00</span>
+            </div>
+
+            <div class="yt-deck-row">
+              <div class="yt-transport-group">
+                <button id="ytShuffleBtn" class="yt-icon-ctrl hidden" type="button" title="Shuffle playlist" aria-label="Shuffle playlist">
+                  <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                </button>
+                <button id="ytPrevBtn" class="yt-icon-ctrl hidden" type="button" title="Previous" aria-label="Previous">
+                  <svg class="yt-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                </button>
+                <button id="ytPlayPauseBtn" class="yt-play-btn" type="button" title="Play / Pause" aria-label="Play / Pause">
+                  <svg id="ytIconPlay" class="yt-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6.5 4.5 19.5 12 6.5 19.5" fill="currentColor" stroke="none"/></svg>
+                  <svg id="ytIconPause" class="yt-svg hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <button id="ytNextBtn" class="yt-icon-ctrl hidden" type="button" title="Next" aria-label="Next">
+                  <svg class="yt-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+                <button id="ytLoopBtn" class="yt-icon-ctrl hidden" type="button" title="Loop" aria-label="Loop">
+                  <svg class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+              </div>
+
+              <div class="yt-volume-group">
+                <button id="ytMuteBtn" class="yt-icon-ctrl" type="button" title="Mute / Unmute" aria-label="Mute / Unmute">
+                  <svg id="ytIconVol" class="yt-svg sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <svg id="ytIconMuted" class="yt-svg sm hidden" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                </button>
+                <input id="ytVolumeSlider" class="yt-vol-slider" type="range" min="0" max="100" value="80" aria-label="Volume">
+                <select id="ytRateSelect" class="yt-rate-select" aria-label="Playback speed">
+                  <option value="1" selected>1×</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiet Sync Footer -->
+          <div class="yt-footer-row">
+            <div id="ytSyncPill" class="yt-sync-status">
+              <span class="yt-sync-dot" aria-hidden="true"></span>
+              <span id="ytSyncText">Timer sync ready</span>
+            </div>
+            <label class="yt-break-toggle" for="ytContinueBreaksSwitch">
+              <span id="ytContinueBreaksTitle" class="yt-break-label">Continue during breaks</span>
+              <button id="ytContinueBreaksSwitch" type="button" role="switch" aria-checked="false" class="yt-switch">
+                <span class="yt-switch-thumb"></span>
+              </button>
+            </label>
+          </div>
+        </section>
+      </main>
+
+      <!-- EXISTING POMODORO SIDE PANEL (PRESERVED) -->
+      <aside class="cast-timer-pane">
     <div class="card">
       <div class="segmented">
         <button id="segPomodoro" class="seg-btn active" type="button">⏱ <span id="lblModePomodoro">Pomodoro</span></button>
@@ -428,6 +578,8 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
         <div id="evtDue" class="evt-due"></div>
       </div>
       <div id="eventEmpty" class="evt-empty">Studying without a specific activity</div>
+    </div>
+      </aside>
     </div>
   </div>
 </div>
@@ -740,6 +892,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     clearTimeout(dialTickTimer);
     dialTickTimer = null;
     stopCompletionAlarm(false);
+    if (window.LocalCastYouTube) window.LocalCastYouTube.onDisconnect();
     $('appView').classList.add('hidden');
     $('activityModal').classList.add('hidden');
     $('settingsModal').classList.add('hidden');
@@ -1089,6 +1242,15 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       tpl = str.estFinishIdle || tpl;
     }
     el.textContent = '🏁 ' + tpl.replace('{time}', formatted);
+    if (p.status === 'running') {
+      el.style.background = p.phaseColor;
+      el.style.color = '#FFFFFF';
+      el.style.borderColor = p.phaseColor;
+    } else {
+      el.style.background = '';
+      el.style.color = '';
+      el.style.borderColor = '';
+    }
     el.classList.remove('hidden');
   }
 
@@ -1143,9 +1305,10 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     if (s.mode === 'pomodoro') {
       const p = s.pomodoro;
       const accent = p.phaseColor;
+      const pillFg = p.phaseFgColor || accent;
       $('phasePill').style.background = p.phaseBgColor;
-      $('phasePill').style.color = accent;
-      $('phaseDot').style.background = accent;
+      $('phasePill').style.color = pillFg;
+      $('phaseDot').style.background = pillFg;
       $('phaseText').textContent = p.pillLabel;
       $('dialProg').style.stroke = accent;
       $('dialSub').textContent = p.cycleSubtitle;
@@ -1186,11 +1349,11 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       $('phasePill').style.color = 'var(--info)';
       $('phaseDot').style.background = 'var(--info)';
       $('phaseText').textContent = u.pillLabel;
-      $('dialProg').style.stroke = 'var(--info)';
+      $('dialProg').style.stroke = 'var(--info-solid)';
       $('cyclesRow').classList.add('hidden');
 
       const pBtn = $('primaryActionBtn');
-      pBtn.style.background = 'var(--info)';
+      pBtn.style.background = 'var(--info-solid)';
       pBtn.textContent = (u.isRunning ? '⏸ ' : '▶ ') + u.primaryActionLabel;
 
       const secBtn = $('secondaryActionBtn');
@@ -1244,6 +1407,9 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     }
     if (!$('settingsModal').classList.contains('hidden')) {
       renderQuickSettingsBody();
+    }
+    if (window.LocalCastYouTube) {
+      window.LocalCastYouTube.onTimerState(latestState);
     }
   }
 
@@ -1644,6 +1810,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   }
 })();
 </script>
+<script src="/youtube.js"></script>
 </body>
 </html>
 ''';

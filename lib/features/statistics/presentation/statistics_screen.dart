@@ -24,6 +24,8 @@ import '../../../shared/widgets/stat_card.dart';
 import '../../../core/providers.dart';
 import '../../academic_events/domain/academic_event_model.dart';
 import '../../subjects/domain/subject_model.dart';
+import '../domain/total_statistics_calculator.dart';
+import 'widgets/total_statistics_sections.dart';
 
 class StatisticsScreen extends ConsumerStatefulWidget {
   const StatisticsScreen({super.key});
@@ -57,7 +59,12 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         throw StateError('Stats RepaintBoundary is not ready.');
       }
 
-      final ui.Image image = await boundaryObject.toImage(pixelRatio: 3.0);
+      final boundaryHeight = boundaryObject.size.height;
+      final safePixelRatio = boundaryHeight > 0
+          ? (7680.0 / boundaryHeight).clamp(1.5, 3.0)
+          : 3.0;
+      final ui.Image image =
+          await boundaryObject.toImage(pixelRatio: safePixelRatio);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
 
@@ -830,6 +837,13 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
     }
     final formattedTotalForShare =
         TimeUtils.formatDurationHoursMinutes(totalSeconds);
+    final totalStatisticsMetrics = _selectedPeriod == 2
+        ? TotalStatisticsCalculator.compute(
+            sessions: sessions,
+            subjects: subjects,
+            now: now,
+          )
+        : null;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -1029,9 +1043,24 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                                 ),
                                 subtitle: _isSharingStats
                                     ? null
-                                    : l10n.statsDailyGoalSubtitle(
-                                        settings.dailyGoalHours,
-                                      ),
+                                    : (_selectedPeriod == 2
+                                        ? (totalCycles > 0 &&
+                                                earliestSessionDay != null
+                                            ? l10n.statsDailyAvgSinceSub(
+                                                DateFormat(
+                                                  earliestSessionDay.year ==
+                                                          now.year
+                                                      ? 'd MMM'
+                                                      : 'd MMM y',
+                                                  locale,
+                                                )
+                                                    .format(earliestSessionDay)
+                                                    .replaceAll('.', ''),
+                                              )
+                                            : l10n.statsNoTimeRecorded)
+                                        : l10n.statsDailyGoalSubtitle(
+                                            settings.dailyGoalHours,
+                                          )),
                                 icon: Icons.speed_rounded,
                                 iconColor: AppColors.indigo,
                                 padding: EdgeInsets.all(
@@ -1088,6 +1117,16 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     ),
                   ),
 
+                if (_selectedPeriod == 2 && totalStatisticsMetrics != null) ...[
+                  SizedBox(height: _isSharingStats ? 8 : 12),
+                  TotalStudyInsightsSection(
+                    metrics: totalStatisticsMetrics,
+                    use24HourFormat: settings.use24HourFormat,
+                    currentYear: now.year,
+                    isSharing: _isSharingStats,
+                  ),
+                ],
+
                 SizedBox(height: _isSharingStats ? 10 : 20),
 
                 if (usePercentageStats)
@@ -1113,128 +1152,138 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
                     goalLineCaption: goalLineCaption,
                   ),
 
-                SizedBox(height: _isSharingStats ? 10 : 20),
-
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: _isSharingStats ? 14 : 20,
+                if (_selectedPeriod == 2 && totalStatisticsMetrics != null) ...[
+                  SizedBox(height: _isSharingStats ? 10 : 20),
+                  SubjectRankingCard(
+                    metrics: totalStatisticsMetrics,
+                    isSharing: _isSharingStats,
                   ),
-                  child: Container(
-                    padding: EdgeInsets.all(_isSharingStats ? 14 : 18),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: colors.border),
+                ],
+
+                if (_selectedPeriod != 2) ...[
+                  SizedBox(height: _isSharingStats ? 10 : 20),
+
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _isSharingStats ? 14 : 20,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.statsDistributionTitle,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: colors.textPrimary,
+                    child: Container(
+                      padding: EdgeInsets.all(_isSharingStats ? 14 : 18),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.statsDistributionTitle,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    usePercentageStats
-                                        ? l10n.statsDistributionPctSub
-                                        : l10n.statsDistributionHoursSub,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: colors.textSecondary,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      usePercentageStats
+                                          ? l10n.statsDistributionPctSub
+                                          : l10n.statsDistributionHoursSub,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colors.textSecondary,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (totalSeconds > 0 && !_isSharingStats)
-                              TextButton.icon(
-                                onPressed: () => context.go('/studies'),
-                                icon: Text(l10n.navStudies),
-                                label: const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 14,
+                                  ],
                                 ),
                               ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        if (totalSeconds == 0 || subjectDistribution.isEmpty)
-                          Builder(
-                            builder: (context) {
-                              final hasActiveSubjects =
-                                  subjects.any((s) => s.isActive);
-                              final isCurrentSelectedPeriod =
-                                  _selectedPeriod == 2 ||
-                                      (_selectedPeriod == 0 && isCurrentWeek) ||
-                                      (_selectedPeriod == 1 && isCurrentMonth);
-                              final showAction =
-                                  isCurrentSelectedPeriod || !hasActiveSubjects;
-                              return AppEmptyState(
-                                compact: true,
-                                icon: Icons.pie_chart_outline_rounded,
-                                iconColor: AppColors.indigo,
-                                title: usePercentageStats
-                                    ? l10n.statsEmptyPeriodTitle
-                                    : l10n.statsNoTimeRecorded,
-                                description: !isCurrentSelectedPeriod
-                                    ? l10n.statsEmptyPastDesc
-                                    : (hasActiveSubjects
-                                        ? l10n.statsEmptyCurrentDesc
-                                        : l10n.statsEmptyNoSubjectsDesc),
-                                actionLabel: showAction
-                                    ? (hasActiveSubjects
-                                        ? l10n.statsStartStudySession
-                                        : l10n.selectActivityCreateSubject)
-                                    : null,
-                                actionIcon: showAction
-                                    ? (hasActiveSubjects
-                                        ? Icons.play_arrow_rounded
-                                        : Icons.add_rounded)
-                                    : null,
-                                onAction: showAction
-                                    ? () => context.push(
-                                          hasActiveSubjects
-                                              ? '/session'
-                                              : '/create-subject',
-                                        )
-                                    : null,
-                              );
-                            },
-                          )
-                        else ...[
-                          _buildFullStackedBar(
-                            segments: subjectDistribution
-                                .map(
-                                  (item) => (
-                                    percent: item['percent'] as int,
-                                    color: item['color'] as Color,
+                              if (totalSeconds > 0 && !_isSharingStats)
+                                TextButton.icon(
+                                  onPressed: () => context.go('/studies'),
+                                  icon: Text(l10n.navStudies),
+                                  label: const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 14,
                                   ),
-                                )
-                                .toList(),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 16),
-                          ...subjectDistribution.take(6).map(
-                                (item) => _buildDistributionItemRow(
-                                  item: item,
-                                  usePercentageStats: usePercentageStats,
+                          if (totalSeconds == 0 || subjectDistribution.isEmpty)
+                            Builder(
+                              builder: (context) {
+                                final hasActiveSubjects =
+                                    subjects.any((s) => s.isActive);
+                                final isCurrentSelectedPeriod =
+                                    (_selectedPeriod == 0 && isCurrentWeek) ||
+                                        (_selectedPeriod == 1 &&
+                                            isCurrentMonth);
+                                final showAction = isCurrentSelectedPeriod ||
+                                    !hasActiveSubjects;
+                                return AppEmptyState(
+                                  compact: true,
+                                  icon: Icons.pie_chart_outline_rounded,
+                                  iconColor: AppColors.indigo,
+                                  title: usePercentageStats
+                                      ? l10n.statsEmptyPeriodTitle
+                                      : l10n.statsNoTimeRecorded,
+                                  description: !isCurrentSelectedPeriod
+                                      ? l10n.statsEmptyPastDesc
+                                      : (hasActiveSubjects
+                                          ? l10n.statsEmptyCurrentDesc
+                                          : l10n.statsEmptyNoSubjectsDesc),
+                                  actionLabel: showAction
+                                      ? (hasActiveSubjects
+                                          ? l10n.statsStartStudySession
+                                          : l10n.selectActivityCreateSubject)
+                                      : null,
+                                  actionIcon: showAction
+                                      ? (hasActiveSubjects
+                                          ? Icons.play_arrow_rounded
+                                          : Icons.add_rounded)
+                                      : null,
+                                  onAction: showAction
+                                      ? () => context.push(
+                                            hasActiveSubjects
+                                                ? '/session'
+                                                : '/create-subject',
+                                          )
+                                      : null,
+                                );
+                              },
+                            )
+                          else ...[
+                            _buildFullStackedBar(
+                              segments: subjectDistribution
+                                  .map(
+                                    (item) => (
+                                      percent: item['percent'] as int,
+                                      color: item['color'] as Color,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                            const SizedBox(height: 16),
+                            ...subjectDistribution.take(6).map(
+                                  (item) => _buildDistributionItemRow(
+                                    item: item,
+                                    usePercentageStats: usePercentageStats,
+                                  ),
                                 ),
-                              ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
 
                 if (totalSeconds > 0 && activityTypeDistribution.isNotEmpty) ...[
                   SizedBox(height: _isSharingStats ? 10 : 20),

@@ -8,23 +8,27 @@ HaveToStudy helps students organize their academic schedule, track study time, a
 
 ## Features
 
-- **Focus Sessions**:
+- **Focus Sessions & LocalCast**:
   - **Pomodoro Mode**: Configurable study blocks (25 min default), short breaks (5 min), and long breaks (15 min) with audio alerts and notification support.
   - **Unbounded Session Mode**: Continuous stopwatch mode for open-ended study sessions, converting accumulated focus time into Pomodoro units using the configured focus duration.
+  - **LocalCast**: Stream the active timer to any desktop browser over local Wi-Fi with remote controls and synchronized YouTube video/playlist playback (including audio-only mode and optional playback during breaks).
+- **Android Home Screen Widgets**:
+  - Live **Current Timer** widget (with adaptive layouts and progress ring), **This Week Stats** bar chart widget, and scrollable **Pending Activities** widget.
 - **Subject & Course Management**:
   - Support for annual and semestral subjects with smart start/end date defaults (September–January / February–June / September–June), upcoming subject scheduling, and optional per-subject weekly goals (disabled by default, toggleable in settings).
   - Year-end course closure flow to classify continuing vs. passed/archived subjects, triggered manually from settings or automatically upon opening the app when subject deadlines expire.
   - Track study hours, target goals, passed/paused read-only history views, and associated assignments.
 - **Academic Events & Deliverables**:
-  - Track assignments, projects, and exams with due dates, minute-based study targets, priority notifications, and completion status.
+  - Track assignments, exams, and reminders with due dates, study targets (up to 99h), priority notifications, and completion status.
   - Mark deliverables completed directly from active sessions or task cards.
 - **Calendar & Planning**:
   - Monthly calendar view displaying scheduled deliveries and exams with configurable week start day.
   - Dynamic indicator dots reflecting pending work for each day.
 - **Statistics & Insights**:
-  - Total study hours, daily goal efficiency, and Pomodoros completed across weekly, monthly, and historical views.
+  - Total study hours, daily goal efficiency, and Pomodoros completed across weekly, monthly, semester, and historical views.
+  - Historical **Total Statistics** insights: single-day study record, most productive weekday, most studied hour, and subject ranking podium with progressive expansion.
   - Optional percentage-only relative mode for Inicio and Estadísticas: compares relative pace against previous periods, shows proximity to the daily goal, and renders 100% stacked distributions across days of the week and subjects without displaying accumulated study time.
-  - Time distribution across subjects and peak study hour analysis.
+  - Shareable summary cards for statistics views.
 - **Data, Backups & Local Feedback**:
   - Local SQLite persistence powered by Drift (schema v3 with automatic migration).
   - Automated periodic local backups (configurable interval).

@@ -265,6 +265,7 @@ final profileDaoProvider = Provider<ProfileDao>((ref) {
 class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
   final SubjectsDao _dao;
   final Ref? _ref;
+  Future<void> _syncQueue = Future<void>.value();
 
   SubjectsNotifier(this._dao, List<SubjectModel> initial, [this._ref])
       : super(initial) {
@@ -274,53 +275,73 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
   NotificationService get _notifications =>
       _ref?.read(notificationServiceProvider) ?? NotificationService();
 
-  void _syncNotificationForSubject(
-    SubjectModel subject, [
-    PomodoroSettingsModel? currentSettings,
-  ]) {
-    final ref = _ref;
-    if (ref == null) return;
-    final PomodoroSettingsModel settings =
-        currentSettings ?? ref.read(settingsProvider);
-
-    if (!settings.notifyUnattendedSubjects || !subject.isActive) {
-      _notifications.cancelSubjectNotification(subject.id);
-      return;
-    }
-
-    _notifications.scheduleUnattendedSubjectNotification(
-      subject: subject,
-      thresholdDays: settings.unattendedDaysThreshold,
-    );
+  Future<void> _enqueueSync(Future<void> Function() task) {
+    final next = _syncQueue.then((_) => task()).catchError((Object _) {});
+    _syncQueue = next;
+    return next;
   }
 
-  void rescheduleAllUnattendedSubjectNotifications() {
-    final ref = _ref;
-    if (ref == null || !mounted) return;
-    final settings = ref.read(settingsProvider);
-    for (final subject in state) {
-      _syncNotificationForSubject(subject, settings);
-    }
+  Future<void> _syncNotificationForSubject(String subjectId) {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      final current = state.where((s) => s.id == subjectId).firstOrNull;
+      final settings = ref.read(settingsProvider);
+      if (current == null ||
+          !settings.notifyUnattendedSubjects ||
+          !current.isActive) {
+        await _notifications.cancelSubjectNotification(subjectId);
+        return;
+      }
+      await _notifications.scheduleUnattendedSubjectNotification(
+        subject: current,
+        thresholdDays: settings.unattendedDaysThreshold,
+      );
+    });
   }
 
-  void _handleSubjectStateChanged(SubjectModel subject) {
-    _syncNotificationForSubject(subject);
+  Future<void> rescheduleAllUnattendedSubjectNotifications() {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      await _notifications.cancelAllUnattendedSubjectNotifications();
+      final settings = ref.read(settingsProvider);
+      if (!settings.notifyUnattendedSubjects) return;
+      for (final subject in state) {
+        if (!mounted) return;
+        if (!subject.isActive) continue;
+        await _notifications.scheduleUnattendedSubjectNotification(
+          subject: subject,
+          thresholdDays: settings.unattendedDaysThreshold,
+        );
+      }
+    });
+  }
+
+  Future<void> _handleSubjectStateChanged(
+    SubjectModel subject, {
+    bool syncDependentNotifiers = true,
+  }) async {
+    await _syncNotificationForSubject(subject.id);
     final ref = _ref;
     if (ref == null || !mounted) return;
     if (!subject.isActive) {
-      unawaited(
-        ref
-            .read(pomodoroProvider.notifier)
-            .clearDeletedReferences(deletedSubjectId: subject.id),
-      );
+      await ref
+          .read(pomodoroProvider.notifier)
+          .clearDeletedReferences(deletedSubjectId: subject.id);
       ref
           .read(unboundedSessionProvider.notifier)
           .clearDeletedReferences(deletedSubjectId: subject.id);
+    } else if (ref.read(pomodoroProvider).activeSubjectId == subject.id) {
+      ref.read(pomodoroProvider.notifier).syncNotificationSoundMode();
+      ref.read(pomodoroProvider.notifier).refreshOngoingNotification();
     }
-    ref
-        .read(academicEventsProvider.notifier)
-        .rescheduleAllPriorityNotifications();
-    ref.read(remindersProvider.notifier).rescheduleAllNotifications();
+    if (syncDependentNotifiers) {
+      await ref
+          .read(academicEventsProvider.notifier)
+          .rescheduleAllPriorityNotifications();
+      await ref.read(remindersProvider.notifier).rescheduleAllNotifications();
+    }
   }
 
   Future<SubjectModel> createSubject({
@@ -359,7 +380,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     );
     await _dao.insertSubject(newSubject);
     state = [...state, newSubject];
-    _syncNotificationForSubject(newSubject);
+    await _syncNotificationForSubject(newSubject.id);
 
     final ref = _ref;
     if (ref != null && hadNoActiveSubjects && newSubject.isActive) {
@@ -374,7 +395,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
   Future<void> updateSubject(SubjectModel updated) async {
     await _dao.updateSubject(updated);
     state = state.map((s) => s.id == updated.id ? updated : s).toList();
-    _handleSubjectStateChanged(updated);
+    await _handleSubjectStateChanged(updated);
   }
 
   Future<void> updateSubjects(List<SubjectModel> updatedList) async {
@@ -384,7 +405,14 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     final map = {for (final s in updatedList) s.id: s};
     state = state.map((s) => map[s.id] ?? s).toList();
     for (final s in updatedList) {
-      _handleSubjectStateChanged(s);
+      await _handleSubjectStateChanged(s, syncDependentNotifiers: false);
+    }
+    final ref = _ref;
+    if (ref != null && mounted && updatedList.isNotEmpty) {
+      await ref
+          .read(academicEventsProvider.notifier)
+          .rescheduleAllPriorityNotifications();
+      await ref.read(remindersProvider.notifier).rescheduleAllNotifications();
     }
   }
 
@@ -397,10 +425,9 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
         await _notifications.cancelEventNotification(e.id);
       }
     }
-    await _notifications.cancelSubjectNotification(id);
-
     await _dao.deleteSubject(id);
     state = state.where((s) => s.id != id).toList();
+    await _enqueueSync(() => _notifications.cancelSubjectNotification(id));
 
     if (ref != null) {
       await ref
@@ -427,7 +454,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }).toList();
     await _dao.toggleArchive(id);
     if (updatedSubject != null) {
-      _handleSubjectStateChanged(updatedSubject!);
+      await _handleSubjectStateChanged(updatedSubject!);
     }
   }
 
@@ -443,7 +470,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }).toList();
     await _dao.togglePassed(id);
     if (updatedSubject != null) {
-      _handleSubjectStateChanged(updatedSubject!);
+      await _handleSubjectStateChanged(updatedSubject!);
     }
   }
 
@@ -467,7 +494,7 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     }).toList();
     await _dao.addStudyTime(subjectId, seconds, pomodorosToAdd);
     if (updatedSubject != null) {
-      _syncNotificationForSubject(updatedSubject!);
+      await _syncNotificationForSubject(updatedSubject!.id);
     }
   }
 
@@ -502,12 +529,12 @@ class SubjectsNotifier extends StateNotifier<List<SubjectModel>> {
     );
     state = state.map((s) => s.id == subjectId ? updated : s).toList();
     await _dao.updateSubject(updated);
-    _syncNotificationForSubject(updated);
+    await _syncNotificationForSubject(updated.id);
   }
 
   Future<void> reload() async {
     state = await _dao.getAllSubjects();
-    rescheduleAllUnattendedSubjectNotifications();
+    await rescheduleAllUnattendedSubjectNotifications();
   }
 }
 
@@ -566,6 +593,7 @@ final goalAchievedPromptsProvider = StateNotifierProvider<
 class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   final AcademicEventsDao _dao;
   final Ref? _ref;
+  Future<void> _syncQueue = Future<void>.value();
 
   AcademicEventsNotifier(
     this._dao,
@@ -578,35 +606,61 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
   NotificationService get _notifications =>
       _ref?.read(notificationServiceProvider) ?? NotificationService();
 
-  void _syncNotificationForEvent(AcademicEventModel event) {
-    final ref = _ref;
-    if (ref == null) return;
-    if (!event.isPriority || event.isCompleted) {
-      _notifications.cancelEventNotification(event.id);
-      return;
-    }
-
-    final subjects = ref.read(subjectsProvider);
-    final subject = subjects.where((s) => s.id == event.subjectId).firstOrNull;
-    if (subject == null || !subject.isActive) {
-      _notifications.cancelEventNotification(event.id);
-      return;
-    }
-    final settings = ref.read(settingsProvider);
-
-    _notifications.schedulePriorityEventNotification(
-      event: event,
-      subjectName: subject.name,
-      noticeDays: settings.priorityEventNoticeDays,
-      use24HourFormat: settings.use24HourFormat,
-    );
+  Future<void> _enqueueSync(Future<void> Function() task) {
+    final next = _syncQueue.then((_) => task()).catchError((Object _) {});
+    _syncQueue = next;
+    return next;
   }
 
-  void rescheduleAllPriorityNotifications() {
-    if (_ref == null || !mounted) return;
-    for (final event in state) {
-      _syncNotificationForEvent(event);
-    }
+  Future<void> _syncNotificationForEvent(String eventId) {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      final current = state.where((e) => e.id == eventId).firstOrNull;
+      if (current == null || !current.isPriority || current.isCompleted) {
+        await _notifications.cancelEventNotification(eventId);
+        return;
+      }
+
+      final subjects = ref.read(subjectsProvider);
+      final subject =
+          subjects.where((s) => s.id == current.subjectId).firstOrNull;
+      if (subject == null || !subject.isActive) {
+        await _notifications.cancelEventNotification(eventId);
+        return;
+      }
+      final settings = ref.read(settingsProvider);
+
+      await _notifications.schedulePriorityEventNotification(
+        event: current,
+        subjectName: subject.name,
+        noticeDays: settings.priorityEventNoticeDays,
+        use24HourFormat: settings.use24HourFormat,
+      );
+    });
+  }
+
+  Future<void> rescheduleAllPriorityNotifications() {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      await _notifications.cancelAllPriorityEventNotifications();
+      final subjects = ref.read(subjectsProvider);
+      final settings = ref.read(settingsProvider);
+      for (final event in state) {
+        if (!mounted) return;
+        if (!event.isPriority || event.isCompleted) continue;
+        final subject =
+            subjects.where((s) => s.id == event.subjectId).firstOrNull;
+        if (subject == null || !subject.isActive) continue;
+        await _notifications.schedulePriorityEventNotification(
+          event: event,
+          subjectName: subject.name,
+          noticeDays: settings.priorityEventNoticeDays,
+          use24HourFormat: settings.use24HourFormat,
+        );
+      }
+    });
   }
 
   Future<AcademicEventModel> createEvent({
@@ -652,7 +706,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     );
     await _dao.insertEvent(newEvent);
     state = [...state, newEvent];
-    _syncNotificationForEvent(newEvent);
+    await _syncNotificationForEvent(newEvent.id);
     return newEvent;
   }
 
@@ -766,7 +820,18 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     }
     await _dao.updateEvent(normalized);
     state = state.map((e) => e.id == normalized.id ? normalized : e).toList();
-    _syncNotificationForEvent(normalized);
+    await _syncNotificationForEvent(normalized.id);
+    final ref = _ref;
+    if (ref != null && mounted) {
+      if (ref.read(pomodoroProvider).activeEventId == normalized.id) {
+        ref.read(pomodoroProvider.notifier).refreshOngoingNotification();
+      }
+      if (ref.read(unboundedSessionProvider).activeEventId == normalized.id) {
+        ref
+            .read(unboundedSessionProvider.notifier)
+            .syncPersistentNotification();
+      }
+    }
   }
 
   Future<void> setCompleted(
@@ -800,7 +865,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
           );
     state = state.map((e) => e.id == id ? updated : e).toList();
     await _dao.updateEvent(updated);
-    _syncNotificationForEvent(updated);
+    await _syncNotificationForEvent(updated.id);
   }
 
   Future<void> toggleComplete(String id) async {
@@ -813,7 +878,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
     _ref?.read(goalAchievedPromptsProvider.notifier).dismiss(id);
     await _dao.deleteEvent(id);
     state = state.where((e) => e.id != id).toList();
-    await _notifications.cancelEventNotification(id);
+    await _enqueueSync(() => _notifications.cancelEventNotification(id));
 
     final ref = _ref;
     if (ref != null) {
@@ -876,7 +941,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
 
     state = state.map((e) => e.id == eventId ? updated : e).toList();
     await _dao.updateEvent(updated);
-    _syncNotificationForEvent(updated);
+    await _syncNotificationForEvent(updated.id);
 
     if (justReachedGoal) {
       _ref?.read(goalAchievedPromptsProvider.notifier).enqueue(
@@ -894,7 +959,7 @@ class AcademicEventsNotifier extends StateNotifier<List<AcademicEventModel>> {
 
   Future<void> reload() async {
     state = await _dao.getAllEvents();
-    rescheduleAllPriorityNotifications();
+    await rescheduleAllPriorityNotifications();
   }
 }
 
@@ -912,6 +977,7 @@ final remindersDaoProvider = Provider<RemindersDao>((ref) {
 class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
   final RemindersDao _dao;
   final Ref? _ref;
+  Future<void> _syncQueue = Future<void>.value();
 
   RemindersNotifier(
     this._dao,
@@ -924,27 +990,57 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
   NotificationService get _notifications =>
       _ref?.read(notificationServiceProvider) ?? NotificationService();
 
-  void _syncNotificationForReminder(ReminderModel reminder) {
-    final ref = _ref;
-    if (ref == null) return;
-    final subjects = ref.read(subjectsProvider);
-    final subject = reminder.subjectId == null
-        ? null
-        : subjects.where((s) => s.id == reminder.subjectId).firstOrNull;
-    final notificationHour = ref.read(settingsProvider).reminderNotificationHour;
-    _notifications.scheduleReminderNotification(
-      reminder: reminder,
-      subjectName: subject?.name,
-      subjectColorValue: subject?.colorValue,
-      notificationHour: notificationHour,
-    );
+  Future<void> _enqueueSync(Future<void> Function() task) {
+    final next = _syncQueue.then((_) => task()).catchError((Object _) {});
+    _syncQueue = next;
+    return next;
   }
 
-  void rescheduleAllNotifications() {
-    if (_ref == null || !mounted) return;
-    for (final reminder in state) {
-      _syncNotificationForReminder(reminder);
-    }
+  Future<void> _syncNotificationForReminder(ReminderModel reminder) {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      final current = state.where((r) => r.id == reminder.id).firstOrNull;
+      if (current == null) {
+        await _notifications.cancelReminderNotification(reminder.id);
+        return;
+      }
+      final subjects = ref.read(subjectsProvider);
+      final subject = current.subjectId == null
+          ? null
+          : subjects.where((s) => s.id == current.subjectId).firstOrNull;
+      final notificationHour =
+          ref.read(settingsProvider).reminderNotificationHour;
+      await _notifications.scheduleReminderNotification(
+        reminder: current,
+        subjectName: subject?.name,
+        subjectColorValue: subject?.colorValue,
+        notificationHour: notificationHour,
+      );
+    });
+  }
+
+  Future<void> rescheduleAllNotifications() {
+    return _enqueueSync(() async {
+      final ref = _ref;
+      if (ref == null || !mounted) return;
+      await _notifications.cancelAllReminderNotifications();
+      final subjects = ref.read(subjectsProvider);
+      final notificationHour =
+          ref.read(settingsProvider).reminderNotificationHour;
+      for (final reminder in state) {
+        if (!mounted) return;
+        final subject = reminder.subjectId == null
+            ? null
+            : subjects.where((s) => s.id == reminder.subjectId).firstOrNull;
+        await _notifications.scheduleReminderNotification(
+          reminder: reminder,
+          subjectName: subject?.name,
+          subjectColorValue: subject?.colorValue,
+          notificationHour: notificationHour,
+        );
+      }
+    });
   }
 
   Future<ReminderModel> createReminder({
@@ -968,7 +1064,7 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
     if (!mounted) return reminder;
     state = [...state, reminder]
       ..sort((a, b) => a.date.compareTo(b.date));
-    _syncNotificationForReminder(reminder);
+    await _syncNotificationForReminder(reminder);
     return reminder;
   }
 
@@ -993,14 +1089,14 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
       for (final r in state)
         if (r.id == normalized.id) normalized else r,
     ]..sort((a, b) => a.date.compareTo(b.date));
-    _syncNotificationForReminder(normalized);
+    await _syncNotificationForReminder(normalized);
   }
 
   Future<void> deleteReminder(String id) async {
     await _dao.deleteReminder(id);
     if (!mounted) return;
     state = state.where((r) => r.id != id).toList();
-    await _notifications.cancelReminderNotification(id);
+    await _enqueueSync(() => _notifications.cancelReminderNotification(id));
   }
 
   Future<void> restoreReminder(ReminderModel reminder) async {
@@ -1009,14 +1105,14 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
     if (!mounted) return;
     state = [...state, reminder]
       ..sort((a, b) => a.date.compareTo(b.date));
-    _syncNotificationForReminder(reminder);
+    await _syncNotificationForReminder(reminder);
   }
 
   Future<void> reload() async {
     final items = await _dao.getAllReminders();
     if (!mounted) return;
     state = items;
-    rescheduleAllNotifications();
+    await rescheduleAllNotifications();
   }
 }
 
@@ -1024,7 +1120,6 @@ final remindersProvider =
     StateNotifierProvider<RemindersNotifier, List<ReminderModel>>((ref) {
   final dao = ref.watch(remindersDaoProvider);
   final notifier = RemindersNotifier(dao, const [], ref);
-  Future.microtask(notifier.reload);
   return notifier;
 });
 
@@ -1381,7 +1476,14 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
           ((state.remainingSeconds > 0 ? state.remainingSeconds : 0) * 1000);
       Future.microtask(() {
         if (mounted) {
+          unawaited(_notifications.cancelPomodoroNotification());
           _syncOngoingNotification();
+        }
+      });
+    } else {
+      Future.microtask(() {
+        if (mounted) {
+          unawaited(_notifications.cancelPomodoroNotification());
         }
       });
     }
@@ -1629,7 +1731,11 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
     );
     await _persistAnchoredState();
     if (!mounted) return;
-    _syncOngoingNotification();
+    if (state.isRunning) {
+      _scheduleNotificationForCurrentPhase();
+    } else {
+      _syncOngoingNotification();
+    }
   }
 
   Future<void> selectSubject(String? subjectId) async {
@@ -2485,23 +2591,24 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
       _ref?.read(unboundedSessionProvider.notifier).syncPersistentNotification();
     }
     if (priorityNoticeOrTimeFormatChanged || languageChanged) {
-      _ref
+      await _ref
           ?.read(academicEventsProvider.notifier)
           .rescheduleAllPriorityNotifications();
     }
     if (unattendedSettingsChanged || languageChanged) {
-      _ref
+      await _ref
           ?.read(subjectsProvider.notifier)
           .rescheduleAllUnattendedSubjectNotifications();
     }
     if (reminderHourChanged || languageChanged) {
-      _ref?.read(remindersProvider.notifier).rescheduleAllNotifications();
+      await _ref?.read(remindersProvider.notifier).rescheduleAllNotifications();
     }
   }
 
   Future<void> resetToDefaults() async {
     final defaults = PomodoroSettingsModel();
     state = defaults;
+    NotificationService().setLanguageCode(defaults.languageCode);
     final ref = _ref;
     if (ref != null) {
       final shouldMute = ref.read(isLocalCastActiveProvider) &&
@@ -2512,12 +2619,13 @@ class SettingsNotifier extends StateNotifier<PomodoroSettingsModel> {
     await _dao.saveSettings(defaults);
     _ref?.read(pomodoroProvider.notifier).syncSettings(defaults);
     _ref?.read(unboundedSessionProvider.notifier).syncPersistentNotification();
-    _ref
+    await _ref
         ?.read(academicEventsProvider.notifier)
         .rescheduleAllPriorityNotifications();
-    _ref
+    await _ref
         ?.read(subjectsProvider.notifier)
         .rescheduleAllUnattendedSubjectNotifications();
+    await _ref?.read(remindersProvider.notifier).rescheduleAllNotifications();
   }
 
   Future<void> setLanguagePreference(AppLanguagePreference preference) async {

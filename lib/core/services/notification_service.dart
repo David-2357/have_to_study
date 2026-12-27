@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,9 @@ class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
+
+  @visibleForTesting
+  NotificationService.forTesting();
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
@@ -226,6 +230,31 @@ class NotificationService {
 
   bool _isInitialized = false;
   bool _timeZonesInitialized = false;
+  Future<void>? _initializingFuture;
+  Future<void> _opQueue = Future<void>.value();
+  Zone? _opQueueZone;
+
+  Future<void> _enqueue(Future<void> Function() action) {
+    if (!_isSupportedPlatform) {
+      return Future<void>.value();
+    }
+    final currentZone = Zone.current;
+    if (_opQueueZone != currentZone) {
+      _opQueue = Future<void>.value();
+      _opQueueZone = currentZone;
+    }
+    final next = _opQueue.then((_) => action()).catchError((Object e) {
+      debugPrint('[NotificationService] Error en cola de notificaciones: $e');
+    });
+    _opQueue = next;
+    return next;
+  }
+
+  static bool _isDebugTestNotificationId(int id) =>
+      id == _debugPomodoroTestId ||
+      id == _debugUnattendedTestId ||
+      id == _debugPriorityEventTestId ||
+      id == _debugReminderTestId;
 
   bool get _isSupportedPlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -251,7 +280,18 @@ class NotificationService {
     }
   }
 
-  Future<void> initialize() async {
+  Future<void> initialize() {
+    if (_isInitialized) return Future<void>.value();
+    final inflight = _initializingFuture;
+    if (inflight != null) return inflight;
+    final future = _doInitialize();
+    _initializingFuture = future;
+    return future.whenComplete(() {
+      _initializingFuture = null;
+    });
+  }
+
+  Future<void> _doInitialize() async {
     if (_isInitialized) return;
     _ensureTimeZonesInitialized();
     if (!_isSupportedPlatform) return;
@@ -424,34 +464,46 @@ class NotificationService {
     }
   }
 
+  Future<void> _cancelPomodoroInternal() async {
+    if (!_isSupportedPlatform) return;
+    if (!await _ensurePluginReady()) return;
+    try {
+      await _notificationsPlugin.cancel(id: pomodoroNotificationId);
+    } catch (e) {
+      debugPrint('[NotificationService] Error al cancelar notificación: $e');
+    }
+  }
+
   Future<void> schedulePomodoroCompletion({
     required DateTime scheduledTime,
     required PomodoroPhase phase,
     String? subjectName,
-  }) async {
-    if (!await _ensurePluginReady()) return;
+  }) {
+    return _enqueue(() async {
+      if (!await _ensurePluginReady()) return;
 
-    await cancelPomodoroNotification();
+      await _cancelPomodoroInternal();
 
-    final now = DateTime.now();
-    if (scheduledTime.isBefore(now.add(const Duration(seconds: 1)))) {
-      return;
-    }
+      final now = DateTime.now();
+      if (scheduledTime.isBefore(now.add(const Duration(seconds: 1)))) {
+        return;
+      }
 
-    final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
-    final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
+      final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
+      final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
-    try {
-      await _zonedScheduleWithFallback(
-        id: pomodoroNotificationId,
-        title: title,
-        body: body,
-        scheduledDate: tzScheduledTime,
-        notificationDetails: _activePomodoroDetails,
-      );
-    } catch (e) {
-      debugPrint('[NotificationService] Error al programar notificación: $e');
-    }
+      try {
+        await _zonedScheduleWithFallback(
+          id: pomodoroNotificationId,
+          title: title,
+          body: body,
+          scheduledDate: tzScheduledTime,
+          notificationDetails: _activePomodoroDetails,
+        );
+      } catch (e) {
+        debugPrint('[NotificationService] Error al programar notificación: $e');
+      }
+    });
   }
 
   ({String title, String body}) _buildPomodoroCopy(
@@ -481,26 +533,27 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelPomodoroNotification() async {
-    if (!_isInitialized || !_isSupportedPlatform) return;
-    try {
-      await _notificationsPlugin.cancel(id: pomodoroNotificationId);
-    } catch (e) {
-      debugPrint('[NotificationService] Error al cancelar notificación: $e');
-    }
+  Future<void> cancelPomodoroNotification() {
+    return _enqueue(_cancelPomodoroInternal);
   }
 
-  Future<void> cancelAllPomodoroNotifications() async {
-    if (!_isSupportedPlatform) return;
-    try {
-      if (_isInitialized) {
-        await _notificationsPlugin.cancel(id: pomodoroNotificationId);
-        await _notificationsPlugin.cancel(id: pomodoroCompletionNotificationId);
+  Future<void> cancelAllPomodoroNotifications() {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
+      try {
+        if (await _ensurePluginReady()) {
+          await _notificationsPlugin.cancel(id: pomodoroNotificationId);
+          await _notificationsPlugin.cancel(
+            id: pomodoroCompletionNotificationId,
+          );
+        }
+        await _cancelOngoingInternal();
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al cancelar notificaciones: $e',
+        );
       }
-      await cancelOngoingSessionNotification();
-    } catch (e) {
-      debugPrint('[NotificationService] Error al cancelar notificaciones: $e');
-    }
+    });
   }
 
   /// Muestra o actualiza la notificación permanente personalizada mientras hay
@@ -517,68 +570,70 @@ class NotificationService {
     required String pausedTimeText,
     required bool countDown,
     bool isPaused = false,
-  }) async {
-    if (!_isSupportedPlatform) return;
+  }) {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
 
-    if (Platform.isAndroid) {
-      final l10n = _l10n;
+      if (Platform.isAndroid) {
+        final l10n = _l10n;
+        try {
+          await _ongoingNativeChannel.invokeMethod('showOngoing', {
+            'title': title,
+            'subtitle': subtitle,
+            'sessionKey': sessionKey,
+            'accentColor': accentColor.toARGB32(),
+            'subjectColor': subjectColor.toARGB32(),
+            'iconCodePoint': subjectIcon.codePoint,
+            'seconds': seconds,
+            'exactMilliseconds': exactMilliseconds,
+            'pausedTimeText': pausedTimeText,
+            'countDown': countDown,
+            'isPaused': isPaused,
+            'btnPauseText': l10n.notifOngoingBtnPause,
+            'btnResumeText': l10n.notifOngoingBtnResume,
+            'btnBreakText': l10n.notifOngoingBtnBreak,
+            'btnFocusText': l10n.notifOngoingBtnFocus,
+            'btnSaveText': l10n.notifOngoingBtnSave,
+            'btnResetText': l10n.notifOngoingBtnReset,
+          });
+        } catch (e) {
+          debugPrint(
+            '[NotificationService] Error mostrando notificación nativa: $e',
+          );
+        }
+        return;
+      }
+
+      if (!await _ensurePluginReady()) return;
+      const iosDetails = DarwinNotificationDetails(
+        presentAlert: false,
+        presentBadge: false,
+        presentSound: false,
+        threadIdentifier: 'hts_ongoing_session_standalone',
+      );
       try {
-        await _ongoingNativeChannel.invokeMethod('showOngoing', {
-          'title': title,
-          'subtitle': subtitle,
-          'sessionKey': sessionKey,
-          'accentColor': accentColor.toARGB32(),
-          'subjectColor': subjectColor.toARGB32(),
-          'iconCodePoint': subjectIcon.codePoint,
-          'seconds': seconds,
-          'exactMilliseconds': exactMilliseconds,
-          'pausedTimeText': pausedTimeText,
-          'countDown': countDown,
-          'isPaused': isPaused,
-          'btnPauseText': l10n.notifOngoingBtnPause,
-          'btnResumeText': l10n.notifOngoingBtnResume,
-          'btnBreakText': l10n.notifOngoingBtnBreak,
-          'btnFocusText': l10n.notifOngoingBtnFocus,
-          'btnSaveText': l10n.notifOngoingBtnSave,
-          'btnResetText': l10n.notifOngoingBtnReset,
-        });
+        await _notificationsPlugin.show(
+          id: ongoingSessionNotificationId,
+          title: title,
+          body: '$subtitle · $pausedTimeText',
+          notificationDetails: const NotificationDetails(iOS: iosDetails),
+          payload: 'active_session',
+        );
       } catch (e) {
         debugPrint(
-          '[NotificationService] Error mostrando notificación nativa: $e',
+          '[NotificationService] Error mostrando notificación iOS: $e',
         );
       }
-      return;
-    }
-
-    if (!await _ensurePluginReady()) return;
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: false,
-      presentBadge: false,
-      presentSound: false,
-      threadIdentifier: 'hts_ongoing_session_standalone',
-    );
-    try {
-      await _notificationsPlugin.show(
-        id: ongoingSessionNotificationId,
-        title: title,
-        body: '$subtitle · $pausedTimeText',
-        notificationDetails: const NotificationDetails(iOS: iosDetails),
-        payload: 'active_session',
-      );
-    } catch (e) {
-      debugPrint(
-        '[NotificationService] Error mostrando notificación iOS: $e',
-      );
-    }
+    });
   }
 
-  Future<void> cancelOngoingSessionNotification() async {
+  Future<void> _cancelOngoingInternal() async {
     if (!_isSupportedPlatform) return;
     try {
       if (Platform.isAndroid) {
         await _ongoingNativeChannel.invokeMethod('cancelOngoing');
       }
-      if (_isInitialized) {
+      if (await _ensurePluginReady()) {
         await _notificationsPlugin.cancel(id: ongoingSessionNotificationId);
       }
     } catch (e) {
@@ -588,46 +643,55 @@ class NotificationService {
     }
   }
 
-  Future<void> cancelAllNotifications() async {
-    if (!_isSupportedPlatform) return;
-    try {
-      await cancelOngoingSessionNotification();
-      if (Platform.isAndroid) {
-        try {
-          await _reminderNativeChannel.invokeMethod<void>('cancelAllReminders');
-        } catch (_) {}
+  Future<void> cancelOngoingSessionNotification() {
+    return _enqueue(_cancelOngoingInternal);
+  }
+
+  Future<void> cancelAllNotifications() {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
+      try {
+        await _cancelOngoingInternal();
+        if (Platform.isAndroid) {
+          try {
+            await _reminderNativeChannel
+                .invokeMethod<void>('cancelAllReminders');
+          } catch (_) {}
+        }
+        if (await _ensurePluginReady()) {
+          await _notificationsPlugin.cancelAll();
+        }
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al cancelar todas las notificaciones: $e',
+        );
       }
-      if (_isInitialized) {
-        await _notificationsPlugin.cancelAll();
-      }
-    } catch (e) {
-      debugPrint(
-        '[NotificationService] Error al cancelar todas las notificaciones: $e',
-      );
-    }
+    });
   }
 
   Future<void> showImmediateCompletionNotification({
     required PomodoroPhase phase,
     String? subjectName,
-  }) async {
-    if (!await _ensurePluginReady()) return;
+  }) {
+    return _enqueue(() async {
+      if (!await _ensurePluginReady()) return;
 
-    await cancelPomodoroNotification();
-    final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
+      await _cancelPomodoroInternal();
+      final (:title, :body) = _buildPomodoroCopy(phase, subjectName);
 
-    try {
-      await _notificationsPlugin.show(
-        id: pomodoroCompletionNotificationId,
-        title: title,
-        body: body,
-        notificationDetails: _activePomodoroDetails,
-      );
-    } catch (e) {
-      debugPrint(
-        '[NotificationService] Error mostrando notificación inmediata: $e',
-      );
-    }
+      try {
+        await _notificationsPlugin.show(
+          id: pomodoroCompletionNotificationId,
+          title: title,
+          body: body,
+          notificationDetails: _activePomodoroDetails,
+        );
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error mostrando notificación inmediata: $e',
+        );
+      }
+    });
   }
 
   ({String title, String body}) _buildPriorityEventCopy({
@@ -670,72 +734,9 @@ class NotificationService {
     return 1000 + (eventId.hashCode.abs() % 1000000);
   }
 
-  Future<void> schedulePriorityEventNotification({
-    required AcademicEventModel event,
-    required String subjectName,
-    required int noticeDays,
-    bool use24HourFormat = true,
-  }) async {
+  Future<void> _cancelEventInternal(String eventId) async {
+    if (!_isSupportedPlatform) return;
     if (!await _ensurePluginReady()) return;
-
-    final notifId = _eventNotificationId(event.id);
-    await cancelEventNotification(event.id);
-
-    if (!event.isPriority || event.isCompleted) {
-      return;
-    }
-
-    final now = DateTime.now();
-    final localDue = event.dueAt.toLocal();
-
-    DateTime scheduledDate;
-    if (event.hasDueTime) {
-      scheduledDate = localDue.subtract(Duration(days: noticeDays));
-    } else {
-      final targetDay = DateTime(
-        localDue.year,
-        localDue.month,
-        localDue.day - noticeDays,
-        9,
-        0,
-      );
-      scheduledDate = targetDay;
-    }
-
-    if (scheduledDate.isBefore(now)) {
-      final twoHoursBefore = localDue.subtract(const Duration(hours: 2));
-      if (twoHoursBefore.isAfter(now)) {
-        scheduledDate = twoHoursBefore;
-      } else {
-        return;
-      }
-    }
-
-    final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
-    final (:title, :body) = _buildPriorityEventCopy(
-      event: event,
-      subjectName: subjectName,
-      noticeDays: noticeDays,
-      use24HourFormat: use24HourFormat,
-    );
-
-    try {
-      await _zonedScheduleWithFallback(
-        id: notifId,
-        title: title,
-        body: body,
-        scheduledDate: tzScheduledTime,
-        notificationDetails: _priorityEventDetails,
-      );
-    } catch (e) {
-      debugPrint(
-        '[NotificationService] Error al programar notificación de evento prioritario: $e',
-      );
-    }
-  }
-
-  Future<void> cancelEventNotification(String eventId) async {
-    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       final notifId = _eventNotificationId(eventId);
       await _notificationsPlugin.cancel(id: notifId);
@@ -746,71 +747,106 @@ class NotificationService {
     }
   }
 
+  Future<void> schedulePriorityEventNotification({
+    required AcademicEventModel event,
+    required String subjectName,
+    required int noticeDays,
+    bool use24HourFormat = true,
+  }) {
+    return _enqueue(() async {
+      if (!await _ensurePluginReady()) return;
+
+      final notifId = _eventNotificationId(event.id);
+      await _cancelEventInternal(event.id);
+
+      if (!event.isPriority || event.isCompleted) {
+        return;
+      }
+
+      final now = DateTime.now();
+      final localDue = event.dueAt.toLocal();
+
+      DateTime scheduledDate;
+      if (event.hasDueTime) {
+        scheduledDate = localDue.subtract(Duration(days: noticeDays));
+      } else {
+        final targetDay = DateTime(
+          localDue.year,
+          localDue.month,
+          localDue.day - noticeDays,
+          9,
+          0,
+        );
+        scheduledDate = targetDay;
+      }
+
+      if (scheduledDate.isBefore(now)) {
+        final twoHoursBefore = localDue.subtract(const Duration(hours: 2));
+        if (twoHoursBefore.isAfter(now)) {
+          scheduledDate = twoHoursBefore;
+        } else {
+          return;
+        }
+      }
+
+      final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
+      final (:title, :body) = _buildPriorityEventCopy(
+        event: event,
+        subjectName: subjectName,
+        noticeDays: noticeDays,
+        use24HourFormat: use24HourFormat,
+      );
+
+      try {
+        await _zonedScheduleWithFallback(
+          id: notifId,
+          title: title,
+          body: body,
+          scheduledDate: tzScheduledTime,
+          notificationDetails: _priorityEventDetails,
+        );
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al programar notificación de evento prioritario: $e',
+        );
+      }
+    });
+  }
+
+  Future<void> cancelEventNotification(String eventId) {
+    return _enqueue(() => _cancelEventInternal(eventId));
+  }
+
+  /// Cancels all pending priority event notifications (`[1000, 2000000)`,
+  /// excluding debug test IDs) so full resyncs never leave orphaned alarms.
+  Future<void> cancelAllPriorityEventNotifications() {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
+      if (!await _ensurePluginReady()) return;
+      try {
+        final pending = await _notificationsPlugin.pendingNotificationRequests();
+        for (final request in pending) {
+          if (request.id >= 1000 &&
+              request.id < 2000000 &&
+              !_isDebugTestNotificationId(request.id)) {
+            await _notificationsPlugin.cancel(id: request.id);
+          }
+        }
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al cancelar todas las actividades prioritarias: $e',
+        );
+      }
+    });
+  }
+
   int _subjectNotificationId(String subjectId) {
     return 2000000 + (subjectId.hashCode.abs() % 1000000);
   }
 
-  Future<void> scheduleUnattendedSubjectNotification({
-    required SubjectModel subject,
-    required int thresholdDays,
-  }) async {
+  Future<void> _cancelSubjectInternal(String subjectId) async {
+    if (!_isSupportedPlatform) return;
     if (!await _ensurePluginReady()) return;
-
-    if (!subject.isActive) {
-      await cancelSubjectNotification(subject.id);
-      return;
-    }
-
-    final notifId = _subjectNotificationId(subject.id);
-    await cancelSubjectNotification(subject.id);
-
-    final now = DateTime.now();
-    final DateTime baseDate = (subject.lastStudiedAt ?? now).toLocal();
-    DateTime scheduledDate = DateTime(
-      baseDate.year,
-      baseDate.month,
-      baseDate.day + thresholdDays,
-      18,
-      0,
-    );
-
-    if (scheduledDate.isBefore(now)) {
-      final daysSince = TimeUtils.calendarDaysBetween(baseDate, now);
-      if (daysSince >= thresholdDays) {
-        if (now.hour < 18) {
-          scheduledDate = DateTime(now.year, now.month, now.day, 18, 0);
-        } else {
-          scheduledDate = DateTime(now.year, now.month, now.day + 1, 18, 0);
-        }
-      } else {
-        return;
-      }
-    }
-
-    final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
-    final (:title, :body) = _buildUnattendedSubjectCopy(
-      subjectName: subject.name,
-      thresholdDays: thresholdDays,
-      hasPreviousSessions: subject.lastStudiedAt != null,
-    );
-
-    try {
-      await _zonedScheduleWithFallback(
-        id: notifId,
-        title: title,
-        body: body,
-        scheduledDate: tzScheduledTime,
-        notificationDetails: _unattendedSubjectDetails,
-      );
-    } catch (e) {
-      debugPrint(
-        '[NotificationService] Error al programar notificación de asignatura desatendida: $e',
-      );
-    }
-  }
-
-  Future<void> cancelSubjectNotification(String subjectId) async {
-    if (!_isInitialized || !_isSupportedPlatform) return;
     try {
       final notifId = _subjectNotificationId(subjectId);
       await _notificationsPlugin.cancel(id: notifId);
@@ -819,6 +855,91 @@ class NotificationService {
         '[NotificationService] Error al cancelar notificación de asignatura: $e',
       );
     }
+  }
+
+  Future<void> scheduleUnattendedSubjectNotification({
+    required SubjectModel subject,
+    required int thresholdDays,
+  }) {
+    return _enqueue(() async {
+      if (!await _ensurePluginReady()) return;
+
+      final notifId = _subjectNotificationId(subject.id);
+      await _cancelSubjectInternal(subject.id);
+
+      if (!subject.isActive) {
+        return;
+      }
+
+      final now = DateTime.now();
+      final DateTime baseDate = (subject.lastStudiedAt ?? now).toLocal();
+      DateTime scheduledDate = DateTime(
+        baseDate.year,
+        baseDate.month,
+        baseDate.day + thresholdDays,
+        18,
+        0,
+      );
+
+      if (scheduledDate.isBefore(now)) {
+        final daysSince = TimeUtils.calendarDaysBetween(baseDate, now);
+        if (daysSince >= thresholdDays) {
+          if (now.hour < 18) {
+            scheduledDate = DateTime(now.year, now.month, now.day, 18, 0);
+          } else {
+            scheduledDate = DateTime(now.year, now.month, now.day + 1, 18, 0);
+          }
+        } else {
+          return;
+        }
+      }
+
+      final tzScheduledTime = tz.TZDateTime.from(scheduledDate, tz.local);
+      final (:title, :body) = _buildUnattendedSubjectCopy(
+        subjectName: subject.name,
+        thresholdDays: thresholdDays,
+        hasPreviousSessions: subject.lastStudiedAt != null,
+      );
+
+      try {
+        await _zonedScheduleWithFallback(
+          id: notifId,
+          title: title,
+          body: body,
+          scheduledDate: tzScheduledTime,
+          notificationDetails: _unattendedSubjectDetails,
+        );
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al programar notificación de asignatura desatendida: $e',
+        );
+      }
+    });
+  }
+
+  Future<void> cancelSubjectNotification(String subjectId) {
+    return _enqueue(() => _cancelSubjectInternal(subjectId));
+  }
+
+  /// Cancels all pending unattended subject notifications (`[2000000, 3000000)`)
+  /// so full resyncs never leave orphaned alarms for deleted/inactive subjects.
+  Future<void> cancelAllUnattendedSubjectNotifications() {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
+      if (!await _ensurePluginReady()) return;
+      try {
+        final pending = await _notificationsPlugin.pendingNotificationRequests();
+        for (final request in pending) {
+          if (request.id >= 2000000 && request.id < 3000000) {
+            await _notificationsPlugin.cancel(id: request.id);
+          }
+        }
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al cancelar todas las asignaturas desatendidas: $e',
+        );
+      }
+    });
   }
 
   int _reminderNotificationId(String reminderId) {
@@ -931,68 +1052,7 @@ class NotificationService {
     );
   }
 
-  Future<void> scheduleReminderNotification({
-    required ReminderModel reminder,
-    String? subjectName,
-    int? subjectColorValue,
-    int notificationHour = 9,
-  }) async {
-    if (!await _ensurePluginReady()) return;
-
-    await cancelReminderNotification(reminder.id);
-
-    final dayBeforeDate = computeReminderNotificationTime(
-      reminder.date,
-      hour: notificationHour,
-    );
-    if (dayBeforeDate != null) {
-      final (:title, :body) = _buildReminderCopy(
-        reminder: reminder,
-        subjectName: subjectName,
-        isSameDay: false,
-      );
-      try {
-        await _scheduleSingleReminderSlot(
-          id: _reminderNotificationId(reminder.id),
-          title: title,
-          body: body,
-          scheduledDate: dayBeforeDate,
-          subjectColorValue: subjectColorValue,
-        );
-      } catch (e) {
-        debugPrint(
-          '[NotificationService] Error al programar notificación de recordatorio (día anterior): $e',
-        );
-      }
-    }
-
-    final sameDayDate = computeReminderSameDayNotificationTime(
-      reminder.date,
-      hour: notificationHour,
-    );
-    if (sameDayDate != null) {
-      final (:title, :body) = _buildReminderCopy(
-        reminder: reminder,
-        subjectName: subjectName,
-        isSameDay: true,
-      );
-      try {
-        await _scheduleSingleReminderSlot(
-          id: _reminderSameDayNotificationId(reminder.id),
-          title: title,
-          body: body,
-          scheduledDate: sameDayDate,
-          subjectColorValue: subjectColorValue,
-        );
-      } catch (e) {
-        debugPrint(
-          '[NotificationService] Error al programar notificación de recordatorio (mismo día): $e',
-        );
-      }
-    }
-  }
-
-  Future<void> cancelReminderNotification(String reminderId) async {
+  Future<void> _cancelReminderInternal(String reminderId) async {
     if (!_isSupportedPlatform) return;
     final dayBeforeId = _reminderNotificationId(reminderId);
     final sameDayId = _reminderSameDayNotificationId(reminderId);
@@ -1004,7 +1064,7 @@ class NotificationService {
           });
         } catch (_) {}
       }
-      if (_isInitialized) {
+      if (await _ensurePluginReady()) {
         await _notificationsPlugin.cancel(id: dayBeforeId);
         await _notificationsPlugin.cancel(id: sameDayId);
       }
@@ -1013,6 +1073,102 @@ class NotificationService {
         '[NotificationService] Error al cancelar notificación de recordatorio: $e',
       );
     }
+  }
+
+  Future<void> scheduleReminderNotification({
+    required ReminderModel reminder,
+    String? subjectName,
+    int? subjectColorValue,
+    int notificationHour = 9,
+  }) {
+    return _enqueue(() async {
+      if (!await _ensurePluginReady()) return;
+
+      await _cancelReminderInternal(reminder.id);
+
+      final dayBeforeDate = computeReminderNotificationTime(
+        reminder.date,
+        hour: notificationHour,
+      );
+      if (dayBeforeDate != null) {
+        final (:title, :body) = _buildReminderCopy(
+          reminder: reminder,
+          subjectName: subjectName,
+          isSameDay: false,
+        );
+        try {
+          await _scheduleSingleReminderSlot(
+            id: _reminderNotificationId(reminder.id),
+            title: title,
+            body: body,
+            scheduledDate: dayBeforeDate,
+            subjectColorValue: subjectColorValue,
+          );
+        } catch (e) {
+          debugPrint(
+            '[NotificationService] Error al programar notificación de recordatorio (día anterior): $e',
+          );
+        }
+      }
+
+      final sameDayDate = computeReminderSameDayNotificationTime(
+        reminder.date,
+        hour: notificationHour,
+      );
+      if (sameDayDate != null) {
+        final (:title, :body) = _buildReminderCopy(
+          reminder: reminder,
+          subjectName: subjectName,
+          isSameDay: true,
+        );
+        try {
+          await _scheduleSingleReminderSlot(
+            id: _reminderSameDayNotificationId(reminder.id),
+            title: title,
+            body: body,
+            scheduledDate: sameDayDate,
+            subjectColorValue: subjectColorValue,
+          );
+        } catch (e) {
+          debugPrint(
+            '[NotificationService] Error al programar notificación de recordatorio (mismo día): $e',
+          );
+        }
+      }
+    });
+  }
+
+  Future<void> cancelReminderNotification(String reminderId) {
+    return _enqueue(() => _cancelReminderInternal(reminderId));
+  }
+
+  /// Cancels all scheduled reminder alarms (native Android + local plugin fallback)
+  /// so a subsequent full resync cannot leave orphaned or outdated notifications.
+  Future<void> cancelAllReminderNotifications() {
+    return _enqueue(() async {
+      if (!_isSupportedPlatform) return;
+      try {
+        if (Platform.isAndroid) {
+          try {
+            await _reminderNativeChannel
+                .invokeMethod<void>('cancelAllReminders');
+          } catch (_) {}
+        }
+        if (await _ensurePluginReady()) {
+          final pending =
+              await _notificationsPlugin.pendingNotificationRequests();
+          for (final request in pending) {
+            if (request.id >= 3000000 && request.id < 5000000) {
+              await _notificationsPlugin.cancel(id: request.id);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint(
+          '[NotificationService] Error al cancelar todos los recordatorios: $e',
+        );
+      }
+    });
   }
 
   Future<void> _debugDispatch({

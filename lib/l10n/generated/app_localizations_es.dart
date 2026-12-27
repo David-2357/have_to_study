@@ -204,7 +204,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTypeExam => 'Examen';
 
   @override
-  String get eventTypeAssignment => 'Entrega Proyecto';
+  String get eventTypeAssignment => 'Entregable';
 
   @override
   String get eventTypeActivity => 'Deberes';
@@ -213,7 +213,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventTypeExamUpper => 'EXAMEN';
 
   @override
-  String get eventTypeAssignmentUpper => 'ENTREGA PROYECTO';
+  String get eventTypeAssignmentUpper => 'ENTREGABLE';
 
   @override
   String get eventTypeActivityUpper => 'DEBERES';
@@ -1124,7 +1124,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String studiesFilterAssignments(int count) {
-    return 'Entregas ($count)';
+    return 'Entregables ($count)';
   }
 
   @override
@@ -4242,16 +4242,75 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionEstFinishRunning(String time) {
-    return 'Fin estimado $time';
+    return 'Termina a las $time';
   }
 
   @override
   String sessionEstFinishPaused(String time) {
-    return 'Si reanudas ahora · fin $time';
+    return 'Termina a las $time si reanudas ahora';
   }
 
   @override
   String sessionEstFinishIdle(String time) {
-    return 'Si inicias ahora · fin $time';
+    return 'Termina a las $time si empiezas ahora';
+  }
+
+  @override
+  String get statsRecordSingleDayTitle => 'Récord en un día';
+
+  @override
+  String statsRecordSingleDaySub(String date) {
+    return 'Logrado el $date';
+  }
+
+  @override
+  String get statsBestWeekdayTitle => 'Día más productivo';
+
+  @override
+  String statsBestWeekdaySub(String duration) {
+    return '$duration de media';
+  }
+
+  @override
+  String get statsMostStudiedHourTitle => 'Hora más frecuente';
+
+  @override
+  String statsMostStudiedHourSub(int percent) {
+    return 'Presente en el $percent% de días de estudio';
+  }
+
+  @override
+  String get statsSubjectRankingTitle => 'Ranking de asignaturas';
+
+  @override
+  String get statsSubjectRankingSub =>
+      'Tiempo total acumulado en cada asignatura';
+
+  @override
+  String statsSubjectRankingCountChip(int count) {
+    return '$count asignaturas';
+  }
+
+  @override
+  String get statsSubjectRankingEmptyTitle => 'Aún no hay ranking disponible';
+
+  @override
+  String get statsSubjectRankingEmptyDesc =>
+      'Completa sesiones de estudio en tus asignaturas para formar tu podio histórico.';
+
+  @override
+  String statsSubjectRankingShowMore(int count) {
+    return 'Mostrar $count más';
+  }
+
+  @override
+  String get statsSubjectRankingShowLess => 'Ocultar resto del ranking';
+
+  @override
+  String get statsSubjectRankingCollapseShort => 'Ocultar';
+
+  @override
+  String statsDailyAvgSinceSub(String date) {
+    return 'Desde el $date';
   }
 }

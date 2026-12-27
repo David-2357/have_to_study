@@ -84,10 +84,10 @@
   "phaseShortBreakUpper": "SHORT BREAK",
   "phaseLongBreakUpper": "LONG BREAK",
   "eventTypeExam": "Exam",
-  "eventTypeAssignment": "Project Submission",
+  "eventTypeAssignment": "Assignment",
   "eventTypeActivity": "Homework",
   "eventTypeExamUpper": "EXAM",
-  "eventTypeAssignmentUpper": "PROJECT SUBMISSION",
+  "eventTypeAssignmentUpper": "ASSIGNMENT",
   "eventTypeActivityUpper": "HOMEWORK",
   "splashTagline": "Organize your subjects, deliverables, and focus sessions",
   "onboardingStep1Title": "Step 1 of 3 · Your profile",
@@ -720,7 +720,7 @@
       }
     }
   },
-  "studiesFilterAssignments": "Deliverables ({count})",
+  "studiesFilterAssignments": "Assignments ({count})",
   "@studiesFilterAssignments": {
     "placeholders": {
       "count": {
@@ -2777,7 +2777,7 @@
       }
     }
   },
-  "sessionEstFinishRunning": "Est. finish {time}",
+  "sessionEstFinishRunning": "Ends at {time}",
   "@sessionEstFinishRunning": {
     "placeholders": {
       "time": {
@@ -2785,7 +2785,7 @@
       }
     }
   },
-  "sessionEstFinishPaused": "If resumed now · finishes {time}",
+  "sessionEstFinishPaused": "Ends at {time} if you resume now",
   "@sessionEstFinishPaused": {
     "placeholders": {
       "time": {
@@ -2793,10 +2793,67 @@
       }
     }
   },
-  "sessionEstFinishIdle": "If started now · finishes {time}",
+  "sessionEstFinishIdle": "Ends at {time} if you start now",
   "@sessionEstFinishIdle": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRecordSingleDayTitle": "Single-day record",
+  "statsRecordSingleDaySub": "Set on {date}",
+  "@statsRecordSingleDaySub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBestWeekdayTitle": "Most productive day",
+  "statsBestWeekdaySub": "{duration} avg",
+  "@statsBestWeekdaySub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMostStudiedHourTitle": "Most studied hour",
+  "statsMostStudiedHourSub": "Studied on {percent}% of study days",
+  "@statsMostStudiedHourSub": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingTitle": "Subject ranking",
+  "statsSubjectRankingSub": "All-time study time across all subjects",
+  "statsSubjectRankingCountChip": "{count} subjects",
+  "@statsSubjectRankingCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingEmptyTitle": "No ranked subjects yet",
+  "statsSubjectRankingEmptyDesc": "Complete study sessions on your subjects to build your all-time podium.",
+  "statsSubjectRankingShowMore": "Show {count} more",
+  "@statsSubjectRankingShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingShowLess": "Collapse ranking",
+  "statsSubjectRankingCollapseShort": "Collapse",
+  "statsDailyAvgSinceSub": "Since {date}",
+  "@statsDailyAvgSinceSub": {
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

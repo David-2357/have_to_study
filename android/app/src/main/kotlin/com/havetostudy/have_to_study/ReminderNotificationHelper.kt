@@ -29,6 +29,7 @@ data class ActiveReminderPayload(
 data class StoredReminderEntry(
     val title: String,
     val body: String,
+    val triggerAtEpochMs: Long,
     val colorValue: Int
 )
 
@@ -407,7 +408,7 @@ object ReminderNotificationHelper {
                 title = null,
                 body = null,
                 colorValue = null,
-                flags = PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             if (existingPending != null) {
                 alarmManager?.cancel(existingPending)
@@ -415,7 +416,7 @@ object ReminderNotificationHelper {
             }
             dismissDisplayedReminder(appContext, id)
         }
-        editor.apply()
+        editor.commit()
     }
 
     fun cancelAllReminders(context: Context) {
@@ -426,29 +427,56 @@ object ReminderNotificationHelper {
             cancelReminders(appContext, storedIds)
         }
         ReminderForegroundService.dismissAll(appContext)
-        prefs.edit().clear().apply()
+        prefs.edit().clear().commit()
     }
 
-    fun consumeStoredEntry(
+    fun consumeDueStoredEntry(
         context: Context,
         id: Int
     ): StoredReminderEntry? {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val appContext = context.applicationContext
+        val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(id.toString(), null)
-        prefs.edit().remove(id.toString()).apply()
         if (raw.isNullOrBlank()) return null
-        return try {
+
+        val parsed = try {
             val json = JSONObject(raw)
             StoredReminderEntry(
                 title = json.optString("title", ""),
                 body = json.optString("body", ""),
+                triggerAtEpochMs = json.optLong("triggerAtEpochMs", 0L),
                 colorValue = normalizeOpaqueColor(
                     if (json.has("colorValue")) json.optInt("colorValue") else DEFAULT_PRIMARY_COLOR
                 )
             )
         } catch (_: Throwable) {
-            null
+            prefs.edit().remove(id.toString()).commit()
+            return null
         }
+
+        if (parsed.title.isBlank()) {
+            prefs.edit().remove(id.toString()).commit()
+            return null
+        }
+
+        val now = System.currentTimeMillis()
+        // If this reminder was rescheduled to a later date (> 60s in the future)
+        // and an older OS alarm fired early, re-arm for the updated timestamp
+        // instead of firing prematurely or consuming the updated entry.
+        if (parsed.triggerAtEpochMs > now + 60_000L) {
+            registerAlarm(
+                appContext = appContext,
+                id = id,
+                title = parsed.title,
+                body = parsed.body,
+                triggerAtEpochMs = parsed.triggerAtEpochMs,
+                colorValue = parsed.colorValue
+            )
+            return null
+        }
+
+        prefs.edit().remove(id.toString()).commit()
+        return parsed
     }
 
     fun rescheduleStoredRemindersOnBoot(context: Context) {
@@ -523,7 +551,7 @@ object ReminderNotificationHelper {
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(id.toString(), json.toString())
-            .apply()
+            .commit()
     }
 
     private fun buildAlarmPendingIntent(
@@ -749,29 +777,17 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra(ReminderNotificationHelper.EXTRA_ID, -1)
         if (id < 0) return
 
-        val stored = ReminderNotificationHelper.consumeStoredEntry(context, id)
-        val title = intent.getStringExtra(ReminderNotificationHelper.EXTRA_TITLE)
-            ?.takeIf { it.isNotBlank() }
-            ?: stored?.title
-            ?: return
-        val body = intent.getStringExtra(ReminderNotificationHelper.EXTRA_BODY)
-            ?: stored?.body
-            ?: ""
-        val colorValue = if (intent.hasExtra(ReminderNotificationHelper.EXTRA_COLOR)) {
-            intent.getIntExtra(
-                ReminderNotificationHelper.EXTRA_COLOR,
-                ReminderNotificationHelper.DEFAULT_PRIMARY_COLOR
-            )
-        } else {
-            stored?.colorValue ?: ReminderNotificationHelper.DEFAULT_PRIMARY_COLOR
-        }
+        // Authoritative check against SharedPreferences: if the reminder was
+        // cancelled, deleted, or rescheduled to a future date, consumeDueStoredEntry
+        // returns null so stale PendingIntent extras can never trigger phantom alerts.
+        val stored = ReminderNotificationHelper.consumeDueStoredEntry(context, id) ?: return
 
         ReminderNotificationHelper.showNotification(
             context = context,
             id = id,
-            title = title,
-            body = body,
-            colorValue = colorValue
+            title = stored.title,
+            body = stored.body,
+            colorValue = stored.colorValue
         )
     }
 }

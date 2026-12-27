@@ -435,7 +435,7 @@ void main() {
       final estPillFinder =
           find.byKey(const ValueKey('pomodoro_estimated_finish_pill'));
       expect(estPillFinder, findsOneWidget);
-      expect(find.textContaining('Si inicias ahora · fin '), findsOneWidget);
+      expect(find.textContaining('si empiezas ahora'), findsOneWidget);
 
       // Start focus -> shows running estimated finish time matching targetEndAt
       container.read(pomodoroProvider.notifier).startFocus();
@@ -443,12 +443,13 @@ void main() {
 
       final targetEnd = container.read(pomodoroProvider.notifier).targetEndAt;
       expect(targetEnd, isNotNull);
-      expect(find.textContaining('Fin estimado '), findsOneWidget);
+      expect(find.textContaining('Termina a las '), findsOneWidget);
+      expect(find.textContaining('si empiezas ahora'), findsNothing);
 
       // Pause focus -> switches to paused resume estimate
       container.read(pomodoroProvider.notifier).pause();
       await tester.pump();
-      expect(find.textContaining('Si reanudas ahora · fin '), findsOneWidget);
+      expect(find.textContaining('si reanudas ahora'), findsOneWidget);
     },
   );
 }

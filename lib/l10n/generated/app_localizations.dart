@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignment.
   ///
   /// In en, this message translates to:
-  /// **'Project Submission'**
+  /// **'Assignment'**
   String get eventTypeAssignment;
 
   /// No description provided for @eventTypeActivity.
@@ -497,7 +497,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventTypeAssignmentUpper.
   ///
   /// In en, this message translates to:
-  /// **'PROJECT SUBMISSION'**
+  /// **'ASSIGNMENT'**
   String get eventTypeAssignmentUpper;
 
   /// No description provided for @eventTypeActivityUpper.
@@ -1997,7 +1997,7 @@ abstract class AppLocalizations {
   /// No description provided for @studiesFilterAssignments.
   ///
   /// In en, this message translates to:
-  /// **'Deliverables ({count})'**
+  /// **'Assignments ({count})'**
   String studiesFilterAssignments(int count);
 
   /// No description provided for @studiesFilterHomework.
@@ -7077,20 +7077,110 @@ abstract class AppLocalizations {
   /// No description provided for @sessionEstFinishRunning.
   ///
   /// In en, this message translates to:
-  /// **'Est. finish {time}'**
+  /// **'Ends at {time}'**
   String sessionEstFinishRunning(String time);
 
   /// No description provided for @sessionEstFinishPaused.
   ///
   /// In en, this message translates to:
-  /// **'If resumed now · finishes {time}'**
+  /// **'Ends at {time} if you resume now'**
   String sessionEstFinishPaused(String time);
 
   /// No description provided for @sessionEstFinishIdle.
   ///
   /// In en, this message translates to:
-  /// **'If started now · finishes {time}'**
+  /// **'Ends at {time} if you start now'**
   String sessionEstFinishIdle(String time);
+
+  /// No description provided for @statsRecordSingleDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-day record'**
+  String get statsRecordSingleDayTitle;
+
+  /// No description provided for @statsRecordSingleDaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Set on {date}'**
+  String statsRecordSingleDaySub(String date);
+
+  /// No description provided for @statsBestWeekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Most productive day'**
+  String get statsBestWeekdayTitle;
+
+  /// No description provided for @statsBestWeekdaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} avg'**
+  String statsBestWeekdaySub(String duration);
+
+  /// No description provided for @statsMostStudiedHourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Most studied hour'**
+  String get statsMostStudiedHourTitle;
+
+  /// No description provided for @statsMostStudiedHourSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied on {percent}% of study days'**
+  String statsMostStudiedHourSub(int percent);
+
+  /// No description provided for @statsSubjectRankingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject ranking'**
+  String get statsSubjectRankingTitle;
+
+  /// No description provided for @statsSubjectRankingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'All-time study time across all subjects'**
+  String get statsSubjectRankingSub;
+
+  /// No description provided for @statsSubjectRankingCountChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} subjects'**
+  String statsSubjectRankingCountChip(int count);
+
+  /// No description provided for @statsSubjectRankingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No ranked subjects yet'**
+  String get statsSubjectRankingEmptyTitle;
+
+  /// No description provided for @statsSubjectRankingEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete study sessions on your subjects to build your all-time podium.'**
+  String get statsSubjectRankingEmptyDesc;
+
+  /// No description provided for @statsSubjectRankingShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more'**
+  String statsSubjectRankingShowMore(int count);
+
+  /// No description provided for @statsSubjectRankingShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse ranking'**
+  String get statsSubjectRankingShowLess;
+
+  /// No description provided for @statsSubjectRankingCollapseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse'**
+  String get statsSubjectRankingCollapseShort;
+
+  /// No description provided for @statsDailyAvgSinceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String statsDailyAvgSinceSub(String date);
 }
 
 class _AppLocalizationsDelegate

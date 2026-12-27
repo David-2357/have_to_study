@@ -12,7 +12,7 @@ enum EventType {
       case EventType.exam:
         return 'Examen';
       case EventType.assignment:
-        return 'Entrega Proyecto';
+        return 'Entregable';
       case EventType.academicActivity:
         return 'Deberes';
     }
@@ -34,7 +34,7 @@ enum EventType {
       case EventType.exam:
         return 'EXAMEN';
       case EventType.assignment:
-        return 'ENTREGA PROYECTO';
+        return 'ENTREGABLE';
       case EventType.academicActivity:
         return 'DEBERES';
     }
