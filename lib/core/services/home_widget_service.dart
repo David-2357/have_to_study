@@ -255,12 +255,8 @@ class HomeWidgetService {
               .clamp(0, totalMilliseconds)
           : (pomodoro.remainingMilliseconds ?? (pomodoro.remainingSeconds * 1000));
       ringColor = pomodoro.phase.color.toARGB32();
-      final displayPausedSeconds = (pomodoro.isPaused &&
-              pomodoro.remainingMilliseconds != null)
-          ? (pomodoro.remainingMilliseconds! ~/ 1000).clamp(0, pomodoro.totalSeconds)
-          : pomodoro.remainingSeconds;
       pausedTimeText =
-          TimeUtils.formatSecondsToMinutesSeconds(displayPausedSeconds);
+          TimeUtils.formatSecondsToMinutesSeconds(pomodoro.remainingSeconds);
       primaryAction = pomodoro.isRunning ? 'pause|pomodoro' : 'resume|pomodoro';
       secondaryAction = !pomodoro.isIdle ? 'skip_phase|pomodoro' : '';
     }
