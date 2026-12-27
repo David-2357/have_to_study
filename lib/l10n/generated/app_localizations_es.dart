@@ -4254,4 +4254,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String sessionEstFinishIdle(String time) {
     return 'Si inicias ahora · fin $time';
   }
+
+  @override
+  String get statsRecordSingleDayTitle => 'Récord en un día';
+
+  @override
+  String statsRecordSingleDaySub(String date) {
+    return 'Logrado el $date';
+  }
+
+  @override
+  String get statsBestWeekdayTitle => 'Día más productivo';
+
+  @override
+  String statsBestWeekdaySub(String duration) {
+    return '$duration de media';
+  }
+
+  @override
+  String get statsMostStudiedHourTitle => 'Hora más frecuente';
+
+  @override
+  String statsMostStudiedHourSub(int percent) {
+    return 'Presente en el $percent% de días de estudio';
+  }
+
+  @override
+  String get statsSubjectRankingTitle => 'Ranking de asignaturas';
+
+  @override
+  String get statsSubjectRankingSub =>
+      'Tiempo total acumulado en cada asignatura';
+
+  @override
+  String statsSubjectRankingCountChip(int count) {
+    return '$count asignaturas';
+  }
+
+  @override
+  String get statsSubjectRankingEmptyTitle => 'Aún no hay ranking disponible';
+
+  @override
+  String get statsSubjectRankingEmptyDesc =>
+      'Completa sesiones de estudio en tus asignaturas para formar tu podio histórico.';
+
+  @override
+  String statsSubjectRankingShowMore(int count) {
+    return 'Mostrar $count más';
+  }
+
+  @override
+  String get statsSubjectRankingShowLess => 'Ocultar resto del ranking';
+
+  @override
+  String get statsSubjectRankingCollapseShort => 'Ocultar';
+
+  @override
+  String statsDailyAvgSinceSub(String date) {
+    return 'Desde el $date';
+  }
 }

@@ -4208,4 +4208,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String sessionEstFinishIdle(String time) {
     return 'If started now · finishes $time';
   }
+
+  @override
+  String get statsRecordSingleDayTitle => 'Single-day record';
+
+  @override
+  String statsRecordSingleDaySub(String date) {
+    return 'Set on $date';
+  }
+
+  @override
+  String get statsBestWeekdayTitle => 'Most productive day';
+
+  @override
+  String statsBestWeekdaySub(String duration) {
+    return '$duration avg';
+  }
+
+  @override
+  String get statsMostStudiedHourTitle => 'Most studied hour';
+
+  @override
+  String statsMostStudiedHourSub(int percent) {
+    return 'Studied on $percent% of study days';
+  }
+
+  @override
+  String get statsSubjectRankingTitle => 'Subject ranking';
+
+  @override
+  String get statsSubjectRankingSub =>
+      'All-time study time across all subjects';
+
+  @override
+  String statsSubjectRankingCountChip(int count) {
+    return '$count subjects';
+  }
+
+  @override
+  String get statsSubjectRankingEmptyTitle => 'No ranked subjects yet';
+
+  @override
+  String get statsSubjectRankingEmptyDesc =>
+      'Complete study sessions on your subjects to build your all-time podium.';
+
+  @override
+  String statsSubjectRankingShowMore(int count) {
+    return 'Show $count more';
+  }
+
+  @override
+  String get statsSubjectRankingShowLess => 'Collapse ranking';
+
+  @override
+  String get statsSubjectRankingCollapseShort => 'Collapse';
+
+  @override
+  String statsDailyAvgSinceSub(String date) {
+    return 'Since $date';
+  }
 }

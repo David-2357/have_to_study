@@ -1164,5 +1164,20 @@
   "feedbackFallbackCopiedSnack": "No hay aplicación de correo disponible. Mensaje copiado al portapapeles (enviar a {email}).",
   "sessionEstFinishRunning": "Fin estimado {time}",
   "sessionEstFinishPaused": "Si reanudas ahora · fin {time}",
-  "sessionEstFinishIdle": "Si inicias ahora · fin {time}"
+  "sessionEstFinishIdle": "Si inicias ahora · fin {time}",
+  "statsRecordSingleDayTitle": "Récord en un día",
+  "statsRecordSingleDaySub": "Logrado el {date}",
+  "statsBestWeekdayTitle": "Día más productivo",
+  "statsBestWeekdaySub": "{duration} de media",
+  "statsMostStudiedHourTitle": "Hora más frecuente",
+  "statsMostStudiedHourSub": "Presente en el {percent}% de días de estudio",
+  "statsSubjectRankingTitle": "Ranking de asignaturas",
+  "statsSubjectRankingSub": "Tiempo total acumulado en cada asignatura",
+  "statsSubjectRankingCountChip": "{count} asignaturas",
+  "statsSubjectRankingEmptyTitle": "Aún no hay ranking disponible",
+  "statsSubjectRankingEmptyDesc": "Completa sesiones de estudio en tus asignaturas para formar tu podio histórico.",
+  "statsSubjectRankingShowMore": "Mostrar {count} más",
+  "statsSubjectRankingShowLess": "Ocultar resto del ranking",
+  "statsSubjectRankingCollapseShort": "Ocultar",
+  "statsDailyAvgSinceSub": "Desde el {date}"
 }

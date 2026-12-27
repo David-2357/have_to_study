@@ -2800,5 +2800,62 @@
         "type": "String"
       }
     }
+  },
+  "statsRecordSingleDayTitle": "Single-day record",
+  "statsRecordSingleDaySub": "Set on {date}",
+  "@statsRecordSingleDaySub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsBestWeekdayTitle": "Most productive day",
+  "statsBestWeekdaySub": "{duration} avg",
+  "@statsBestWeekdaySub": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMostStudiedHourTitle": "Most studied hour",
+  "statsMostStudiedHourSub": "Studied on {percent}% of study days",
+  "@statsMostStudiedHourSub": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingTitle": "Subject ranking",
+  "statsSubjectRankingSub": "All-time study time across all subjects",
+  "statsSubjectRankingCountChip": "{count} subjects",
+  "@statsSubjectRankingCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingEmptyTitle": "No ranked subjects yet",
+  "statsSubjectRankingEmptyDesc": "Complete study sessions on your subjects to build your all-time podium.",
+  "statsSubjectRankingShowMore": "Show {count} more",
+  "@statsSubjectRankingShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsSubjectRankingShowLess": "Collapse ranking",
+  "statsSubjectRankingCollapseShort": "Collapse",
+  "statsDailyAvgSinceSub": "Since {date}",
+  "@statsDailyAvgSinceSub": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }
