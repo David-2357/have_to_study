@@ -90,15 +90,12 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         : (pomodoro.isPaused
             ? l10n.sessionEstFinishPaused(formattedEnd)
             : l10n.sessionEstFinishIdle(formattedEnd));
-    final phaseFg = pomodoro.phase.displayForegroundColor(colors.isDark);
-    final fgColor = pomodoro.isRunning ? phaseFg : colors.textSecondary;
+    final fgColor = pomodoro.isRunning ? Colors.white : colors.textSecondary;
     final bgColor = pomodoro.isRunning
-        ? pomodoro.phase
-            .displayBackgroundColor(colors.isDark)
-            .withValues(alpha: colors.isDark ? 0.85 : 0.7)
+        ? pomodoro.phase.color
         : colors.surfaceVariant;
     final borderColor = pomodoro.isRunning
-        ? phaseFg.withValues(alpha: 0.28)
+        ? pomodoro.phase.color
         : colors.border;
 
     return Container(

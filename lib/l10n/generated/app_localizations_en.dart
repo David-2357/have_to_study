@@ -4196,17 +4196,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sessionEstFinishRunning(String time) {
-    return 'Est. finish $time';
+    return 'Ends at $time';
   }
 
   @override
   String sessionEstFinishPaused(String time) {
-    return 'If resumed now · finishes $time';
+    return 'Ends at $time if you resume now';
   }
 
   @override
   String sessionEstFinishIdle(String time) {
-    return 'If started now · finishes $time';
+    return 'Ends at $time if you start now';
   }
 
   @override

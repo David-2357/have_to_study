@@ -7077,19 +7077,19 @@ abstract class AppLocalizations {
   /// No description provided for @sessionEstFinishRunning.
   ///
   /// In en, this message translates to:
-  /// **'Est. finish {time}'**
+  /// **'Ends at {time}'**
   String sessionEstFinishRunning(String time);
 
   /// No description provided for @sessionEstFinishPaused.
   ///
   /// In en, this message translates to:
-  /// **'If resumed now · finishes {time}'**
+  /// **'Ends at {time} if you resume now'**
   String sessionEstFinishPaused(String time);
 
   /// No description provided for @sessionEstFinishIdle.
   ///
   /// In en, this message translates to:
-  /// **'If started now · finishes {time}'**
+  /// **'Ends at {time} if you start now'**
   String sessionEstFinishIdle(String time);
 
   /// No description provided for @statsRecordSingleDayTitle.

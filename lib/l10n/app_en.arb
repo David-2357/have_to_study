@@ -2777,7 +2777,7 @@
       }
     }
   },
-  "sessionEstFinishRunning": "Est. finish {time}",
+  "sessionEstFinishRunning": "Ends at {time}",
   "@sessionEstFinishRunning": {
     "placeholders": {
       "time": {
@@ -2785,7 +2785,7 @@
       }
     }
   },
-  "sessionEstFinishPaused": "If resumed now · finishes {time}",
+  "sessionEstFinishPaused": "Ends at {time} if you resume now",
   "@sessionEstFinishPaused": {
     "placeholders": {
       "time": {
@@ -2793,7 +2793,7 @@
       }
     }
   },
-  "sessionEstFinishIdle": "If started now · finishes {time}",
+  "sessionEstFinishIdle": "Ends at {time} if you start now",
   "@sessionEstFinishIdle": {
     "placeholders": {
       "time": {
