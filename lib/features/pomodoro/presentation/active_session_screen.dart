@@ -31,6 +31,21 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   AppColorTheme get colors => context.colors;
   Timer? _clockMinuteRefreshTimer;
+  PageController? _pageController;
+  bool _isPopping = false;
+  int? _programmaticTargetPage;
+
+  int _modeToPage(ActiveSessionMode mode) =>
+      mode == ActiveSessionMode.unbounded ? 1 : 0;
+
+  ActiveSessionMode _pageToMode(int page) =>
+      page == 1 ? ActiveSessionMode.unbounded : ActiveSessionMode.pomodoro;
+
+  PageController get _controller => _pageController ??= PageController(
+        initialPage: _modeToPage(
+          ref.read(unboundedSessionProvider).selectedMode,
+        ),
+      );
 
   @override
   void initState() {
@@ -40,8 +55,38 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
   @override
   void dispose() {
+    _pageController?.dispose();
     _clockMinuteRefreshTimer?.cancel();
     super.dispose();
+  }
+
+  void _animateToPage(int targetPage, {required bool disableMotion}) {
+    final ctrl = _controller;
+    if (!ctrl.hasClients || ctrl.page?.round() == targetPage) return;
+    _programmaticTargetPage = targetPage;
+    if (disableMotion) {
+      ctrl.jumpToPage(targetPage);
+      _programmaticTargetPage = null;
+    } else {
+      ctrl
+          .animateToPage(
+            targetPage,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          )
+          .whenComplete(() {
+        if (_programmaticTargetPage == targetPage) {
+          _programmaticTargetPage = null;
+        }
+      });
+    }
+  }
+
+  void _selectMode(ActiveSessionMode mode, {required bool disableMotion}) {
+    if (ref.read(unboundedSessionProvider).selectedMode != mode) {
+      ref.read(unboundedSessionProvider.notifier).setSelectedMode(mode);
+    }
+    _animateToPage(_modeToPage(mode), disableMotion: disableMotion);
   }
 
   void _scheduleNextClockMinuteRefresh() {
@@ -135,6 +180,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
   void _syncSelectedModeWithRunningTimer() {
     if (!mounted) return;
+    _isPopping = true;
     final unbounded = ref.read(unboundedSessionProvider);
     final pomodoro = ref.read(pomodoroProvider);
     if (unbounded.isRunning &&
@@ -296,6 +342,16 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
+    ref.listen<ActiveSessionMode>(
+      unboundedSessionProvider.select((s) => s.selectedMode),
+      (_, nextMode) {
+        if (_isPopping) return;
+        _animateToPage(
+          _modeToPage(nextMode),
+          disableMotion: disableMotion,
+        );
+      },
+    );
     final pomodoro = ref.watch(pomodoroProvider);
     final unbounded = ref.watch(unboundedSessionProvider);
     final activeMode = unbounded.selectedMode;
@@ -304,31 +360,30 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
 
-    final activeSubjectId = activeMode == ActiveSessionMode.pomodoro
-        ? pomodoro.activeSubjectId
-        : (unbounded.activeSubjectId ?? pomodoro.activeSubjectId);
-
-    final activeEventId = activeMode == ActiveSessionMode.pomodoro
-        ? pomodoro.activeEventId
-        : (unbounded.activeEventId ?? pomodoro.activeEventId);
-
-    SubjectModel? currentSubject;
-    if (activeSubjectId != null) {
-      currentSubject = subjects
-          .where((s) => s.id == activeSubjectId && s.isActive)
-          .firstOrNull;
+    (SubjectModel?, AcademicEventModel?) resolveTarget(
+      ActiveSessionMode mode,
+    ) {
+      final subjectId = mode == ActiveSessionMode.pomodoro
+          ? pomodoro.activeSubjectId
+          : (unbounded.activeSubjectId ?? pomodoro.activeSubjectId);
+      final eventId = mode == ActiveSessionMode.pomodoro
+          ? pomodoro.activeEventId
+          : (unbounded.activeEventId ?? pomodoro.activeEventId);
+      final subject = subjectId == null
+          ? null
+          : subjects.where((s) => s.id == subjectId && s.isActive).firstOrNull;
+      final event = (subject != null && eventId != null)
+          ? events
+              .where((e) => e.id == eventId && e.subjectId == subject.id)
+              .firstOrNull
+          : null;
+      return (subject, event);
     }
 
-    final AcademicEventModel? currentEvent =
-        (currentSubject != null && activeEventId != null)
-            ? events
-                .where(
-                  (e) =>
-                      e.id == activeEventId &&
-                      e.subjectId == currentSubject!.id,
-                )
-                .firstOrNull
-            : null;
+    final (pomodoroSubject, pomodoroEvent) =
+        resolveTarget(ActiveSessionMode.pomodoro);
+    final (unboundedSubject, unboundedEvent) =
+        resolveTarget(ActiveSessionMode.unbounded);
 
     final isFocus = pomodoro.phase == PomodoroPhase.focus;
     final timerDialSize =
@@ -405,17 +460,16 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           ],
         ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
-            child: ResponsiveContent(
-              maxWidth: 620,
-              child: Column(
-                children: [
-                  AppSegmentedControl<ActiveSessionMode>(
+          child: Column(
+            children: [
+              ResponsiveContent(
+                maxWidth: 620,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: AppSegmentedControl<ActiveSessionMode>(
                     selected: activeMode,
-                    onChanged: (mode) => ref
-                        .read(unboundedSessionProvider.notifier)
-                        .setSelectedMode(mode),
+                    onChanged: (mode) =>
+                        _selectMode(mode, disableMotion: disableMotion),
                     segments: [
                       AppSegment(
                         value: ActiveSessionMode.pomodoro,
@@ -429,8 +483,34 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  if (activeMode == ActiveSessionMode.pomodoro) ...[
+                ),
+              ),
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (index) {
+                    if (_isPopping) return;
+                    if (_programmaticTargetPage != null) {
+                      if (index == _programmaticTargetPage) {
+                        _programmaticTargetPage = null;
+                      }
+                      return;
+                    }
+                    final mode = _pageToMode(index);
+                    if (ref.read(unboundedSessionProvider).selectedMode !=
+                        mode) {
+                      ref
+                          .read(unboundedSessionProvider.notifier)
+                          .setSelectedMode(mode);
+                    }
+                  },
+                  children: [
+                    SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
+                      child: ResponsiveContent(
+                        maxWidth: 620,
+                        child: Column(
+                          children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -654,8 +734,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     TextButton.icon(
                       onPressed: () => _handleFinishAndExitPomodoro(
                         context,
-                        currentSubject: currentSubject,
-                        currentEvent: currentEvent,
+                        currentSubject: pomodoroSubject,
+                        currentEvent: pomodoroEvent,
                       ),
                       icon: Icon(
                         Icons.close_rounded,
@@ -667,7 +747,23 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         style: TextStyle(color: colors.textSecondary),
                       ),
                     ),
-                  ] else ...[
+                    ..._buildActivityAndHistorySection(
+                      context: context,
+                      currentSubject: pomodoroSubject,
+                      currentEvent: pomodoroEvent,
+                      sessions: sessions,
+                      use24HourFormat: settings.use24HourFormat,
+                    ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
+                      child: ResponsiveContent(
+                        maxWidth: 620,
+                        child: Column(
+                          children: [
                     Builder(
                       builder: (context) {
                         final elapsed = unbounded.elapsedSeconds;
@@ -903,8 +999,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               onPressed: () =>
                                   _handleFinishAndExitUnbounded(
                                 context,
-                                currentSubject: currentSubject,
-                                currentEvent: currentEvent,
+                                currentSubject: unboundedSubject,
+                                currentEvent: unboundedEvent,
                               ),
                               icon: Icon(
                                 Icons.close_rounded,
@@ -920,7 +1016,37 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         );
                       },
                     ),
+                    ..._buildActivityAndHistorySection(
+                      context: context,
+                      currentSubject: unboundedSubject,
+                      currentEvent: unboundedEvent,
+                      sessions: sessions,
+                      use24HourFormat: settings.use24HourFormat,
+                    ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      ),
+    );
+  }
+
+  List<Widget> _buildActivityAndHistorySection({
+    required BuildContext context,
+    required SubjectModel? currentSubject,
+    required AcademicEventModel? currentEvent,
+    required List<FocusSessionModel> sessions,
+    required bool use24HourFormat,
+  }) {
+    final l10n = context.l10n;
+    return [
                   const SizedBox(height: 20),
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -1087,7 +1213,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     TimeUtils.formatEventDate(
                                       currentEvent.dueAt,
                                       includeTime: currentEvent.hasDueTime,
-                                      use24Hour: settings.use24HourFormat,
+                                      use24Hour: use24HourFormat,
                                       locale: l10n.localeName,
                                     ),
                                   ),
@@ -1129,14 +1255,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                   ),
                   const SizedBox(height: 20),
                   const SessionHistoryWidget(),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-      ),
-    );
+    ];
   }
 }
 
