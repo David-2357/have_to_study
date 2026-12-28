@@ -1238,6 +1238,8 @@ class _ActivityOptionTile extends StatelessWidget {
         ? (studiedSeconds / targetSeconds).clamp(0.0, 1.0)
         : null;
 
+    final typeColor = event.type.displayForegroundColor(colors.isDark);
+
     return Semantics(
       button: true,
       selected: isSelected,
@@ -1262,27 +1264,23 @@ class _ActivityOptionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                if (showSubjectLabel && subject != null) ...[
-                  Tooltip(
-                    message: subject!.name,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: subject!
-                            .displayColor(colors.isDark)
-                            .withValues(alpha: colors.isDark ? 0.22 : 0.14),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        subject!.iconData,
-                        size: 19,
-                        color: subject!.displayColor(colors.isDark),
-                      ),
+                Tooltip(
+                  message: event.type.localizedDisplayName(l10n),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: event.type.displayBackgroundColor(colors.isDark),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      event.type.iconData,
+                      size: 19,
+                      color: typeColor,
                     ),
                   ),
-                  const SizedBox(width: 11),
-                ],
+                ),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1309,21 +1307,50 @@ class _ActivityOptionTile extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          AppChip(
-                            label: event.type.localizedDisplayName(l10n),
-                            variant: AppChipVariant.custom,
-                            customBackgroundColor: event.type
-                                .displayBackgroundColor(colors.isDark),
-                            customForegroundColor: event.type
-                                .displayForegroundColor(colors.isDark),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                          if (showSubjectLabel && subject != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: subject!.displayColor(colors.isDark),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    subject!.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            Text(
+                              event.type.localizedDisplayName(l10n),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: typeColor,
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(5),
-                            textStyle: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                          Text(
+                            '·',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textMuted,
                             ),
                           ),
                           Row(

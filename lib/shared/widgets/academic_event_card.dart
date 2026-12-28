@@ -76,9 +76,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
   }) {
     final l10n = context.l10n;
     final relative = TimeUtils.formatRelativeDate(event.dueAt, l10n: l10n);
-    final exactDate = TimeUtils.formatEventDate(
+    final exactDateOnly = TimeUtils.formatEventDate(
       event.dueAt,
-      includeTime: event.hasDueTime,
+      includeTime: false,
       use24Hour: use24HourFormat,
       locale: l10n.localeName,
     );
@@ -86,6 +86,14 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     if (isUrgent && daysUntil >= -7 && daysUntil <= 7) {
       final base =
           (isOverdue && daysUntil == 0) ? l10n.eventCardDueToday : relative;
+      if (daysUntil >= 0 && daysUntil <= 2 && event.hasDueTime) {
+        final timeStr = TimeUtils.formatTime(
+          event.dueAt,
+          use24Hour: use24HourFormat,
+          locale: l10n.localeName,
+        );
+        return (label: '$base, $timeStr', hasRelativeLabel: true);
+      }
       return (label: base, hasRelativeLabel: true);
     }
 
@@ -93,7 +101,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       return (label: relative, hasRelativeLabel: true);
     }
 
-    return (label: exactDate, hasRelativeLabel: false);
+    return (label: exactDateOnly, hasRelativeLabel: false);
   }
 
   @override
@@ -192,8 +200,12 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     }
 
     final showExpandedDueDate = event.isCompleted || hasRelativeDueLabel;
-    final hasExpandedFacts =
-        showExpandedDueDate || event.isPriority || event.academicWeight > 0;
+    final showExpandedTimeOnly = !showExpandedDueDate && event.hasDueTime;
+    final hasExpandedFacts = widget.showSubject ||
+        showExpandedDueDate ||
+        showExpandedTimeOnly ||
+        event.isPriority ||
+        event.academicWeight > 0;
 
     return Material(
       color: colors.surface,
@@ -241,6 +253,23 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                       ),
                     ),
                   ),
+                  Tooltip(
+                    message: event.type.localizedDisplayName(l10n),
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: event.type.displayBackgroundColor(colors.isDark),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        event.type.iconData,
+                        size: 18,
+                        color: typeColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -250,27 +279,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              if (widget.showSubject) ...[
-                                Tooltip(
-                                  message: subject.name,
-                                  child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: BoxDecoration(
-                                      color: subColor.withValues(
-                                        alpha: colors.isDark ? 0.22 : 0.14,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      subject.iconData,
-                                      size: 17,
-                                      color: subColor,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
                               Expanded(
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -313,13 +321,59 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           Wrap(
                             spacing: 6,
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
+                              if (widget.showSubject)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: subColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        subject.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  event.type.localizedDisplayName(l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: typeColor,
+                                  ),
+                                ),
                               if (!event.isCompleted) ...[
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -360,6 +414,8 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     ),
                                   ],
                                 ),
+                              ],
+                              if (completedDateLabel != null) ...[
                                 Text(
                                   '·',
                                   style: TextStyle(
@@ -368,8 +424,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     color: colors.textMuted,
                                   ),
                                 ),
-                              ],
-                              if (completedDateLabel != null) ...[
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -396,25 +450,7 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                     ),
                                   ],
                                 ),
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
                               ],
-                              Text(
-                                event.type.localizedDisplayName(l10n),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: typeColor,
-                                ),
-                              ),
                             ],
                           ),
                           if (event.hasGoal &&
@@ -478,6 +514,13 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                 spacing: 12,
                                 runSpacing: 6,
                                 children: [
+                                  if (widget.showSubject)
+                                    _buildExpandedFact(
+                                      icon: event.type.iconData,
+                                      iconColor: typeColor,
+                                      text: event.type
+                                          .localizedDisplayName(l10n),
+                                    ),
                                   if (showExpandedDueDate)
                                     _buildExpandedFact(
                                       icon: Icons.calendar_today_rounded,
@@ -485,6 +528,16 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                       text: TimeUtils.formatEventDate(
                                         event.dueAt,
                                         includeTime: event.hasDueTime,
+                                        use24Hour: settings.use24HourFormat,
+                                        locale: l10n.localeName,
+                                      ),
+                                    ),
+                                  if (showExpandedTimeOnly)
+                                    _buildExpandedFact(
+                                      icon: Icons.schedule_rounded,
+                                      iconColor: colors.textSecondary,
+                                      text: TimeUtils.formatTime(
+                                        event.dueAt,
                                         use24Hour: settings.use24HourFormat,
                                         locale: l10n.localeName,
                                       ),
@@ -792,13 +845,17 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
       children: [
         Icon(icon, size: 13.5, color: iconColor),
         const SizedBox(width: 4),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: colors.textSecondary,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: colors.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

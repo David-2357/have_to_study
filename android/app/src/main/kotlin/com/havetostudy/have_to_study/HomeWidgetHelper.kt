@@ -624,6 +624,18 @@ object HomeWidgetHelper {
         manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_pending_list)
     }
 
+    internal fun renderDotBitmap(color: Int): Bitmap {
+        val size = 21
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+        return bitmap
+    }
+
     internal fun renderSubjectIconBadgeBitmap(
         subjectColor: Int,
         isDark: Boolean,
@@ -816,28 +828,25 @@ private class PendingActivitiesRemoteViewsFactory(
             item.optString("iconPngBase64", "")
         }
         val subjectName = item.optString("subjectName", "")
+        val typeKey = item.optString("typeKey", "academicActivity")
+        val typeLabel = item.optString("typeLabel", "")
+        val typeColor = when (typeKey) {
+            "exam" -> examFg
+            "assignment" -> assignmentFg
+            else -> activityFg
+        }
 
         views.setImageViewBitmap(
             R.id.widget_pending_item_icon,
             HomeWidgetHelper.renderSubjectIconBadgeBitmap(
-                subjectColor = subjectColor,
+                subjectColor = typeColor,
                 isDark = isDark,
                 iconPngBase64 = iconBase64,
-                fallbackLabel = subjectName
+                fallbackLabel = typeLabel
             )
         )
 
         views.setTextViewText(R.id.widget_pending_item_title, item.optString("title", ""))
-
-        val typeKey = item.optString("typeKey", "academicActivity")
-        val (chipBgRes, chipFgColor) = when (typeKey) {
-            "exam" -> R.drawable.bg_widget_chip_exam to examFg
-            "assignment" -> R.drawable.bg_widget_chip_assignment to assignmentFg
-            else -> R.drawable.bg_widget_chip_activity to activityFg
-        }
-        views.setTextViewText(R.id.widget_pending_item_type, item.optString("typeLabel", ""))
-        views.setInt(R.id.widget_pending_item_type, "setBackgroundResource", chipBgRes)
-        views.setTextColor(R.id.widget_pending_item_type, chipFgColor)
 
         val dueState = item.optString("dueState", "normal")
         val dueColor = when (dueState) {
@@ -848,6 +857,21 @@ private class PendingActivitiesRemoteViewsFactory(
         views.setInt(R.id.widget_pending_item_clock, "setColorFilter", dueColor)
         views.setTextViewText(R.id.widget_pending_item_due, item.optString("dueLabel", ""))
         views.setTextColor(R.id.widget_pending_item_due, dueColor)
+
+        if (subjectName.isNotEmpty()) {
+            views.setViewVisibility(R.id.widget_pending_item_sep, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_pending_item_subject_dot, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_pending_item_subject, View.VISIBLE)
+            views.setImageViewBitmap(
+                R.id.widget_pending_item_subject_dot,
+                HomeWidgetHelper.renderDotBitmap(subjectColor)
+            )
+            views.setTextViewText(R.id.widget_pending_item_subject, subjectName)
+        } else {
+            views.setViewVisibility(R.id.widget_pending_item_sep, View.GONE)
+            views.setViewVisibility(R.id.widget_pending_item_subject_dot, View.GONE)
+            views.setViewVisibility(R.id.widget_pending_item_subject, View.GONE)
+        }
 
         val hasGoal = item.optBoolean("hasGoal", false)
         if (hasGoal) {
