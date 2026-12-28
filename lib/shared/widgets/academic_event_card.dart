@@ -13,6 +13,356 @@ import '../../features/subjects/domain/subject_model.dart';
 import '../../features/academic_events/presentation/create_event_sheet.dart';
 import 'event_completion_snackbar.dart';
 
+/// Formats the collapsed due label consistently across Studies, Calendar, and Home.
+({String label, bool hasRelativeLabel}) formatCollapsedActivityDueInfo({
+  required AcademicEventModel event,
+  required int daysUntil,
+  required bool isOverdue,
+  required bool isUrgent,
+  required bool use24HourFormat,
+  required AppLocalizations l10n,
+}) {
+  final relative = TimeUtils.formatRelativeDate(event.dueAt, l10n: l10n);
+  final exactDateOnly = TimeUtils.formatEventDate(
+    event.dueAt,
+    includeTime: false,
+    use24Hour: use24HourFormat,
+    locale: l10n.localeName,
+  );
+
+  if (isUrgent && daysUntil >= -7 && daysUntil <= 7) {
+    final base =
+        (isOverdue && daysUntil == 0) ? l10n.eventCardDueToday : relative;
+    if (daysUntil >= 0 && daysUntil <= 2 && event.hasDueTime) {
+      final timeStr = TimeUtils.formatTime(
+        event.dueAt,
+        use24Hour: use24HourFormat,
+        locale: l10n.localeName,
+      );
+      return (label: '$base, $timeStr', hasRelativeLabel: true);
+    }
+    return (label: base, hasRelativeLabel: true);
+  }
+
+  if (!event.isCompleted && daysUntil >= 3 && daysUntil <= 7) {
+    return (label: relative, hasRelativeLabel: true);
+  }
+
+  return (label: exactDateOnly, hasRelativeLabel: false);
+}
+
+/// Shared collapsed activity card row used across Studies, Calendar, and Home.
+class ActivityCardHeader extends StatelessWidget {
+  final AcademicEventModel event;
+  final SubjectModel? subject;
+  final bool showSubject;
+  final bool isExpanded;
+  final String? dueLabel;
+  final bool isOverdue;
+  final bool isDueSoon;
+  final String? completedDateLabel;
+  final double? goalProgress;
+  final bool isGoalReached;
+  final bool canToggleComplete;
+  final VoidCallback onToggleComplete;
+  final Widget? trailing;
+
+  const ActivityCardHeader({
+    super.key,
+    required this.event,
+    required this.subject,
+    this.showSubject = true,
+    this.isExpanded = false,
+    this.dueLabel,
+    this.isOverdue = false,
+    this.isDueSoon = false,
+    this.completedDateLabel,
+    this.goalProgress,
+    this.isGoalReached = false,
+    this.canToggleComplete = true,
+    required this.onToggleComplete,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final typeColor = event.type.displayForegroundColor(colors.isDark);
+    final successAdaptive = AppColors.successAdaptive(colors.isDark);
+    final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
+    final dangerAdaptive = AppColors.dangerAdaptive(colors.isDark);
+    final isUrgent = isOverdue || isDueSoon;
+    final showSubjectMeta = showSubject && subject != null;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Semantics(
+          checked: event.isCompleted,
+          button: true,
+          label: event.isCompleted
+              ? l10n.eventCardReopenLabel(event.title)
+              : l10n.eventCardCompleteLabel(event.title),
+          child: Tooltip(
+            message: event.isCompleted
+                ? l10n.eventCardMarkPendingTooltip
+                : l10n.eventCardMarkCompletedTooltip,
+            child: InkResponse(
+              onTap: canToggleComplete ? onToggleComplete : null,
+              radius: 22,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Icon(
+                  event.isCompleted
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: event.isCompleted
+                      ? successAdaptive
+                      : colors.textSecondary,
+                  size: 22,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(0, 2, trailing == null ? 10 : 0, 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Tooltip(
+                      message: event.type.localizedDisplayName(l10n),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color:
+                              event.type.displayBackgroundColor(colors.isDark),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          event.type.iconData,
+                          size: 18,
+                          color: typeColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  event.title,
+                                  maxLines: isExpanded ? null : 1,
+                                  overflow: isExpanded
+                                      ? null
+                                      : TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.24,
+                                    color: event.isCompleted
+                                        ? colors.textSecondary
+                                        : colors.textPrimary,
+                                    decoration: event.isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    decorationColor: colors.textSecondary,
+                                    decorationThickness: 2,
+                                  ),
+                                ),
+                              ),
+                              if (event.isPriority) ...[
+                                const SizedBox(width: 4),
+                                Tooltip(
+                                  message: l10n.commonPriorityActivity,
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    size: 13,
+                                    color: warningAdaptive,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (showSubjectMeta)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: subject!
+                                            .displayColor(colors.isDark),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        subject!.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                Text(
+                                  event.type.localizedDisplayName(l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: typeColor,
+                                  ),
+                                ),
+                              if (!event.isCompleted && dueLabel != null) ...[
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isOverdue
+                                          ? Icons.error_outline_rounded
+                                          : (isDueSoon
+                                              ? Icons.schedule_rounded
+                                              : Icons.event_outlined),
+                                      size: 13,
+                                      color: isOverdue
+                                          ? dangerAdaptive
+                                          : (isDueSoon
+                                              ? warningAdaptive
+                                              : colors.textSecondary),
+                                    ),
+                                    const SizedBox(width: 3.5),
+                                    Flexible(
+                                      child: Text(
+                                        dueLabel!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isUrgent
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                          color: isOverdue
+                                              ? dangerAdaptive
+                                              : (isDueSoon
+                                                  ? warningAdaptive
+                                                  : colors.textSecondary),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              if (completedDateLabel != null) ...[
+                                Text(
+                                  '·',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.task_alt_rounded,
+                                      size: 13,
+                                      color: successAdaptive,
+                                    ),
+                                    const SizedBox(width: 3.5),
+                                    Flexible(
+                                      child: Text(
+                                        completedDateLabel!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: successAdaptive,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (goalProgress != null) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: goalProgress,
+                      minHeight: 3.5,
+                      backgroundColor: colors.surfaceVariant,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isGoalReached
+                            ? successAdaptive
+                            : AppColors.primaryAdaptive(colors.isDark),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 4),
+          trailing!,
+        ],
+      ],
+    );
+  }
+}
+
 class AcademicEventCard extends ConsumerStatefulWidget {
   final AcademicEventModel event;
   final SubjectModel subject;
@@ -67,43 +417,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     );
   }
 
-  ({String label, bool hasRelativeLabel}) _formatCollapsedDueInfo({
-    required AcademicEventModel event,
-    required int daysUntil,
-    required bool isOverdue,
-    required bool isUrgent,
-    required bool use24HourFormat,
-  }) {
-    final l10n = context.l10n;
-    final relative = TimeUtils.formatRelativeDate(event.dueAt, l10n: l10n);
-    final exactDateOnly = TimeUtils.formatEventDate(
-      event.dueAt,
-      includeTime: false,
-      use24Hour: use24HourFormat,
-      locale: l10n.localeName,
-    );
-
-    if (isUrgent && daysUntil >= -7 && daysUntil <= 7) {
-      final base =
-          (isOverdue && daysUntil == 0) ? l10n.eventCardDueToday : relative;
-      if (daysUntil >= 0 && daysUntil <= 2 && event.hasDueTime) {
-        final timeStr = TimeUtils.formatTime(
-          event.dueAt,
-          use24Hour: use24HourFormat,
-          locale: l10n.localeName,
-        );
-        return (label: '$base, $timeStr', hasRelativeLabel: true);
-      }
-      return (label: base, hasRelativeLabel: true);
-    }
-
-    if (!event.isCompleted && daysUntil >= 3 && daysUntil <= 7) {
-      return (label: relative, hasRelativeLabel: true);
-    }
-
-    return (label: exactDateOnly, hasRelativeLabel: false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -111,7 +424,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final event = widget.event;
     final subject = widget.subject;
-    final subColor = subject.displayColor(colors.isDark);
     final typeColor = event.type.displayForegroundColor(colors.isDark);
     final sessions = ref.watch(focusSessionsProvider);
     final settings = ref.watch(settingsProvider);
@@ -170,18 +482,18 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
         !event.isCompleted && !isOverdue && daysUntil >= 0 && daysUntil <= 2;
     final isUrgent = isOverdue || isDueSoon;
 
-    final dueInfo = _formatCollapsedDueInfo(
+    final dueInfo = formatCollapsedActivityDueInfo(
       event: event,
       daysUntil: daysUntil,
       isOverdue: isOverdue,
       isUrgent: isUrgent,
       use24HourFormat: settings.use24HourFormat,
+      l10n: l10n,
     );
     final dueLabel = dueInfo.label;
     final hasRelativeDueLabel = dueInfo.hasRelativeLabel;
 
     final successAdaptive = AppColors.successAdaptive(colors.isDark);
-    final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
     final dangerAdaptive = AppColors.dangerAdaptive(colors.isDark);
 
     final String? completedDateLabel;
@@ -204,7 +516,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
     final hasExpandedFacts = widget.showSubject ||
         showExpandedDueDate ||
         showExpandedTimeOnly ||
-        event.isPriority ||
         event.academicWeight > 0;
 
     return Material(
@@ -221,279 +532,38 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Semantics(
-                    checked: event.isCompleted,
-                    button: true,
-                    label: event.isCompleted
-                        ? l10n.eventCardReopenLabel(event.title)
-                        : l10n.eventCardCompleteLabel(event.title),
-                    child: Tooltip(
-                      message: event.isCompleted
-                          ? l10n.eventCardMarkPendingTooltip
-                          : l10n.eventCardMarkCompletedTooltip,
-                      child: InkResponse(
-                        onTap: subject.isActive ? _handleToggleComplete : null,
-                        radius: 22,
-                        child: SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Icon(
-                            event.isCompleted
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                            color: event.isCompleted
-                                ? successAdaptive
-                                : colors.textSecondary,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
+              ActivityCardHeader(
+                event: event,
+                subject: subject,
+                showSubject: widget.showSubject,
+                isExpanded: _isExpanded,
+                dueLabel: dueLabel,
+                isOverdue: isOverdue,
+                isDueSoon: isDueSoon,
+                completedDateLabel: completedDateLabel,
+                goalProgress: (event.hasGoal &&
+                        targetSeconds > 0 &&
+                        !_isExpanded &&
+                        !event.isCompleted)
+                    ? progress
+                    : null,
+                isGoalReached: isGoalReached,
+                canToggleComplete: subject.isActive,
+                onToggleComplete: _handleToggleComplete,
+                trailing: IconButton(
+                  tooltip: _isExpanded
+                      ? l10n.eventCardCollapseDetails
+                      : l10n.eventCardViewDetails,
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  icon: Icon(
+                    _isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: colors.textSecondary,
                   ),
-                  Tooltip(
-                    message: event.type.localizedDisplayName(l10n),
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: event.type.displayBackgroundColor(colors.isDark),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        event.type.iconData,
-                        size: 18,
-                        color: typeColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        event.title,
-                                        maxLines: _isExpanded ? null : 1,
-                                        overflow: _isExpanded
-                                            ? null
-                                            : TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w800,
-                                          height: 1.24,
-                                          color: event.isCompleted
-                                              ? colors.textSecondary
-                                              : colors.textPrimary,
-                                          decoration: event.isCompleted
-                                              ? TextDecoration.lineThrough
-                                              : null,
-                                          decorationColor: colors.textSecondary,
-                                          decorationThickness: 2,
-                                        ),
-                                      ),
-                                    ),
-                                    if (event.isPriority) ...[
-                                      const SizedBox(width: 4),
-                                      Tooltip(
-                                        message: l10n.commonPriorityActivity,
-                                        child: Icon(
-                                          Icons.star_rounded,
-                                          size: 13,
-                                          color: warningAdaptive,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (widget.showSubject)
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 7,
-                                      height: 7,
-                                      decoration: BoxDecoration(
-                                        color: subColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Flexible(
-                                      child: Text(
-                                        subject.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: colors.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Text(
-                                  event.type.localizedDisplayName(l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: typeColor,
-                                  ),
-                                ),
-                              if (!event.isCompleted) ...[
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      isOverdue
-                                          ? Icons.error_outline_rounded
-                                          : (isDueSoon
-                                              ? Icons.schedule_rounded
-                                              : Icons.event_outlined),
-                                      size: 13,
-                                      color: isOverdue
-                                          ? dangerAdaptive
-                                          : (isDueSoon
-                                              ? warningAdaptive
-                                              : colors.textSecondary),
-                                    ),
-                                    const SizedBox(width: 3.5),
-                                    Flexible(
-                                      child: Text(
-                                        dueLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: isUrgent
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: isOverdue
-                                              ? dangerAdaptive
-                                              : (isDueSoon
-                                                  ? warningAdaptive
-                                                  : colors.textSecondary),
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (completedDateLabel != null) ...[
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.task_alt_rounded,
-                                      size: 13,
-                                      color: successAdaptive,
-                                    ),
-                                    const SizedBox(width: 3.5),
-                                    Flexible(
-                                      child: Text(
-                                        completedDateLabel,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: successAdaptive,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (event.hasGoal &&
-                              targetSeconds > 0 &&
-                              !_isExpanded &&
-                              !event.isCompleted) ...[
-                            const SizedBox(height: 8),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: progress,
-                                minHeight: 3.5,
-                                backgroundColor: colors.surfaceVariant,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  isGoalReached
-                                      ? successAdaptive
-                                      : AppColors.primaryAdaptive(
-                                          colors.isDark,
-                                        ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: _isExpanded
-                        ? l10n.eventCardCollapseDetails
-                        : l10n.eventCardViewDetails,
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: Icon(
-                      _isExpanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      color: colors.textSecondary,
-                    ),
-                    onPressed: _toggleExpand,
-                  ),
-                ],
+                  onPressed: _toggleExpand,
+                ),
               ),
               AnimatedSize(
                 duration: disableMotion
@@ -541,12 +611,6 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                         use24Hour: settings.use24HourFormat,
                                         locale: l10n.localeName,
                                       ),
-                                    ),
-                                  if (event.isPriority)
-                                    _buildExpandedFact(
-                                      icon: Icons.star_rounded,
-                                      iconColor: warningAdaptive,
-                                      text: l10n.commonPriority,
                                     ),
                                   if (event.academicWeight > 0)
                                     _buildExpandedFact(
