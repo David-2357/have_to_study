@@ -3196,6 +3196,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).';
 
   @override
+  String get settingsLoadDemoLanguageBody =>
+      'Elige el idioma de los datos de prueba.';
+
+  @override
   String get settingsDemoLoadedSnackbar => 'Datos de demostración cargados.';
 
   @override

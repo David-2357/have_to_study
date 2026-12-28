@@ -5328,6 +5328,12 @@ abstract class AppLocalizations {
   /// **'Populates sample subjects, deliverables, and sessions (saves a local backup first).'**
   String get settingsLoadDemoSub;
 
+  /// No description provided for @settingsLoadDemoLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language for the sample data.'**
+  String get settingsLoadDemoLanguageBody;
+
   /// No description provided for @settingsDemoLoadedSnackbar.
   ///
   /// In en, this message translates to:

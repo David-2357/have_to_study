@@ -1904,7 +1904,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             onTap: () async {
               HapticFeedback.lightImpact();
-              await DemoDataSeeder.seedAndReload(ref);
+              final selectedLang = await showDialog<String>(
+                context: context,
+                builder: (dialogCtx) => AlertDialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  title: Text(
+                    l10n.settingsLoadDemoTitle,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.settingsLoadDemoLanguageBody),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(dialogCtx, 'es'),
+                              child: Text(l10n.langSpanish),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(dialogCtx, 'en'),
+                              child: Text(l10n.langEnglish),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogCtx),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ],
+                ),
+              );
+              if (selectedLang == null || !context.mounted) return;
+              await DemoDataSeeder.seedAndReload(
+                ref,
+                languageCode: selectedLang,
+              );
               await _loadBackupSettings();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(

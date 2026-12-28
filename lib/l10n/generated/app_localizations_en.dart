@@ -3163,6 +3163,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Populates sample subjects, deliverables, and sessions (saves a local backup first).';
 
   @override
+  String get settingsLoadDemoLanguageBody =>
+      'Choose the language for the sample data.';
+
+  @override
   String get settingsDemoLoadedSnackbar => 'Demo data loaded.';
 
   @override

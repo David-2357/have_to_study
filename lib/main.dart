@@ -114,8 +114,10 @@ void main() async {
   final db = AppDatabase();
 
   const bool seedDemoOnLaunch = bool.fromEnvironment('SEED_DEMO');
+  const String seedDemoLang =
+      String.fromEnvironment('SEED_DEMO_LANG', defaultValue: 'es');
   if (kDebugMode && seedDemoOnLaunch) {
-    await DemoDataSeeder.seedDatabase(db);
+    await DemoDataSeeder.seedDatabase(db, languageCode: seedDemoLang);
   } else if (!hasCompletedOnboarding) {
     // Si aún no ha completado el asistente, garantizar que la base de datos empiece completamente limpia
     await db.clearAllData();

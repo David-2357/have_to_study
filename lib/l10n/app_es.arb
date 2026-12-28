@@ -871,6 +871,7 @@
   "settingsDebugSection": "Herramientas de Desarrollo (Debug)",
   "settingsLoadDemoTitle": "Cargar datos de demostración",
   "settingsLoadDemoSub": "Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).",
+  "settingsLoadDemoLanguageBody": "Elige el idioma de los datos de prueba.",
   "settingsDemoLoadedSnackbar": "Datos de demostración cargados.",
   "settingsDebugAlertsTitle": "Probar avisos y notificaciones",
   "settingsDebugAlertsDelayedSub": "Programa la alarma real a 5 segundos vista para probar pantalla bloqueada o segundo plano.",

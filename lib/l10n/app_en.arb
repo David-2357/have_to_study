@@ -2265,6 +2265,7 @@
   "settingsDebugSection": "Developer Tools (Debug)",
   "settingsLoadDemoTitle": "Load demo data",
   "settingsLoadDemoSub": "Populates sample subjects, deliverables, and sessions (saves a local backup first).",
+  "settingsLoadDemoLanguageBody": "Choose the language for the sample data.",
   "settingsDemoLoadedSnackbar": "Demo data loaded.",
   "settingsDebugAlertsTitle": "Test alerts and notifications",
   "settingsDebugAlertsDelayedSub": "Schedules the real alarm 5 seconds ahead to test lock screen or background.",
