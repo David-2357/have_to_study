@@ -1848,6 +1848,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closureStatsTitle => 'Resumen del semestre';
 
   @override
+  String closureStatsPassedChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aprobadas',
+      one: '1 aprobada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closureStatsContinuesChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siguen',
+      one: '1 sigue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closureStatsInactiveChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inactivas',
+      one: '1 inactiva',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get closureStatsTotalTime => 'Tiempo de estudio';
 
   @override
@@ -3196,6 +3229,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Rellena asignaturas, entregas y sesiones de prueba (guarda copia local previa).';
 
   @override
+  String get settingsLoadDemoLanguageBody =>
+      'Elige el idioma de los datos de prueba.';
+
+  @override
   String get settingsDemoLoadedSnackbar => 'Datos de demostración cargados.';
 
   @override
@@ -3934,11 +3971,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reminderNotifOneDayBefore => 'Aviso 1 día antes';
 
   @override
-  String get settingsDebugReminderTitle => 'Notificación de recordatorio';
+  String reminderAlertDayBeforeAt(String time) {
+    return 'Aviso el día antes, $time';
+  }
+
+  @override
+  String reminderAlertSameDayAt(String time) {
+    return 'Aviso hoy, $time';
+  }
+
+  @override
+  String get settingsDebugReminderTitle => 'Recordatorio (1 día antes)';
 
   @override
   String get settingsDebugReminderSub =>
       'Simula la alerta de recordatorio 1 día antes';
+
+  @override
+  String get settingsDebugReminderSameDayTitle => 'Recordatorio (mismo día)';
+
+  @override
+  String get settingsDebugReminderSameDaySub =>
+      'Simula la alerta del mismo día (sustituye a la del día anterior)';
 
   @override
   String reminderUndoDeleted(String title) {
@@ -3973,7 +4027,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get localCastInactiveDesc =>
-      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 6 dígitos podrán conectarse.';
+      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 3 dígitos podrán conectarse.';
 
   @override
   String get localCastUrlLabel => 'DIRECCIÓN WEB (MISMA WI-FI)';

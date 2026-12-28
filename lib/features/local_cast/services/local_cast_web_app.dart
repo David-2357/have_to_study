@@ -53,6 +53,31 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     --danger: #F87171;
     --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
   }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-var: #334155;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --text-muted: #64748B;
+      --primary: #F07167;
+      --primary-solid: #B74134;
+      --primary-bg: rgba(183, 65, 52, 0.22);
+      --teal: #2DD4BF;
+      --teal-bg: rgba(13, 148, 136, 0.22);
+      --indigo: #818CF8;
+      --indigo-bg: rgba(79, 70, 229, 0.22);
+      --info: #60A5FA;
+      --info-solid: #2563EB;
+      --info-bg: rgba(37, 99, 235, 0.22);
+      --success: #4ADE80;
+      --danger: #F87171;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+  }
+  ::selection { background: var(--primary-bg); color: var(--text); }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
@@ -114,29 +139,228 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   .icon-btn:hover { background: var(--surface-var); color: var(--text); }
 
   /* Pairing View */
-  .pair-card { margin-top: 32px; text-align: center; padding: 28px 22px; }
-  .pair-icon {
-    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
-    background: var(--primary-bg); color: var(--primary);
-    display: flex; align-items: center; justify-content: center; font-size: 26px;
+  .pair-stage {
+    min-height: calc(100vh - 84px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 0;
   }
-  .pair-title { font-size: 21px; font-weight: 800; margin-bottom: 6px; }
-  .pair-desc { font-size: 13px; color: var(--text-sec); line-height: 1.45; margin-bottom: 22px; }
-  .field { text-align: left; margin-bottom: 14px; }
-  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sec); margin-bottom: 6px; }
-  .field input {
-    width: 100%; height: 48px; border-radius: 14px;
-    border: 1px solid var(--border); background: var(--surface-var);
-    color: var(--text); padding: 0 14px; font-size: 15px; font-weight: 600; outline: none;
+  .pair-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px 26px 24px;
+    border-radius: 22px;
+    text-align: left;
   }
-  .field input:focus { border-color: var(--primary); }
-  .field input.pin-input {
-    text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 8px;
-    font-variant-numeric: tabular-nums; height: 56px;
+  .pair-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pair-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--primary-bg);
+    flex-shrink: 0;
+  }
+  .pair-brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pair-brand-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .pair-brand-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sec);
+    margin-top: 2px;
+  }
+  .pair-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    margin-top: 22px;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .pair-desc {
+    font-size: 13.5px;
+    color: var(--text-sec);
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+  .field { text-align: left; margin-bottom: 16px; }
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sec);
+    margin-bottom: 7px;
+  }
+  .field-label-row label { margin-bottom: 0; }
+  .pin-cells {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .pin-cell {
+    width: 100%;
+    height: 76px;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-var);
+    color: var(--text);
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--primary);
+    outline: none;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pin-cell::placeholder { color: var(--text-muted); opacity: 0.45; }
+  .pin-cell:focus {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+  }
+  .pin-cell.filled {
+    background: var(--surface);
+    border-color: var(--text-muted);
+  }
+  .pin-cells.invalid .pin-cell {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+  }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+    88% { transform: translateX(3px); }
+  }
+  .pin-cells.shake { animation: pinShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    .pin-cells.shake { animation: none; }
+  }
+  .device-input-wrap { position: relative; display: flex; align-items: center; }
+  .device-input-icon {
+    position: absolute;
+    left: 13px;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .field input.device-input {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-var);
+    color: var(--text);
+    padding: 0 14px 0 38px;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .field input.device-input:focus {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--primary-bg);
   }
   .pair-err {
-    color: var(--danger); font-size: 12.5px; font-weight: 700;
-    margin-bottom: 12px; min-height: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--danger);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.24);
+  }
+  .pair-err-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pair-submit {
+    background: var(--primary-solid);
+    height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+  .pair-submit:hover:not(:disabled) { filter: brightness(1.06); }
+  .pair-submit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .pair-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: pairSpin 0.7s linear infinite;
+  }
+  @keyframes pairSpin { to { transform: rotate(360deg); } }
+  .pair-footnote {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .pair-footnote svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 420px) {
+    .pair-card { padding: 24px 20px 20px; }
+    .pin-cell { height: 68px; font-size: 28px; }
   }
 
   /* Segmented Control */
@@ -157,14 +381,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   }
 
   /* Timer Dial */
-  .timer-section { display: flex; flex-direction: column; align-items: center; }
-  .phase-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
-    margin-bottom: 20px;
-  }
-  .phase-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .timer-section { display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
   .dial-wrap { position: relative; width: 236px; height: 236px; margin-bottom: 16px; }
   .dial-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .dial-track { fill: none; stroke: var(--surface-var); stroke-width: 12; }
@@ -348,22 +565,69 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
 <body>
 <div class="shell">
   <!-- PAIRING GATE -->
-  <div id="pairView" class="card pair-card">
-    <div class="pair-icon">📡</div>
-    <h1 class="pair-title" id="pairTitle">Connect to Local Cast</h1>
-    <p class="pair-desc" id="pairDesc">Enter the 6-digit pairing PIN displayed on the Have to Study mobile app.</p>
-    <form id="pairForm">
-      <div class="field">
-        <label for="pinInput" id="pinLabel">Pairing PIN</label>
-        <input id="pinInput" class="pin-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+  <div id="pairView" class="pair-stage">
+    <div class="card pair-card">
+      <div class="pair-brand">
+        <div class="pair-brand-mark">
+          <img src="/favicon.png" alt="Have to Study">
+        </div>
+        <div>
+          <div class="pair-brand-name">Have to Study</div>
+          <div class="pair-brand-sub">Local Cast</div>
+        </div>
       </div>
-      <div class="field">
-        <label for="deviceInput" id="deviceLabel">Device name</label>
-        <input id="deviceInput" type="text" maxlength="40" placeholder="Desktop Browser">
+
+      <h1 class="pair-title" id="pairTitle">Enter pairing PIN</h1>
+      <p class="pair-desc" id="pairDesc">Type the 3-digit code shown in Local Cast on your phone to connect this browser.</p>
+
+      <form id="pairForm" novalidate>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="pinDigit0" id="pinLabel">3-digit PIN</label>
+          </div>
+          <div id="pinCells" class="pin-cells" role="group" aria-labelledby="pinLabel">
+            <input id="pinDigit0" class="pin-cell" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="3" placeholder="0" aria-label="PIN digit 1 of 3">
+            <input id="pinDigit1" class="pin-cell" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="1" placeholder="0" aria-label="PIN digit 2 of 3">
+            <input id="pinDigit2" class="pin-cell" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="1" placeholder="0" aria-label="PIN digit 3 of 3">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deviceInput" id="deviceLabel">Device name</label>
+          <div class="device-input-wrap">
+            <svg class="device-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"/>
+              <path d="M2 20h20"/>
+              <path d="M9 16v4M15 16v4"/>
+            </svg>
+            <input id="deviceInput" class="device-input" type="text" maxlength="40" placeholder="Desktop Browser">
+          </div>
+        </div>
+
+        <div class="pair-err hidden" id="pairErrorBox" role="alert">
+          <svg class="pair-err-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v5"/>
+            <circle cx="12" cy="16.5" r="0.6" fill="currentColor"/>
+          </svg>
+          <span id="pairError"></span>
+        </div>
+
+        <button type="submit" class="btn-primary pair-submit" id="pairSubmitBtn">
+          <span class="pair-spinner hidden" id="pairSpinner" aria-hidden="true"></span>
+          <span id="pairSubmitLabel">Connect browser</span>
+        </button>
+      </form>
+
+      <div class="pair-footnote">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="19.5" r="0.8" fill="currentColor"/>
+        </svg>
+        <span id="pairFootnote">Local Wi-Fi only · No internet required</span>
       </div>
-      <div class="pair-err" id="pairError"></div>
-      <button type="submit" class="btn-primary" id="pairSubmitBtn">Pair device</button>
-    </form>
+    </div>
   </div>
 
   <!-- MAIN CONTROLLER -->
@@ -528,11 +792,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       </div>
 
       <div class="timer-section">
-        <div id="phasePill" class="phase-pill">
-          <span id="phaseDot" class="phase-dot"></span>
-          <span id="phaseText">FOCUS</span>
-        </div>
-
         <div class="dial-wrap">
           <svg class="dial-svg" viewBox="0 0 220 220">
             <circle class="dial-track" cx="110" cy="110" r="96"></circle>
@@ -884,6 +1143,137 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     $('connText').textContent = label;
   }
 
+  const isBrowserEs = /^es\b/i.test(navigator.language || '');
+  const pairI18n = isBrowserEs
+    ? {
+        title: 'Introduce el PIN de vinculación',
+        desc: 'Escribe el código de 3 dígitos que aparece en Local Cast en tu móvil para conectar este navegador.',
+        pinLabel: 'PIN de 3 dígitos',
+        deviceLabel: 'Nombre del dispositivo',
+        submit: 'Conectar navegador',
+        submitting: 'Conectando…',
+        footnote: 'Solo red Wi-Fi local · Sin internet',
+        errIncomplete: 'Introduce los 3 dígitos del PIN.',
+        errRateLimit: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
+        errInvalid: 'PIN incorrecto. Comprueba el código en tu móvil.',
+        errNetwork: 'No se pudo conectar con el móvil en esta red Wi-Fi.',
+        errRevoked: 'La conexión se cerró desde la app móvil.',
+        errExpired: 'La sesión caducó o fue revocada. Introduce el PIN actual.',
+        errEnded: 'Sesión finalizada. Introduce el PIN actual para reconectar.'
+      }
+    : {
+        title: 'Enter pairing PIN',
+        desc: 'Type the 3-digit code shown in Local Cast on your phone to connect this browser.',
+        pinLabel: '3-digit PIN',
+        deviceLabel: 'Device name',
+        submit: 'Connect browser',
+        submitting: 'Connecting…',
+        footnote: 'Local Wi-Fi only · No internet required',
+        errIncomplete: 'Enter all 3 digits of the PIN.',
+        errRateLimit: 'Too many attempts. Wait a minute and try again.',
+        errInvalid: 'Invalid PIN. Check the code on your phone.',
+        errNetwork: 'Could not reach the mobile device on this Wi-Fi network.',
+        errRevoked: 'Connection was disconnected from the mobile app.',
+        errExpired: 'Pairing session expired or was revoked. Enter the current PIN.',
+        errEnded: 'Session ended. Enter the current PIN to reconnect.'
+      };
+
+  $('pairTitle').textContent = pairI18n.title;
+  $('pairDesc').textContent = pairI18n.desc;
+  $('pinLabel').textContent = pairI18n.pinLabel;
+  $('deviceLabel').textContent = pairI18n.deviceLabel;
+  $('pairSubmitLabel').textContent = pairI18n.submit;
+  $('pairFootnote').textContent = pairI18n.footnote;
+
+  const pinCells = [$('pinDigit0'), $('pinDigit1'), $('pinDigit2')];
+  const pinCellsWrap = $('pinCells');
+
+  function getPinValue() {
+    return pinCells.map((el) => el.value).join('');
+  }
+
+  function clearPinCells() {
+    pinCells.forEach((el) => {
+      el.value = '';
+      el.classList.remove('filled');
+    });
+  }
+
+  function setPairError(msg = '', shake = false) {
+    const hasErr = !!msg;
+    $('pairError').textContent = msg;
+    $('pairErrorBox').classList.toggle('hidden', !hasErr);
+    pinCellsWrap.classList.toggle('invalid', hasErr && shake);
+    if (shake) {
+      pinCellsWrap.classList.remove('shake');
+      void pinCellsWrap.offsetWidth;
+      pinCellsWrap.classList.add('shake');
+    }
+  }
+
+  function fillPinFromString(raw, startIdx = 0) {
+    const digits = String(raw || '').replace(/\D/g, '').slice(0, 3);
+    if (!digits) return;
+    setPairError('');
+    if (digits.length > 1) {
+      for (let i = 0; i < 3; i++) {
+        pinCells[i].value = digits[i] || '';
+        pinCells[i].classList.toggle('filled', !!pinCells[i].value);
+      }
+      const nextFocus = Math.min(digits.length, 2);
+      pinCells[nextFocus].focus();
+      return;
+    }
+    pinCells[startIdx].value = digits[0];
+    pinCells[startIdx].classList.add('filled');
+    if (startIdx < 2) {
+      pinCells[startIdx + 1].focus();
+    }
+  }
+
+  pinCells.forEach((cell, idx) => {
+    cell.addEventListener('focus', () => cell.select());
+    cell.addEventListener('input', () => {
+      const digits = cell.value.replace(/\D/g, '');
+      setPairError('');
+      if (!digits) {
+        cell.value = '';
+        cell.classList.remove('filled');
+        return;
+      }
+      fillPinFromString(digits, idx);
+    });
+    cell.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace') {
+        setPairError('');
+        if (cell.value) {
+          cell.value = '';
+          cell.classList.remove('filled');
+          e.preventDefault();
+        } else if (idx > 0) {
+          pinCells[idx - 1].value = '';
+          pinCells[idx - 1].classList.remove('filled');
+          pinCells[idx - 1].focus();
+          e.preventDefault();
+        }
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        e.preventDefault();
+        pinCells[idx - 1].focus();
+      } else if (e.key === 'ArrowRight' && idx < 2) {
+        e.preventDefault();
+        pinCells[idx + 1].focus();
+      }
+    });
+    cell.addEventListener('paste', (e) => {
+      const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const digits = text.replace(/\D/g, '');
+      if (digits) {
+        e.preventDefault();
+        fillPinFromString(digits, 0);
+      }
+    });
+  });
+
   function showPairScreen(errMsg = '') {
     latestState = null;
     pomoTargetEndPerf = null;
@@ -898,7 +1288,8 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     $('settingsModal').classList.add('hidden');
     $('unboundedCancelModal').classList.add('hidden');
     $('pairView').classList.remove('hidden');
-    $('pairError').textContent = errMsg;
+    setPairError(errMsg);
+    setTimeout(() => pinCells[0]?.focus(), 40);
   }
 
   function showControllerScreen() {
@@ -910,14 +1301,18 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     e.preventDefault();
     ensureAudioContext();
 
-    const pin = $('pinInput').value.trim();
+    const pin = getPinValue().trim();
     const deviceName = $('deviceInput').value.trim() || 'Web Browser';
-    if (pin.length !== 6) {
-      $('pairError').textContent = 'Enter the 6-digit PIN.';
+    if (pin.length !== 3) {
+      setPairError(pairI18n.errIncomplete, true);
+      const firstEmpty = pinCells.findIndex((c) => !c.value);
+      pinCells[firstEmpty >= 0 ? firstEmpty : 0].focus();
       return;
     }
     $('pairSubmitBtn').disabled = true;
-    $('pairError').textContent = '';
+    $('pairSpinner').classList.remove('hidden');
+    $('pairSubmitLabel').textContent = pairI18n.submitting;
+    setPairError('');
     try {
       const res = await fetch('/api/pair', {
         method: 'POST',
@@ -927,22 +1322,26 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 429) {
-          $('pairError').textContent = 'Too many attempts. Wait a minute and try again.';
+          setPairError(pairI18n.errRateLimit, true);
         } else {
-          $('pairError').textContent = 'Invalid PIN. Check the code on your phone.';
+          setPairError(pairI18n.errInvalid, true);
+          clearPinCells();
+          pinCells[0].focus();
         }
         return;
       }
       localStorage.setItem(DEVICE_KEY, deviceName);
       token = body.token;
       sessionStorage.setItem(TOKEN_KEY, token);
-      $('pinInput').value = '';
+      clearPinCells();
       showControllerScreen();
       connectWebSocket();
     } catch (_) {
-      $('pairError').textContent = 'Could not reach the mobile device on this Wi-Fi network.';
+      setPairError(pairI18n.errNetwork);
     } finally {
       $('pairSubmitBtn').disabled = false;
+      $('pairSpinner').classList.add('hidden');
+      $('pairSubmitLabel').textContent = pairI18n.submit;
     }
   });
 
@@ -1010,7 +1409,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
         token = '';
         sessionStorage.removeItem(TOKEN_KEY);
         cleanupSocket();
-        showPairScreen('Connection was disconnected from the mobile app.');
+        showPairScreen(pairI18n.errRevoked);
         return;
       }
       if (msg.type === 'phase_completed') {
@@ -1038,7 +1437,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       if (ev.code === 4001) {
         token = '';
         sessionStorage.removeItem(TOKEN_KEY);
-        showPairScreen('Pairing session expired or was revoked.');
+        showPairScreen(pairI18n.errExpired);
         return;
       }
       scheduleReconnect();
@@ -1056,7 +1455,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
         sessionStorage.removeItem(TOKEN_KEY);
         clearTimeout(reconnectTimer);
         cleanupSocket();
-        showPairScreen('Session ended. Enter the current PIN to reconnect.');
+        showPairScreen(pairI18n.errEnded);
       }
     } catch (_) {}
   }
@@ -1305,11 +1704,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     if (s.mode === 'pomodoro') {
       const p = s.pomodoro;
       const accent = p.phaseColor;
-      const pillFg = p.phaseFgColor || accent;
-      $('phasePill').style.background = p.phaseBgColor;
-      $('phasePill').style.color = pillFg;
-      $('phaseDot').style.background = pillFg;
-      $('phaseText').textContent = p.pillLabel;
       $('dialProg').style.stroke = accent;
       $('dialSub').textContent = p.cycleSubtitle;
 
@@ -1345,10 +1739,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       $('lblCancelPomodoro').textContent = str.finishAndReset;
     } else {
       const u = s.unbounded;
-      $('phasePill').style.background = 'var(--info-bg)';
-      $('phasePill').style.color = 'var(--info)';
-      $('phaseDot').style.background = 'var(--info)';
-      $('phaseText').textContent = u.pillLabel;
       $('dialProg').style.stroke = 'var(--info-solid)';
       $('cyclesRow').classList.add('hidden');
 

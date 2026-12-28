@@ -1215,6 +1215,30 @@
   "closureTabSubjects": "Subjects",
   "closureTabStats": "Term stats",
   "closureStatsTitle": "Term summary",
+  "closureStatsPassedChip": "{count, plural, =1{1 passed} other{{count} passed}}",
+  "@closureStatsPassedChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureStatsContinuesChip": "{count, plural, =1{1 continues} other{{count} continue}}",
+  "@closureStatsContinuesChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureStatsInactiveChip": "{count, plural, =1{1 inactive} other{{count} inactive}}",
+  "@closureStatsInactiveChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "closureStatsTotalTime": "Study time",
   "closureStatsSessions": "Focus sessions",
   "closureStatsActiveDays": "Active days",
@@ -2265,6 +2289,7 @@
   "settingsDebugSection": "Developer Tools (Debug)",
   "settingsLoadDemoTitle": "Load demo data",
   "settingsLoadDemoSub": "Populates sample subjects, deliverables, and sessions (saves a local backup first).",
+  "settingsLoadDemoLanguageBody": "Choose the language for the sample data.",
   "settingsDemoLoadedSnackbar": "Demo data loaded.",
   "settingsDebugAlertsTitle": "Test alerts and notifications",
   "settingsDebugAlertsDelayedSub": "Schedules the real alarm 5 seconds ahead to test lock screen or background.",
@@ -2636,8 +2661,26 @@
   "reminderDeleteBody": "This reminder and its scheduled notification will be removed.",
   "reminderBadgeLabel": "Reminder",
   "reminderNotifOneDayBefore": "Notifies 1 day before",
-  "settingsDebugReminderTitle": "Reminder notification",
+  "reminderAlertDayBeforeAt": "Alert day before, {time}",
+  "@reminderAlertDayBeforeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAlertSameDayAt": "Alert today, {time}",
+  "@reminderAlertSameDayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDebugReminderTitle": "Reminder (1 day before)",
   "settingsDebugReminderSub": "Simulates the 1-day-before reminder alert",
+  "settingsDebugReminderSameDayTitle": "Reminder (same day)",
+  "settingsDebugReminderSameDaySub": "Simulates the same-day reminder alert (replaces day-before)",
   "reminderUndoDeleted": "Reminder \"{title}\" deleted",
   "@reminderUndoDeleted": {
     "placeholders": {
@@ -2654,7 +2697,7 @@
   "localCastSubtitle": "Control your session from a browser on the same Wi-Fi",
   "localCastStartBtn": "Start Local Cast",
   "localCastStopBtn": "Stop Local Cast",
-  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.",
+  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 3-digit PIN can connect.",
   "localCastUrlLabel": "WEB ADDRESS (SAME WI-FI)",
   "localCastCopyUrlTooltip": "Copy URL",
   "localCastUrlCopied": "Local Cast URL copied to clipboard",

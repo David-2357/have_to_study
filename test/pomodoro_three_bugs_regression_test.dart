@@ -157,7 +157,8 @@ void main() {
     // ActiveSessionScreen opens directly in Sin límites tab at 02:05 paused
     await tester.pumpWidget(wrap(container2, const ActiveSessionScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('CRONÓMETRO EN PAUSA'), findsOneWidget);
+    expect(find.text('Reanudar'), findsOneWidget);
+    expect(find.text('Guardar sesión'), findsOneWidget);
     expect(find.text('02:05'), findsOneWidget);
     expect(find.text('Práctica Planificador'), findsOneWidget);
   });

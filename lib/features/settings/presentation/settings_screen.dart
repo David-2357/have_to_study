@@ -1775,7 +1775,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'HAVE TO STUDY · v2.1.0',
+                          'HAVE TO STUDY · v2.1.1',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1904,7 +1904,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             onTap: () async {
               HapticFeedback.lightImpact();
-              await DemoDataSeeder.seedAndReload(ref);
+              final selectedLang = await showDialog<String>(
+                context: context,
+                builder: (dialogCtx) => AlertDialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  title: Text(
+                    l10n.settingsLoadDemoTitle,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.settingsLoadDemoLanguageBody),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(dialogCtx, 'es'),
+                              child: Text(l10n.langSpanish),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(dialogCtx, 'en'),
+                              child: Text(l10n.langEnglish),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogCtx),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ],
+                ),
+              );
+              if (selectedLang == null || !context.mounted) return;
+              await DemoDataSeeder.seedAndReload(
+                ref,
+                languageCode: selectedLang,
+              );
               await _loadBackupSettings();
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
@@ -2180,9 +2227,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     reminder: sampleReminder,
                     subjectName: reminderSubject?.name,
                     subjectColorValue: reminderSubject?.colorValue,
+                    isSameDay: false,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugReminderTitle);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.today_rounded,
+                accent: AppColors.warningAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: l10n.settingsDebugReminderSameDayTitle,
+                subtitle: l10n.settingsDebugReminderSameDaySub,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final reminders = ref.read(remindersProvider);
+                  final sampleReminder = reminders.firstOrNull ??
+                      ReminderModel(
+                        id: 'debug-reminder',
+                        title: 'Repasar apuntes de laboratorio',
+                        subjectId: subjects.firstOrNull?.id,
+                        date: DateTime.now(),
+                      );
+                  final reminderSubject = sampleReminder.subjectId == null
+                      ? null
+                      : subjects
+                          .where((s) => s.id == sampleReminder.subjectId)
+                          .firstOrNull;
+                  await NotificationService().debugTriggerReminderAlert(
+                    reminder: sampleReminder,
+                    subjectName: reminderSubject?.name,
+                    subjectColorValue: reminderSubject?.colorValue,
+                    isSameDay: true,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered(l10n.settingsDebugReminderSameDayTitle);
                 },
               ),
               const Divider(height: 1),

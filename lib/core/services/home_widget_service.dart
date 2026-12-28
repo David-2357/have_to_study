@@ -353,9 +353,9 @@ class HomeWidgetService {
           ? ((studiedSecondsByEvent[e.id] ?? 0) / targetSeconds).clamp(0.0, 1.0)
           : 0.0;
 
-      final iconKey = subject?.iconKey ?? 'school';
-      if (subject != null && !iconMap.containsKey(iconKey)) {
-        final iconBase64 = await _renderIconBase64(subject.iconData, iconKey);
+      final iconKey = 'type_${e.type.name}';
+      if (!iconMap.containsKey(iconKey)) {
+        final iconBase64 = await _renderIconBase64(e.type.iconData, iconKey);
         if (iconBase64 != null && iconBase64.isNotEmpty) {
           iconMap[iconKey] = iconBase64;
         }

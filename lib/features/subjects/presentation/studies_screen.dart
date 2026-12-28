@@ -390,11 +390,33 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
         pending.where((e) => e.type == EventType.academicActivity).length;
 
     final l10n = context.l10n;
-    final chips = [
-      {'label': l10n.studiesFilterAllEvents(pending.length), 'index': 0},
-      {'label': l10n.studiesFilterExams(exams), 'index': 1},
-      {'label': l10n.studiesFilterAssignments(assignments), 'index': 2},
-      {'label': l10n.studiesFilterHomework(activities), 'index': 3},
+    final chips =
+        <({String label, int index, IconData icon, Color iconColor})>[
+      (
+        label: l10n.studiesFilterAllEvents(pending.length),
+        index: 0,
+        icon: Icons.layers_outlined,
+        iconColor: colors.textSecondary,
+      ),
+      (
+        label: l10n.studiesFilterExams(exams),
+        index: 1,
+        icon: EventType.exam.iconData,
+        iconColor: EventType.exam.displayForegroundColor(colors.isDark),
+      ),
+      (
+        label: l10n.studiesFilterAssignments(assignments),
+        index: 2,
+        icon: EventType.assignment.iconData,
+        iconColor: EventType.assignment.displayForegroundColor(colors.isDark),
+      ),
+      (
+        label: l10n.studiesFilterHomework(activities),
+        index: 3,
+        icon: EventType.academicActivity.iconData,
+        iconColor:
+            EventType.academicActivity.displayForegroundColor(colors.isDark),
+      ),
     ];
 
     return SingleChildScrollView(
@@ -402,11 +424,16 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: chips.map((chip) {
-          final isSelected = _eventFilter == chip['index'];
+          final isSelected = _eventFilter == chip.index;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
-              label: Text(chip['label'] as String),
+              avatar: Icon(
+                chip.icon,
+                size: 15,
+                color: isSelected ? Colors.white : chip.iconColor,
+              ),
+              label: Text(chip.label),
               selected: isSelected,
               showCheckmark: false,
               selectedColor: AppColors.primary,
@@ -422,8 +449,7 @@ class _StudiesScreenState extends ConsumerState<StudiesScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              onSelected: (_) =>
-                  setState(() => _eventFilter = chip['index'] as int),
+              onSelected: (_) => setState(() => _eventFilter = chip.index),
             ),
           );
         }).toList(),

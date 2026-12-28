@@ -592,8 +592,7 @@ class _TermClosureStatsViewState extends ConsumerState<TermClosureStatsView> {
                         children: [
                           if (passedCount > 0)
                             AppChip(
-                              label:
-                                  '$passedCount ${l10n.closureDecisionPassed}',
+                              label: l10n.closureStatsPassedChip(passedCount),
                               icon: SubjectStatus.passed.icon,
                               variant: AppChipVariant.success,
                               iconSize: 12,
@@ -610,7 +609,7 @@ class _TermClosureStatsViewState extends ConsumerState<TermClosureStatsView> {
                           if (continuesCount > 0)
                             AppChip(
                               label:
-                                  '$continuesCount ${l10n.closureDecisionContinues}',
+                                  l10n.closureStatsContinuesChip(continuesCount),
                               icon: Icons.autorenew_rounded,
                               variant: AppChipVariant.primary,
                               iconSize: 12,
@@ -627,7 +626,7 @@ class _TermClosureStatsViewState extends ConsumerState<TermClosureStatsView> {
                           if (inactiveCount > 0)
                             AppChip(
                               label:
-                                  '$inactiveCount ${SubjectStatus.inactive.familyTitle(l10n)}',
+                                  l10n.closureStatsInactiveChip(inactiveCount),
                               icon: SubjectStatus.inactive.icon,
                               variant: AppChipVariant.neutral,
                               iconSize: 12,

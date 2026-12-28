@@ -10,11 +10,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.os.IBinder
-import android.widget.RemoteViews
 import org.json.JSONObject
 import java.util.LinkedHashMap
 import java.util.Locale
@@ -52,6 +50,21 @@ object ReminderNotificationHelper {
 
     const val DEFAULT_PRIMARY_COLOR = 0xFFB74134.toInt()
     private const val MISSED_GRACE_WINDOW_MS = 12L * 60L * 60L * 1000L
+    private const val SAME_DAY_ID_MIN = 4_000_000
+    private const val SAME_DAY_ID_MAX = 5_000_000
+    private const val DAY_BEFORE_ID_OFFSET = 1_000_000
+
+    /**
+     * Returns the corresponding day-before notification ID if [id] is a same-day
+     * reminder notification (`[4_000_000, 5_000_000)`), or null otherwise.
+     */
+    fun correspondingDayBeforeId(id: Int): Int? {
+        return if (id in SAME_DAY_ID_MIN until SAME_DAY_ID_MAX) {
+            id - DAY_BEFORE_ID_OFFSET
+        } else {
+            null
+        }
+    }
 
     fun normalizeOpaqueColor(rawColor: Int?): Int {
         if (rawColor == null || rawColor == 0) return DEFAULT_PRIMARY_COLOR
@@ -72,8 +85,8 @@ object ReminderNotificationHelper {
 
     /**
      * Darkens bright subject colors just enough for the reminder notification so
-     * Android SystemUI and our custom fallback layout always render crisp white text
-     * while leaving already-dark colors untouched.
+     * Android SystemUI always renders crisp white text while leaving already-dark
+     * colors untouched.
      */
     private fun darkenForWhiteText(color: Int): Int {
         val opaque = color or (0xFF shl 24)
@@ -193,89 +206,26 @@ object ReminderNotificationHelper {
         return builder.build()
     }
 
-    private fun applyFallbackRemoteViewsColors(
-        views: RemoteViews,
-        title: String,
-        body: String,
-        resolvedColor: Int
-    ) {
-        views.setTextViewText(R.id.notif_reminder_title, title)
-        views.setTextViewText(R.id.notif_reminder_body, body)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            views.setColorStateList(
-                R.id.notif_reminder_root,
-                "setBackgroundTintList",
-                ColorStateList.valueOf(resolvedColor)
-            )
-        } else {
-            views.setInt(R.id.notif_reminder_root, "setBackgroundColor", resolvedColor)
-        }
-
-        views.setTextColor(R.id.notif_reminder_title, Color.WHITE)
-        views.setTextColor(R.id.notif_reminder_body, 0xEBFFFFFF.toInt())
-    }
-
-    /**
-     * Fallback custom-layout notification if Android restricts starting a foreground
-     * service from the background (e.g. inexact alarm when exact alarm permission is denied).
-     */
-    fun showFallbackCustomNotification(
+    fun showStandardNotification(
         context: Context,
         id: Int,
         title: String,
         body: String,
-        colorValue: Int
+        colorValue: Int,
+        onlyAlertOnce: Boolean = false
     ) {
         val appContext = context.applicationContext
         val manager =
             appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureChannel(manager)
-
-        val resolvedColor = darkenForWhiteText(normalizeOpaqueColor(colorValue))
-
-        val collapsed = RemoteViews(appContext.packageName, R.layout.notif_reminder_collapsed).also {
-            applyFallbackRemoteViewsColors(it, title, body, resolvedColor)
-        }
-        val expanded = RemoteViews(appContext.packageName, R.layout.notif_reminder_expanded).also {
-            applyFallbackRemoteViewsColors(it, title, body, resolvedColor)
-        }
-
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(appContext, NOTIF_CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(appContext)
-        }
-
-        builder
-            .setSmallIcon(R.drawable.ic_notification)
-            .setColor(resolvedColor)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(Notification.DecoratedCustomViewStyle())
-            .setCustomContentView(collapsed)
-            .setCustomBigContentView(expanded)
-            .setCustomHeadsUpContentView(expanded)
-            .setGroup("hts_reminder_standalone_$id")
-            .setAutoCancel(true)
-            .setShowWhen(true)
-            .setWhen(System.currentTimeMillis())
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setCategory(Notification.CATEGORY_REMINDER)
-            .setContentIntent(buildOpenAppPendingIntent(appContext, id))
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder.setColorized(true)
-            builder.setGroupAlertBehavior(Notification.GROUP_ALERT_ALL)
-        } else {
-            @Suppress("DEPRECATION")
-            builder.setPriority(Notification.PRIORITY_HIGH)
-            @Suppress("DEPRECATION")
-            builder.setDefaults(Notification.DEFAULT_ALL)
-        }
-
-        manager.notify(id, builder.build())
+        val notification = buildFullColorizedNotification(
+            context = appContext,
+            id = id,
+            title = title,
+            body = body,
+            colorValue = colorValue,
+            onlyAlertOnce = onlyAlertOnce
+        )
+        manager.notify(id, notification)
     }
 
     fun showNotification(
@@ -287,6 +237,16 @@ object ReminderNotificationHelper {
     ) {
         val appContext = context.applicationContext
         val resolvedColor = normalizeOpaqueColor(colorValue)
+
+        // When a same-day reminder fires, dismiss its stale day-before notification
+        // so the outdated "tomorrow" alert never lingers alongside "today".
+        val staleDayBeforeId = correspondingDayBeforeId(id)
+        if (staleDayBeforeId != null) {
+            val manager =
+                appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            manager?.cancel(staleDayBeforeId)
+        }
+
         val startedFgs = ReminderForegroundService.showColorized(
             context = appContext,
             id = id,
@@ -295,7 +255,7 @@ object ReminderNotificationHelper {
             colorValue = resolvedColor
         )
         if (!startedFgs) {
-            showFallbackCustomNotification(appContext, id, title, body, resolvedColor)
+            showStandardNotification(appContext, id, title, body, resolvedColor)
         }
     }
 
@@ -654,15 +614,29 @@ class ReminderForegroundService : Service() {
                     return START_NOT_STICKY
                 }
 
+                val staleDayBeforeId = ReminderNotificationHelper.correspondingDayBeforeId(id)
                 val previousId = currentForegroundId
                 val previousPayload = synchronized(Companion) {
-                    val prev = if (previousId >= 0 && previousId != id) {
+                    if (staleDayBeforeId != null) {
+                        activePayloads.remove(staleDayBeforeId)
+                    }
+                    val prev = if (
+                        previousId >= 0 &&
+                        previousId != id &&
+                        previousId != staleDayBeforeId
+                    ) {
                         activePayloads[previousId]
                     } else {
                         null
                     }
                     activePayloads[id] = ActiveReminderPayload(id, title, body, colorValue)
                     prev
+                }
+
+                if (staleDayBeforeId != null) {
+                    val manager =
+                        getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    manager?.cancel(staleDayBeforeId)
                 }
 
                 val notification = ReminderNotificationHelper.buildFullColorizedNotification(
@@ -676,12 +650,13 @@ class ReminderForegroundService : Service() {
                 promoteToForeground(id, notification)
 
                 if (previousPayload != null) {
-                    ReminderNotificationHelper.showFallbackCustomNotification(
+                    ReminderNotificationHelper.showStandardNotification(
                         context = applicationContext,
                         id = previousPayload.id,
                         title = previousPayload.title,
                         body = previousPayload.body,
-                        colorValue = previousPayload.colorValue
+                        colorValue = previousPayload.colorValue,
+                        onlyAlertOnce = true
                     )
                 }
                 return START_NOT_STICKY

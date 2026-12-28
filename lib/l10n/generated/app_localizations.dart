@@ -3168,6 +3168,24 @@ abstract class AppLocalizations {
   /// **'Term summary'**
   String get closureStatsTitle;
 
+  /// No description provided for @closureStatsPassedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passed} other{{count} passed}}'**
+  String closureStatsPassedChip(int count);
+
+  /// No description provided for @closureStatsContinuesChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 continues} other{{count} continue}}'**
+  String closureStatsContinuesChip(int count);
+
+  /// No description provided for @closureStatsInactiveChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 inactive} other{{count} inactive}}'**
+  String closureStatsInactiveChip(int count);
+
   /// No description provided for @closureStatsTotalTime.
   ///
   /// In en, this message translates to:
@@ -5328,6 +5346,12 @@ abstract class AppLocalizations {
   /// **'Populates sample subjects, deliverables, and sessions (saves a local backup first).'**
   String get settingsLoadDemoSub;
 
+  /// No description provided for @settingsLoadDemoLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language for the sample data.'**
+  String get settingsLoadDemoLanguageBody;
+
   /// No description provided for @settingsDemoLoadedSnackbar.
   ///
   /// In en, this message translates to:
@@ -6540,10 +6564,22 @@ abstract class AppLocalizations {
   /// **'Notifies 1 day before'**
   String get reminderNotifOneDayBefore;
 
+  /// No description provided for @reminderAlertDayBeforeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert day before, {time}'**
+  String reminderAlertDayBeforeAt(String time);
+
+  /// No description provided for @reminderAlertSameDayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert today, {time}'**
+  String reminderAlertSameDayAt(String time);
+
   /// No description provided for @settingsDebugReminderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminder notification'**
+  /// **'Reminder (1 day before)'**
   String get settingsDebugReminderTitle;
 
   /// No description provided for @settingsDebugReminderSub.
@@ -6551,6 +6587,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simulates the 1-day-before reminder alert'**
   String get settingsDebugReminderSub;
+
+  /// No description provided for @settingsDebugReminderSameDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder (same day)'**
+  String get settingsDebugReminderSameDayTitle;
+
+  /// No description provided for @settingsDebugReminderSameDaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulates the same-day reminder alert (replaces day-before)'**
+  String get settingsDebugReminderSameDaySub;
 
   /// No description provided for @reminderUndoDeleted.
   ///
@@ -6609,7 +6657,7 @@ abstract class AppLocalizations {
   /// No description provided for @localCastInactiveDesc.
   ///
   /// In en, this message translates to:
-  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.'**
+  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 3-digit PIN can connect.'**
   String get localCastInactiveDesc;
 
   /// No description provided for @localCastUrlLabel.

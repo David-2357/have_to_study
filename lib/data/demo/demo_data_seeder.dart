@@ -28,12 +28,17 @@ class DemoDataSeeder {
     AppDatabase db, {
     bool isUnlocked = false,
     bool preserveDebugName = false,
+    String languageCode = 'es',
+    String? appLanguageCode,
   }) async {
     if (!kDebugMode && !isUnlocked) {
       throw UnsupportedError(
         'DemoDataSeeder solo está disponible en modo desarrollo o con perfil [DEBUG].',
       );
     }
+
+    final isEn = languageCode == 'en';
+    String t(String es, String en) => isEn ? en : es;
 
     final subjectsDao = SubjectsDao(db);
     final eventsDao = AcademicEventsDao(db);
@@ -62,8 +67,8 @@ class DemoDataSeeder {
     final demoSubjects = <SubjectModel>[
       SubjectModel(
         id: 'demo-sub-eda',
-        name: 'Estructura de Datos',
-        code: 'EDA-201',
+        name: t('Estructura de Datos', 'Data Structures'),
+        code: t('EDA-201', 'DSA-201'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: periodStart,
@@ -81,8 +86,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-bdr',
-        name: 'Bases de Datos',
-        code: 'BDR-204',
+        name: t('Bases de Datos', 'Databases'),
+        code: t('BDR-204', 'DBS-204'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: periodStart,
@@ -100,8 +105,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-cmn',
-        name: 'Cálculo Numérico',
-        code: 'CMN-105',
+        name: t('Cálculo Numérico', 'Numerical Calculus'),
+        code: t('CMN-105', 'NUM-105'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: periodStart,
@@ -121,8 +126,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-arc',
-        name: 'Arquitectura de Computadores',
-        code: 'ARC-202',
+        name: t('Arquitectura de Computadores', 'Computer Architecture'),
+        code: t('ARC-202', 'CAR-202'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: periodStart,
@@ -142,8 +147,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-so',
-        name: 'Sistemas Operativos',
-        code: 'SO-205',
+        name: t('Sistemas Operativos', 'Operating Systems'),
+        code: t('SO-205', 'OS-205'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year, now.month - 1, 10),
@@ -163,8 +168,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-ia',
-        name: 'Inteligencia Artificial',
-        code: 'IA-302',
+        name: t('Inteligencia Artificial', 'Artificial Intelligence'),
+        code: t('IA-302', 'AI-302'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: today.add(const Duration(days: 65)),
@@ -179,8 +184,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-is',
-        name: 'Ingeniería del Software',
-        code: 'IS-304',
+        name: t('Ingeniería del Software', 'Software Engineering'),
+        code: t('IS-304', 'SE-304'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: today.add(const Duration(days: 120)),
@@ -195,8 +200,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-red',
-        name: 'Redes de Computadores',
-        code: 'RED-203',
+        name: t('Redes de Computadores', 'Computer Networks'),
+        code: t('RED-203', 'NET-203'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year, now.month - 3, 5),
@@ -215,8 +220,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-est',
-        name: 'Estadística Aplicada',
-        code: 'EST-108',
+        name: t('Estadística Aplicada', 'Applied Statistics'),
+        code: t('EST-108', 'STA-108'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year, now.month - 4, 1),
@@ -235,8 +240,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-fis',
-        name: 'Física Computacional',
-        code: 'FIS-104',
+        name: t('Física Computacional', 'Computational Physics'),
+        code: t('FIS-104', 'PHY-104'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year, now.month - 5, 1),
@@ -254,8 +259,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-fpr',
-        name: 'Fundamentos de Programación',
-        code: 'FPR-101',
+        name: t('Fundamentos de Programación', 'Programming Fundamentals'),
+        code: t('FPR-101', 'PRG-101'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year - 1, 9, 10),
@@ -272,8 +277,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-alg',
-        name: 'Álgebra Lineal',
-        code: 'ALG-102',
+        name: t('Álgebra Lineal', 'Linear Algebra'),
+        code: t('ALG-102', 'LIN-102'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year - 1, 9, 12),
@@ -290,8 +295,8 @@ class DemoDataSeeder {
       ),
       SubjectModel(
         id: 'demo-sub-mat',
-        name: 'Matemática Discreta',
-        code: 'MAT-103',
+        name: t('Matemática Discreta', 'Discrete Mathematics'),
+        code: t('MAT-103', 'DSC-103'),
         period: SubjectModel.formatPeriodString(
           isAnnual: false,
           startDate: DateTime(now.year - 2, 2, 1),
@@ -321,8 +326,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-sql',
         subjectId: 'demo-sub-bdr',
-        title: 'Consultas SQL y Vistas',
-        description: 'Modelo relacional normalizado en 3FN y script de pruebas.',
+        title: t('Consultas SQL y Vistas', 'SQL Queries & Views'),
+        description: t(
+          'Modelo relacional normalizado en 3FN y script de pruebas.',
+          '3NF normalized relational schema and test script.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(0, 23, 59),
         hasDueTime: true,
@@ -334,8 +342,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-avl',
         subjectId: 'demo-sub-eda',
-        title: 'Árboles AVL',
-        description: 'Rotaciones dobles y análisis de coste amortizado.',
+        title: t('Árboles AVL', 'AVL Trees'),
+        description: t(
+          'Rotaciones dobles y análisis de coste amortizado.',
+          'Double rotations and amortized cost analysis.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(0, 19, 30),
         hasDueTime: true,
@@ -347,8 +358,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-exam',
         subjectId: 'demo-sub-eda',
-        title: 'Grafos y Árboles',
-        description: 'Temas 3 al 6: recorridos BFS/DFS, Dijkstra y árboles equilibrados.',
+        title: t('Grafos y Árboles', 'Graphs & Trees'),
+        description: t(
+          'Temas 3 al 6: recorridos BFS/DFS, Dijkstra y árboles equilibrados.',
+          'Units 3–6: BFS/DFS traversal, Dijkstra, and balanced trees.',
+        ),
         type: EventType.exam,
         dueAt: atDay(3, 10, 30),
         hasDueTime: true,
@@ -360,8 +374,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-exam',
         subjectId: 'demo-sub-cmn',
-        title: 'Integración Numérica',
-        description: 'Reglas de Simpson, trapecio compuesto y cuadratura de Gauss.',
+        title: t('Integración Numérica', 'Numerical Integration'),
+        description: t(
+          'Reglas de Simpson, trapecio compuesto y cuadratura de Gauss.',
+          'Simpson\'s rule, composite trapezoid, and Gaussian quadrature.',
+        ),
         type: EventType.exam,
         dueAt: atDay(6, 12, 0),
         hasDueTime: true,
@@ -373,8 +390,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-lab',
         subjectId: 'demo-sub-arc',
-        title: 'Simulador de Caché',
-        description: 'Comparativa entre correspondencia directa y asociativa por conjuntos.',
+        title: t('Simulador de Caché', 'Cache Simulator'),
+        description: t(
+          'Comparativa entre correspondencia directa y asociativa por conjuntos.',
+          'Comparison of direct-mapped vs. set-associative caching.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(9, 23, 59),
         hasDueTime: true,
@@ -386,8 +406,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-threads',
         subjectId: 'demo-sub-so',
-        title: 'Hilos y Semáforos',
-        description: 'Sincronización productor-consumidor sin interbloqueos.',
+        title: t('Hilos y Semáforos', 'Threads & Semaphores'),
+        description: t(
+          'Sincronización productor-consumidor sin interbloqueos.',
+          'Deadlock-free producer-consumer synchronization.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(4, 23, 59),
         hasDueTime: true,
@@ -399,8 +422,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-exam',
         subjectId: 'demo-sub-so',
-        title: 'Planificación y Memoria',
-        description: 'Algoritmos Round-Robin, paginación y reemplazo LRU.',
+        title: t('Planificación y Memoria', 'Scheduling & Memory'),
+        description: t(
+          'Algoritmos Round-Robin, paginación y reemplazo LRU.',
+          'Round-Robin scheduling, paging, and LRU replacement.',
+        ),
         type: EventType.exam,
         dueAt: atDay(14, 9, 30),
         hasDueTime: true,
@@ -412,8 +438,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-idx',
         subjectId: 'demo-sub-bdr',
-        title: 'Índices B+',
-        description: 'Análisis de planes de ejecución EXPLAIN.',
+        title: t('Índices B+', 'B+ Tree Indexes'),
+        description: t(
+          'Análisis de planes de ejecución EXPLAIN.',
+          'Analyzing EXPLAIN query execution plans.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(2, 20, 0),
         hasDueTime: true,
@@ -425,8 +454,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-pipeline',
         subjectId: 'demo-sub-arc',
-        title: 'Segmentación y Riesgos',
-        description: 'Riesgos de datos, forwarding y predicción de saltos.',
+        title: t('Segmentación y Riesgos', 'Pipelining & Hazards'),
+        description: t(
+          'Riesgos de datos, forwarding y predicción de saltos.',
+          'Data hazards, forwarding, and branch prediction.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(11, 18, 0),
         hasDueTime: true,
@@ -439,8 +471,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-dp',
         subjectId: 'demo-sub-eda',
-        title: 'Programación Dinámica',
-        description: 'Mochila 0/1, subsecuencia común más larga y memoización.',
+        title: t('Programación Dinámica', 'Dynamic Programming'),
+        description: t(
+          'Mochila 0/1, subsecuencia común más larga y memoización.',
+          '0/1 knapsack, longest common subsequence, and memoization.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(16, 23, 59),
         hasDueTime: true,
@@ -452,8 +487,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-tx',
         subjectId: 'demo-sub-bdr',
-        title: 'Transacciones ACID',
-        description: 'Propiedades ACID, bloqueos 2PL y niveles de aislamiento.',
+        title: t('Transacciones ACID', 'ACID Transactions'),
+        description: t(
+          'Propiedades ACID, bloqueos 2PL y niveles de aislamiento.',
+          'ACID properties, 2PL locking, and isolation levels.',
+        ),
         type: EventType.exam,
         dueAt: atDay(19, 10, 0),
         hasDueTime: true,
@@ -465,8 +503,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-ode',
         subjectId: 'demo-sub-cmn',
-        title: 'Métodos de Runge-Kutta',
-        description: 'Implementación comparativa RK2 vs RK4 y análisis de estabilidad.',
+        title: t('Métodos de Runge-Kutta', 'Runge-Kutta Methods'),
+        description: t(
+          'Implementación comparativa RK2 vs RK4 y análisis de estabilidad.',
+          'RK2 vs. RK4 implementation and stability analysis.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(22, 23, 59),
         hasDueTime: true,
@@ -478,8 +519,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-fs',
         subjectId: 'demo-sub-so',
-        title: 'Sistemas de Ficheros',
-        description: 'Inodos, journaling y asignación por extensiones.',
+        title: t('Sistemas de Ficheros', 'File Systems'),
+        description: t(
+          'Inodos, journaling y asignación por extensiones.',
+          'Inodes, journaling, and extent-based allocation.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(25, 20, 0),
         hasDueTime: true,
@@ -492,8 +536,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-arc-exam',
         subjectId: 'demo-sub-arc',
-        title: 'Memoria y Pipeline',
-        description: 'Caché multinivel, memoria virtual hardware y procesador segmentado.',
+        title: t('Memoria y Pipeline', 'Memory & Pipeline'),
+        description: t(
+          'Caché multinivel, memoria virtual hardware y procesador segmentado.',
+          'Multilevel cache, virtual memory hardware, and pipelined CPU.',
+        ),
         type: EventType.exam,
         dueAt: atDay(28, 11, 30),
         hasDueTime: true,
@@ -505,8 +552,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-eda-final',
         subjectId: 'demo-sub-eda',
-        title: 'Algoritmia Avanzada',
-        description: 'Repaso global de estructuras, grafos, greedy y programación dinámica.',
+        title: t('Algoritmia Avanzada', 'Advanced Algorithms'),
+        description: t(
+          'Repaso global de estructuras, grafos, greedy y programación dinámica.',
+          'Full review of data structures, graphs, greedy, and DP.',
+        ),
         type: EventType.exam,
         dueAt: atDay(34, 9, 0),
         hasDueTime: true,
@@ -518,8 +568,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-project',
         subjectId: 'demo-sub-bdr',
-        title: 'Motor Distribuido',
-        description: 'Particionado horizontal, replicación y documentación técnica.',
+        title: t('Motor Distribuido', 'Distributed Engine'),
+        description: t(
+          'Particionado horizontal, replicación y documentación técnica.',
+          'Horizontal sharding, replication, and technical docs.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(38, 23, 59),
         hasDueTime: true,
@@ -531,8 +584,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-seminar',
         subjectId: 'demo-sub-cmn',
-        title: 'Estabilidad Numérica',
-        description: 'Número de condición y propagación del error de redondeo.',
+        title: t('Estabilidad Numérica', 'Numerical Stability'),
+        description: t(
+          'Número de condición y propagación del error de redondeo.',
+          'Condition number and rounding error propagation.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(41, 19, 0),
         hasDueTime: true,
@@ -545,8 +601,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-cmn-hw',
         subjectId: 'demo-sub-cmn',
-        title: 'Interpolación Polinómica',
-        description: 'Diferencias divididas de Newton y cota del error.',
+        title: t('Interpolación Polinómica', 'Polynomial Interpolation'),
+        description: t(
+          'Diferencias divididas de Newton y cota del error.',
+          'Newton\'s divided differences and error bounds.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(-4, 18, 0),
         hasDueTime: true,
@@ -558,8 +617,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-bdr-er',
         subjectId: 'demo-sub-bdr',
-        title: 'Diseño E-R Biblioteca',
-        description: 'Diagrama conceptual y paso a tablas.',
+        title: t('Diseño E-R Biblioteca', 'Library E-R Design'),
+        description: t(
+          'Diagrama conceptual y paso a tablas.',
+          'Conceptual diagram and relational mapping.',
+        ),
         type: EventType.academicActivity,
         dueAt: atDay(-8, 20, 0),
         hasDueTime: true,
@@ -571,8 +633,11 @@ class DemoDataSeeder {
       AcademicEventModel(
         id: 'demo-evt-so-shell',
         subjectId: 'demo-sub-so',
-        title: 'Mini-shell en C',
-        description: 'Ejecución de comandos encadenados y redirecciones.',
+        title: t('Mini-shell en C', 'Mini-shell in C'),
+        description: t(
+          'Ejecución de comandos encadenados y redirecciones.',
+          'Piped command execution and I/O redirection.',
+        ),
         type: EventType.assignment,
         dueAt: atDay(-11, 23, 59),
         hasDueTime: true,
@@ -669,8 +734,11 @@ class DemoDataSeeder {
     final demoProfile = StudentProfileModel(
       displayName: preserveDebugName
           ? StudentProfileModel.debugUnlockToken
-          : 'Lucía Martín',
-      degreeName: 'Grado en Ingeniería Informática',
+          : t('Lucía Martín', 'Emma Carter'),
+      degreeName: t(
+        'Grado en Ingeniería Informática',
+        'B.S. in Computer Science',
+      ),
       avatarPath: 'avatar_rocket',
     );
 
@@ -683,6 +751,7 @@ class DemoDataSeeder {
       themePreference: AppThemePreference.light,
       use24HourFormat: true,
       weekStartDay: 'Lunes',
+      languageCode: appLanguageCode,
     );
 
     final demoPomodoroState = PomodoroStateModel(
@@ -717,11 +786,15 @@ class DemoDataSeeder {
   }
 
   /// Recarga todos los proveedores activos tras inyectar los datos de demostración desde Ajustes.
-  static Future<void> seedAndReload(WidgetRef ref) async {
+  static Future<void> seedAndReload(
+    WidgetRef ref, {
+    String languageCode = 'es',
+  }) async {
     final isUnlocked = ref.read(isDebugModeUnlockedProvider);
     if (!isUnlocked) return;
     final preserveDebugName =
         !kDebugMode && ref.read(profileProvider).hasDebugUnlockName;
+    final currentAppLanguageCode = ref.read(settingsProvider).languageCode;
     final db = ref.read(appDatabaseProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
     final subjectsNotifier = ref.read(subjectsProvider.notifier);
@@ -736,6 +809,8 @@ class DemoDataSeeder {
       db,
       isUnlocked: isUnlocked,
       preserveDebugName: preserveDebugName,
+      languageCode: languageCode,
+      appLanguageCode: currentAppLanguageCode,
     );
     await settingsNotifier.reload();
     await subjectsNotifier.reload();

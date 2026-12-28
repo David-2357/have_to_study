@@ -317,9 +317,9 @@ class LocalCastSheet extends ConsumerWidget {
                         child: Text(
                           _formatPinDisplay(cast.pairingPin ?? ''),
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 26,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 4,
+                            letterSpacing: 8,
                             color: colors.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -475,7 +475,6 @@ class LocalCastSheet extends ConsumerWidget {
   }
 
   String _formatPinDisplay(String pin) {
-    if (pin.length != 6) return pin;
-    return '${pin.substring(0, 3)} ${pin.substring(3)}';
+    return pin.trim();
   }
 }
