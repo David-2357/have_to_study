@@ -1171,6 +1171,10 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   int _computeCurrentRemainingMs([DateTime? now]) {
+    if (state.isIdle) {
+      return state.remainingMilliseconds ??
+          ((state.remainingSeconds < 0 ? 0 : state.remainingSeconds) * 1000);
+    }
     if (state.status != PomodoroStatus.running ||
         _lastResumedAt == null ||
         _runningBaseRemainingMs == null) {
@@ -2314,11 +2318,15 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   void syncSettings(PomodoroSettingsModel settings) {
     final nextDuration =
         state.isIdle ? _getPhaseDuration(state.phase, settings) : null;
+    if (nextDuration != null) {
+      _pausedRemainingMs = nextDuration * 1000;
+    }
     state = state.copyWith(
       cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
       remainingSeconds: nextDuration,
       totalSeconds: nextDuration,
       remainingMilliseconds: nextDuration != null ? nextDuration * 1000 : null,
+      currentSegmentStartRemainingSeconds: nextDuration,
     );
     unawaited(_persistAnchoredState());
     _syncOngoingNotification();

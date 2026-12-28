@@ -257,6 +257,23 @@ void main() {
       expect(initialMsg['type'], 'state');
       expect((initialMsg['data'] as Map)['mode'], 'pomodoro');
 
+      // Changing Pomodoro duration in settings updates remainingMs, remainingSeconds, and totalSeconds
+      ws.add(
+        jsonEncode({
+          'type': 'command',
+          'action': 'update_settings',
+          'payload': {'focusMinutes': 40},
+        }),
+      );
+      final updatedSettingsSnap = await messages.waitUntilState(
+        (s) =>
+            (s['settings'] as Map)['focusMinutes'] == 40 &&
+            (s['pomodoro'] as Map)['totalSeconds'] == 40 * 60,
+      );
+      final updatedPomo = updatedSettingsSnap['pomodoro'] as Map;
+      expect(updatedPomo['remainingSeconds'], 40 * 60);
+      expect(updatedPomo['remainingMs'], 40 * 60 * 1000);
+
       // Web -> Mobile: Select activity & start Pomodoro
       ws.add(
         jsonEncode({
