@@ -181,7 +181,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   pendingEvents: pendingEvents,
                   subjects: subjects,
                   sessions: sessions,
-                  usePercentageStats: settings.usePercentageStats,
                 ),
               ],
             ),
@@ -685,7 +684,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required List<AcademicEventModel> pendingEvents,
     required List<SubjectModel> subjects,
     required List<FocusSessionModel> sessions,
-    required bool usePercentageStats,
   }) {
     final l10n = context.l10n;
     final visibleEvents = pendingEvents.take(_visibleEventsCount).toList();
@@ -775,7 +773,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   event: event,
                   subject: subject,
                   sessions: sessions,
-                  usePercentageStats: usePercentageStats,
                 );
               },
             ),
@@ -825,15 +822,29 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     required AcademicEventModel event,
     required SubjectModel? subject,
     required List<FocusSessionModel> sessions,
-    required bool usePercentageStats,
   }) {
     final now = DateTime.now();
-    final use24Hour = ref.watch(settingsProvider).use24HourFormat;
+    final settings = ref.watch(settingsProvider);
+    final use24Hour = settings.use24HourFormat;
+    final focusMinutes = settings.focusMinutes > 0 ? settings.focusMinutes : 25;
+    final targetSecs = event.targetMinutes * 60;
+    final actualSecs = sessions
+        .where((s) => s.academicEventId == event.id)
+        .fold<int>(0, (sum, s) => sum + s.durationSeconds);
+    final dedicatedSecs = actualSecs > 0
+        ? actualSecs
+        : (event.completedPomodoros * focusMinutes * 60);
+    final goalProgress = event.hasGoal && targetSecs > 0
+        ? (dedicatedSecs / targetSecs).clamp(0.0, 1.0)
+        : 0.0;
+    final isGoalReached =
+        event.hasGoal && targetSecs > 0 && dedicatedSecs >= targetSecs;
     final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
     final isDueSoon =
         daysUntil >= 0 && daysUntil <= 2 && event.dueAt.isAfter(now);
     final isOverdue = event.dueAt.isBefore(now);
     final accent = AppColors.primaryAdaptive(colors.isDark);
+    final successAdaptive = AppColors.successAdaptive(colors.isDark);
     final dangerAdaptive = AppColors.dangerAdaptive(colors.isDark);
     final warningAdaptive = AppColors.warningAdaptive(colors.isDark);
     final typeColor = event.type.displayForegroundColor(colors.isDark);
@@ -1026,7 +1037,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               const SizedBox(width: 3.5),
                               Flexible(
                                 child: Text(
-                                  event.hasDueTime
+                                  (event.hasDueTime &&
+                                          daysUntil >= 0 &&
+                                          daysUntil <= 2)
                                       ? '${TimeUtils.formatRelativeDate(event.dueAt, l10n: context.l10n)}, ${TimeUtils.formatTime(event.dueAt, use24Hour: use24Hour, locale: context.l10n.localeName)}'
                                       : TimeUtils.formatRelativeDate(
                                           event.dueAt,
@@ -1048,55 +1061,22 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                               ),
                             ],
                           ),
-                          if (event.hasGoal)
-                            Builder(
-                              builder: (context) {
-                                if (usePercentageStats) {
-                                  final eventSecs = sessions
-                                      .where(
-                                        (s) => s.academicEventId == event.id,
-                                      )
-                                      .fold<int>(
-                                        0,
-                                        (sum, s) => sum + s.durationSeconds,
-                                      );
-                                  final targetSecs = event.targetMinutes * 60;
-                                  final pct = targetSecs > 0
-                                      ? ((eventSecs / targetSecs) * 100)
-                                          .clamp(0, 100)
-                                          .round()
-                                      : event.progressPercent;
-                                  return Text(
-                                    context.l10n.homePrepPercent(pct),
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.textSecondary,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                return Text(
-                                  context.l10n.homeGoalDuration(
-                                    TimeUtils.formatDurationHoursMinutes(
-                                      event.targetMinutes * 60,
-                                    ),
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textSecondary,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
                         ],
                       ),
+                      if (event.hasGoal && targetSecs > 0) ...[
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: goalProgress,
+                            minHeight: 3.5,
+                            backgroundColor: colors.surfaceVariant,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isGoalReached ? successAdaptive : accent,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

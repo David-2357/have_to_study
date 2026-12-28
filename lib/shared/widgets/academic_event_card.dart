@@ -454,9 +454,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                             ],
                           ),
                           if (event.hasGoal &&
+                              targetSeconds > 0 &&
                               !_isExpanded &&
-                              !event.isCompleted &&
-                              progress > 0) ...[
+                              !event.isCompleted) ...[
                             const SizedBox(height: 8),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(4),
