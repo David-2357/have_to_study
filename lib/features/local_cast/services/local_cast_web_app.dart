@@ -381,14 +381,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
   }
 
   /* Timer Dial */
-  .timer-section { display: flex; flex-direction: column; align-items: center; }
-  .phase-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
-    margin-bottom: 20px;
-  }
-  .phase-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .timer-section { display: flex; flex-direction: column; align-items: center; padding-top: 8px; }
   .dial-wrap { position: relative; width: 236px; height: 236px; margin-bottom: 16px; }
   .dial-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .dial-track { fill: none; stroke: var(--surface-var); stroke-width: 12; }
@@ -799,11 +792,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       </div>
 
       <div class="timer-section">
-        <div id="phasePill" class="phase-pill">
-          <span id="phaseDot" class="phase-dot"></span>
-          <span id="phaseText">FOCUS</span>
-        </div>
-
         <div class="dial-wrap">
           <svg class="dial-svg" viewBox="0 0 220 220">
             <circle class="dial-track" cx="110" cy="110" r="96"></circle>
@@ -1716,11 +1704,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     if (s.mode === 'pomodoro') {
       const p = s.pomodoro;
       const accent = p.phaseColor;
-      const pillFg = p.phaseFgColor || accent;
-      $('phasePill').style.background = p.phaseBgColor;
-      $('phasePill').style.color = pillFg;
-      $('phaseDot').style.background = pillFg;
-      $('phaseText').textContent = p.pillLabel;
       $('dialProg').style.stroke = accent;
       $('dialSub').textContent = p.cycleSubtitle;
 
@@ -1756,10 +1739,6 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
       $('lblCancelPomodoro').textContent = str.finishAndReset;
     } else {
       const u = s.unbounded;
-      $('phasePill').style.background = 'var(--info-bg)';
-      $('phasePill').style.color = 'var(--info)';
-      $('phaseDot').style.background = 'var(--info)';
-      $('phaseText').textContent = u.pillLabel;
       $('dialProg').style.stroke = 'var(--info-solid)';
       $('cyclesRow').classList.add('hidden');
 

@@ -511,57 +511,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         maxWidth: 620,
                         child: Column(
                           children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: pomodoro.phase
-                            .displayBackgroundColor(colors.isDark),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: pomodoro.phase
-                                  .displayForegroundColor(colors.isDark),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              pomodoro.isRunning
-                                  ? (isFocus
-                                      ? l10n.sessionActiveFocusPill
-                                      : pomodoro.phase
-                                          .localizedLabel(l10n)
-                                          .toUpperCase())
-                                  : (pomodoro.isPaused
-                                      ? l10n.sessionTimerPausedPill
-                                      : pomodoro.phase
-                                          .localizedLabel(l10n)
-                                          .toUpperCase()),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: pomodoro.phase
-                                    .displayForegroundColor(colors.isDark),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
                     CircularTimerWidget(
                       remainingSeconds: pomodoro.remainingSeconds,
                       totalSeconds: pomodoro.totalSeconds,
@@ -781,57 +731,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         final progressTowardsPomo = elapsed > 0
                             ? (elapsed % pomoUnitSecs) / pomoUnitSecs
                             : 0.0;
-                        final unboundedFg = colors.isDark
-                            ? AppColors.infoOnDark
-                            : AppColors.info;
-                        final unboundedBg = colors.isDark
-                            ? AppColors.info.withValues(alpha: 0.22)
-                            : AppColors.infoLight;
 
                         return Column(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: unboundedBg,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: unboundedFg,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      unbounded.isRunning
-                                          ? l10n.sessionStopwatchRunningPill
-                                          : (unbounded.isPaused
-                                              ? l10n.sessionStopwatchPausedPill
-                                              : l10n.sessionUnboundedPill),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: unboundedFg,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 12),
                             CircularTimerWidget(
                               remainingSeconds: elapsed,
                               totalSeconds: pomoUnitSecs,
