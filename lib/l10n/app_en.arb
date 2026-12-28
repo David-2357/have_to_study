@@ -1215,6 +1215,30 @@
   "closureTabSubjects": "Subjects",
   "closureTabStats": "Term stats",
   "closureStatsTitle": "Term summary",
+  "closureStatsPassedChip": "{count, plural, =1{1 passed} other{{count} passed}}",
+  "@closureStatsPassedChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureStatsContinuesChip": "{count, plural, =1{1 continues} other{{count} continue}}",
+  "@closureStatsContinuesChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closureStatsInactiveChip": "{count, plural, =1{1 inactive} other{{count} inactive}}",
+  "@closureStatsInactiveChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "closureStatsTotalTime": "Study time",
   "closureStatsSessions": "Focus sessions",
   "closureStatsActiveDays": "Active days",

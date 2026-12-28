@@ -3168,6 +3168,24 @@ abstract class AppLocalizations {
   /// **'Term summary'**
   String get closureStatsTitle;
 
+  /// No description provided for @closureStatsPassedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passed} other{{count} passed}}'**
+  String closureStatsPassedChip(int count);
+
+  /// No description provided for @closureStatsContinuesChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 continues} other{{count} continue}}'**
+  String closureStatsContinuesChip(int count);
+
+  /// No description provided for @closureStatsInactiveChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 inactive} other{{count} inactive}}'**
+  String closureStatsInactiveChip(int count);
+
   /// No description provided for @closureStatsTotalTime.
   ///
   /// In en, this message translates to:

@@ -1830,6 +1830,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closureStatsTitle => 'Term summary';
 
   @override
+  String closureStatsPassedChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passed',
+      one: '1 passed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closureStatsContinuesChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count continue',
+      one: '1 continues',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String closureStatsInactiveChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inactive',
+      one: '1 inactive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get closureStatsTotalTime => 'Study time';
 
   @override
