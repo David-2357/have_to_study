@@ -3928,6 +3928,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNotifOneDayBefore => 'Notifies 1 day before';
 
   @override
+  String reminderAlertDayBeforeAt(String time) {
+    return 'Alert day before, $time';
+  }
+
+  @override
+  String reminderAlertSameDayAt(String time) {
+    return 'Alert today, $time';
+  }
+
+  @override
   String get settingsDebugReminderTitle => 'Reminder (1 day before)';
 
   @override

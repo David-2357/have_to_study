@@ -2661,6 +2661,22 @@
   "reminderDeleteBody": "This reminder and its scheduled notification will be removed.",
   "reminderBadgeLabel": "Reminder",
   "reminderNotifOneDayBefore": "Notifies 1 day before",
+  "reminderAlertDayBeforeAt": "Alert day before, {time}",
+  "@reminderAlertDayBeforeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderAlertSameDayAt": "Alert today, {time}",
+  "@reminderAlertSameDayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "settingsDebugReminderTitle": "Reminder (1 day before)",
   "settingsDebugReminderSub": "Simulates the 1-day-before reminder alert",
   "settingsDebugReminderSameDayTitle": "Reminder (same day)",

@@ -6564,6 +6564,18 @@ abstract class AppLocalizations {
   /// **'Notifies 1 day before'**
   String get reminderNotifOneDayBefore;
 
+  /// No description provided for @reminderAlertDayBeforeAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert day before, {time}'**
+  String reminderAlertDayBeforeAt(String time);
+
+  /// No description provided for @reminderAlertSameDayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert today, {time}'**
+  String reminderAlertSameDayAt(String time);
+
   /// No description provided for @settingsDebugReminderTitle.
   ///
   /// In en, this message translates to:

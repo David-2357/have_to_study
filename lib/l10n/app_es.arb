@@ -1077,6 +1077,8 @@
   "reminderDeleteBody": "Se eliminará este recordatorio y su notificación programada.",
   "reminderBadgeLabel": "Recordatorio",
   "reminderNotifOneDayBefore": "Aviso 1 día antes",
+  "reminderAlertDayBeforeAt": "Aviso el día antes, {time}",
+  "reminderAlertSameDayAt": "Aviso hoy, {time}",
   "settingsDebugReminderTitle": "Recordatorio (1 día antes)",
   "settingsDebugReminderSub": "Simula la alerta de recordatorio 1 día antes",
   "settingsDebugReminderSameDayTitle": "Recordatorio (mismo día)",
