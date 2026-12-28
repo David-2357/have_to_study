@@ -72,7 +72,7 @@ enum FeedbackType {
 ///
 /// Never includes device identifiers, user names, IP addresses, or study data.
 class FeedbackTechnicalMetadata {
-  static const String currentAppVersion = '2.1.0+6';
+  static const String currentAppVersion = '2.1.1+7';
 
   final String appVersion;
   final String platform;
