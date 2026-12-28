@@ -753,6 +753,8 @@ String buildLocalCastYoutubeJs() => r'''
     consecutivePlaylistErrors: 0,
     autoSkippedCount: 0,
     autoSkipTimer: null,
+    playlistTryIndex: 0,
+    pendingInitialErrorCode: null,
     lastEffectiveTimerState: null,
     pendingProgrammaticAction: null, // 'play' | 'pause' | null
     pendingActionExpiresAt: 0,
@@ -1099,6 +1101,8 @@ String buildLocalCastYoutubeJs() => r'''
     }
     state.consecutivePlaylistErrors = 0;
     state.autoSkippedCount = 0;
+    state.playlistTryIndex = source.playlistIndex || 0;
+    state.pendingInitialErrorCode = null;
     renderSkipBanner();
 
     const mount = $('ytPlayerMount');
@@ -1154,6 +1158,12 @@ String buildLocalCastYoutubeJs() => r'''
             markProgrammatic('play');
             safePlayerCall(() => ev.target.playVideo());
             scheduleAutoplayCheck();
+          }
+
+          if (state.pendingInitialErrorCode !== null) {
+            const pendingCode = state.pendingInitialErrorCode;
+            state.pendingInitialErrorCode = null;
+            handlePlayerError(pendingCode);
           }
 
           populatePlaybackRates();
@@ -1238,25 +1248,63 @@ String buildLocalCastYoutubeJs() => r'''
 
   function handlePlayerError(code) {
     const numCode = Number(code);
-    const isSkippable = numCode === 5 || numCode === 100 || numCode === 101 || numCode === 150;
-    const playlist = (state.player && state.playerReady)
+    if (!state.playerReady) {
+      state.pendingInitialErrorCode = numCode;
+      return;
+    }
+
+    const isSkippable =
+      numCode === 5 || numCode === 100 || numCode === 101 || numCode === 150;
+    const playlist = state.player
       ? safePlayerCall(() => state.player.getPlaylist(), null)
       : null;
-    const isPl = Array.isArray(playlist) && playlist.length > 1;
+    const hasLoadedPlaylist = Array.isArray(playlist) && playlist.length > 1;
+    const isPl = hasLoadedPlaylist || !!(state.source && state.source.isPlaylist);
+    const maxSkips = hasLoadedPlaylist ? playlist.length : 15;
 
     if (isSkippable && isPl) {
       state.consecutivePlaylistErrors += 1;
-      if (state.consecutivePlaylistErrors < playlist.length) {
+      if (state.consecutivePlaylistErrors < maxSkips) {
         state.autoSkippedCount += 1;
         setError('');
         renderSkipBanner();
         clearTimeout(state.autoSkipTimer);
         state.autoSkipTimer = setTimeout(() => {
           if (!state.player || !state.playerReady || !state.source) return;
-          if (!state.manuallyPausedByUser && !state.pausedByTimer) {
+          const shouldPlay = !state.manuallyPausedByUser && !state.pausedByTimer;
+          if (shouldPlay) {
             markProgrammatic('play');
           }
-          safePlayerCall(() => state.player.nextVideo());
+          const livePlaylist = safePlayerCall(() => state.player.getPlaylist(), null);
+          if (Array.isArray(livePlaylist) && livePlaylist.length > 1) {
+            const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
+            const nextIdx = curIdx >= 0
+              ? ((curIdx + 1) % livePlaylist.length)
+              : ((state.playlistTryIndex + 1) % livePlaylist.length);
+            state.playlistTryIndex = nextIdx;
+            safePlayerCall(() => state.player.playVideoAt(nextIdx));
+            if (shouldPlay) {
+              safePlayerCall(() => state.player.playVideo());
+              scheduleAutoplayCheck();
+            }
+          } else if (state.source.playlistId) {
+            state.playlistTryIndex += 1;
+            const payload = {
+              list: state.source.playlistId,
+              listType: 'playlist',
+              index: state.playlistTryIndex,
+              startSeconds: 0
+            };
+            if (shouldPlay) {
+              safePlayerCall(() => state.player.loadPlaylist(payload));
+              scheduleAutoplayCheck();
+            } else {
+              safePlayerCall(() => state.player.cuePlaylist(payload));
+            }
+            safePlayerCall(() => state.player.setLoop(state.isLoop));
+          } else {
+            safePlayerCall(() => state.player.nextVideo());
+          }
         }, 350);
         updateControlsState();
         return;
@@ -1273,6 +1321,10 @@ String buildLocalCastYoutubeJs() => r'''
       clearTimeout(state.autoplayCheckTimer);
       clearTimeout(state.autoSkipTimer);
       state.consecutivePlaylistErrors = 0;
+      const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
+      if (curIdx >= 0) {
+        state.playlistTryIndex = curIdx;
+      }
       setAutoplayBanner(false);
       setError('');
       if (!consumeProgrammatic('play')) {
@@ -1514,6 +1566,8 @@ String buildLocalCastYoutubeJs() => r'''
     clearTimeout(state.apiTimeoutTimer);
     state.consecutivePlaylistErrors = 0;
     state.autoSkippedCount = 0;
+    state.playlistTryIndex = 0;
+    state.pendingInitialErrorCode = null;
     renderSkipBanner();
     if (state.player) {
       safePlayerCall(() => state.player.destroy());
