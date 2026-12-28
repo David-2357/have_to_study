@@ -6615,7 +6615,7 @@ abstract class AppLocalizations {
   /// No description provided for @localCastInactiveDesc.
   ///
   /// In en, this message translates to:
-  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.'**
+  /// **'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 3-digit PIN can connect.'**
   String get localCastInactiveDesc;
 
   /// No description provided for @localCastUrlLabel.

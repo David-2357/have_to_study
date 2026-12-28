@@ -94,8 +94,8 @@ class LocalCastServer {
     return list;
   }
 
-  String _generateSixDigitPin() {
-    final value = _secureRandom.nextInt(900000) + 100000;
+  String _generateThreeDigitPin() {
+    final value = _secureRandom.nextInt(900) + 100;
     return value.toString();
   }
 
@@ -112,7 +112,7 @@ class LocalCastServer {
     InternetAddress? bindAddress,
   }) async {
     await stop();
-    _pairingPin = _generateSixDigitPin();
+    _pairingPin = _generateThreeDigitPin();
     final address = bindAddress ?? InternetAddress.anyIPv4;
 
     HttpServer? bound;
@@ -171,9 +171,9 @@ class LocalCastServer {
     _onClientsChanged();
   }
 
-  /// Generates a new 6-digit PIN and revokes all previously paired devices.
+  /// Generates a new 3-digit PIN and revokes all previously paired devices.
   Future<String> rotatePinAndRevokeAll() async {
-    _pairingPin = _generateSixDigitPin();
+    _pairingPin = _generateThreeDigitPin();
     _failedPinAttemptsByIp.clear();
     final ids = _clientsById.keys.toList();
     for (final id in ids) {

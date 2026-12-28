@@ -220,7 +220,7 @@ void main() {
       final castState = container.read(localCastProvider);
       final baseUrl = castState.serverUrl!;
       final pin = castState.pairingPin!;
-      expect(pin.length, 6);
+      expect(pin.length, 3);
 
       // 1. Cross-origin pairing attempt is blocked (403)
       final crossOriginRes = await _postJson(
@@ -351,7 +351,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         final bad = await _postJson(
           Uri.parse('$baseUrl/api/pair'),
-          {'pin': '000000'},
+          {'pin': '000'},
         );
         expect(bad.statusCode, HttpStatus.unauthorized);
       }

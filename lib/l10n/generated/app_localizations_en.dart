@@ -3934,7 +3934,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localCastInactiveDesc =>
-      'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.';
+      'Host an offline web controller on your local Wi-Fi network. Only devices paired with your 3-digit PIN can connect.';
 
   @override
   String get localCastUrlLabel => 'WEB ADDRESS (SAME WI-FI)';

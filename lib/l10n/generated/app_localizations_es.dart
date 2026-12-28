@@ -3977,7 +3977,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get localCastInactiveDesc =>
-      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 6 dígitos podrán conectarse.';
+      'Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 3 dígitos podrán conectarse.';
 
   @override
   String get localCastUrlLabel => 'DIRECCIÓN WEB (MISMA WI-FI)';

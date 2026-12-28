@@ -2655,7 +2655,7 @@
   "localCastSubtitle": "Control your session from a browser on the same Wi-Fi",
   "localCastStartBtn": "Start Local Cast",
   "localCastStopBtn": "Stop Local Cast",
-  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 6-digit PIN can connect.",
+  "localCastInactiveDesc": "Host an offline web controller on your local Wi-Fi network. Only devices paired with your 3-digit PIN can connect.",
   "localCastUrlLabel": "WEB ADDRESS (SAME WI-FI)",
   "localCastCopyUrlTooltip": "Copy URL",
   "localCastUrlCopied": "Local Cast URL copied to clipboard",

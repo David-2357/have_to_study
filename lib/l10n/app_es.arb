@@ -1085,7 +1085,7 @@
   "localCastSubtitle": "Controla tu sesión desde un navegador en la misma Wi-Fi",
   "localCastStartBtn": "Iniciar Local Cast",
   "localCastStopBtn": "Detener Local Cast",
-  "localCastInactiveDesc": "Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 6 dígitos podrán conectarse.",
+  "localCastInactiveDesc": "Crea un panel web sin internet en tu red Wi-Fi local. Solo los dispositivos vinculados con tu PIN de 3 dígitos podrán conectarse.",
   "localCastUrlLabel": "DIRECCIÓN WEB (MISMA WI-FI)",
   "localCastCopyUrlTooltip": "Copiar dirección",
   "localCastUrlCopied": "Dirección de Local Cast copiada al portapapeles",
