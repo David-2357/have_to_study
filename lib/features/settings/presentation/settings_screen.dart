@@ -2227,9 +2227,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     reminder: sampleReminder,
                     subjectName: reminderSubject?.name,
                     subjectColorValue: reminderSubject?.colorValue,
+                    isSameDay: false,
                     isUnlocked: isDebugUnlocked,
                   );
                   notifyTriggered(l10n.settingsDebugReminderTitle);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.today_rounded,
+                accent: AppColors.warningAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.warning.withValues(alpha: 0.22)
+                    : AppColors.warningLight,
+                title: l10n.settingsDebugReminderSameDayTitle,
+                subtitle: l10n.settingsDebugReminderSameDaySub,
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final reminders = ref.read(remindersProvider);
+                  final sampleReminder = reminders.firstOrNull ??
+                      ReminderModel(
+                        id: 'debug-reminder',
+                        title: 'Repasar apuntes de laboratorio',
+                        subjectId: subjects.firstOrNull?.id,
+                        date: DateTime.now(),
+                      );
+                  final reminderSubject = sampleReminder.subjectId == null
+                      ? null
+                      : subjects
+                          .where((s) => s.id == sampleReminder.subjectId)
+                          .firstOrNull;
+                  await NotificationService().debugTriggerReminderAlert(
+                    reminder: sampleReminder,
+                    subjectName: reminderSubject?.name,
+                    subjectColorValue: reminderSubject?.colorValue,
+                    isSameDay: true,
+                    isUnlocked: isDebugUnlocked,
+                  );
+                  notifyTriggered(l10n.settingsDebugReminderSameDayTitle);
                 },
               ),
               const Divider(height: 1),

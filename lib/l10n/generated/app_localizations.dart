@@ -6567,7 +6567,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDebugReminderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminder notification'**
+  /// **'Reminder (1 day before)'**
   String get settingsDebugReminderTitle;
 
   /// No description provided for @settingsDebugReminderSub.
@@ -6575,6 +6575,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simulates the 1-day-before reminder alert'**
   String get settingsDebugReminderSub;
+
+  /// No description provided for @settingsDebugReminderSameDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder (same day)'**
+  String get settingsDebugReminderSameDayTitle;
+
+  /// No description provided for @settingsDebugReminderSameDaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulates the same-day reminder alert (replaces day-before)'**
+  String get settingsDebugReminderSameDaySub;
 
   /// No description provided for @reminderUndoDeleted.
   ///

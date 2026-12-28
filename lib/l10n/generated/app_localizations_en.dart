@@ -3928,11 +3928,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNotifOneDayBefore => 'Notifies 1 day before';
 
   @override
-  String get settingsDebugReminderTitle => 'Reminder notification';
+  String get settingsDebugReminderTitle => 'Reminder (1 day before)';
 
   @override
   String get settingsDebugReminderSub =>
       'Simulates the 1-day-before reminder alert';
+
+  @override
+  String get settingsDebugReminderSameDayTitle => 'Reminder (same day)';
+
+  @override
+  String get settingsDebugReminderSameDaySub =>
+      'Simulates the same-day reminder alert (replaces day-before)';
 
   @override
   String reminderUndoDeleted(String title) {

@@ -32,7 +32,8 @@ class NotificationService {
   static const int _debugPomodoroTestId = 9901;
   static const int _debugUnattendedTestId = 9902;
   static const int _debugPriorityEventTestId = 9903;
-  static const int _debugReminderTestId = 9904;
+  static const int _debugReminderDayBeforeTestId = 3999904;
+  static const int _debugReminderSameDayTestId = 4999904;
 
   static const String pomodoroChannelId = 'pomodoro_timer_channel';
   static const String pomodoroChannelName = 'Temporizador Pomodoro';
@@ -254,7 +255,8 @@ class NotificationService {
       id == _debugPomodoroTestId ||
       id == _debugUnattendedTestId ||
       id == _debugPriorityEventTestId ||
-      id == _debugReminderTestId;
+      id == _debugReminderDayBeforeTestId ||
+      id == _debugReminderSameDayTestId;
 
   bool get _isSupportedPlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -1276,13 +1278,18 @@ class NotificationService {
     required ReminderModel reminder,
     String? subjectName,
     int? subjectColorValue,
+    bool isSameDay = false,
     Duration? delay,
     bool isUnlocked = false,
   }) async {
     if (!kDebugMode && !isUnlocked) return;
+    final notifId = isSameDay
+        ? _debugReminderSameDayTestId
+        : _debugReminderDayBeforeTestId;
     final (:title, :body) = _buildReminderCopy(
       reminder: reminder,
       subjectName: subjectName,
+      isSameDay: isSameDay,
     );
     final resolvedColor = _resolveReminderColorValue(subjectColorValue);
     if (!kIsWeb && Platform.isAndroid) {
@@ -1290,11 +1297,11 @@ class NotificationService {
       await requestPermissions(requestExactAlarms: delay != null);
       try {
         await _reminderNativeChannel.invokeMethod<void>('cancelReminders', {
-          'ids': <int>[_debugReminderTestId],
+          'ids': <int>[notifId],
         });
         if (delay == null || delay <= Duration.zero) {
           await _reminderNativeChannel.invokeMethod<void>('showReminderNow', {
-            'id': _debugReminderTestId,
+            'id': notifId,
             'title': title,
             'body': body,
             'colorValue': resolvedColor,
@@ -1302,7 +1309,7 @@ class NotificationService {
         } else {
           final target = DateTime.now().add(delay);
           await _reminderNativeChannel.invokeMethod<void>('scheduleReminder', {
-            'id': _debugReminderTestId,
+            'id': notifId,
             'title': title,
             'body': body,
             'triggerAtEpochMs': target.millisecondsSinceEpoch,
@@ -1317,11 +1324,11 @@ class NotificationService {
       }
     }
     await _debugDispatch(
-      id: _debugReminderTestId,
+      id: notifId,
       title: title,
       body: body,
       details: _buildReminderDetails(
-        _debugReminderTestId,
+        notifId,
         subjectColorValue: resolvedColor,
       ),
       delay: delay,

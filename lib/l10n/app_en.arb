@@ -2661,8 +2661,10 @@
   "reminderDeleteBody": "This reminder and its scheduled notification will be removed.",
   "reminderBadgeLabel": "Reminder",
   "reminderNotifOneDayBefore": "Notifies 1 day before",
-  "settingsDebugReminderTitle": "Reminder notification",
+  "settingsDebugReminderTitle": "Reminder (1 day before)",
   "settingsDebugReminderSub": "Simulates the 1-day-before reminder alert",
+  "settingsDebugReminderSameDayTitle": "Reminder (same day)",
+  "settingsDebugReminderSameDaySub": "Simulates the same-day reminder alert (replaces day-before)",
   "reminderUndoDeleted": "Reminder \"{title}\" deleted",
   "@reminderUndoDeleted": {
     "placeholders": {
