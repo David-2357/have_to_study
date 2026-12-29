@@ -3367,6 +3367,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Previsualiza el diálogo de soporte sin guardar errores en el historial';
 
   @override
+  String get settingsDebugGoalModalTitle => 'Modal de actividad completada';
+
+  @override
+  String get settingsDebugGoalModalSub =>
+      'Previsualiza el diálogo de objetivo cumplido sin modificar actividades';
+
+  @override
+  String get settingsDebugGoalModalSampleTitle => 'Práctica 3';
+
+  @override
+  String get settingsDebugGoalModalSampleSubject => 'Cálculo II';
+
+  @override
   String get notifChannelPomoName => 'Temporizador Pomodoro';
 
   @override

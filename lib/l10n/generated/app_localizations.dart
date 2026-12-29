@@ -5544,6 +5544,30 @@ abstract class AppLocalizations {
   /// **'Previews support dialog without saving errors to history'**
   String get settingsDebugErrorModalSub;
 
+  /// No description provided for @settingsDebugGoalModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed activity modal'**
+  String get settingsDebugGoalModalTitle;
+
+  /// No description provided for @settingsDebugGoalModalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Previews the goal-achieved dialog without modifying activities'**
+  String get settingsDebugGoalModalSub;
+
+  /// No description provided for @settingsDebugGoalModalSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem Set 3'**
+  String get settingsDebugGoalModalSampleTitle;
+
+  /// No description provided for @settingsDebugGoalModalSampleSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculus II'**
+  String get settingsDebugGoalModalSampleSubject;
+
   /// No description provided for @notifChannelPomoName.
   ///
   /// In en, this message translates to:

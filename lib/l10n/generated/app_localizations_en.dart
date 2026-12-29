@@ -3332,6 +3332,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Previews support dialog without saving errors to history';
 
   @override
+  String get settingsDebugGoalModalTitle => 'Completed activity modal';
+
+  @override
+  String get settingsDebugGoalModalSub =>
+      'Previews the goal-achieved dialog without modifying activities';
+
+  @override
+  String get settingsDebugGoalModalSampleTitle => 'Problem Set 3';
+
+  @override
+  String get settingsDebugGoalModalSampleSubject => 'Calculus II';
+
+  @override
   String get notifChannelPomoName => 'Pomodoro Timer';
 
   @override

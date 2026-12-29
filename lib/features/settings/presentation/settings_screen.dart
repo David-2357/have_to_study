@@ -18,6 +18,7 @@ import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../data/demo/demo_data_seeder.dart';
+import '../../../shared/widgets/activity_goal_achieved_dialog.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_stepper.dart';
@@ -2295,6 +2296,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   }
                   if (!context.mounted) return;
                   context.push('/course-closure?onlyExpired=true');
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.emoji_events_rounded,
+                accent: AppColors.successAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.success.withValues(alpha: 0.22)
+                    : AppColors.successLight,
+                title: l10n.settingsDebugGoalModalTitle,
+                subtitle: l10n.settingsDebugGoalModalSub,
+                trailingIcon: Icons.visibility_outlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  final allEvents = ref.read(academicEventsProvider);
+                  final sampleEvent = allEvents
+                          .where((e) => !e.isCompleted && e.hasGoal)
+                          .firstOrNull ??
+                      allEvents.firstOrNull;
+                  final sampleSubject = sampleEvent != null
+                      ? subjects
+                          .where((s) => s.id == sampleEvent.subjectId)
+                          .firstOrNull
+                      : subjects.firstOrNull;
+                  final targetMinutes =
+                      (sampleEvent != null && sampleEvent.targetMinutes > 0)
+                          ? sampleEvent.targetMinutes
+                          : 120;
+                  final previewPrompt = GoalAchievedPrompt(
+                    eventId: sampleEvent?.id ?? 'debug-preview-event',
+                    eventTitle: sampleEvent?.title ??
+                        l10n.settingsDebugGoalModalSampleTitle,
+                    eventType: sampleEvent?.type ?? EventType.assignment,
+                    subjectId: sampleSubject?.id ?? 'debug-preview-subject',
+                    targetMinutes: targetMinutes,
+                    dedicatedSeconds: targetMinutes * 60 + 300,
+                  );
+                  showDialog<bool>(
+                    context: context,
+                    barrierDismissible: true,
+                    builder: (_) => ActivityGoalAchievedDialog(
+                      prompt: previewPrompt,
+                      subjectName: sampleSubject?.name ??
+                          l10n.settingsDebugGoalModalSampleSubject,
+                      subjectColor:
+                          sampleSubject?.displayColor(colors.isDark) ??
+                              AppColors.primaryAdaptive(colors.isDark),
+                    ),
+                  );
                 },
               ),
               const Divider(height: 1),
