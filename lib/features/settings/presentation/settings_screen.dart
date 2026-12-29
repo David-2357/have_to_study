@@ -2435,277 +2435,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     WidgetRef ref,
   ) async {
     final l10n = context.l10n;
-    final currentMode = ref.read(unboundedSessionProvider).selectedMode;
-    var selectedMode = currentMode;
-    final initialMinutes = selectedMode == ActiveSessionMode.pomodoro
-        ? (ref.read(pomodoroProvider).remainingSeconds / 60).ceil().clamp(1, 1440)
-        : (ref.read(unboundedSessionProvider).elapsedSeconds ~/ 60)
-            .clamp(0, 1440);
-    final minutesController = TextEditingController(
-      text: initialMinutes.toString(),
+    final result = await showDialog<({ActiveSessionMode mode, int seconds})>(
+      context: context,
+      builder: (_) => const _DebugTimerJumpDialog(),
     );
+    if (result == null || !context.mounted) return;
 
-    void applySeconds(ActiveSessionMode mode, int totalSeconds) {
-      if (mode == ActiveSessionMode.pomodoro) {
-        ref.read(pomodoroProvider.notifier).debugSetRemainingSeconds(
-              totalSeconds,
-            );
-      } else {
-        ref.read(unboundedSessionProvider.notifier).debugSetElapsedSeconds(
-              totalSeconds,
-            );
-      }
-      final modeLabel = mode == ActiveSessionMode.pomodoro
-          ? l10n.sessionModePomodoro
-          : l10n.sessionModeUnbounded;
-      final timeLabel = totalSeconds < 60
-          ? '${totalSeconds}s'
-          : '${totalSeconds ~/ 60}m';
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text('$modeLabel → $timeLabel'),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-    }
-
-    try {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogCtx) {
-          return StatefulBuilder(
-            builder: (ctx, setDialogState) {
-              final isPomodoro = selectedMode == ActiveSessionMode.pomodoro;
-              final accent = isPomodoro
-                  ? AppColors.primaryAdaptive(colors.isDark)
-                  : (colors.isDark ? AppColors.infoOnDark : AppColors.info);
-              final presets = isPomodoro
-                  ? const <({String label, int seconds})>[
-                      (label: '0:05', seconds: 5),
-                      (label: '1m', seconds: 60),
-                      (label: '5m', seconds: 300),
-                      (label: '10m', seconds: 600),
-                      (label: '25m', seconds: 1500),
-                    ]
-                  : const <({String label, int seconds})>[
-                      (label: '1m', seconds: 60),
-                      (label: '25m', seconds: 1500),
-                      (label: '60m', seconds: 3600),
-                      (label: '120m', seconds: 7200),
-                    ];
-
-              return AlertDialog(
-                backgroundColor: colors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: colors.border),
-                ),
-                title: Text(
-                  l10n.settingsDebugTimerJumpTitle,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                content: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ChoiceChip(
-                              label: SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  l10n.sessionModePomodoro,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isPomodoro
-                                        ? Colors.white
-                                        : colors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              selected: isPomodoro,
-                              showCheckmark: false,
-                              selectedColor: AppColors.primary,
-                              backgroundColor: colors.surfaceVariant,
-                              side: BorderSide(
-                                color: isPomodoro
-                                    ? AppColors.primary
-                                    : colors.border,
-                              ),
-                              onSelected: (_) {
-                                setDialogState(() {
-                                  selectedMode = ActiveSessionMode.pomodoro;
-                                  final mins =
-                                      (ref.read(pomodoroProvider).remainingSeconds /
-                                              60)
-                                          .ceil()
-                                          .clamp(1, 1440);
-                                  minutesController.text = mins.toString();
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ChoiceChip(
-                              label: SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  l10n.sessionModeUnbounded,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: !isPomodoro
-                                        ? Colors.white
-                                        : colors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              selected: !isPomodoro,
-                              showCheckmark: false,
-                              selectedColor: AppColors.info,
-                              backgroundColor: colors.surfaceVariant,
-                              side: BorderSide(
-                                color: !isPomodoro
-                                    ? AppColors.info
-                                    : colors.border,
-                              ),
-                              onSelected: (_) {
-                                setDialogState(() {
-                                  selectedMode = ActiveSessionMode.unbounded;
-                                  final mins = (ref
-                                              .read(unboundedSessionProvider)
-                                              .elapsedSeconds ~/
-                                          60)
-                                      .clamp(0, 1440);
-                                  minutesController.text = mins.toString();
-                                });
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        isPomodoro
-                            ? l10n.settingsDebugTimerJumpPomodoroHint
-                            : l10n.settingsDebugTimerJumpUnboundedHint,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: minutesController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        decoration: InputDecoration(
-                          labelText: l10n.settingsDebugTimerJumpMinutesLabel,
-                          suffixText: 'min',
-                          filled: true,
-                          fillColor: colors.surfaceVariant,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: colors.border),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: colors.border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: accent, width: 1.5),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final preset in presets)
-                            ActionChip(
-                              label: Text(
-                                preset.label,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: colors.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              backgroundColor: colors.surfaceVariant,
-                              side: BorderSide(color: colors.border),
-                              onPressed: () {
-                                HapticFeedback.selectionClick();
-                                if (preset.seconds < 60) {
-                                  Navigator.of(dialogCtx).pop();
-                                  applySeconds(selectedMode, preset.seconds);
-                                } else {
-                                  setDialogState(() {
-                                    minutesController.text =
-                                        (preset.seconds ~/ 60).toString();
-                                  });
-                                }
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogCtx).pop(),
-                    child: Text(l10n.commonCancel),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      final parsed =
-                          int.tryParse(minutesController.text.trim()) ??
-                              (isPomodoro ? 1 : 0);
-                      final minAllowed = isPomodoro ? 1 : 0;
-                      final mins = parsed.clamp(minAllowed, 1440);
-                      Navigator.of(dialogCtx).pop();
-                      applySeconds(selectedMode, mins * 60);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Text(l10n.settingsDebugTimerJumpApplyBtn),
-                  ),
-                ],
-              );
-            },
+    if (result.mode == ActiveSessionMode.pomodoro) {
+      ref.read(pomodoroProvider.notifier).debugSetRemainingSeconds(
+            result.seconds,
           );
-        },
-      );
-    } finally {
-      minutesController.dispose();
+    } else {
+      ref.read(unboundedSessionProvider.notifier).debugSetElapsedSeconds(
+            result.seconds,
+          );
     }
+    final modeLabel = result.mode == ActiveSessionMode.pomodoro
+        ? l10n.sessionModePomodoro
+        : l10n.sessionModeUnbounded;
+    final timeLabel = result.seconds < 60
+        ? '${result.seconds}s'
+        : '${result.seconds ~/ 60}m';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$modeLabel → $timeLabel'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   Widget _buildDiagnosticSupportSection(BuildContext context, WidgetRef ref) {
@@ -3450,6 +3209,259 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+class _DebugTimerJumpDialog extends ConsumerStatefulWidget {
+  const _DebugTimerJumpDialog();
+
+  @override
+  ConsumerState<_DebugTimerJumpDialog> createState() =>
+      _DebugTimerJumpDialogState();
+}
+
+class _DebugTimerJumpDialogState extends ConsumerState<_DebugTimerJumpDialog> {
+  late ActiveSessionMode _selectedMode;
+  late final TextEditingController _minutesController;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedMode = ref.read(unboundedSessionProvider).selectedMode;
+    final initialMinutes = _selectedMode == ActiveSessionMode.pomodoro
+        ? (ref.read(pomodoroProvider).remainingSeconds / 60).ceil().clamp(1, 1440)
+        : (ref.read(unboundedSessionProvider).elapsedSeconds ~/ 60)
+            .clamp(0, 1440);
+    _minutesController = TextEditingController(
+      text: initialMinutes.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _minutesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final isPomodoro = _selectedMode == ActiveSessionMode.pomodoro;
+    final accent = isPomodoro
+        ? AppColors.primaryAdaptive(colors.isDark)
+        : (colors.isDark ? AppColors.infoOnDark : AppColors.info);
+    final presets = isPomodoro
+        ? const <({String label, int seconds})>[
+            (label: '0:05', seconds: 5),
+            (label: '1m', seconds: 60),
+            (label: '5m', seconds: 300),
+            (label: '10m', seconds: 600),
+            (label: '25m', seconds: 1500),
+          ]
+        : const <({String label, int seconds})>[
+            (label: '1m', seconds: 60),
+            (label: '25m', seconds: 1500),
+            (label: '60m', seconds: 3600),
+            (label: '120m', seconds: 7200),
+          ];
+
+    return AlertDialog(
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.border),
+      ),
+      title: Text(
+        l10n.settingsDebugTimerJumpTitle,
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: colors.textPrimary,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        l10n.sessionModePomodoro,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: isPomodoro ? Colors.white : colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    selected: isPomodoro,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(
+                      color: isPomodoro ? AppColors.primary : colors.border,
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedMode = ActiveSessionMode.pomodoro;
+                        final mins =
+                            (ref.read(pomodoroProvider).remainingSeconds / 60)
+                                .ceil()
+                                .clamp(1, 1440);
+                        _minutesController.text = mins.toString();
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        l10n.sessionModeUnbounded,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              !isPomodoro ? Colors.white : colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    selected: !isPomodoro,
+                    showCheckmark: false,
+                    selectedColor: AppColors.info,
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(
+                      color: !isPomodoro ? AppColors.info : colors.border,
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedMode = ActiveSessionMode.unbounded;
+                        final mins = (ref
+                                    .read(unboundedSessionProvider)
+                                    .elapsedSeconds ~/
+                                60)
+                            .clamp(0, 1440);
+                        _minutesController.text = mins.toString();
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isPomodoro
+                  ? l10n.settingsDebugTimerJumpPomodoroHint
+                  : l10n.settingsDebugTimerJumpUnboundedHint,
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _minutesController,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.settingsDebugTimerJumpMinutesLabel,
+                suffixText: 'min',
+                filled: true,
+                fillColor: colors.surfaceVariant,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: colors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: colors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: accent, width: 1.5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final preset in presets)
+                  ActionChip(
+                    label: Text(
+                      preset.label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                        fontFeatures: const [
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(color: colors.border),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      if (preset.seconds < 60) {
+                        Navigator.of(context).pop((
+                          mode: _selectedMode,
+                          seconds: preset.seconds,
+                        ));
+                      } else {
+                        setState(() {
+                          _minutesController.text =
+                              (preset.seconds ~/ 60).toString();
+                        });
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final parsed = int.tryParse(_minutesController.text.trim()) ??
+                (isPomodoro ? 1 : 0);
+            final minAllowed = isPomodoro ? 1 : 0;
+            final mins = parsed.clamp(minAllowed, 1440);
+            Navigator.of(context).pop((
+              mode: _selectedMode,
+              seconds: mins * 60,
+            ));
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          child: Text(l10n.settingsDebugTimerJumpApplyBtn),
+        ),
+      ],
     );
   }
 }
