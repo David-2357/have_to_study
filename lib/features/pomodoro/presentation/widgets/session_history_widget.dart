@@ -470,7 +470,6 @@ class _SessionHistoryItemCard extends StatelessWidget {
     final subjectColor = subject?.displayColor(colors.isDark) ??
         AppColors.primaryAdaptive(colors.isDark);
     final subjectName = subject?.name ?? l10n.sessionGeneralFree;
-    final subjectCode = subject?.code ?? '';
 
     final startTimeStr = TimeUtils.formatTime(
       session.startedAt,
@@ -485,6 +484,10 @@ class _SessionHistoryItemCard extends StatelessWidget {
     final durationStr = TimeUtils.formatDurationHoursMinutes(
       session.durationSeconds,
     );
+    final pausedSeconds = session.pausedSeconds;
+    final pausedDurationStr = pausedSeconds >= 60
+        ? TimeUtils.formatDurationHoursMinutes(pausedSeconds)
+        : null;
 
     return Material(
       color: colors.surfaceVariant.withValues(alpha: 0.55),
@@ -499,110 +502,182 @@ class _SessionHistoryItemCard extends StatelessWidget {
           messengerOverride: messengerOverride,
         ),
         borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: subjectColor.withValues(
-                    alpha: colors.isDark ? 0.22 : 0.14,
-                  ),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  subject?.iconData ?? Icons.timer_rounded,
-                  color: subjectColor,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        text: subjectName,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: colors.textPrimary,
-                        ),
-                        children: [
-                          if (subjectCode.isNotEmpty)
-                            TextSpan(
-                              text: ' · $subjectCode',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 6, 9),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: subjectColor.withValues(
+                        alpha: colors.isDark ? 0.22 : 0.14,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      borderRadius: BorderRadius.circular(11),
                     ),
-                    if (event != null) ...[
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: event.type
-                                  .displayForegroundColor(colors.isDark),
-                              shape: BoxShape.circle,
-                            ),
+                    child: Icon(
+                      subject?.iconData ?? Icons.timer_rounded,
+                      color: subjectColor,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          subjectName,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
                           ),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              event.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: colors.textSecondary,
-                                decoration: event.isCompleted
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (event != null) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: event.type
+                                      .displayForegroundColor(colors.isDark),
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  event.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textSecondary,
+                                    decoration: event.isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppColors.dangerAdaptive(colors.isDark),
+                    ),
+                    tooltip: l10n.historyDeleteTooltip,
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 34,
+                      minHeight: 36,
+                    ),
+                    onPressed: () => onDelete(session),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: 12,
+              endIndent: 12,
+              color: colors.border.withValues(alpha: colors.isDark ? 0.55 : 0.7),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 13,
+                          color: colors.textMuted,
+                        ),
+                        const SizedBox(width: 5),
                         Text(
                           '$startTimeStr – $endTimeStr',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: colors.textSecondary,
+                            letterSpacing: -0.1,
                             fontFeatures: const [
                               FontFeature.tabularFigures(),
                             ],
                           ),
                         ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (pausedDurationStr != null) ...[
+                          AppChip(
+                            label: l10n.historyPausedDuration(pausedDurationStr),
+                            variant: AppChipVariant.custom,
+                            customBackgroundColor: colors.isDark
+                                ? colors.surface.withValues(alpha: 0.7)
+                                : colors.surface,
+                            customBorderColor: colors.border.withValues(
+                              alpha: colors.isDark ? 0.85 : 0.9,
+                            ),
+                            customForegroundColor: colors.textSecondary,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            borderRadius: BorderRadius.circular(7),
+                            textStyle: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         AppChip(
                           label: durationStr,
                           variant: AppChipVariant.teal,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(7),
                           textStyle: const TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
@@ -616,32 +691,8 @@ class _SessionHistoryItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  size: 18,
-                  color: AppColors.dangerAdaptive(colors.isDark),
-                ),
-                tooltip: l10n.historyDeleteTooltip,
-                style: IconButton.styleFrom(
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 34,
-                  minHeight: 36,
-                ),
-                onPressed: () => onDelete(session),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: colors.textMuted,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

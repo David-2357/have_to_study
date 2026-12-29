@@ -807,6 +807,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No sessions recorded for this subject yet.';
 
   @override
+  String historyPausedDuration(String duration) {
+    return '$duration paused';
+  }
+
+  @override
   String get editSessionTitle => 'Edit session';
 
   @override

@@ -503,6 +503,14 @@
   "historyShowLessBtn": "Show less",
   "historyFilterAllSubjects": "All subjects",
   "historyNoSubjectFilterResults": "No sessions recorded for this subject yet.",
+  "historyPausedDuration": "{duration} paused",
+  "@historyPausedDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "editSessionTitle": "Edit session",
   "editSessionDurationLabel": "Session duration",
   "editSessionMinutesSuffix": "minutes",

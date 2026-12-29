@@ -1508,6 +1508,12 @@ abstract class AppLocalizations {
   /// **'No sessions recorded for this subject yet.'**
   String get historyNoSubjectFilterResults;
 
+  /// No description provided for @historyPausedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} paused'**
+  String historyPausedDuration(String duration);
+
   /// No description provided for @editSessionTitle.
   ///
   /// In en, this message translates to:

@@ -235,6 +235,7 @@
   "historyShowLessBtn": "Mostrar menos",
   "historyFilterAllSubjects": "Todas las asignaturas",
   "historyNoSubjectFilterResults": "Aún no hay sesiones registradas para esta asignatura.",
+  "historyPausedDuration": "{duration} en pausa",
   "editSessionTitle": "Editar sesión",
   "editSessionDurationLabel": "Duración de la sesión",
   "editSessionMinutesSuffix": "minutos",

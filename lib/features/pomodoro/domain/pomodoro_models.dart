@@ -208,6 +208,13 @@ class FocusSessionModel {
     required this.durationSeconds,
   });
 
+  /// Total wall-clock seconds spent paused between [startedAt] and [completedAt].
+  int get pausedSeconds {
+    final wallSeconds = completedAt.difference(startedAt).inSeconds;
+    final diff = wallSeconds - durationSeconds;
+    return diff > 0 ? diff : 0;
+  }
+
   FocusSessionModel copyWith({
     String? id,
     String? subjectId,

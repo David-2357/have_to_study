@@ -811,6 +811,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no hay sesiones registradas para esta asignatura.';
 
   @override
+  String historyPausedDuration(String duration) {
+    return '$duration en pausa';
+  }
+
+  @override
   String get editSessionTitle => 'Editar sesión';
 
   @override
