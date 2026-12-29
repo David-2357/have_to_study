@@ -5568,6 +5568,42 @@ abstract class AppLocalizations {
   /// **'Calculus II'**
   String get settingsDebugGoalModalSampleSubject;
 
+  /// No description provided for @settingsDebugTimerJumpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set timer minute'**
+  String get settingsDebugTimerJumpTitle;
+
+  /// No description provided for @settingsDebugTimerJumpSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump Pomodoro (remaining) or Unbounded (elapsed) to any minute'**
+  String get settingsDebugTimerJumpSub;
+
+  /// No description provided for @settingsDebugTimerJumpMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get settingsDebugTimerJumpMinutesLabel;
+
+  /// No description provided for @settingsDebugTimerJumpPomodoroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets remaining time on the current Pomodoro phase.'**
+  String get settingsDebugTimerJumpPomodoroHint;
+
+  /// No description provided for @settingsDebugTimerJumpUnboundedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets elapsed time on the Unbounded stopwatch.'**
+  String get settingsDebugTimerJumpUnboundedHint;
+
+  /// No description provided for @settingsDebugTimerJumpApplyBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get settingsDebugTimerJumpApplyBtn;
+
   /// No description provided for @notifChannelPomoName.
   ///
   /// In en, this message translates to:

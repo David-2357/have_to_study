@@ -3345,6 +3345,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDebugGoalModalSampleSubject => 'Calculus II';
 
   @override
+  String get settingsDebugTimerJumpTitle => 'Set timer minute';
+
+  @override
+  String get settingsDebugTimerJumpSub =>
+      'Jump Pomodoro (remaining) or Unbounded (elapsed) to any minute';
+
+  @override
+  String get settingsDebugTimerJumpMinutesLabel => 'Minutes';
+
+  @override
+  String get settingsDebugTimerJumpPomodoroHint =>
+      'Sets remaining time on the current Pomodoro phase.';
+
+  @override
+  String get settingsDebugTimerJumpUnboundedHint =>
+      'Sets elapsed time on the Unbounded stopwatch.';
+
+  @override
+  String get settingsDebugTimerJumpApplyBtn => 'Apply';
+
+  @override
   String get notifChannelPomoName => 'Pomodoro Timer';
 
   @override

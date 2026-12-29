@@ -3380,6 +3380,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDebugGoalModalSampleSubject => 'Cálculo II';
 
   @override
+  String get settingsDebugTimerJumpTitle => 'Ajustar minuto del temporizador';
+
+  @override
+  String get settingsDebugTimerJumpSub =>
+      'Mueve Pomodoro (restante) o Sin límites (transcurrido) al minuto deseado';
+
+  @override
+  String get settingsDebugTimerJumpMinutesLabel => 'Minutos';
+
+  @override
+  String get settingsDebugTimerJumpPomodoroHint =>
+      'Establece el tiempo restante de la fase actual de Pomodoro.';
+
+  @override
+  String get settingsDebugTimerJumpUnboundedHint =>
+      'Establece el tiempo transcurrido del cronómetro Sin límites.';
+
+  @override
+  String get settingsDebugTimerJumpApplyBtn => 'Aplicar';
+
+  @override
   String get notifChannelPomoName => 'Temporizador Pomodoro';
 
   @override
