@@ -1310,79 +1310,99 @@ class _ActivityOptionTile extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 5),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (showSubjectLabel && subject != null)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    color: subject!.displayColor(colors.isDark),
-                                    shape: BoxShape.circle,
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final maxDueWidth = (constraints.maxWidth - 56)
+                              .clamp(32.0, double.infinity);
+                          return Row(
+                            children: [
+                              if (showSubjectLabel && subject != null)
+                                Flexible(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          color: subject!
+                                              .displayColor(colors.isDark),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          subject!.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: colors.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(width: 5),
+                                )
+                              else
                                 Flexible(
                                   child: Text(
-                                    subject!.name,
+                                    event.type.localizedDisplayName(l10n),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.textSecondary,
+                                      fontWeight: FontWeight.w700,
+                                      color: typeColor,
                                     ),
                                   ),
                                 ),
-                              ],
-                            )
-                          else
-                            Text(
-                              event.type.localizedDisplayName(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: typeColor,
-                              ),
-                            ),
-                          Text(
-                            '·',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: colors.textMuted,
-                            ),
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.schedule_rounded,
-                                size: 12,
-                                color: dueColor,
-                              ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 6),
                               Text(
-                                dueLabel,
+                                '·',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  fontWeight: isOverdue || isDueSoon
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                                  color: dueColor,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: maxDueWidth,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.schedule_rounded,
+                                      size: 12,
+                                      color: dueColor,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Flexible(
+                                      child: Text(
+                                        dueLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        softWrap: false,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: isOverdue || isDueSoon
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          color: dueColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
                       if (goalProgress != null) ...[
                         const SizedBox(height: 6),

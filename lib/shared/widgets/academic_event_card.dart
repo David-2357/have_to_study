@@ -205,137 +205,161 @@ class ActivityCardHeader extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              if (showSubjectMeta)
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 7,
-                                      height: 7,
-                                      decoration: BoxDecoration(
-                                        color: subject!
-                                            .displayColor(colors.isDark),
-                                        shape: BoxShape.circle,
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final maxTrailingWidth =
+                                  (constraints.maxWidth - 56)
+                                      .clamp(32.0, double.infinity);
+                              return Row(
+                                children: [
+                                  if (showSubjectMeta)
+                                    Flexible(
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: 7,
+                                            height: 7,
+                                            decoration: BoxDecoration(
+                                              color: subject!
+                                                  .displayColor(colors.isDark),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Flexible(
+                                            child: Text(
+                                              subject!.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: colors.textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(width: 5),
+                                    )
+                                  else
                                     Flexible(
                                       child: Text(
-                                        subject!.name,
+                                        event.type.localizedDisplayName(l10n),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: colors.textSecondary,
+                                          fontWeight: FontWeight.w700,
+                                          color: typeColor,
                                         ),
                                       ),
                                     ),
-                                  ],
-                                )
-                              else
-                                Text(
-                                  event.type.localizedDisplayName(l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: typeColor,
-                                  ),
-                                ),
-                              if (!event.isCompleted && dueLabel != null) ...[
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      isOverdue
-                                          ? Icons.error_outline_rounded
-                                          : (isDueSoon
-                                              ? Icons.schedule_rounded
-                                              : Icons.event_outlined),
-                                      size: 13,
-                                      color: isOverdue
-                                          ? dangerAdaptive
-                                          : (isDueSoon
-                                              ? warningAdaptive
-                                              : colors.textSecondary),
+                                  if (!event.isCompleted &&
+                                      dueLabel != null) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '·',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textMuted,
+                                      ),
                                     ),
-                                    const SizedBox(width: 3.5),
-                                    Flexible(
-                                      child: Text(
-                                        dueLabel!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: isUrgent
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: isOverdue
-                                              ? dangerAdaptive
-                                              : (isDueSoon
-                                                  ? warningAdaptive
-                                                  : colors.textSecondary),
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
+                                    const SizedBox(width: 6),
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: maxTrailingWidth,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            isOverdue
+                                                ? Icons.error_outline_rounded
+                                                : (isDueSoon
+                                                    ? Icons.schedule_rounded
+                                                    : Icons.event_outlined),
+                                            size: 13,
+                                            color: isOverdue
+                                                ? dangerAdaptive
+                                                : (isDueSoon
+                                                    ? warningAdaptive
+                                                    : colors.textSecondary),
+                                          ),
+                                          const SizedBox(width: 3.5),
+                                          Flexible(
+                                            child: Text(
+                                              dueLabel!,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              softWrap: false,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: isUrgent
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                                color: isOverdue
+                                                    ? dangerAdaptive
+                                                    : (isDueSoon
+                                                        ? warningAdaptive
+                                                        : colors.textSecondary),
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
-                                ),
-                              ],
-                              if (completedDateLabel != null) ...[
-                                Text(
-                                  '·',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.task_alt_rounded,
-                                      size: 13,
-                                      color: successAdaptive,
+                                  if (completedDateLabel != null) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '·',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textMuted,
+                                      ),
                                     ),
-                                    const SizedBox(width: 3.5),
-                                    Flexible(
-                                      child: Text(
-                                        completedDateLabel!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: successAdaptive,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
+                                    const SizedBox(width: 6),
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxWidth: maxTrailingWidth,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.task_alt_rounded,
+                                            size: 13,
+                                            color: successAdaptive,
+                                          ),
+                                          const SizedBox(width: 3.5),
+                                          Flexible(
+                                            child: Text(
+                                              completedDateLabel!,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: successAdaptive,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
-                                ),
-                              ],
-                            ],
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
