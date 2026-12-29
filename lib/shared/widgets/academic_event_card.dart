@@ -183,6 +183,14 @@ class ActivityCardHeader extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              if (isGoalReached && !event.isCompleted) ...[
+                                const SizedBox(width: 5),
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 14,
+                                  color: successAdaptive,
+                                ),
+                              ],
                               if (event.isPriority) ...[
                                 const SizedBox(width: 4),
                                 Tooltip(
@@ -343,9 +351,7 @@ class ActivityCardHeader extends StatelessWidget {
                       minHeight: 3.5,
                       backgroundColor: colors.surfaceVariant,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isGoalReached
-                            ? successAdaptive
-                            : AppColors.primaryAdaptive(colors.isDark),
+                        AppColors.primaryAdaptive(colors.isDark),
                       ),
                     ),
                   ),
@@ -698,11 +704,9 @@ class _AcademicEventCardState extends ConsumerState<AcademicEventCard> {
                                   value: progress,
                                   backgroundColor: colors.surfaceVariant,
                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                    isGoalReached
-                                        ? AppColors.success
-                                        : AppColors.primaryAdaptive(
-                                            colors.isDark,
-                                          ),
+                                    AppColors.primaryAdaptive(
+                                      colors.isDark,
+                                    ),
                                   ),
                                   minHeight: 6,
                                 ),

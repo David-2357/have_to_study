@@ -1287,7 +1287,7 @@ class _ActivityOptionTile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Expanded(
+                          Flexible(
                             child: Text(
                               event.title,
                               maxLines: 1,
@@ -1299,6 +1299,14 @@ class _ActivityOptionTile extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (goalProgress != null && goalProgress >= 1.0) ...[
+                            const SizedBox(width: 5),
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 14,
+                              color: AppColors.successAdaptive(colors.isDark),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 5),
@@ -1385,10 +1393,7 @@ class _ActivityOptionTile extends StatelessWidget {
                             minHeight: 3.5,
                             backgroundColor: colors.border,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              goalProgress >= 1.0
-                                  ? AppColors.successAdaptive(colors.isDark)
-                                  : (subject?.displayColor(colors.isDark) ??
-                                      accent),
+                              subject?.displayColor(colors.isDark) ?? accent,
                             ),
                           ),
                         ),
