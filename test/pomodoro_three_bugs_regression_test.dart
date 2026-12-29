@@ -453,4 +453,72 @@ void main() {
       expect(find.textContaining('si reanudas ahora'), findsOneWidget);
     },
   );
+
+  test(
+    'Updating Pomodoro duration updates unstarted post-break paused phase without requiring reset, while preserving mid-session pauses',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(() async => db.close());
+
+      final container = await createContainerFromDb(db);
+      addTearDown(container.dispose);
+
+      // Simulate a break that just finished naturally -> Focus is paused at full 25:00
+      await PomodoroDao(db).persistState(
+        state: PomodoroStateModel(
+          phase: PomodoroPhase.shortBreak,
+          status: PomodoroStatus.running,
+          remainingSeconds: 5 * 60,
+          totalSeconds: 5 * 60,
+          currentCycle: 1,
+          cyclesBeforeLongBreak: 4,
+        ),
+        lastResumedAt: DateTime.now().subtract(
+          const Duration(minutes: 5, seconds: 2),
+        ),
+      );
+      await container.read(pomodoroProvider.notifier).reload();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final afterBreak = container.read(pomodoroProvider);
+      expect(afterBreak.phase, PomodoroPhase.focus);
+      expect(afterBreak.status, PomodoroStatus.paused);
+      expect(afterBreak.remainingSeconds, 25 * 60);
+      expect(afterBreak.totalSeconds, 25 * 60);
+
+      // Changing focusMinutes to 40 immediately updates the unstarted 25:00 phase
+      final settings = container.read(settingsProvider);
+      await container
+          .read(settingsProvider.notifier)
+          .updateSettings(settings.copyWith(focusMinutes: 40));
+
+      final updated = container.read(pomodoroProvider);
+      expect(updated.remainingSeconds, 40 * 60);
+      expect(updated.totalSeconds, 40 * 60);
+      expect(
+        container.read(pomodoroProvider.notifier).liveRemainingMilliseconds,
+        40 * 60 * 1000,
+      );
+
+      // Mid-session paused timer (e.g. 20:00 of 40:00) must NOT be overwritten
+      await PomodoroDao(db).persistState(
+        state: PomodoroStateModel(
+          phase: PomodoroPhase.focus,
+          status: PomodoroStatus.paused,
+          remainingSeconds: 20 * 60,
+          totalSeconds: 40 * 60,
+          currentCycle: 2,
+          cyclesBeforeLongBreak: 4,
+        ),
+      );
+      await container.read(pomodoroProvider.notifier).reload();
+      await container
+          .read(settingsProvider.notifier)
+          .updateSettings(settings.copyWith(focusMinutes: 50));
+
+      final midPaused = container.read(pomodoroProvider);
+      expect(midPaused.remainingSeconds, 20 * 60);
+      expect(midPaused.totalSeconds, 40 * 60);
+    },
+  );
 }

@@ -2316,8 +2316,12 @@ class PomodoroNotifier extends StateNotifier<PomodoroStateModel>
   }
 
   void syncSettings(PomodoroSettingsModel settings) {
+    final isUnstartedPhase = state.isIdle ||
+        (state.isPaused &&
+            state.totalSeconds > 0 &&
+            state.remainingSeconds == state.totalSeconds);
     final nextDuration =
-        state.isIdle ? _getPhaseDuration(state.phase, settings) : null;
+        isUnstartedPhase ? _getPhaseDuration(state.phase, settings) : null;
     if (nextDuration != null) {
       _pausedRemainingMs = nextDuration * 1000;
     }
