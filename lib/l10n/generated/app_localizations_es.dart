@@ -4349,6 +4349,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String sessionUnboundedStartedAt(String time) {
+    return 'Empezado a las $time';
+  }
+
+  @override
+  String get sessionUnboundedNotStarted => 'Sin iniciar';
+
+  @override
   String get statsRecordSingleDayTitle => 'Récord en un día';
 
   @override
@@ -4360,6 +4368,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsBestWeekdayTitle => 'Día más productivo';
 
   @override
+  String get statsWorstWeekdayTitle => 'Día menos productivo';
+
+  @override
   String statsBestWeekdaySub(String duration) {
     return '$duration de media';
   }
@@ -4369,7 +4380,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String statsMostStudiedHourSub(int percent) {
-    return 'Presente en el $percent% de días de estudio';
+    return 'Estudiado el $percent% de días';
   }
 
   @override

@@ -34,6 +34,15 @@ class TotalStatisticsMetrics {
   /// Total accumulated study duration in seconds on [bestWeekday] (`0` when empty).
   final int bestWeekdayTotalSeconds;
 
+  /// ISO weekday (`1 = Monday .. 7 = Sunday`) with the lowest average study duration across elapsed weekdays (`null` when fewer than 2 distinct weekdays have elapsed).
+  final int? worstWeekday;
+
+  /// Average study duration in seconds on [worstWeekday] across elapsed occurrences (`0` when empty).
+  final int worstWeekdayAverageSeconds;
+
+  /// Total accumulated study duration in seconds on [worstWeekday] (`0` when empty).
+  final int worstWeekdayTotalSeconds;
+
   /// Hour of the day (`0..23`) on which the user studies on the most distinct days (`null` when empty).
   final int? mostStudiedHour;
 
@@ -55,6 +64,9 @@ class TotalStatisticsMetrics {
     required this.bestWeekday,
     required this.bestWeekdayAverageSeconds,
     required this.bestWeekdayTotalSeconds,
+    this.worstWeekday,
+    this.worstWeekdayAverageSeconds = 0,
+    this.worstWeekdayTotalSeconds = 0,
     required this.mostStudiedHour,
     required this.mostStudiedHourDayPercent,
     required this.mostStudiedHourDaysCount,
@@ -152,10 +164,13 @@ class TotalStatisticsCalculator {
       }
     });
 
-    // 2. Most Productive Weekday (average across elapsed occurrences of each weekday)
+    // 2. Most & Least Productive Weekday (average across elapsed occurrences of each weekday)
     int? bestWeekday;
     int bestWeekdayAvgSeconds = 0;
     int bestWeekdayTotalSeconds = 0;
+    int? worstWeekday;
+    int worstWeekdayAvgSeconds = 0;
+    int worstWeekdayTotalSeconds = 0;
 
     if (earliestDay != null && recordSeconds > 0) {
       final effectiveEndDay =
@@ -186,6 +201,28 @@ class TotalStatisticsCalculator {
           bestWeekday = wd;
           bestWeekdayAvgSeconds = exactAvg.round();
           bestWeekdayTotalSeconds = total;
+        }
+      }
+
+      final elapsedWeekdaysCount =
+          [for (int wd = 1; wd <= 7; wd++) if (occurrences[wd] > 0) wd].length;
+      if (elapsedWeekdaysCount >= 2) {
+        double worstExactAvg = double.infinity;
+        for (int wd = 1; wd <= 7; wd++) {
+          final count = occurrences[wd];
+          if (count <= 0) continue;
+          if (wd == bestWeekday) continue;
+          final total = weekdayTotals[wd];
+          final exactAvg = total / count;
+          final isWorse = exactAvg < worstExactAvg - 1e-9 ||
+              ((exactAvg - worstExactAvg).abs() <= 1e-9 &&
+                  total < worstWeekdayTotalSeconds);
+          if (isWorse) {
+            worstExactAvg = exactAvg;
+            worstWeekday = wd;
+            worstWeekdayAvgSeconds = exactAvg.round();
+            worstWeekdayTotalSeconds = total;
+          }
         }
       }
     }
@@ -263,6 +300,9 @@ class TotalStatisticsCalculator {
       bestWeekday: bestWeekday,
       bestWeekdayAverageSeconds: bestWeekdayAvgSeconds,
       bestWeekdayTotalSeconds: bestWeekdayTotalSeconds,
+      worstWeekday: worstWeekday,
+      worstWeekdayAverageSeconds: worstWeekdayAvgSeconds,
+      worstWeekdayTotalSeconds: worstWeekdayTotalSeconds,
       mostStudiedHour: mostStudiedHour,
       mostStudiedHourDayPercent: mostStudiedHourDayPercent,
       mostStudiedHourDaysCount: mostStudiedHourDaysCount,

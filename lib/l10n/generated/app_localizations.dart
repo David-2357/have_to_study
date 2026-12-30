@@ -7206,6 +7206,18 @@ abstract class AppLocalizations {
   /// **'Ends at {time} if you start now'**
   String sessionEstFinishIdle(String time);
 
+  /// No description provided for @sessionUnboundedStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time}'**
+  String sessionUnboundedStartedAt(String time);
+
+  /// No description provided for @sessionUnboundedNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get sessionUnboundedNotStarted;
+
   /// No description provided for @statsRecordSingleDayTitle.
   ///
   /// In en, this message translates to:
@@ -7224,6 +7236,12 @@ abstract class AppLocalizations {
   /// **'Most productive day'**
   String get statsBestWeekdayTitle;
 
+  /// No description provided for @statsWorstWeekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Least productive day'**
+  String get statsWorstWeekdayTitle;
+
   /// No description provided for @statsBestWeekdaySub.
   ///
   /// In en, this message translates to:
@@ -7239,7 +7257,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsMostStudiedHourSub.
   ///
   /// In en, this message translates to:
-  /// **'Studied on {percent}% of study days'**
+  /// **'{percent}% of study days'**
   String statsMostStudiedHourSub(int percent);
 
   /// No description provided for @statsSubjectRankingTitle.

@@ -2862,6 +2862,15 @@
       }
     }
   },
+  "sessionUnboundedStartedAt": "Started at {time}",
+  "@sessionUnboundedStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionUnboundedNotStarted": "Not started yet",
   "statsRecordSingleDayTitle": "Single-day record",
   "statsRecordSingleDaySub": "Set on {date}",
   "@statsRecordSingleDaySub": {
@@ -2872,6 +2881,7 @@
     }
   },
   "statsBestWeekdayTitle": "Most productive day",
+  "statsWorstWeekdayTitle": "Least productive day",
   "statsBestWeekdaySub": "{duration} avg",
   "@statsBestWeekdaySub": {
     "placeholders": {
@@ -2881,7 +2891,7 @@
     }
   },
   "statsMostStudiedHourTitle": "Most studied hour",
-  "statsMostStudiedHourSub": "Studied on {percent}% of study days",
+  "statsMostStudiedHourSub": "{percent}% of study days",
   "@statsMostStudiedHourSub": {
     "placeholders": {
       "percent": {

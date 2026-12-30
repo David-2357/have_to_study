@@ -179,6 +179,69 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     );
   }
 
+  Widget _buildUnboundedStartTimePill({
+    required BuildContext context,
+    required UnboundedSessionState unbounded,
+    required bool use24HourFormat,
+  }) {
+    final l10n = context.l10n;
+    final unboundedNotifier = ref.read(unboundedSessionProvider.notifier);
+    final now = DateTime.now();
+    final hasStarted = unbounded.isRunning || unbounded.elapsedSeconds > 0;
+    final String label;
+    if (hasStarted) {
+      final startTime = unboundedNotifier.sessionStartedAt ??
+          unbounded.sessionStartedAt ??
+          now.subtract(Duration(seconds: unbounded.elapsedSeconds));
+      final formattedStart = TimeUtils.formatTime(
+        startTime,
+        use24Hour: use24HourFormat,
+        locale: l10n.localeName,
+      );
+      label = l10n.sessionUnboundedStartedAt(formattedStart);
+    } else {
+      label = l10n.sessionUnboundedNotStarted;
+    }
+    final fgColor = unbounded.isRunning ? Colors.white : colors.textSecondary;
+    final bgColor =
+        unbounded.isRunning ? AppColors.info : colors.surfaceVariant;
+    final borderColor = unbounded.isRunning ? AppColors.info : colors.border;
+
+    return Container(
+      key: const ValueKey('unbounded_start_time_pill'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.schedule_rounded,
+            size: 14,
+            color: fgColor,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fgColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _syncSelectedModeWithRunningTimer() {
     if (!mounted) return;
     _isPopping = true;
@@ -750,7 +813,13 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               ),
                               size: timerDialSize,
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 16),
+                            _buildUnboundedStartTimePill(
+                              context: context,
+                              unbounded: unbounded,
+                              use24HourFormat: settings.use24HourFormat,
+                            ),
+                            const SizedBox(height: 18),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
