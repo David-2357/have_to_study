@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_color_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/l10n.dart';
-import 'app_chip.dart';
 
 /// Shared Buy Me a Coffee URL, public support email, and developer assets.
 abstract final class DeveloperSupportInfo {
@@ -94,20 +93,60 @@ class _SupportDeveloperCardState extends State<SupportDeveloperCard> {
     final colors = context.colors;
     final l10n = context.l10n;
     final primaryAdaptive = AppColors.primaryAdaptive(colors.isDark);
+    final successAdaptive = AppColors.successAdaptive(colors.isDark);
+    final subtleDividerColor =
+        colors.border.withValues(alpha: colors.isDark ? 0.6 : 0.75);
+
+    Widget buildPillarColumn(String label, IconData icon) {
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: colors.textSecondary,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textSecondary,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget buildVerticalHairline() => Container(
+          width: 1,
+          height: 28,
+          color: subtleDividerColor,
+        );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 1. Developer Identity Header
+        // 1. Developer Identity Header (compact, vertically centered)
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: colors.border),
               ),
               clipBehavior: Clip.antiAlias,
@@ -116,39 +155,32 @@ class _SupportDeveloperCardState extends State<SupportDeveloperCard> {
                 fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        DeveloperSupportInfo.developerName,
-                        style: TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w800,
-                          color: colors.textPrimary,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      AppChip.label(
-                        label: l10n.settingsDevBadgeIndie,
-                        icon: Icons.terminal_rounded,
-                        variant: AppChipVariant.primary,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
                   Text(
-                    l10n.settingsDevBio,
+                    DeveloperSupportInfo.developerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
-                      color: colors.textSecondary,
-                      height: 1.4,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: colors.textPrimary,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.settingsDevBadgeIndie,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: primaryAdaptive,
                     ),
                   ),
                 ],
@@ -157,91 +189,73 @@ class _SupportDeveloperCardState extends State<SupportDeveloperCard> {
           ],
         ),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // 2. Product Trust Pillars
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            AppChip.label(
-              label: l10n.settingsDevPillarFree,
-              icon: Icons.favorite_outline_rounded,
-              variant: AppChipVariant.warning,
-            ),
-            AppChip.label(
-              label: l10n.settingsDevPillarNoAds,
-              icon: Icons.block_rounded,
-              variant: AppChipVariant.neutral,
-            ),
-            AppChip.label(
-              label: l10n.settingsDevPillarOffline,
-              icon: Icons.shield_outlined,
-              variant: AppChipVariant.teal,
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 14),
-
-        // 3. Nested Support Callout (Level 2 surface)
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: colors.surfaceVariant,
-            borderRadius: BorderRadius.circular(14),
+        // Full-width bio
+        Text(
+          l10n.settingsDevBio,
+          style: TextStyle(
+            fontSize: 13,
+            color: colors.textSecondary,
+            height: 1.45,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: colors.isDark
-                          ? AppColors.warning.withValues(alpha: 0.22)
-                          : AppColors.warningLight,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      Icons.coffee_rounded,
-                      size: 18,
-                      color: AppColors.warningAdaptive(colors.isDark),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.settingsDevSupportPitch,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: colors.textPrimary,
-                        height: 1.42,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
+        ),
 
-              // Primary CTA
-              SizedBox(
-                width: double.infinity,
+        const SizedBox(height: 14),
+
+        // 2. Balanced 3-Column Trust Pillars (no chips, no wrapping dots)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            buildPillarColumn(
+              l10n.settingsDevPillarFree,
+              Icons.favorite_outline_rounded,
+            ),
+            buildVerticalHairline(),
+            buildPillarColumn(
+              l10n.settingsDevPillarNoAds,
+              Icons.block_rounded,
+            ),
+            buildVerticalHairline(),
+            buildPillarColumn(
+              l10n.settingsDevPillarOffline,
+              Icons.shield_outlined,
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 14),
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: subtleDividerColor,
+        ),
+        const SizedBox(height: 14),
+
+        // 3. Support Pitch & Actions
+        Text(
+          l10n.settingsDevSupportPitch,
+          style: TextStyle(
+            fontSize: 12.5,
+            color: colors.textSecondary,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Primary CTA + matched-height Copy icon button
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 46,
                 child: ElevatedButton(
                   onPressed: () => launchBuyMeACoffeeUrl(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 13,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -272,93 +286,57 @@ class _SupportDeveloperCardState extends State<SupportDeveloperCard> {
                   ),
                 ),
               ),
-
-              const SizedBox(height: 10),
-
-              // Secondary desktop/share utility + explicit external URL hint
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final hintText = Text(
-                    l10n.settingsDevExternalHint,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: colors.textSecondary,
-                      height: 1.3,
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: _justCopied
+                  ? l10n.settingsDevCopiedBtn
+                  : l10n.settingsDevCopyLinkBtn,
+              child: Material(
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(
+                    color: _justCopied ? successAdaptive : colors.border,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: _handleCopyLink,
+                  child: SizedBox(
+                    width: 46,
+                    height: 46,
+                    child: Icon(
+                      _justCopied
+                          ? Icons.check_rounded
+                          : Icons.content_copy_rounded,
+                      size: 18,
+                      color: _justCopied
+                          ? successAdaptive
+                          : colors.textSecondary,
                     ),
-                  );
-
-                  final copyButton = Material(
-                    color: colors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(
-                        color: _justCopied
-                            ? AppColors.successAdaptive(colors.isDark)
-                            : colors.border,
-                      ),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: _handleCopyLink,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _justCopied
-                                  ? Icons.check_rounded
-                                  : Icons.content_copy_rounded,
-                              size: 14,
-                              color: _justCopied
-                                  ? AppColors.successAdaptive(colors.isDark)
-                                  : primaryAdaptive,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              _justCopied
-                                  ? l10n.settingsDevCopiedBtn
-                                  : l10n.settingsDevCopyLinkBtn,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: _justCopied
-                                    ? AppColors.successAdaptive(colors.isDark)
-                                    : primaryAdaptive,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-
-                  if (constraints.maxWidth < 250) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        hintText,
-                        const SizedBox(height: 8),
-                        copyButton,
-                      ],
-                    );
-                  }
-
-                  return Row(
-                    children: [
-                      Expanded(child: hintText),
-                      const SizedBox(width: 8),
-                      copyButton,
-                    ],
-                  );
-                },
+                  ),
+                ),
               ),
-            ],
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 8),
+
+        // Subtle centered external-link hint
+        SizedBox(
+          width: double.infinity,
+          child: Text(
+            l10n.settingsDevExternalHint,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              color: colors.textMuted,
+              height: 1.35,
+            ),
           ),
         ),
       ],
@@ -372,7 +350,7 @@ class _SupportDeveloperCardState extends State<SupportDeveloperCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.border),
       ),
       child: content,
