@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/errors/app_error_models.dart';
@@ -18,6 +19,7 @@ import '../../../core/services/audio_feedback_service.dart';
 import '../../../core/services/error_reporter_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../data/demo/demo_data_seeder.dart';
+import '../../../shared/widgets/activity_goal_achieved_dialog.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_stepper.dart';
@@ -1756,6 +1758,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Información del desarrollador
               _buildDeveloperSection(context),
 
+              const SizedBox(height: 24),
+
+              // Agradecimientos especiales
+              _buildSpecialThanksSection(context),
+
               const SizedBox(height: 20),
 
               // Footer con Versión
@@ -1775,7 +1782,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'HAVE TO STUDY · v2.1.1',
+                          'HAVE TO STUDY · v2.1.2',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1815,6 +1822,151 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: 12),
         const SupportDeveloperCard(),
+      ],
+    );
+  }
+
+  Future<void> _launchSpecialThanksUrl(
+    BuildContext context,
+    String url,
+  ) async {
+    HapticFeedback.lightImpact();
+    final uri = Uri.parse(url);
+    var launched = false;
+    try {
+      launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched && context.mounted) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.settingsSpecialThanksLinkCopied),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
+  Widget _buildSpecialThanksSection(BuildContext context) {
+    final l10n = context.l10n;
+    final indigoAccent =
+        colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
+    const pescaleragPortfolioUrl = 'https://design.pescalerag.com/';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.auto_awesome_outlined,
+          l10n.settingsSpecialThanksSection,
+          indigoAccent,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: colors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: colors.isDark
+                          ? AppColors.indigo.withValues(alpha: 0.22)
+                          : AppColors.indigoLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.palette_outlined,
+                      color: indigoAccent,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pescalerag',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.settingsSpecialThanksPescaleragSub,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.4,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _launchSpecialThanksUrl(
+                    context,
+                    pescaleragPortfolioUrl,
+                  ),
+                  icon: Icon(
+                    Icons.open_in_new_rounded,
+                    size: 16,
+                    color: indigoAccent,
+                  ),
+                  label: Text(
+                    l10n.settingsSpecialThanksPortfolioBtn,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: indigoAccent,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: indigoAccent.withValues(alpha: 0.45),
+                    ),
+                    backgroundColor: colors.isDark
+                        ? AppColors.indigo.withValues(alpha: 0.10)
+                        : AppColors.indigoLight.withValues(alpha: 0.45),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -2299,6 +2451,70 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const Divider(height: 1),
               _buildDebugAlertTile(
+                icon: Icons.fast_forward_rounded,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: l10n.settingsDebugTimerJumpTitle,
+                subtitle: l10n.settingsDebugTimerJumpSub,
+                trailingIcon: Icons.tune_rounded,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  _showDebugTimerJumpDialog(context, ref);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.emoji_events_rounded,
+                accent: AppColors.successAdaptive(colors.isDark),
+                tint: colors.isDark
+                    ? AppColors.success.withValues(alpha: 0.22)
+                    : AppColors.successLight,
+                title: l10n.settingsDebugGoalModalTitle,
+                subtitle: l10n.settingsDebugGoalModalSub,
+                trailingIcon: Icons.visibility_outlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  final allEvents = ref.read(academicEventsProvider);
+                  final sampleEvent = allEvents
+                          .where((e) => !e.isCompleted && e.hasGoal)
+                          .firstOrNull ??
+                      allEvents.firstOrNull;
+                  final sampleSubject = sampleEvent != null
+                      ? subjects
+                          .where((s) => s.id == sampleEvent.subjectId)
+                          .firstOrNull
+                      : subjects.firstOrNull;
+                  final targetMinutes =
+                      (sampleEvent != null && sampleEvent.targetMinutes > 0)
+                          ? sampleEvent.targetMinutes
+                          : 120;
+                  final previewPrompt = GoalAchievedPrompt(
+                    eventId: sampleEvent?.id ?? 'debug-preview-event',
+                    eventTitle: sampleEvent?.title ??
+                        l10n.settingsDebugGoalModalSampleTitle,
+                    eventType: sampleEvent?.type ?? EventType.assignment,
+                    subjectId: sampleSubject?.id ?? 'debug-preview-subject',
+                    targetMinutes: targetMinutes,
+                    dedicatedSeconds: targetMinutes * 60 + 300,
+                  );
+                  showDialog<bool>(
+                    context: context,
+                    barrierDismissible: true,
+                    builder: (_) => ActivityGoalAchievedDialog(
+                      prompt: previewPrompt,
+                      subjectName: sampleSubject?.name ??
+                          l10n.settingsDebugGoalModalSampleSubject,
+                      subjectColor:
+                          sampleSubject?.displayColor(colors.isDark) ??
+                              AppColors.primaryAdaptive(colors.isDark),
+                    ),
+                  );
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
                 icon: Icons.error_outline_rounded,
                 accent: AppColors.dangerAdaptive(colors.isDark),
                 tint: colors.isDark
@@ -2363,6 +2579,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       trailing: Icon(trailingIcon, size: 19, color: accent),
       onTap: onTap,
     );
+  }
+
+  Future<void> _showDebugTimerJumpDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = context.l10n;
+    final result = await showDialog<({ActiveSessionMode mode, int seconds})>(
+      context: context,
+      builder: (_) => const _DebugTimerJumpDialog(),
+    );
+    if (result == null || !context.mounted) return;
+
+    if (result.mode == ActiveSessionMode.pomodoro) {
+      ref.read(pomodoroProvider.notifier).debugSetRemainingSeconds(
+            result.seconds,
+          );
+    } else {
+      ref.read(unboundedSessionProvider.notifier).debugSetElapsedSeconds(
+            result.seconds,
+          );
+    }
+    final modeLabel = result.mode == ActiveSessionMode.pomodoro
+        ? l10n.sessionModePomodoro
+        : l10n.sessionModeUnbounded;
+    final timeLabel = result.seconds < 60
+        ? '${result.seconds}s'
+        : '${result.seconds ~/ 60}m';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$modeLabel → $timeLabel'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   Widget _buildDiagnosticSupportSection(BuildContext context, WidgetRef ref) {
@@ -3107,6 +3360,259 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+class _DebugTimerJumpDialog extends ConsumerStatefulWidget {
+  const _DebugTimerJumpDialog();
+
+  @override
+  ConsumerState<_DebugTimerJumpDialog> createState() =>
+      _DebugTimerJumpDialogState();
+}
+
+class _DebugTimerJumpDialogState extends ConsumerState<_DebugTimerJumpDialog> {
+  late ActiveSessionMode _selectedMode;
+  late final TextEditingController _minutesController;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedMode = ref.read(unboundedSessionProvider).selectedMode;
+    final initialMinutes = _selectedMode == ActiveSessionMode.pomodoro
+        ? (ref.read(pomodoroProvider).remainingSeconds / 60).ceil().clamp(1, 1440)
+        : (ref.read(unboundedSessionProvider).elapsedSeconds ~/ 60)
+            .clamp(0, 1440);
+    _minutesController = TextEditingController(
+      text: initialMinutes.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _minutesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final isPomodoro = _selectedMode == ActiveSessionMode.pomodoro;
+    final accent = isPomodoro
+        ? AppColors.primaryAdaptive(colors.isDark)
+        : (colors.isDark ? AppColors.infoOnDark : AppColors.info);
+    final presets = isPomodoro
+        ? const <({String label, int seconds})>[
+            (label: '0:05', seconds: 5),
+            (label: '1m', seconds: 60),
+            (label: '5m', seconds: 300),
+            (label: '10m', seconds: 600),
+            (label: '25m', seconds: 1500),
+          ]
+        : const <({String label, int seconds})>[
+            (label: '1m', seconds: 60),
+            (label: '25m', seconds: 1500),
+            (label: '60m', seconds: 3600),
+            (label: '120m', seconds: 7200),
+          ];
+
+    return AlertDialog(
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.border),
+      ),
+      title: Text(
+        l10n.settingsDebugTimerJumpTitle,
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+          color: colors.textPrimary,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        l10n.sessionModePomodoro,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: isPomodoro ? Colors.white : colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    selected: isPomodoro,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(
+                      color: isPomodoro ? AppColors.primary : colors.border,
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedMode = ActiveSessionMode.pomodoro;
+                        final mins =
+                            (ref.read(pomodoroProvider).remainingSeconds / 60)
+                                .ceil()
+                                .clamp(1, 1440);
+                        _minutesController.text = mins.toString();
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: SizedBox(
+                      width: double.infinity,
+                      child: Text(
+                        l10n.sessionModeUnbounded,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              !isPomodoro ? Colors.white : colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    selected: !isPomodoro,
+                    showCheckmark: false,
+                    selectedColor: AppColors.info,
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(
+                      color: !isPomodoro ? AppColors.info : colors.border,
+                    ),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedMode = ActiveSessionMode.unbounded;
+                        final mins = (ref
+                                    .read(unboundedSessionProvider)
+                                    .elapsedSeconds ~/
+                                60)
+                            .clamp(0, 1440);
+                        _minutesController.text = mins.toString();
+                      });
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isPomodoro
+                  ? l10n.settingsDebugTimerJumpPomodoroHint
+                  : l10n.settingsDebugTimerJumpUnboundedHint,
+              style: TextStyle(
+                fontSize: 12,
+                color: colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _minutesController,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.settingsDebugTimerJumpMinutesLabel,
+                suffixText: 'min',
+                filled: true,
+                fillColor: colors.surfaceVariant,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: colors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: colors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: accent, width: 1.5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final preset in presets)
+                  ActionChip(
+                    label: Text(
+                      preset.label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                        fontFeatures: const [
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                    backgroundColor: colors.surfaceVariant,
+                    side: BorderSide(color: colors.border),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      if (preset.seconds < 60) {
+                        Navigator.of(context).pop((
+                          mode: _selectedMode,
+                          seconds: preset.seconds,
+                        ));
+                      } else {
+                        setState(() {
+                          _minutesController.text =
+                              (preset.seconds ~/ 60).toString();
+                        });
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final parsed = int.tryParse(_minutesController.text.trim()) ??
+                (isPomodoro ? 1 : 0);
+            final minAllowed = isPomodoro ? 1 : 0;
+            final mins = parsed.clamp(minAllowed, 1440);
+            Navigator.of(context).pop((
+              mode: _selectedMode,
+              seconds: mins * 60,
+            ));
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          child: Text(l10n.settingsDebugTimerJumpApplyBtn),
+        ),
+      ],
     );
   }
 }

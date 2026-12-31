@@ -807,6 +807,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No sessions recorded for this subject yet.';
 
   @override
+  String historyPausedDuration(String duration) {
+    return '$duration paused';
+  }
+
+  @override
   String get editSessionTitle => 'Edit session';
 
   @override
@@ -3327,6 +3332,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Previews support dialog without saving errors to history';
 
   @override
+  String get settingsDebugGoalModalTitle => 'Completed activity modal';
+
+  @override
+  String get settingsDebugGoalModalSub =>
+      'Previews the goal-achieved dialog without modifying activities';
+
+  @override
+  String get settingsDebugGoalModalSampleTitle => 'Problem Set 3';
+
+  @override
+  String get settingsDebugGoalModalSampleSubject => 'Calculus II';
+
+  @override
+  String get settingsDebugTimerJumpTitle => 'Set timer minute';
+
+  @override
+  String get settingsDebugTimerJumpSub =>
+      'Jump Pomodoro (remaining) or Unbounded (elapsed) to any minute';
+
+  @override
+  String get settingsDebugTimerJumpMinutesLabel => 'Minutes';
+
+  @override
+  String get settingsDebugTimerJumpPomodoroHint =>
+      'Sets remaining time on the current Pomodoro phase.';
+
+  @override
+  String get settingsDebugTimerJumpUnboundedHint =>
+      'Sets elapsed time on the Unbounded stopwatch.';
+
+  @override
+  String get settingsDebugTimerJumpApplyBtn => 'Apply';
+
+  @override
   String get notifChannelPomoName => 'Pomodoro Timer';
 
   @override
@@ -4089,6 +4128,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Support link copied: buymeacoffee.com/david2357';
 
   @override
+  String get settingsSpecialThanksSection => 'Special thanks';
+
+  @override
+  String get settingsSpecialThanksPescaleragSub =>
+      'For the design and visual presentation of the Google Play Store screenshots.';
+
+  @override
+  String get settingsSpecialThanksPortfolioBtn => 'Visit portfolio';
+
+  @override
+  String get settingsSpecialThanksLinkCopied =>
+      'Portfolio link copied: design.pescalerag.com';
+
+  @override
   String get settingsDevExternalHint =>
       'Opens buymeacoffee.com/david2357 in your browser';
 
@@ -4264,6 +4317,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sessionUnboundedStartedAt(String time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String get sessionUnboundedNotStarted => 'Not started yet';
+
+  @override
   String get statsRecordSingleDayTitle => 'Single-day record';
 
   @override
@@ -4275,6 +4336,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsBestWeekdayTitle => 'Most productive day';
 
   @override
+  String get statsWorstWeekdayTitle => 'Least productive day';
+
+  @override
   String statsBestWeekdaySub(String duration) {
     return '$duration avg';
   }
@@ -4284,7 +4348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statsMostStudiedHourSub(int percent) {
-    return 'Studied on $percent% of study days';
+    return '$percent% of study days';
   }
 
   @override

@@ -503,6 +503,14 @@
   "historyShowLessBtn": "Show less",
   "historyFilterAllSubjects": "All subjects",
   "historyNoSubjectFilterResults": "No sessions recorded for this subject yet.",
+  "historyPausedDuration": "{duration} paused",
+  "@historyPausedDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "editSessionTitle": "Edit session",
   "editSessionDurationLabel": "Session duration",
   "editSessionMinutesSuffix": "minutes",
@@ -2383,6 +2391,16 @@
   "settingsDebugClosureSub": "Opens the expired period resolution screen",
   "settingsDebugErrorModalTitle": "Diagnostic alert modal (HTS-*)",
   "settingsDebugErrorModalSub": "Previews support dialog without saving errors to history",
+  "settingsDebugGoalModalTitle": "Completed activity modal",
+  "settingsDebugGoalModalSub": "Previews the goal-achieved dialog without modifying activities",
+  "settingsDebugGoalModalSampleTitle": "Problem Set 3",
+  "settingsDebugGoalModalSampleSubject": "Calculus II",
+  "settingsDebugTimerJumpTitle": "Set timer minute",
+  "settingsDebugTimerJumpSub": "Jump Pomodoro (remaining) or Unbounded (elapsed) to any minute",
+  "settingsDebugTimerJumpMinutesLabel": "Minutes",
+  "settingsDebugTimerJumpPomodoroHint": "Sets remaining time on the current Pomodoro phase.",
+  "settingsDebugTimerJumpUnboundedHint": "Sets elapsed time on the Unbounded stopwatch.",
+  "settingsDebugTimerJumpApplyBtn": "Apply",
   "notifChannelPomoName": "Pomodoro Timer",
   "notifChannelPomoDesc": "Notifications and alerts when focus sessions and breaks finish",
   "notifChannelOngoingName": "Ongoing session",
@@ -2745,6 +2763,10 @@
   "settingsDevCopyLinkBtn": "Copy link",
   "settingsDevCopiedBtn": "Copied",
   "settingsDevLinkCopied": "Support link copied: buymeacoffee.com/david2357",
+  "settingsSpecialThanksSection": "Special thanks",
+  "settingsSpecialThanksPescaleragSub": "For the design and visual presentation of the Google Play Store screenshots.",
+  "settingsSpecialThanksPortfolioBtn": "Visit portfolio",
+  "settingsSpecialThanksLinkCopied": "Portfolio link copied: design.pescalerag.com",
   "settingsDevExternalHint": "Opens buymeacoffee.com/david2357 in your browser",
   "profileSupportBannerTitle": "Enjoying Have to Study?",
   "profileSupportBannerSub": "Built independently by me · Free, offline & ad-free",
@@ -2844,6 +2866,15 @@
       }
     }
   },
+  "sessionUnboundedStartedAt": "Started at {time}",
+  "@sessionUnboundedStartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionUnboundedNotStarted": "Not started yet",
   "statsRecordSingleDayTitle": "Single-day record",
   "statsRecordSingleDaySub": "Set on {date}",
   "@statsRecordSingleDaySub": {
@@ -2854,6 +2885,7 @@
     }
   },
   "statsBestWeekdayTitle": "Most productive day",
+  "statsWorstWeekdayTitle": "Least productive day",
   "statsBestWeekdaySub": "{duration} avg",
   "@statsBestWeekdaySub": {
     "placeholders": {
@@ -2863,7 +2895,7 @@
     }
   },
   "statsMostStudiedHourTitle": "Most studied hour",
-  "statsMostStudiedHourSub": "Studied on {percent}% of study days",
+  "statsMostStudiedHourSub": "{percent}% of study days",
   "@statsMostStudiedHourSub": {
     "placeholders": {
       "percent": {

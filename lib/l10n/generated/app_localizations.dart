@@ -1508,6 +1508,12 @@ abstract class AppLocalizations {
   /// **'No sessions recorded for this subject yet.'**
   String get historyNoSubjectFilterResults;
 
+  /// No description provided for @historyPausedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} paused'**
+  String historyPausedDuration(String duration);
+
   /// No description provided for @editSessionTitle.
   ///
   /// In en, this message translates to:
@@ -5538,6 +5544,66 @@ abstract class AppLocalizations {
   /// **'Previews support dialog without saving errors to history'**
   String get settingsDebugErrorModalSub;
 
+  /// No description provided for @settingsDebugGoalModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed activity modal'**
+  String get settingsDebugGoalModalTitle;
+
+  /// No description provided for @settingsDebugGoalModalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Previews the goal-achieved dialog without modifying activities'**
+  String get settingsDebugGoalModalSub;
+
+  /// No description provided for @settingsDebugGoalModalSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem Set 3'**
+  String get settingsDebugGoalModalSampleTitle;
+
+  /// No description provided for @settingsDebugGoalModalSampleSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculus II'**
+  String get settingsDebugGoalModalSampleSubject;
+
+  /// No description provided for @settingsDebugTimerJumpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set timer minute'**
+  String get settingsDebugTimerJumpTitle;
+
+  /// No description provided for @settingsDebugTimerJumpSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump Pomodoro (remaining) or Unbounded (elapsed) to any minute'**
+  String get settingsDebugTimerJumpSub;
+
+  /// No description provided for @settingsDebugTimerJumpMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get settingsDebugTimerJumpMinutesLabel;
+
+  /// No description provided for @settingsDebugTimerJumpPomodoroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets remaining time on the current Pomodoro phase.'**
+  String get settingsDebugTimerJumpPomodoroHint;
+
+  /// No description provided for @settingsDebugTimerJumpUnboundedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets elapsed time on the Unbounded stopwatch.'**
+  String get settingsDebugTimerJumpUnboundedHint;
+
+  /// No description provided for @settingsDebugTimerJumpApplyBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get settingsDebugTimerJumpApplyBtn;
+
   /// No description provided for @notifChannelPomoName.
   ///
   /// In en, this message translates to:
@@ -6840,6 +6906,30 @@ abstract class AppLocalizations {
   /// **'Support link copied: buymeacoffee.com/david2357'**
   String get settingsDevLinkCopied;
 
+  /// No description provided for @settingsSpecialThanksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Special thanks'**
+  String get settingsSpecialThanksSection;
+
+  /// No description provided for @settingsSpecialThanksPescaleragSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For the design and visual presentation of the Google Play Store screenshots.'**
+  String get settingsSpecialThanksPescaleragSub;
+
+  /// No description provided for @settingsSpecialThanksPortfolioBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit portfolio'**
+  String get settingsSpecialThanksPortfolioBtn;
+
+  /// No description provided for @settingsSpecialThanksLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio link copied: design.pescalerag.com'**
+  String get settingsSpecialThanksLinkCopied;
+
   /// No description provided for @settingsDevExternalHint.
   ///
   /// In en, this message translates to:
@@ -7140,6 +7230,18 @@ abstract class AppLocalizations {
   /// **'Ends at {time} if you start now'**
   String sessionEstFinishIdle(String time);
 
+  /// No description provided for @sessionUnboundedStartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time}'**
+  String sessionUnboundedStartedAt(String time);
+
+  /// No description provided for @sessionUnboundedNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get sessionUnboundedNotStarted;
+
   /// No description provided for @statsRecordSingleDayTitle.
   ///
   /// In en, this message translates to:
@@ -7158,6 +7260,12 @@ abstract class AppLocalizations {
   /// **'Most productive day'**
   String get statsBestWeekdayTitle;
 
+  /// No description provided for @statsWorstWeekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Least productive day'**
+  String get statsWorstWeekdayTitle;
+
   /// No description provided for @statsBestWeekdaySub.
   ///
   /// In en, this message translates to:
@@ -7173,7 +7281,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsMostStudiedHourSub.
   ///
   /// In en, this message translates to:
-  /// **'Studied on {percent}% of study days'**
+  /// **'{percent}% of study days'**
   String statsMostStudiedHourSub(int percent);
 
   /// No description provided for @statsSubjectRankingTitle.

@@ -811,6 +811,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no hay sesiones registradas para esta asignatura.';
 
   @override
+  String historyPausedDuration(String duration) {
+    return '$duration en pausa';
+  }
+
+  @override
   String get editSessionTitle => 'Editar sesión';
 
   @override
@@ -3362,6 +3367,40 @@ class AppLocalizationsEs extends AppLocalizations {
       'Previsualiza el diálogo de soporte sin guardar errores en el historial';
 
   @override
+  String get settingsDebugGoalModalTitle => 'Modal de actividad completada';
+
+  @override
+  String get settingsDebugGoalModalSub =>
+      'Previsualiza el diálogo de objetivo cumplido sin modificar actividades';
+
+  @override
+  String get settingsDebugGoalModalSampleTitle => 'Práctica 3';
+
+  @override
+  String get settingsDebugGoalModalSampleSubject => 'Cálculo II';
+
+  @override
+  String get settingsDebugTimerJumpTitle => 'Ajustar minuto del temporizador';
+
+  @override
+  String get settingsDebugTimerJumpSub =>
+      'Mueve Pomodoro (restante) o Sin límites (transcurrido) al minuto deseado';
+
+  @override
+  String get settingsDebugTimerJumpMinutesLabel => 'Minutos';
+
+  @override
+  String get settingsDebugTimerJumpPomodoroHint =>
+      'Establece el tiempo restante de la fase actual de Pomodoro.';
+
+  @override
+  String get settingsDebugTimerJumpUnboundedHint =>
+      'Establece el tiempo transcurrido del cronómetro Sin límites.';
+
+  @override
+  String get settingsDebugTimerJumpApplyBtn => 'Aplicar';
+
+  @override
   String get notifChannelPomoName => 'Temporizador Pomodoro';
 
   @override
@@ -4133,6 +4172,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enlace copiado: buymeacoffee.com/david2357';
 
   @override
+  String get settingsSpecialThanksSection => 'Agradecimientos especiales';
+
+  @override
+  String get settingsSpecialThanksPescaleragSub =>
+      'Por el diseño y la presentación visual de las capturas de Google Play Store.';
+
+  @override
+  String get settingsSpecialThanksPortfolioBtn => 'Ver portfolio';
+
+  @override
+  String get settingsSpecialThanksLinkCopied =>
+      'Enlace copiado: design.pescalerag.com';
+
+  @override
   String get settingsDevExternalHint =>
       'Abre buymeacoffee.com/david2357 en tu navegador';
 
@@ -4310,6 +4363,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String sessionUnboundedStartedAt(String time) {
+    return 'Empezado a las $time';
+  }
+
+  @override
+  String get sessionUnboundedNotStarted => 'Sin iniciar';
+
+  @override
   String get statsRecordSingleDayTitle => 'Récord en un día';
 
   @override
@@ -4321,6 +4382,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsBestWeekdayTitle => 'Día más productivo';
 
   @override
+  String get statsWorstWeekdayTitle => 'Día menos productivo';
+
+  @override
   String statsBestWeekdaySub(String duration) {
     return '$duration de media';
   }
@@ -4330,7 +4394,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String statsMostStudiedHourSub(int percent) {
-    return 'Presente en el $percent% de días de estudio';
+    return 'Estudiado el $percent% de días';
   }
 
   @override

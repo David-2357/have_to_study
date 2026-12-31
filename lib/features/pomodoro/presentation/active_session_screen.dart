@@ -8,6 +8,7 @@ import '../../../core/theme/app_color_theme.dart';
 import '../../../shared/utils/time_utils.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/academic_event_card.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_segmented_control.dart';
 import '../../../shared/widgets/responsive_content.dart';
@@ -156,6 +157,69 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         children: [
           Icon(
             Icons.flag_outlined,
+            size: 14,
+            color: fgColor,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fgColor,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnboundedStartTimePill({
+    required BuildContext context,
+    required UnboundedSessionState unbounded,
+    required bool use24HourFormat,
+  }) {
+    final l10n = context.l10n;
+    final unboundedNotifier = ref.read(unboundedSessionProvider.notifier);
+    final now = DateTime.now();
+    final hasStarted = unbounded.isRunning || unbounded.elapsedSeconds > 0;
+    final String label;
+    if (hasStarted) {
+      final startTime = unboundedNotifier.sessionStartedAt ??
+          unbounded.sessionStartedAt ??
+          now.subtract(Duration(seconds: unbounded.elapsedSeconds));
+      final formattedStart = TimeUtils.formatTime(
+        startTime,
+        use24Hour: use24HourFormat,
+        locale: l10n.localeName,
+      );
+      label = l10n.sessionUnboundedStartedAt(formattedStart);
+    } else {
+      label = l10n.sessionUnboundedNotStarted;
+    }
+    final fgColor = unbounded.isRunning ? Colors.white : colors.textSecondary;
+    final bgColor =
+        unbounded.isRunning ? AppColors.info : colors.surfaceVariant;
+    final borderColor = unbounded.isRunning ? AppColors.info : colors.border;
+
+    return Container(
+      key: const ValueKey('unbounded_start_time_pill'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.schedule_rounded,
             size: 14,
             color: fgColor,
           ),
@@ -749,7 +813,13 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                               ),
                               size: timerDialSize,
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 16),
+                            _buildUnboundedStartTimePill(
+                              context: context,
+                              unbounded: unbounded,
+                              use24HourFormat: settings.use24HourFormat,
+                            ),
+                            const SizedBox(height: 18),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
@@ -948,217 +1018,421 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     required List<FocusSessionModel> sessions,
     required bool use24HourFormat,
   }) {
-    final l10n = context.l10n;
     return [
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: colors.border),
+      const SizedBox(height: 20),
+      _ActiveFocusTargetCard(
+        currentSubject: currentSubject,
+        currentEvent: currentEvent,
+        sessions: sessions,
+        use24HourFormat: use24HourFormat,
+        onChangeTap: () {
+          HapticFeedback.selectionClick();
+          showSelectActivitySheet(context, ref);
+        },
+      ),
+      const SizedBox(height: 20),
+      const SessionHistoryWidget(),
+    ];
+  }
+}
+
+class _ActiveFocusTargetCard extends StatelessWidget {
+  final SubjectModel? currentSubject;
+  final AcademicEventModel? currentEvent;
+  final List<FocusSessionModel> sessions;
+  final bool use24HourFormat;
+  final VoidCallback onChangeTap;
+
+  const _ActiveFocusTargetCard({
+    required this.currentSubject,
+    required this.currentEvent,
+    required this.sessions,
+    required this.use24HourFormat,
+    required this.onChangeTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final l10n = context.l10n;
+    final subjectColor = currentSubject?.displayColor(colors.isDark) ??
+        AppColors.primaryAdaptive(colors.isDark);
+    final subjectName = currentSubject?.name ?? l10n.sessionGeneralFree;
+    final event = currentEvent;
+
+    final changePill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(
+          color: colors.border.withValues(alpha: colors.isDark ? 0.85 : 0.9),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.swap_horiz_rounded,
+            size: 14,
+            color: colors.textSecondary,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            l10n.commonChange,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: colors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (event == null) {
+      return Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onChangeTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: subjectColor.withValues(
+                      alpha: colors.isDark ? 0.22 : 0.14,
                     ),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    currentSubject?.iconData ?? Icons.school_rounded,
+                    color: subjectColor,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        subjectName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.sessionNoSpecificTask,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                changePill,
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final eventSessions = sessions.where((s) => s.academicEventId == event.id);
+    final actualSecs = eventSessions.fold<int>(
+      0,
+      (sum, s) => sum + s.durationSeconds,
+    );
+    final targetSecs = event.targetMinutes * 60;
+    final progress = targetSecs > 0
+        ? (actualSecs / targetSecs).clamp(0.0, 1.0)
+        : (event.isCompleted ? 1.0 : 0.0);
+    final pct = (progress * 100).round();
+    final isGoalReached = event.hasGoal && targetSecs > 0 && progress >= 1.0;
+    final progressColor = subjectColor;
+
+    final now = DateTime.now();
+    final daysUntil = TimeUtils.calendarDaysBetween(now, event.dueAt);
+    final isOverdue = !event.isCompleted && event.dueAt.isBefore(now);
+    final isDueSoon =
+        !event.isCompleted && !isOverdue && daysUntil >= 0 && daysUntil <= 2;
+    final isUrgent = isOverdue || isDueSoon;
+    final dueInfo = formatCollapsedActivityDueInfo(
+      event: event,
+      daysUntil: daysUntil,
+      isOverdue: isOverdue,
+      isUrgent: isUrgent,
+      use24HourFormat: use24HourFormat,
+      l10n: l10n,
+    );
+    final dueColor = isOverdue
+        ? AppColors.dangerAdaptive(colors.isDark)
+        : (isDueSoon
+            ? AppColors.warningAdaptive(colors.isDark)
+            : colors.textSecondary);
+    final eventTypeFg = event.type.displayForegroundColor(colors.isDark);
+    final eventTypeBg = event.type.displayBackgroundColor(colors.isDark);
+    final showFooter = event.hasGoal || actualSecs > 0;
+
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onChangeTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: subjectColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      subjectName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  changePill,
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(14, 0, 14, showFooter ? 12 : 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: eventTypeBg,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      event.type.iconData,
+                      color: eventTypeFg,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: (currentSubject
-                                            ?.displayColor(colors.isDark) ??
-                                        AppColors.primaryAdaptive(
-                                            colors.isDark))
-                                    .withValues(
-                                        alpha: colors.isDark ? 0.22 : 0.14),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                currentSubject?.iconData ??
-                                    Icons.school_rounded,
-                                color: currentSubject
-                                        ?.displayColor(colors.isDark) ??
-                                    AppColors.primaryAdaptive(colors.isDark),
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    currentSubject?.name ??
-                                        l10n.sessionGeneralFree,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                  if (currentSubject?.code.isNotEmpty ??
-                                      false) ...[
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      currentSubject!.code,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: colors.textMuted,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            TextButton.icon(
-                              onPressed: () =>
-                                  showSelectActivitySheet(context, ref),
-                              icon: const Icon(
-                                Icons.swap_vert_rounded,
-                                size: 16,
-                              ),
-                              label: Text(l10n.commonChange),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        const Divider(height: 1),
-                        const SizedBox(height: 12),
-                        if (currentEvent != null) ...[
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              AppChip(
-                                label: currentEvent.type
-                                    .localizedDisplayName(l10n),
-                                variant: AppChipVariant.custom,
-                                customBackgroundColor: currentEvent.type
-                                    .displayBackgroundColor(colors.isDark),
-                                customForegroundColor: currentEvent.type
-                                    .displayForegroundColor(colors.isDark),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
+                            Flexible(
+                              child: Text(
+                                event.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.25,
+                                  color: event.isCompleted
+                                      ? colors.textSecondary
+                                      : colors.textPrimary,
+                                  decoration: event.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
                                 ),
-                                borderRadius: BorderRadius.circular(6),
                               ),
-                              Builder(
-                                builder: (context) {
-                                  final eventSessions = sessions.where(
-                                      (s) => s.academicEventId == currentEvent.id);
-                                  final actualSecs = eventSessions.fold<int>(
-                                    0,
-                                    (sum, s) => sum + s.durationSeconds,
-                                  );
-                                  final targetSecs =
-                                      currentEvent.targetMinutes * 60;
-                                  final pct = targetSecs > 0
-                                      ? ((actualSecs / targetSecs)
-                                                  .clamp(0.0, 1.0) *
-                                              100)
-                                          .round()
-                                      : currentEvent.progressPercent;
-                                  return Text(
-                                    currentEvent.hasGoal
-                                        ? '${TimeUtils.formatDurationHoursMinutes(actualSecs)} / ${TimeUtils.formatDurationHoursMinutes(targetSecs)} ($pct%)'
-                                        : TimeUtils.formatDurationHoursMinutes(
-                                            actualSecs,
-                                          ),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.textPrimary,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  );
-                                },
+                            ),
+                            if (isGoalReached && !event.isCompleted) ...[
+                              const SizedBox(width: 5),
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 15,
+                                color: AppColors.successAdaptive(colors.isDark),
                               ),
                             ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            currentEvent.title,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: currentEvent.isCompleted
-                                  ? colors.textSecondary
-                                  : colors.textPrimary,
-                              decoration: currentEvent.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                size: 13,
-                                color: colors.textSecondary,
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              event.type.localizedDisplayName(l10n),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: eventTypeFg,
                               ),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  l10n.sessionDueDatePrefix(
-                                    TimeUtils.formatEventDate(
-                                      currentEvent.dueAt,
-                                      includeTime: currentEvent.hasDueTime,
-                                      use24Hour: use24HourFormat,
-                                      locale: l10n.localeName,
-                                    ),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '·',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isOverdue
+                                      ? Icons.error_outline_rounded
+                                      : (isDueSoon
+                                          ? Icons.schedule_rounded
+                                          : Icons.event_outlined),
+                                  size: 12.5,
+                                  color: dueColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  dueInfo.label,
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.textSecondary,
+                                    fontSize: 11.5,
+                                    fontWeight: isUrgent
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                                    color: dueColor,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ] else
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.menu_book_outlined,
-                                size: 16,
-                                color: colors.textSecondary,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l10n.sessionNoSpecificTask,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: colors.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const SessionHistoryWidget(),
-    ];
+                ],
+              ),
+            ),
+            if (showFooter) ...[
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 14,
+                endIndent: 14,
+                color: colors.border.withValues(
+                  alpha: colors.isDark ? 0.55 : 0.7,
+                ),
+              ),
+              if (event.hasGoal)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          backgroundColor: colors.surfaceVariant,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(progressColor),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${TimeUtils.formatDurationHoursMinutes(actualSecs)} / ${TimeUtils.formatDurationHoursMinutes(targetSecs)}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '$pct%',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: progressColor,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 9, 14, 11),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.timelapse_rounded,
+                        size: 13.5,
+                        color: colors.textMuted,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        TimeUtils.formatDurationHoursMinutes(actualSecs),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textSecondary,
+                          fontFeatures: const [
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 

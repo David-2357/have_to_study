@@ -70,6 +70,17 @@ class TotalStudyInsightsSection extends StatelessWidget {
           )
         : l10n.statsNoTimeRecorded;
 
+    final worstWeekdayValue = (hasHistory && metrics.worstWeekday != null)
+        ? _formatWeekdayName(metrics.worstWeekday!, locale)
+        : '—';
+    final worstWeekdaySub = (hasHistory && metrics.worstWeekday != null)
+        ? l10n.statsBestWeekdaySub(
+            TimeUtils.formatDurationHoursMinutes(
+              metrics.worstWeekdayAverageSeconds,
+            ),
+          )
+        : l10n.statsNoTimeRecorded;
+
     final hourValue = (hasHistory && metrics.mostStudiedHour != null)
         ? TotalStatisticsCalculator.formatHourRange(
             metrics.mostStudiedHour!,
@@ -107,6 +118,30 @@ class TotalStudyInsightsSection extends StatelessWidget {
                 ),
                 SizedBox(width: gap),
                 StatCard(
+                  key: const ValueKey('total-stats-most-studied-hour'),
+                  isExpanded: true,
+                  title: l10n.statsMostStudiedHourTitle,
+                  value: hourValue,
+                  subtitle: isSharing ? null : hourSub,
+                  icon: Icons.schedule_rounded,
+                  iconColor: AppColors.indigo,
+                  padding: cardPadding,
+                  valueFontSize: isSharing ? 15.5 : 17,
+                  progress: (hasHistory && metrics.mostStudiedHour != null)
+                      ? (metrics.mostStudiedHourDayPercent / 100.0)
+                          .clamp(0.0, 1.0)
+                      : null,
+                  progressColor: indigoAdaptive,
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: gap),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                StatCard(
                   key: const ValueKey('total-stats-best-weekday'),
                   isExpanded: true,
                   title: l10n.statsBestWeekdayTitle,
@@ -117,123 +152,21 @@ class TotalStudyInsightsSection extends StatelessWidget {
                   padding: cardPadding,
                   valueFontSize: isSharing ? 17 : 18,
                 ),
+                SizedBox(width: gap),
+                StatCard(
+                  key: const ValueKey('total-stats-worst-weekday'),
+                  isExpanded: true,
+                  title: l10n.statsWorstWeekdayTitle,
+                  value: worstWeekdayValue,
+                  subtitle: isSharing ? null : worstWeekdaySub,
+                  icon: Icons.event_busy_rounded,
+                  iconColor: AppColors.danger,
+                  padding: cardPadding,
+                  valueFontSize: isSharing ? 17 : 18,
+                ),
               ],
             ),
           ),
-          SizedBox(height: gap),
-          if (isSharing)
-            Container(
-              key: const ValueKey('total-stats-most-studied-hour'),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colors.border),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.schedule_rounded,
-                              size: 13,
-                              color: indigoAdaptive,
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                l10n.statsMostStudiedHourTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: colors.textSecondary,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          hourValue,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w900,
-                            color: colors.textPrimary,
-                            letterSpacing: -0.3,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 104,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          (hasHistory && metrics.mostStudiedHour != null)
-                              ? '${metrics.mostStudiedHourDayPercent}%'
-                              : '—',
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: indigoAdaptive,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(
-                            value:
-                                (hasHistory && metrics.mostStudiedHour != null)
-                                    ? (metrics.mostStudiedHourDayPercent /
-                                            100.0)
-                                        .clamp(0.0, 1.0)
-                                    : 0.0,
-                            minHeight: 5,
-                            backgroundColor: colors.surfaceVariant,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(indigoAdaptive),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            StatCard(
-              key: const ValueKey('total-stats-most-studied-hour'),
-              title: l10n.statsMostStudiedHourTitle,
-              value: hourValue,
-              subtitle: hourSub,
-              icon: Icons.schedule_rounded,
-              iconColor: AppColors.indigo,
-              padding: cardPadding,
-              valueFontSize: 20,
-              progress: (hasHistory && metrics.mostStudiedHour != null)
-                  ? (metrics.mostStudiedHourDayPercent / 100.0).clamp(0.0, 1.0)
-                  : null,
-              progressColor: indigoAdaptive,
-            ),
         ],
       ),
     );
