@@ -6906,6 +6906,30 @@ abstract class AppLocalizations {
   /// **'Support link copied: buymeacoffee.com/david2357'**
   String get settingsDevLinkCopied;
 
+  /// No description provided for @settingsSpecialThanksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Special thanks'**
+  String get settingsSpecialThanksSection;
+
+  /// No description provided for @settingsSpecialThanksPescaleragSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For the design and visual presentation of the Google Play Store screenshots.'**
+  String get settingsSpecialThanksPescaleragSub;
+
+  /// No description provided for @settingsSpecialThanksPortfolioBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit portfolio'**
+  String get settingsSpecialThanksPortfolioBtn;
+
+  /// No description provided for @settingsSpecialThanksLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio link copied: design.pescalerag.com'**
+  String get settingsSpecialThanksLinkCopied;
+
   /// No description provided for @settingsDevExternalHint.
   ///
   /// In en, this message translates to:

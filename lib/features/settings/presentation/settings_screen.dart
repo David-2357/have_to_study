@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/errors/app_error_models.dart';
@@ -1757,6 +1758,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               // Información del desarrollador
               _buildDeveloperSection(context),
 
+              const SizedBox(height: 24),
+
+              // Agradecimientos especiales
+              _buildSpecialThanksSection(context),
+
               const SizedBox(height: 20),
 
               // Footer con Versión
@@ -1816,6 +1822,151 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         const SizedBox(height: 12),
         const SupportDeveloperCard(),
+      ],
+    );
+  }
+
+  Future<void> _launchSpecialThanksUrl(
+    BuildContext context,
+    String url,
+  ) async {
+    HapticFeedback.lightImpact();
+    final uri = Uri.parse(url);
+    var launched = false;
+    try {
+      launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched && context.mounted) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.settingsSpecialThanksLinkCopied),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
+
+  Widget _buildSpecialThanksSection(BuildContext context) {
+    final l10n = context.l10n;
+    final indigoAccent =
+        colors.isDark ? AppColors.indigoOnDark : AppColors.indigo;
+    const pescaleragPortfolioUrl = 'https://design.pescalerag.com/';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader(
+          Icons.auto_awesome_outlined,
+          l10n.settingsSpecialThanksSection,
+          indigoAccent,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: colors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: colors.isDark
+                          ? AppColors.indigo.withValues(alpha: 0.22)
+                          : AppColors.indigoLight,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.palette_outlined,
+                      color: indigoAccent,
+                      size: 21,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pescalerag',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.settingsSpecialThanksPescaleragSub,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.4,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _launchSpecialThanksUrl(
+                    context,
+                    pescaleragPortfolioUrl,
+                  ),
+                  icon: Icon(
+                    Icons.open_in_new_rounded,
+                    size: 16,
+                    color: indigoAccent,
+                  ),
+                  label: Text(
+                    l10n.settingsSpecialThanksPortfolioBtn,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: indigoAccent,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: indigoAccent.withValues(alpha: 0.45),
+                    ),
+                    backgroundColor: colors.isDark
+                        ? AppColors.indigo.withValues(alpha: 0.10)
+                        : AppColors.indigoLight.withValues(alpha: 0.45),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

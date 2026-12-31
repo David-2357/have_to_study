@@ -4172,6 +4172,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enlace copiado: buymeacoffee.com/david2357';
 
   @override
+  String get settingsSpecialThanksSection => 'Agradecimientos especiales';
+
+  @override
+  String get settingsSpecialThanksPescaleragSub =>
+      'Por el diseño y la presentación visual de las capturas de Google Play Store.';
+
+  @override
+  String get settingsSpecialThanksPortfolioBtn => 'Ver portfolio';
+
+  @override
+  String get settingsSpecialThanksLinkCopied =>
+      'Enlace copiado: design.pescalerag.com';
+
+  @override
   String get settingsDevExternalHint =>
       'Abre buymeacoffee.com/david2357 en tu navegador';
 
