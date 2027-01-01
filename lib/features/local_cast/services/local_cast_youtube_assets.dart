@@ -747,6 +747,9 @@ String buildLocalCastYoutubeJs() => r'''
     isMuted: false,
     isLoop: false,
     isShuffle: false,
+    shuffleOrder: [],
+    shufflePos: 0,
+    unavailableIndices: new Set(),
     isSeeking: false,
     pausedByTimer: false,
     manuallyPausedByUser: false,
@@ -1151,6 +1154,8 @@ String buildLocalCastYoutubeJs() => r'''
           if (state.isMuted) safePlayerCall(() => ev.target.mute());
           if (source.isPlaylist) {
             state.isShuffle = false;
+            resetPlaylistShuffleState();
+            safePlayerCall(() => ev.target.setShuffle(false));
             safePlayerCall(() => ev.target.setLoop(state.isLoop));
           }
 
@@ -1229,6 +1234,8 @@ String buildLocalCastYoutubeJs() => r'''
         safePlayerCall(() => state.player.cuePlaylist(payload));
       }
       state.isShuffle = false;
+      resetPlaylistShuffleState();
+      safePlayerCall(() => state.player.setShuffle(false));
       safePlayerCall(() => state.player.setLoop(state.isLoop));
     } else if (source.videoId) {
       const payload = {
@@ -1244,6 +1251,127 @@ String buildLocalCastYoutubeJs() => r'''
     }
     refreshNowPlayingAndSeek();
     updateControlsState();
+  }
+
+  function buildShuffleOrder(length, anchorIndex) {
+    const order = [];
+    for (let i = 0; i < length; i++) {
+      order.push(i);
+    }
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+    }
+    if (typeof anchorIndex === 'number' && anchorIndex >= 0 && anchorIndex < length) {
+      const pos = order.indexOf(anchorIndex);
+      if (pos > 0) {
+        const tmp = order[0];
+        order[0] = order[pos];
+        order[pos] = tmp;
+      }
+    }
+    return order;
+  }
+
+  function ensureShuffleOrder(length, currentIdx) {
+    if (!Array.isArray(state.shuffleOrder) || state.shuffleOrder.length !== length) {
+      state.shuffleOrder = buildShuffleOrder(length, currentIdx);
+      state.shufflePos = 0;
+      return;
+    }
+    if (typeof currentIdx === 'number' && currentIdx >= 0 && currentIdx < length) {
+      const pos = state.shuffleOrder.indexOf(currentIdx);
+      if (pos >= 0) {
+        state.shufflePos = pos;
+      }
+    }
+  }
+
+  function resetPlaylistShuffleState() {
+    state.shuffleOrder = [];
+    state.shufflePos = 0;
+    state.unavailableIndices = new Set();
+  }
+
+  function advancePlaylist(direction, opts = {}) {
+    if (!state.player || !state.playerReady) return false;
+    const fromAutoEnd = !!opts.fromAutoEnd;
+    const autoPlay = opts.autoPlay !== false;
+    const livePlaylist = safePlayerCall(() => state.player.getPlaylist(), null);
+    if (!Array.isArray(livePlaylist) || livePlaylist.length <= 1) {
+      if (direction >= 0) {
+        safePlayerCall(() => state.player.nextVideo());
+      } else {
+        safePlayerCall(() => state.player.previousVideo());
+      }
+      return true;
+    }
+
+    const len = livePlaylist.length;
+    if (state.unavailableIndices.size >= len) {
+      return false;
+    }
+
+    const rawIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
+    const curIdx = rawIdx >= 0 && rawIdx < len
+      ? rawIdx
+      : ((state.playlistTryIndex % len) + len) % len;
+    let targetIdx = -1;
+
+    if (state.isShuffle) {
+      ensureShuffleOrder(len, curIdx);
+      let pos = state.shufflePos;
+      for (let attempt = 0; attempt < len; attempt++) {
+        pos += direction >= 0 ? 1 : -1;
+        if (pos >= len) {
+          if (fromAutoEnd && !state.isLoop) {
+            return false;
+          }
+          // Fresh shuffle for the new cycle, avoiding immediate repeat of curIdx
+          state.shuffleOrder = buildShuffleOrder(len, -1);
+          if (len > 1 && state.shuffleOrder[0] === curIdx) {
+            const swapIdx = 1 + Math.floor(Math.random() * (len - 1));
+            const tmp = state.shuffleOrder[0];
+            state.shuffleOrder[0] = state.shuffleOrder[swapIdx];
+            state.shuffleOrder[swapIdx] = tmp;
+          }
+          pos = 0;
+        } else if (pos < 0) {
+          pos = len - 1;
+        }
+        const candidate = state.shuffleOrder[pos];
+        if (!state.unavailableIndices.has(candidate)) {
+          state.shufflePos = pos;
+          targetIdx = candidate;
+          break;
+        }
+      }
+    } else {
+      for (let step = 1; step <= len; step++) {
+        if (fromAutoEnd && !state.isLoop && direction >= 0 && curIdx + step >= len) {
+          return false;
+        }
+        const candidate = (curIdx + (direction >= 0 ? step : -step) + len) % len;
+        if (!state.unavailableIndices.has(candidate)) {
+          targetIdx = candidate;
+          break;
+        }
+      }
+    }
+
+    if (targetIdx < 0) return false;
+    state.playlistTryIndex = targetIdx;
+    if (autoPlay) {
+      markProgrammatic('play');
+    }
+    safePlayerCall(() => state.player.playVideoAt(targetIdx));
+    if (autoPlay) {
+      safePlayerCall(() => state.player.playVideo());
+      scheduleAutoplayCheck();
+    }
+    return true;
   }
 
   function handlePlayerError(code) {
@@ -1263,8 +1391,17 @@ String buildLocalCastYoutubeJs() => r'''
     const maxSkips = hasLoadedPlaylist ? playlist.length : 15;
 
     if (isSkippable && isPl) {
+      if (hasLoadedPlaylist) {
+        const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
+        const failedIdx = curIdx >= 0 ? curIdx : state.playlistTryIndex;
+        if (failedIdx >= 0 && failedIdx < playlist.length) {
+          state.unavailableIndices.add(failedIdx);
+        }
+      }
       state.consecutivePlaylistErrors += 1;
-      if (state.consecutivePlaylistErrors < maxSkips) {
+      const hasRemainingPlayable =
+        !hasLoadedPlaylist || state.unavailableIndices.size < playlist.length;
+      if (state.consecutivePlaylistErrors < maxSkips && hasRemainingPlayable) {
         state.autoSkippedCount += 1;
         setError('');
         renderSkipBanner();
@@ -1272,20 +1409,12 @@ String buildLocalCastYoutubeJs() => r'''
         state.autoSkipTimer = setTimeout(() => {
           if (!state.player || !state.playerReady || !state.source) return;
           const shouldPlay = !state.manuallyPausedByUser && !state.pausedByTimer;
-          if (shouldPlay) {
-            markProgrammatic('play');
-          }
           const livePlaylist = safePlayerCall(() => state.player.getPlaylist(), null);
           if (Array.isArray(livePlaylist) && livePlaylist.length > 1) {
-            const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
-            const nextIdx = curIdx >= 0
-              ? ((curIdx + 1) % livePlaylist.length)
-              : ((state.playlistTryIndex + 1) % livePlaylist.length);
-            state.playlistTryIndex = nextIdx;
-            safePlayerCall(() => state.player.playVideoAt(nextIdx));
-            if (shouldPlay) {
-              safePlayerCall(() => state.player.playVideo());
-              scheduleAutoplayCheck();
+            const advanced = advancePlaylist(1, { autoPlay: shouldPlay });
+            if (!advanced) {
+              setError(mapYouTubeErrorCode(code));
+              updateControlsState();
             }
           } else if (state.source.playlistId) {
             state.playlistTryIndex += 1;
@@ -1296,12 +1425,14 @@ String buildLocalCastYoutubeJs() => r'''
               startSeconds: 0
             };
             if (shouldPlay) {
+              markProgrammatic('play');
               safePlayerCall(() => state.player.loadPlaylist(payload));
               scheduleAutoplayCheck();
             } else {
               safePlayerCall(() => state.player.cuePlaylist(payload));
             }
             safePlayerCall(() => state.player.setLoop(state.isLoop));
+            safePlayerCall(() => state.player.setShuffle(false));
           } else {
             safePlayerCall(() => state.player.nextVideo());
           }
@@ -1324,6 +1455,13 @@ String buildLocalCastYoutubeJs() => r'''
       const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), -1);
       if (curIdx >= 0) {
         state.playlistTryIndex = curIdx;
+        state.unavailableIndices.delete(curIdx);
+        if (state.isShuffle) {
+          const livePl = safePlayerCall(() => state.player.getPlaylist(), null);
+          if (Array.isArray(livePl) && livePl.length > 1) {
+            ensureShuffleOrder(livePl.length, curIdx);
+          }
+        }
       }
       setAutoplayBanner(false);
       setError('');
@@ -1339,7 +1477,9 @@ String buildLocalCastYoutubeJs() => r'''
       }
     } else if (ytState === 0) { // ENDED
       state.pausedByTimer = false;
-      if (state.isLoop && state.source && !state.source.isPlaylist && state.player && state.playerReady) {
+      if (state.source && state.source.isPlaylist && state.isShuffle && state.player && state.playerReady) {
+        advancePlaylist(1, { fromAutoEnd: true, autoPlay: true });
+      } else if (state.isLoop && state.source && !state.source.isPlaylist && state.player && state.playerReady) {
         markProgrammatic('play');
         safePlayerCall(() => state.player.seekTo(state.source.startSeconds || 0, true));
         safePlayerCall(() => state.player.playVideo());
@@ -1665,11 +1805,15 @@ String buildLocalCastYoutubeJs() => r'''
 
     $('ytPrevBtn')?.addEventListener('click', () => {
       if (!state.player || !state.playerReady) return;
-      safePlayerCall(() => state.player.previousVideo());
+      clearTimeout(state.autoSkipTimer);
+      state.consecutivePlaylistErrors = 0;
+      advancePlaylist(-1, { autoPlay: !state.manuallyPausedByUser && !state.pausedByTimer });
     });
     $('ytNextBtn')?.addEventListener('click', () => {
       if (!state.player || !state.playerReady) return;
-      safePlayerCall(() => state.player.nextVideo());
+      clearTimeout(state.autoSkipTimer);
+      state.consecutivePlaylistErrors = 0;
+      advancePlaylist(1, { autoPlay: !state.manuallyPausedByUser && !state.pausedByTimer });
     });
     $('ytLoopBtn')?.addEventListener('click', () => {
       if (!state.player || !state.playerReady) return;
@@ -1682,7 +1826,15 @@ String buildLocalCastYoutubeJs() => r'''
     $('ytShuffleBtn')?.addEventListener('click', () => {
       if (!state.player || !state.playerReady) return;
       state.isShuffle = !state.isShuffle;
-      safePlayerCall(() => state.player.setShuffle(state.isShuffle));
+      safePlayerCall(() => state.player.setShuffle(false));
+      if (state.isShuffle) {
+        const livePl = safePlayerCall(() => state.player.getPlaylist(), null);
+        if (Array.isArray(livePl) && livePl.length > 1) {
+          const curIdx = safePlayerCall(() => state.player.getPlaylistIndex(), 0);
+          state.shuffleOrder = buildShuffleOrder(livePl.length, curIdx);
+          state.shufflePos = 0;
+        }
+      }
       updateControlsState();
     });
 
