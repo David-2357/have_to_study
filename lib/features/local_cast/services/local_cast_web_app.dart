@@ -1620,18 +1620,58 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     }
   }
 
+  function setPillContent(el, iconSvg, text) {
+    el.innerHTML = iconSvg;
+    const span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(span);
+  }
+
+  const FLAG_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+  const CLOCK_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+
   function updateEstFinishPill(liveMs) {
     const el = $('estFinishPill');
     if (!el || !latestState) return;
     const s = latestState;
+    const str = s.strings || {};
+    const use24 = s.settings ? s.settings.use24HourFormat !== false : true;
+    const loc = s.settings ? s.settings.locale : undefined;
+
+    if (s.mode === 'unbounded' && s.unbounded) {
+      const u = s.unbounded;
+      const hasStarted = !!(u.isRunning || liveMs > 0);
+      let label;
+      if (hasStarted) {
+        const startEpochMs =
+          (typeof u.startedAtEpochMs === 'number' && u.startedAtEpochMs > 0)
+            ? u.startedAtEpochMs
+            : (Date.now() - Math.max(0, liveMs));
+        const formatted = formatEstClockTime(startEpochMs, use24, loc);
+        const tpl = str.unboundedStartedAt || 'Started at {time}';
+        label = tpl.replace('{time}', formatted);
+      } else {
+        label = str.unboundedNotStarted || 'Not started yet';
+      }
+      setPillContent(el, CLOCK_ICON_SVG, label);
+      if (u.isRunning) {
+        el.style.background = 'var(--info-solid)';
+        el.style.color = '#FFFFFF';
+        el.style.borderColor = 'var(--info-solid)';
+      } else {
+        el.style.background = '';
+        el.style.color = '';
+        el.style.borderColor = '';
+      }
+      el.classList.remove('hidden');
+      return;
+    }
+
     if (s.mode !== 'pomodoro' || !s.pomodoro) {
       el.classList.add('hidden');
       return;
     }
     const p = s.pomodoro;
-    const str = s.strings || {};
-    const use24 = s.settings ? s.settings.use24HourFormat !== false : true;
-    const loc = s.settings ? s.settings.locale : undefined;
     const targetEpochMs = Date.now() + Math.max(0, liveMs);
     const formatted = formatEstClockTime(targetEpochMs, use24, loc);
     let tpl = str.estFinishRunning || 'Est. finish {time}';
@@ -1640,7 +1680,7 @@ String buildLocalCastWebHtml() => r'''<!DOCTYPE html>
     } else if (p.status !== 'running') {
       tpl = str.estFinishIdle || tpl;
     }
-    el.textContent = '🏁 ' + tpl.replace('{time}', formatted);
+    setPillContent(el, FLAG_ICON_SVG, tpl.replace('{time}', formatted));
     if (p.status === 'running') {
       el.style.background = p.phaseColor;
       el.style.color = '#FFFFFF';

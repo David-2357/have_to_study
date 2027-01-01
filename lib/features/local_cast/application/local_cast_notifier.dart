@@ -559,6 +559,14 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'isPaused': unbounded.isPaused,
         'elapsedSeconds': liveUnboundedElapsed,
         'elapsedMs': unboundedNotifier.currentElapsedMilliseconds,
+        'startedAtEpochMs': (unbounded.isRunning || liveUnboundedElapsed > 0)
+            ? (unboundedNotifier.sessionStartedAt ??
+                    unbounded.sessionStartedAt ??
+                    DateTime.now().subtract(
+                      Duration(seconds: liveUnboundedElapsed),
+                    ))
+                .millisecondsSinceEpoch
+            : null,
         'pillLabel': unboundedPillLabel,
         'primaryActionLabel': unboundedPrimaryLabel,
       },
@@ -627,6 +635,8 @@ class LocalCastNotifier extends StateNotifier<LocalCastState>
         'estFinishRunning': l10n.sessionEstFinishRunning('{time}'),
         'estFinishPaused': l10n.sessionEstFinishPaused('{time}'),
         'estFinishIdle': l10n.sessionEstFinishIdle('{time}'),
+        'unboundedStartedAt': l10n.sessionUnboundedStartedAt('{time}'),
+        'unboundedNotStarted': l10n.sessionUnboundedNotStarted,
         'youtube': l10n.localeName.startsWith('es')
             ? {
                 'toggleLabel': 'YouTube',
