@@ -2179,6 +2179,8 @@
   },
   "settingsCreateLocalBackupSub": "Create an internal restore point on your phone",
   "settingsLocalBackupCreated": "Local backup created ({date}).",
+  "autoBackupToastTitle": "Automatic backup saved",
+  "autoBackupToastSubtitle": "Your study data is safely backed up on this device.",
   "@settingsLocalBackupCreated": {
     "placeholders": {
       "date": {
@@ -2401,6 +2403,8 @@
   "settingsDebugTimerJumpPomodoroHint": "Sets remaining time on the current Pomodoro phase.",
   "settingsDebugTimerJumpUnboundedHint": "Sets elapsed time on the Unbounded stopwatch.",
   "settingsDebugTimerJumpApplyBtn": "Apply",
+  "settingsDebugAutoBackupToastTitle": "Automatic backup top toast",
+  "settingsDebugAutoBackupToastSub": "Previews the top backup toast without writing a backup file",
   "notifChannelPomoName": "Pomodoro Timer",
   "notifChannelPomoDesc": "Notifications and alerts when focus sessions and breaks finish",
   "notifChannelOngoingName": "Ongoing session",

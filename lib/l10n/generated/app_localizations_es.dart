@@ -3027,6 +3027,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get autoBackupToastTitle => 'Copia automática guardada';
+
+  @override
+  String get autoBackupToastSubtitle =>
+      'Tus datos están protegidos en este dispositivo.';
+
+  @override
   String get settingsRestoreLocalTitle => 'Restaurar Copia Local';
 
   @override
@@ -3399,6 +3406,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDebugTimerJumpApplyBtn => 'Aplicar';
+
+  @override
+  String get settingsDebugAutoBackupToastTitle =>
+      'Toast superior de copia automática';
+
+  @override
+  String get settingsDebugAutoBackupToastSub =>
+      'Previsualiza el aviso superior sin crear un archivo de respaldo';
 
   @override
   String get notifChannelPomoName => 'Temporizador Pomodoro';

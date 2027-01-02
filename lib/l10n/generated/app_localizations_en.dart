@@ -2998,6 +2998,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get autoBackupToastTitle => 'Automatic backup saved';
+
+  @override
+  String get autoBackupToastSubtitle =>
+      'Your study data is safely backed up on this device.';
+
+  @override
   String get settingsRestoreLocalTitle => 'Restore Local Backup';
 
   @override
@@ -3364,6 +3371,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDebugTimerJumpApplyBtn => 'Apply';
+
+  @override
+  String get settingsDebugAutoBackupToastTitle => 'Automatic backup top toast';
+
+  @override
+  String get settingsDebugAutoBackupToastSub =>
+      'Previews the top backup toast without writing a backup file';
 
   @override
   String get notifChannelPomoName => 'Pomodoro Timer';

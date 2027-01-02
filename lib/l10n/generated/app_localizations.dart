@@ -4998,6 +4998,18 @@ abstract class AppLocalizations {
   /// **'Local backup created ({date}).'**
   String settingsLocalBackupCreated(String date);
 
+  /// No description provided for @autoBackupToastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup saved'**
+  String get autoBackupToastTitle;
+
+  /// No description provided for @autoBackupToastSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your study data is safely backed up on this device.'**
+  String get autoBackupToastSubtitle;
+
   /// No description provided for @settingsRestoreLocalTitle.
   ///
   /// In en, this message translates to:
@@ -5603,6 +5615,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get settingsDebugTimerJumpApplyBtn;
+
+  /// No description provided for @settingsDebugAutoBackupToastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup top toast'**
+  String get settingsDebugAutoBackupToastTitle;
+
+  /// No description provided for @settingsDebugAutoBackupToastSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Previews the top backup toast without writing a backup file'**
+  String get settingsDebugAutoBackupToastSub;
 
   /// No description provided for @notifChannelPomoName.
   ///

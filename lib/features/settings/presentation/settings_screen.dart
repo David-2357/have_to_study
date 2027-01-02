@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../app/router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/errors/app_error_models.dart';
@@ -23,6 +24,7 @@ import '../../../shared/widgets/activity_goal_achieved_dialog.dart';
 import '../../../shared/widgets/app_chip.dart';
 import '../../../shared/widgets/app_error_modal.dart';
 import '../../../shared/widgets/app_stepper.dart';
+import '../../../shared/widgets/app_top_toast.dart';
 import '../../../shared/widgets/responsive_content.dart';
 import '../../../shared/widgets/support_developer_card.dart';
 import '../../feedback/presentation/feedback_screen.dart';
@@ -2462,6 +2464,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () {
                   HapticFeedback.lightImpact();
                   _showDebugTimerJumpDialog(context, ref);
+                },
+              ),
+              const Divider(height: 1),
+              _buildDebugAlertTile(
+                icon: Icons.verified_user_rounded,
+                accent: tealAccent,
+                tint: colors.isDark
+                    ? AppColors.teal.withValues(alpha: 0.22)
+                    : AppColors.tealLight,
+                title: l10n.settingsDebugAutoBackupToastTitle,
+                subtitle: l10n.settingsDebugAutoBackupToastSub,
+                trailingIcon: Icons.visibility_outlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  AppTopToast.showOnNavigator(
+                    rootNavigatorKey,
+                    title: l10n.autoBackupToastTitle,
+                    subtitle: l10n.autoBackupToastSubtitle,
+                  );
                 },
               ),
               const Divider(height: 1),

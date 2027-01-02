@@ -80,6 +80,10 @@ class BackupService {
   }
 
   static Future<bool> checkAndPerformAutoBackup(WidgetRef ref) async {
+    return checkAndPerformAutoBackupWithDb(ref.read(appDatabaseProvider));
+  }
+
+  static Future<bool> checkAndPerformAutoBackupWithDb(AppDatabase db) async {
     try {
       final enabled = await isAutoBackupEnabled();
       if (!enabled) return false;
@@ -90,7 +94,7 @@ class BackupService {
 
       if (lastBackup == null ||
           now.difference(lastBackup).inDays >= intervalDays) {
-        await createLocalBackup(ref);
+        await createLocalBackupWithDb(db);
         return true;
       }
     } catch (_) {}
@@ -434,8 +438,12 @@ class BackupService {
   }
 
   static Future<File> createLocalBackup(WidgetRef ref) async {
+    return createLocalBackupWithDb(ref.read(appDatabaseProvider));
+  }
+
+  static Future<File> createLocalBackupWithDb(AppDatabase db) async {
     try {
-      final jsonStr = await getBackupJsonString(ref);
+      final jsonStr = await exportDatabaseToJson(db);
       final appDir = await getApplicationDocumentsDirectory();
       final file = await saveLocalBackupToDirectory(appDir, jsonStr);
 

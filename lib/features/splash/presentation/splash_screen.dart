@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../app/router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_color_theme.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/providers.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/app_top_toast.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   final String? nextRoute;
@@ -62,11 +64,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     }
 
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final hasCompleted = prefs.getBool('has_completed_onboarding') ?? false;
 
     if (hasCompleted) {
       unawaited(NotificationService().requestPermissions());
-      BackupService.checkAndPerformAutoBackup(ref);
+      final db = ref.read(appDatabaseProvider);
+      final toastTitle = context.l10n.autoBackupToastTitle;
+      final toastSubtitle = context.l10n.autoBackupToastSubtitle;
+      unawaited(() async {
+        final created = await BackupService.checkAndPerformAutoBackupWithDb(db);
+        if (!created) return;
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        AppTopToast.showOnNavigator(
+          rootNavigatorKey,
+          title: toastTitle,
+          subtitle: toastSubtitle,
+        );
+      }());
 
       final subjects = ref.read(subjectsProvider);
       final hasExpiredSubjects =
